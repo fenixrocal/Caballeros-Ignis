@@ -1,0 +1,141 @@
+/* Caballeros Ignis · estilos de la web */
+:root {
+  --fondo: #0d0b0a;
+  --fondo2: #17120f;
+  --tarjeta: #1e1814;
+  --borde: #3a2a20;
+  --texto: #f3ece6;
+  --suave: #b9a99c;
+  --orden: #c0392b;
+  --fuego: #e67e22;
+  --aire: #7fd1c7;
+  --tierra: #2ecc71;
+  --oro: #f1c40f;
+  --radio: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.6;
+}
+a { color: var(--fuego); }
+img { max-width: 100%; }
+
+/* Barra de arriba */
+.barra {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem 1.2rem;
+  background: rgba(13, 11, 10, .92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--borde);
+}
+.marca { display: flex; align-items: center; gap: .6rem; font-weight: 800; letter-spacing: .04em; color: var(--texto); text-decoration: none; }
+.marca img { width: 36px; height: 36px; border-radius: 50%; }
+.menu { display: flex; gap: 1rem; flex-wrap: wrap; }
+.menu a { color: var(--suave); text-decoration: none; font-size: .95rem; }
+.menu a:hover { color: var(--fuego); }
+
+/* Portada */
+.portada {
+  text-align: center;
+  padding: 5rem 1.2rem 4rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(230, 126, 34, .35), transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(192, 57, 43, .25), transparent 60%);
+}
+.portada img { width: 140px; height: 140px; border-radius: 50%; box-shadow: 0 0 60px rgba(230, 126, 34, .45); }
+.portada h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); margin: 1rem 0 .3rem; letter-spacing: .06em; }
+.portada h1 span { color: var(--fuego); }
+.portada p { color: var(--suave); font-size: 1.15rem; max-width: 640px; margin: 0 auto 2rem; }
+
+.boton {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .85rem 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--fuego), var(--orden));
+  color: #fff; font-weight: 700; text-decoration: none;
+  border: 0; cursor: pointer; font-size: 1rem;
+  box-shadow: 0 6px 24px rgba(192, 57, 43, .35);
+}
+.boton:hover { filter: brightness(1.1); }
+.boton.discord { background: #5865f2; box-shadow: 0 6px 24px rgba(88, 101, 242, .35); }
+.boton.secundario { background: transparent; border: 1px solid var(--borde); box-shadow: none; color: var(--texto); }
+.botones { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+
+/* Secciones */
+section { padding: 4rem 1.2rem; }
+section:nth-of-type(even) { background: var(--fondo2); }
+.contenido { max-width: 1100px; margin: 0 auto; }
+h2 { font-size: 2rem; margin: 0 0 .4rem; }
+h2 + .intro { color: var(--suave); margin: 0 0 2rem; max-width: 720px; }
+
+.rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.3rem;
+}
+.tarjeta h3 { margin: .2rem 0 .5rem; }
+.tarjeta p, .tarjeta li { color: var(--suave); }
+.tarjeta ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+.emoji { font-size: 2rem; }
+.senda.fuego { border-top: 4px solid var(--fuego); }
+.senda.aire { border-top: 4px solid var(--aire); }
+.senda.tierra { border-top: 4px solid var(--tierra); }
+code { background: #2a201a; padding: .1rem .35rem; border-radius: 6px; color: #ffd9b8; font-size: .9em; }
+
+/* Rangos */
+.rangos { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.rango { display: flex; align-items: center; gap: .8rem; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: .8rem 1rem; }
+.rango b { display: block; }
+.rango small { color: var(--suave); }
+.nivel { min-width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: rgba(230, 126, 34, .15); color: var(--fuego); }
+.nota { color: var(--suave); font-size: .95rem; margin-top: 1rem; }
+
+/* Llamado a unirse */
+.unete { text-align: center; }
+.unete p { color: var(--suave); max-width: 620px; margin: 0 auto 1.6rem; }
+
+/* Pie */
+footer { padding: 2rem 1.2rem; text-align: center; color: var(--suave); font-size: .85rem; border-top: 1px solid var(--borde); }
+footer p { margin: .3rem 0; }
+
+/* ================= TALLER ================= */
+.taller { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .taller { grid-template-columns: 1.1fr 1fr; align-items: start; } .numeros { position: sticky; top: 80px; } }
+.buscador { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.buscador input, select {
+  flex: 1; min-width: 220px;
+  background: var(--tarjeta); color: var(--texto);
+  border: 1px solid var(--borde); border-radius: 10px;
+  padding: .7rem .9rem; font-size: 1rem;
+}
+.ranura { display: grid; gap: .3rem; padding: .8rem 0; border-bottom: 1px solid var(--borde); }
+.ranura:last-child { border-bottom: 0; }
+.ranura label { font-weight: 700; }
+.ranura .dato { color: var(--suave); font-size: .88rem; }
+.ranura.cambiada label::after { content: " ✏️"; }
+.ranura select { width: 100%; min-width: 0; }
+.fila { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--borde); }
+.fila:last-child { border-bottom: 0; }
+.fila span:first-child { color: var(--suave); }
+.mejor { color: var(--tierra); }
+.peor { color: #ff6b5b; }
+.consejo { background: rgba(241, 196, 15, .08); border: 1px solid rgba(241, 196, 15, .35); border-radius: var(--radio); padding: 1rem; color: var(--texto); margin-top: 1rem; }
+.titulo-grupo { margin: 1.2rem 0 0; color: var(--fuego); font-size: 1.05rem; }
+.foto-nave { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: var(--radio); margin-bottom: 1rem; background: var(--tarjeta); }
+.oculto { display: none !important; }
+
+/* Celular: el menú debajo del nombre */
+@media (max-width: 640px) {
+  .barra { flex-direction: column; align-items: flex-start; gap: .4rem; padding: .6rem 1rem; }
+  .menu { gap: .2rem .9rem; }
+  .menu a { font-size: .85rem; }
+  section { padding: 3rem 1rem; }
+}

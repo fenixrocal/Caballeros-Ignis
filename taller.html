@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller de naves · Caballeros Ignis</title>
+  <meta name="description" content="Cambia las armas y componentes de tu nave de Star Citizen y mira cómo cambian el escudo, el DPS, la energía y la firma.">
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="index.html"><img src="img/logo.svg" alt="">CABALLEROS IGNIS</a>
+    <nav class="menu">
+      <a href="index.html#orden">La Orden</a>
+      <a href="index.html#ignis">El bot Ignis</a>
+      <a href="taller.html">Taller de naves</a>
+      <a href="index.html#unete">Únete</a>
+    </nav>
+  </header>
+
+  <section>
+    <div class="contenido">
+      <h2>🛠️ Taller de naves</h2>
+      <p class="intro">Elige una nave, cambia sus armas y componentes y mira al momento cómo cambian sus números. 🟢 mejora · 🔴 empeora. Tu configuración se guarda en este navegador.</p>
+
+      <div class="buscador">
+        <input id="buscar" list="lista-naves" placeholder="Escribe una nave: Gladius, Cutlass Black, Polaris…" autocomplete="off">
+        <datalist id="lista-naves"></datalist>
+      </div>
+      <p id="estado" class="nota">Cargando datos de las naves…</p>
+
+      <div id="taller" class="taller oculto">
+        <div class="tarjeta">
+          <img id="foto" class="foto-nave oculto" alt="">
+          <h3 id="nombre-nave"></h3>
+          <div class="botones" style="justify-content:flex-start;margin:.6rem 0">
+            <button class="boton" id="lo-mejor">⬆️ Lo mejor en todo</button>
+            <button class="boton secundario" id="de-serie">🔄 Todo de serie</button>
+          </div>
+          <div id="ranuras"></div>
+        </div>
+        <div class="tarjeta numeros">
+          <h3>📊 Números</h3>
+          <div id="numeros"></div>
+          <div id="consejo" class="consejo oculto"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Datos del juego: <a href="https://github.com/StarCitizenWiki/scunpacked-data" target="_blank" rel="noopener">scunpacked-data</a> (Star Citizen Wiki) · versión <span id="version">…</span> · fotos de la <a href="https://starcitizen.tools" target="_blank" rel="noopener">Star Citizen Wiki</a>.</p>
+    <p>Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.</p>
+  </footer>
+
+  <script src="taller.js"></script>
+</body>
+</html>

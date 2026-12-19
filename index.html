@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caballeros Ignis · La Orden</title>
+  <meta name="description" content="Caballeros Ignis: comunidad en español de Star Citizen, Crónicas de Fénix y otros juegos. Únete a La Orden en Discord.">
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="#inicio"><img src="img/logo.svg" alt="">CABALLEROS IGNIS</a>
+    <nav class="menu">
+      <a href="#orden">La Orden</a>
+      <a href="#rangos">Rangos</a>
+      <a href="#ignis">El bot Ignis</a>
+      <a href="taller.html">Taller de naves</a>
+      <a href="#traduccion">Traducción</a>
+      <a href="#unete">Únete</a>
+    </nav>
+  </header>
+
+  <div class="portada" id="inicio">
+    <img src="img/logo.svg" alt="Escudo de Caballeros Ignis">
+    <h1>CABALLEROS <span>IGNIS</span></h1>
+    <p>La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.</p>
+    <div class="botones">
+      <a class="boton discord" href="#unete">💬 Únete al Discord</a>
+      <a class="boton secundario" href="taller.html">🛠️ Taller de naves</a>
+    </div>
+  </div>
+
+  <section id="orden">
+    <div class="contenido">
+      <h2>🔥 La Orden</h2>
+      <p class="intro">Al entrar eliges tu <b>Senda</b> y ves la parte del servidor que te interesa. Puedes tomar una o varias.</p>
+      <div class="rejilla">
+        <div class="tarjeta senda fuego">
+          <div class="emoji">🔥</div>
+          <h3>Fuego</h3>
+          <p><b>Crónicas de Fénix</b>, la novela de la casa. Cada capítulo nuevo se anuncia en el Discord.</p>
+        </div>
+        <div class="tarjeta senda aire">
+          <div class="emoji">💨</div>
+          <h3>Aire</h3>
+          <p><b>Star Citizen</b>: minería, comercio, combate, eventos y salidas en grupo. Elige tus profesiones: minería, chatarrería, abastecedor, transportista, mercenario o pirata.</p>
+        </div>
+        <div class="tarjeta senda tierra">
+          <div class="emoji">🌱</div>
+          <h3>Tierra</h3>
+          <p><b>Otros juegos</b>: lo que estemos jugando en el momento, con salas de voz propias.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rangos">
+    <div class="contenido">
+      <h2>🎖️ Rangos de la Orden</h2>
+      <p class="intro">Todos empiezan en nivel 0 y suben hablando en el Discord. Al llegar a cada nivel, Ignis te da el rango solo.</p>
+      <div class="rangos" id="lista-rangos"></div>
+      <p class="nota">Cada mensaje da experiencia, como mucho una vez por minuto, así que hacer spam no sirve. Mira tu avance con <code>/nivel</code> y a los más activos con <code>/top</code>.</p>
+    </div>
+  </section>
+
+  <section id="ignis">
+    <div class="contenido">
+      <h2>🤖 Ignis, el bot de la Orden</h2>
+      <p class="intro">Ignis es nuestro propio bot, hecho para la comunidad. Esto es lo que puedes hacer con él en el Discord (escribe <code>/ayuda</code> y te lo explica paso a paso).</p>
+      <div class="rejilla">
+        <div class="tarjeta">
+          <div class="emoji">🧭</div>
+          <h3>Niveles y perfil</h3>
+          <ul>
+            <li>Sube de nivel y gana rangos de caballero.</li>
+            <li><code>/perfil</code>: tu ficha con rango, cuenta de RSI, reputación y flota.</li>
+            <li><code>/coleccion</code>: suma tus naves, armas y armaduras.</li>
+            <li><code>/verificar</code>: demuestra que tu cuenta de RSI es tuya.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <div class="emoji">🏪</div>
+          <h3>Mercado de la Orden</h3>
+          <ul>
+            <li><code>/vender</code> y <code>/comprar</code> cosas del juego con otros miembros.</li>
+            <li>Hilo privado para cada trato y valoración con ⭐.</li>
+            <li><code>/reputacion</code> antes de fiarte · <code>/reportar</code> si hay problemas.</li>
+            <li><b>Solo aUEC del juego, nunca dinero real.</b></li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <div class="emoji">💰</div>
+          <h3>Comercio</h3>
+          <ul>
+            <li><code>/precio</code>: dónde vender más caro y comprar más barato.</li>
+            <li><code>/calcular</code>: la ruta que más gana con tu presupuesto, con nave recomendada.</li>
+            <li>Stanton, Pyro y Nyx, con aviso de contrabando.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <div class="emoji">⛏️</div>
+          <h3>Minería y crafteo</h3>
+          <ul>
+            <li><code>/firma</code>: qué mineral es esa firma del escáner.</li>
+            <li><code>/mineral</code>: dónde hay más, calidad, refinerías y la mejor configuración para tu grupo.</li>
+            <li><code>/blueprint</code> y <code>/mision</code>: recetas de crafteo y qué misiones dan cada plano.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <div class="emoji">🛸</div>
+          <h3>Naves</h3>
+          <ul>
+            <li><code>/nave</code>: ficha completa, dónde comprarla y rentarla en el juego.</li>
+            <li><code>/taller</code>: cambia armas y componentes y mira cómo cambian el escudo, el DPS, la energía y la firma.</li>
+            <li><code>/jugador</code>: la ficha pública de RSI de cualquier piloto.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <div class="emoji">🛰️</div>
+          <h3>Hangar y noticias</h3>
+          <ul>
+            <li><code>/hangar</code>: si el Executive Hangar de Pyro está abierto, con avisos antes de abrir y cerrar.</li>
+            <li><code>/estado-rsi</code>: si los servidores funcionan.</li>
+            <li>Noticias de RSI solas: Comm-Link, respuestas de CIG, parches y caídas.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <div class="emoji">🔊</div>
+          <h3>Comunidad</h3>
+          <ul>
+            <li>Salas de voz propias con su panel de control.</li>
+            <li>Eventos con inscripción por profesión y recordatorio.</li>
+            <li>Sorteos, tickets para hablar con el staff y avisos de tus directos en Twitch, YouTube o Kick.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <div class="emoji">📖</div>
+          <h3>Crónicas de Fénix</h3>
+          <ul>
+            <li>Aviso de cada capítulo nuevo de la novela para quien tenga el rol de lector.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="taller">
+    <div class="contenido">
+      <h2>🛠️ Taller de naves</h2>
+      <p class="intro">El mismo taller de Ignis, ahora en la web: elige una nave, cambia sus armas y componentes y mira al momento cómo cambian sus números.</p>
+      <a class="boton" href="taller.html">Abrir el taller</a>
+    </div>
+  </section>
+
+  <section id="traduccion">
+    <div class="contenido">
+      <h2>🌎 Star Citizen en español latino</h2>
+      <p class="intro">Estamos haciendo desde cero una traducción del juego al español latino: menús, HUD, misiones, tutorial, tiendas y más de 31,000 textos.</p>
+      <div class="tarjeta">
+        <h3>⏳ Próximamente</h3>
+        <p>La publicaremos aquí para descargar cuando esté lista para la versión 5.0. Mientras tanto, entra al Discord para enterarte primero.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="unete" class="unete">
+    <div class="contenido">
+      <h2>⚔️ Únete a la Orden</h2>
+      <p>Entra al Discord, elige tu Senda y preséntate. Somos una comunidad pequeña y en crecimiento: aquí nadie vuela solo.</p>
+      <!-- 👇 Cambia este enlace por la invitación permanente del Discord -->
+      <a class="boton discord" id="invitacion" href="https://discord.gg/CAMBIAR" target="_blank" rel="noopener">💬 Entrar al Discord</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>🔥 Caballeros Ignis · La Orden</p>
+    <p>Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.</p>
+  </footer>
+
+  <script>
+    // Rangos: los mismos que da Ignis (src/config.js del bot)
+    const RANGOS = [
+      [1, 'Aspirante a la orden'], [4, 'Escudero'], [8, 'Escudero Veterano'],
+      [12, 'Caballero 1'], [16, 'Caballero 2'], [20, 'Caballero 3'],
+      [25, 'Caballero Ignis 1'], [30, 'Caballero Ignis 2'], [35, 'Caballero Ignis 3'],
+      [40, 'Caballero Primordial'],
+    ];
+    document.getElementById('lista-rangos').innerHTML = RANGOS.map(([n, r]) =>
+      `<div class="rango"><div class="nivel">${n}</div><div><b>${r}</b><small>nivel ${n}</small></div></div>`).join('');
+  </script>
+</body>
+</html>
