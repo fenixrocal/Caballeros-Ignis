@@ -139,3 +139,6 @@ footer p { margin: .3rem 0; }
   .menu a { font-size: .85rem; }
   section { padding: 3rem 1rem; }
 }
+
+/* Calculadora DPS dentro de la página */
+.marco-dps { width: 100%; height: 85vh; min-height: 640px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--tarjeta); }
