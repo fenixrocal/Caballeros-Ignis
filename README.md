@@ -12,6 +12,20 @@ Web de la comunidad **Caballeros Ignis**: La Orden, sus Sendas y rangos, el bot 
 
 Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.
 
+## 🧰 Páginas
+
+| Página | Qué hace | Datos |
+|---|---|---|
+| `index.html` | Inicio: la Orden, herramientas, rangos, el bot y cómo unirse | `ajustes.js` |
+| `comercio.html` | Rutas de comercio y precios (como `/calcular` y `/precio`) | UEX en vivo |
+| `crafteo.html` | Blueprints, misiones y materiales (como `/blueprint` y `/mision`) | `datos/crafteo.json` |
+| `mineria.html` | Minerales, mejor configuración y firmas (como `/mineral` y `/firma`) | `datos/mineria.json`, `datos/firmas.json` |
+| `naves.html` | Ficha de la nave y dónde comprarla o rentarla (como `/nave`) | UEX en vivo |
+| `dps.html` | Taller de naves: ProteoDPS de Braisro28 | ProteoDPS |
+
+Los archivos de `datos/` los genera el bot con `node tools/exportar-web.js` (misma lógica que Ignis, datos del juego de SCMDB).
+`comun.js` tiene el menú y el pie de todas las páginas.
+
 ## ⚙️ Cambiar colores, foto y textos (solo el dueño)
 
 Entra a **https://fenixrocal.github.io/Caballeros-Ignis/panel.html** con tu llave de GitHub

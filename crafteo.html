@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crafteo: blueprints y misiones · Caballeros Ignis</title>
+  <meta name="description" content="Recetas de crafteo de Star Citizen, qué misiones dan cada blueprint, calidad de materiales y qué se craftea con cada material.">
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="ajustes.js"></script>
+  <script src="comun.js"></script>
+  <script src="aplicar.js"></script>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>📐 Crafteo</h1>
+      <p>La receta de cada blueprint, cuánto tarda, cómo cambia con la calidad de los materiales y qué misiones lo dan. Es lo mismo que <code>/blueprint</code> y <code>/mision</code> de Ignis. <span id="version" class="chip"></span></p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="pestanas">
+        <button data-pestana="blueprints">📐 Blueprints</button>
+        <button data-pestana="misiones">🎯 Misiones</button>
+        <button data-pestana="materiales">🧪 Por material</button>
+      </div>
+      <div data-panel="blueprints">
+        <div class="formulario" style="grid-template-columns:2fr 1fr">
+          <label>🔎 Busca un blueprint<input type="search" id="q-bp" placeholder="Arclight, FR-66, Pembroke, Glacier…"></label>
+          <label>🧩 o mira por tipo<select id="tipo-bp"><option value="">Elige un tipo…</option></select></label>
+        </div>
+        <div id="r-bp" class="resultado"></div>
+      </div>
+      <div data-panel="misiones" class="oculto">
+        <div class="buscador-grande"><input type="search" id="q-mision" placeholder="🔎 Busca una misión o quién la da…"></div>
+        <div id="r-mision" class="resultado"><div class="vacio"><div class="emoji">🎯</div>Escribe el nombre de una misión y mira qué blueprints puede dar.</div></div>
+      </div>
+      <div data-panel="materiales" class="oculto">
+        <div class="buscador-grande"><input type="search" id="q-material" placeholder="🔎 Busca un material: Taranite, Copper, Quantanium…"></div>
+        <div id="r-material" class="resultado"><div class="vacio"><div class="emoji">🧪</div>Escribe un material y mira todo lo que se craftea con él.</div></div>
+      </div>
+      <p class="nota">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
+    </div>
+  </main>
+  <script src="crafteo.js"></script>
+</body>
+</html>

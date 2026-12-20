@@ -8,30 +8,36 @@
   <link rel="icon" href="img/logo.svg">
   <link rel="stylesheet" href="estilos.css">
   <script src="ajustes.js"></script>
+  <script src="comun.js"></script>
   <script src="aplicar.js"></script>
 </head>
 <body>
-  <header class="barra">
-    <a class="marca" href="#inicio"><img src="img/logo.svg" alt="" data-logo><span data-nombre>CABALLEROS IGNIS</span></a>
-    <nav class="menu">
-      <a href="#orden">La Orden</a>
-      <a href="#rangos">Rangos</a>
-      <a href="#ignis">El bot Ignis</a>
-      <a href="dps.html">Taller de naves</a>
-      <a href="#traduccion">Traducción</a>
-      <a href="#unete">Únete</a>
-    </nav>
-  </header>
 
   <div class="portada" id="inicio">
     <img src="img/logo.svg" alt="Escudo de Caballeros Ignis" data-logo>
     <h1 data-nombre="dos">CABALLEROS <span>IGNIS</span></h1>
     <p data-texto="lema">La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.</p>
     <div class="botones">
-      <a class="boton discord" href="#unete">💬 Únete al Discord</a>
-      <a class="boton secundario" href="dps.html">🛠️ Taller de naves</a>
+      <a class="boton discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Únete al Discord</a>
+      <a class="boton secundario" href="#herramientas">🧰 Herramientas</a>
     </div>
   </div>
+
+  <section id="herramientas">
+    <div class="contenido">
+      <h2>🧰 Herramientas de la Orden</h2>
+      <p class="intro">Lo mismo que hace Ignis en el Discord, ahora también aquí, desde el celular o la PC.</p>
+      <div class="herramientas-rejilla">
+        <a class="tarjeta tarjeta-enlace" href="comercio.html#rutas"><div class="emoji">🧮</div><h3>Rutas de comercio</h3><p>Dinos tu dinero y tu nave, y te decimos qué comprar, dónde y dónde venderlo para ganar más.</p><span class="ir">Calcular →</span></a>
+        <a class="tarjeta tarjeta-enlace" href="comercio.html#precios"><div class="emoji">📈</div><h3>Precios</h3><p>Dónde vender más caro y comprar más barato cada mercancía, en Stanton, Pyro y Nyx.</p><span class="ir">Ver precios →</span></a>
+        <a class="tarjeta tarjeta-enlace" href="crafteo.html"><div class="emoji">📐</div><h3>Crafteo</h3><p>Recetas, tiempo, calidad de materiales y qué misiones dan cada blueprint.</p><span class="ir">Buscar blueprint →</span></a>
+        <a class="tarjeta tarjeta-enlace" href="mineria.html"><div class="emoji">⛏️</div><h3>Minería</h3><p>Dónde sale cada mineral, la mejor configuración para tu grupo, si rompes tu roca y dónde refinar.</p><span class="ir">Buscar mineral →</span></a>
+        <a class="tarjeta tarjeta-enlace" href="mineria.html#firmas"><div class="emoji">📡</div><h3>Firmas del escáner</h3><p>Escribe el número que marca tu escáner y te decimos qué mineral es y cuántas rocas.</p><span class="ir">¿Qué es? →</span></a>
+        <a class="tarjeta tarjeta-enlace" href="naves.html"><div class="emoji">🚀</div><h3>Naves</h3><p>La ficha de cada nave y dónde comprarla o rentarla en el juego con aUEC.</p><span class="ir">Buscar nave →</span></a>
+        <a class="tarjeta tarjeta-enlace" href="dps.html"><div class="emoji">🛠️</div><h3>Taller (ProteoDPS)</h3><p>Cambia armas, componentes y misiles y mira el DPS y el escudo. De Braisro28, ya en la 5.0.</p><span class="ir">Abrir taller →</span></a>
+      </div>
+    </div>
+  </section>
 
   <section id="orden">
     <div class="contenido">
@@ -147,17 +153,6 @@
     </div>
   </section>
 
-  <section id="taller">
-    <div class="contenido">
-      <h2>🛠️ Taller de naves · ProteoDPS</h2>
-      <p class="intro">Usamos <b>ProteoDPS</b>, la calculadora de nuestro aliado <b>Braisro28</b>: en español, <b>ya con la 5.0</b>, con armas, torretas, misiles, componentes, tiempo para destruir una nave, hangar y comparador. Funciona en la web, Android, iPhone y PC.</p>
-      <div class="botones" style="justify-content:flex-start">
-        <a class="boton" href="dps.html">🛠️ Abrir el Taller de naves</a>
-      </div>
-      <p class="nota">En el Discord también: <code>/dps</code> y el botón de <code>/nave</code> te llevan a ProteoDPS.</p>
-    </div>
-  </section>
-
   <section id="traduccion">
     <div class="contenido">
       <h2>🌎 Star Citizen en español latino</h2>
@@ -177,10 +172,6 @@
     </div>
   </section>
 
-  <footer>
-    <p>🔥 Caballeros Ignis · La Orden</p>
-    <p>Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.</p>
-  </footer>
 
 </body>
 </html>

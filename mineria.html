@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minería: minerales y firmas · Caballeros Ignis</title>
+  <meta name="description" content="Dónde minar cada mineral en Star Citizen, la mejor configuración de nave y láser, dónde refinar y qué es cada firma del escáner.">
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="ajustes.js"></script>
+  <script src="comun.js"></script>
+  <script src="aplicar.js"></script>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>⛏️ Minería</h1>
+      <p>Dónde sale cada mineral (con nave, ROC o a mano), la mejor configuración para tu grupo, si rompes tu roca, dónde refinar y qué es cada firma del escáner. Es lo mismo que <code>/mineral</code> y <code>/firma</code> de Ignis. <span id="version" class="chip"></span></p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="pestanas">
+        <button data-pestana="minerales">💎 Minerales</button>
+        <button data-pestana="firmas">📡 Firmas del escáner</button>
+      </div>
+      <div data-panel="minerales">
+        <div class="buscador-grande"><input type="search" id="q-mineral" placeholder="🔎 Busca un mineral: Quantanium, Taranite, Hadanite…"></div>
+        <div id="lista-minerales" class="chips" style="margin-bottom:1.2rem"></div>
+        <div id="r-mineral" class="resultado"></div>
+      </div>
+      <div data-panel="firmas" class="oculto">
+        <div class="formulario" style="max-width:640px;grid-template-columns:1fr auto">
+          <label>📡 El número que marca tu escáner<input type="number" id="firma" placeholder="6740" inputmode="numeric"></label>
+          <button class="boton" id="b-firma">🔎 ¿Qué es?</button>
+        </div>
+        <div id="r-firma" class="resultado" style="margin-bottom:1.5rem"></div>
+        <div class="tarjeta"><h3>📋 Tabla de firmas</h3><p class="nota" style="margin-top:0">Con varias rocas juntas, la firma es la de una roca por el número de rocas.</p><div class="tabla-envoltura" id="tabla-firmas"></div></div>
+      </div>
+      <p class="nota">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> y naves de <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS</a>. Es una recomendación: en la roca manda el escáner.</p>
+    </div>
+  </main>
+  <script src="mineria.js"></script>
+</body>
+</html>
