@@ -6,10 +6,10 @@
   <title>Executive Hangar de Pyro · Caballeros Ignis</title>
   <meta name="description" content="¿Está abierto el Executive Hangar de Pyro? Cuenta atrás en vivo y próximas aperturas en tu hora.">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612202350">
-  <script src="ajustes.js?v=202612202350"></script>
-  <script src="comun.js?v=202612202350"></script>
-  <script src="aplicar.js?v=202612202350"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612202351">
+  <script src="ajustes.js?v=202612202351"></script>
+  <script src="comun.js?v=202612202351"></script>
+  <script src="aplicar.js?v=202612202351"></script>
   <style>
     .holo-escena { --holo: #5ff5ff; --estado: #5ff5ff; position: relative; display: grid; place-items: center; padding: 2rem 1rem 1rem; overflow: hidden; }
     .holo-escena.abierto { --estado: #3dff9a; }
@@ -34,7 +34,51 @@
     @keyframes parpadeo { 0%, 96%, 100% { opacity: 1; } 97% { opacity: .55; } 98% { opacity: .9; } 99% { opacity: .65; } }
     .luces { display: flex; gap: .6rem; justify-content: center; margin: 1rem 0 .2rem; }
     .luz { width: 34px; height: 12px; border-radius: 6px; background: #1b2a2e; border: 1px solid #2c4a50; transition: .4s; }
-    .luz.on { background: var(--estado); box-shadow: 0 0 10px var(--estado), 0 0 22px color-mix(in srgb, var(--estado) 50%, transparent); border-color: transparent; }
+    .luz.verde, .luz.roja { --luz: #3dff9a; background: var(--luz); box-shadow: 0 0 10px var(--luz), 0 0 22px color-mix(in srgb, var(--luz) 50%, transparent); border-color: transparent; }
+    .luz.roja { --luz: #ff4d5e; }
+    /* Zonas disputadas */
+    .zonas-cabeza { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; margin: 2.2rem 0 .6rem; }
+    .zonas-cabeza h2 { margin: 0; }
+    .zonas-cabeza p { margin: .2rem 0 0; color: var(--suave); }
+    .boton.chico { padding: .45rem .9rem; font-size: .9rem; }
+    .zonas-estado { border: 1px dashed var(--borde); border-radius: var(--radio); padding: .7rem 1rem; color: var(--suave); margin-bottom: 1rem; }
+    .cb-tarjeta h3 { display: flex; justify-content: space-between; align-items: center; }
+    .cb-barra { height: 6px; border-radius: 999px; background: var(--borde); overflow: hidden; margin: .2rem 0 .8rem; }
+    .cb-barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--secundario), var(--principal), var(--oro)); transition: width .4s; }
+    .cb-fila { display: grid; grid-template-columns: repeat(7, 1fr); gap: .5rem; }
+    .cb { display: grid; gap: .1rem; padding: .7rem .3rem; border-radius: 12px; border: 1px dashed var(--borde); background: transparent; color: var(--suave); cursor: pointer; font: inherit; transition: .25s; }
+    .cb b { font-size: 1.4rem; color: var(--texto); }
+    .cb small { font-size: .7rem; }
+    .cb:hover { border-color: var(--principal); }
+    .cb.tengo { border-style: solid; border-color: var(--principal); background: color-mix(in srgb, var(--principal) 18%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--principal) 35%, transparent); }
+    .cb.tengo b { color: var(--oro); }
+    .zonas-rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); margin-top: 1rem; }
+    .zona-nota, .zona-ayuda { font-size: .88rem; margin: 0 0 .6rem; }
+    .zona-grupo { --color: var(--principal); border-top: 1px solid var(--borde); padding-top: .7rem; margin-top: .7rem; }
+    .zona-grupo[data-tipo="azul"] { --color: #4da3ff; }
+    .zona-grupo[data-tipo="roja"] { --color: #ff4d5e; }
+    .zona-grupo[data-tipo="oro"] { --color: var(--oro); }
+    .zona-grupo[data-tipo="puerta"] { --color: var(--aire); }
+    .zona-grupo h4 { margin: 0 0 .6rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--color); }
+    .zona-fila { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+    .zona-fila .zona-ayuda { flex: 1 1 180px; }
+    .zt { width: 104px; text-align: center; }
+    .zt-anillo { position: relative; width: 96px; height: 96px; padding: 0; border: 0; background: radial-gradient(circle, color-mix(in srgb, var(--color) 10%, transparent), transparent 70%); border-radius: 50%; cursor: pointer; color: var(--texto); }
+    .zt-anillo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .zt-fondo { fill: none; stroke: color-mix(in srgb, var(--color) 22%, transparent); stroke-width: 6; }
+    .zt-arco { fill: none; stroke: var(--color); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset .9s linear; filter: drop-shadow(0 0 4px var(--color)); }
+    .zt[data-estado="parado"] .zt-arco { stroke-opacity: .25; filter: none; }
+    .zt[data-estado="listo"] .zt-arco { stroke: #3dff9a; }
+    .zt[data-estado="pronto"] .zt-tiempo { color: var(--oro); }
+    .zt[data-estado="listo"] .zt-tiempo { color: #3dff9a; }
+    .zt-centro { position: relative; display: grid; place-items: center; height: 100%; align-content: center; }
+    .zt-tiempo { font-variant-numeric: tabular-nums; font-size: 1.25rem; }
+    .zt-texto { font-size: .62rem; color: var(--suave); max-width: 70px; line-height: 1.15; }
+    .zt-nombre { font-weight: 700; font-size: .85rem; margin: .35rem 0 .3rem; }
+    .zt-botones { display: flex; justify-content: center; gap: .25rem; }
+    .zt-botones button { min-width: 30px; padding: .2rem .35rem; border-radius: 8px; border: 1px solid var(--borde); background: transparent; color: var(--suave); cursor: pointer; font: inherit; font-size: .75rem; }
+    .zt-botones button:hover { border-color: var(--color); color: var(--texto); }
+    @media (max-width: 560px) { .cb-fila { grid-template-columns: repeat(4, 1fr); } .zonas-rejilla { grid-template-columns: 1fr; } }
     .linea-tiempo { position: relative; height: 16px; border-radius: 999px; overflow: hidden; background: #ff4d5e33; border: 1px solid var(--borde); }
     .linea-tiempo .ab { position: absolute; top: 0; bottom: 0; left: 0; background: #3dff9a55; }
     .linea-tiempo .marca { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #fff; box-shadow: 0 0 8px #fff; }
@@ -99,8 +143,35 @@
         </div>
       </div>
       <p class="nota">El hangar abre y cierra en un ciclo fijo. Ciclo y referencia de la comunidad (<a href="https://github.com/Igloo526/Exec_Hangar" target="_blank" rel="noopener">Exec_Hangar</a>). Si CIG lo cambia con un parche, el staff lo calibra y se corrige aquí solo. Si en el juego ves otra cosa, avísanos en el Discord.</p>
+
+      <div class="zonas-cabeza">
+        <div>
+          <h2>⏱️ Zonas disputadas</h2>
+          <p>Pulsa un círculo cuando recojas una tarjeta y te avisa cuando la impresora esté lista otra vez.</p>
+        </div>
+        <div class="botones">
+          <button class="boton secundario chico" id="zonas-sonido">🔊 Sonido: sí</button>
+          <button class="boton secundario chico" id="zonas-avisos">🔔 Activar avisos</button>
+          <button class="boton secundario chico" id="zonas-borrar">↺ Borrar todo</button>
+        </div>
+      </div>
+      <div class="zonas-estado" id="zonas-estado"></div>
+
+      <div class="tarjeta cb-tarjeta">
+        <h3><span>🧩 Compboards para el hangar</span> <span id="cb-cuenta">0 / 7</span></h3>
+        <div class="cb-barra"><div id="cb-barra"></div></div>
+        <div class="cb-fila" id="compboards"></div>
+        <div class="botones" style="justify-content:space-between;align-items:center;margin-top:.8rem">
+          <p class="nota" style="margin:0">Marca las que ya llevas. Hacen falta las 7 para abrir la puerta.</p>
+          <button class="boton secundario chico" id="cb-borrar">Vaciar</button>
+        </div>
+      </div>
+
+      <div class="zonas-rejilla" id="zonas"></div>
+      <p class="nota">Tiempos y ubicaciones según la <a href="https://starcitizen.tools/Guide:Executive_Hangars" target="_blank" rel="noopener">Star Citizen Wiki</a> (CC BY-SA 4.0). Los relojes del juego a veces fallan: si ves otro tiempo, ajústalo con −1 / +1 y avísanos en el Discord.</p>
     </div>
   </main>
-  <script src="hangar.js?v=202612202350"></script>
+  <script src="hangar.js?v=202612202351"></script>
+  <script src="zonas.js?v=202612202351"></script>
 </body>
 </html>

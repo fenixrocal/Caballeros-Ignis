@@ -64,9 +64,14 @@ function pintar() {
   $('hora-cambio').textContent = `${e.estaAbierto ? 'Cierra' : 'Abre'} a las ${hora(e.cambio)} (tu hora)`;
   const hecho = 1 - e.falta / e.fase;
   $('arco').setAttribute('stroke-dashoffset', String(502.65 * hecho));
-  // 5 luces: cuánto de esta fase ya pasó (abierto: se van apagando · cerrado: se van encendiendo)
+  // 5 luces como en la puerta del juego:
+  // cerrado → empiezan rojas y se pone una verde cada 24 min · abierto → las verdes se van apagando
   const n = Math.floor(hecho * 5);
-  document.querySelectorAll('.luz').forEach((l, i) => l.classList.toggle('on', e.estaAbierto ? i >= n : i < n));
+  document.querySelectorAll('.luz').forEach((l, i) => {
+    const verde = e.estaAbierto ? i >= n : i < n;
+    l.classList.toggle('verde', verde);
+    l.classList.toggle('roja', !e.estaAbierto && !verde);
+  });
   $('lt-marca').style.left = `calc(${(e.pos / ciclo) * 100}% - 1px)`;
   document.title = `${e.estaAbierto ? '🟢' : '🔴'} ${reloj(e.falta)} · Executive Hangar`;
   // Avisos del navegador

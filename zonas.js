@@ -1,0 +1,215 @@
+// ⏱️ Temporizadores de zonas disputadas de Pyro y compboards del Executive Hangar.
+// Datos del juego según la Star Citizen Wiki (Guide:Executive_Hangars, CC BY-SA 4.0).
+// Cada temporizador se guarda en este navegador (localStorage) y sigue contando aunque cierres la web.
+// El staff puede cambiar los minutos desde ajustes.js → "zonas" sin tocar este archivo.
+(() => {
+  const AJ = (window.AJUSTES || {}).zonas || {};
+  const IMPRESORA_MIN = Number(AJ.impresoraMin) || 30;
+  const PUERTA = { cerradaSeg: (Number(AJ.puertaCerradaMin) || 20) * 60, abiertaSeg: (Number(AJ.puertaAbiertaMin) || 1) * 60, avisoSeg: 30 };
+
+  // tipo: azul | roja | oro · min: minutos de espera de la impresora
+  const ZONAS = [
+    { id: 'checkmate', nombre: 'Checkmate', nota: 'Compboards 1, 2 y 3.', grupos: [
+      { titulo: 'Tarjetas azules', tipo: 'azul', items: ['Impresora 1', 'Impresora 2', 'Impresora 3', 'Impresora 4'] },
+    ] },
+    { id: 'orbituary', nombre: 'Orbituary', nota: 'Compboards 4 y 7. Las dos impresoras azules están detrás de una puerta roja.', grupos: [
+      { titulo: 'Tarjetas azules', tipo: 'azul', items: ['Impresora 1', 'Impresora 2'] },
+    ] },
+    { id: 'ruin', nombre: 'Ruin Station', nota: 'Compboards 5 y 6, dentro de The Vault. La tarjeta Crypt abre la compboard 5.', puerta: true, grupos: [
+      { titulo: 'Tarjetas doradas', tipo: 'oro', items: ['Crypt', 'Last Resort', 'Wasteland'] },
+    ] },
+    { id: 'supvisr', nombre: 'PYAM-SUPVISR', nota: 'Las dos bases están en la órbita de Bloom. No salen en el buscador del mapa: hay que buscarlas moviendo el mapa.', grupos: [
+      { titulo: 'Tarjetas rojas', tipo: 'roja', items: ['PYAM-SUPVISR-3-4', 'PYAM-SUPVISR-3-5'] },
+    ] },
+  ];
+  const COMPBOARDS = [
+    { n: 1, donde: 'Checkmate' }, { n: 2, donde: 'Checkmate' }, { n: 3, donde: 'Checkmate' },
+    { n: 4, donde: 'Orbituary' }, { n: 5, donde: 'Ruin Station' }, { n: 6, donde: 'Ruin Station' }, { n: 7, donde: 'Orbituary' },
+  ];
+
+  const CLAVE = 'zonas-v1';
+  let guardado = {};
+  try { guardado = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch {}
+  guardado.fin = guardado.fin || {}; // id → hora (ms) en que la impresora vuelve a estar lista
+  guardado.cb = guardado.cb || []; // compboards que ya tienes
+  const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(guardado));
+
+  const dos = (n) => String(n).padStart(2, '0');
+  const mmss = (s) => `${dos(Math.floor(s / 60))}:${dos(Math.floor(s % 60))}`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const R = 42, VUELTA = 2 * Math.PI * R;
+  const anillo = (id, tipo, nombre) => `
+    <div class="zt" data-id="${id}" data-tipo="${tipo}">
+      <button class="zt-anillo" data-accion="iniciar" aria-label="Iniciar ${esc(nombre)}">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="${R}" class="zt-fondo"/>
+          <circle cx="50" cy="50" r="${R}" class="zt-arco" stroke-dasharray="${VUELTA}" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+        </svg>
+        <span class="zt-centro"><b class="zt-tiempo">--:--</b><small class="zt-texto">Pulsa al recoger</small></span>
+      </button>
+      <div class="zt-nombre">${esc(nombre)}</div>
+      <div class="zt-botones">
+        <button data-accion="menos" aria-label="Quitar 1 minuto">−1</button>
+        <button data-accion="reiniciar" aria-label="Borrar temporizador">↺</button>
+        <button data-accion="mas" aria-label="Sumar 1 minuto">+1</button>
+      </div>
+    </div>`;
+
+  const caja = document.getElementById('zonas');
+  if (!caja) return;
+  caja.innerHTML = ZONAS.map((z) => `
+    <section class="tarjeta zona">
+      <h3>${esc(z.nombre)}</h3>
+      <p class="zona-nota">${esc(z.nota)}</p>
+      ${z.puerta ? `
+        <div class="zona-grupo" data-tipo="puerta"><h4>Puerta de The Vault · cerrada ${PUERTA.cerradaSeg / 60} min, abierta ${PUERTA.abiertaSeg / 60} min</h4>
+          <div class="zona-fila">
+            <div class="zt" data-id="ruin-puerta" data-tipo="puerta">
+              <button class="zt-anillo" data-accion="puerta" aria-label="Marcar que la puerta acaba de cerrarse">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="${R}" class="zt-fondo"/>
+                  <circle cx="50" cy="50" r="${R}" class="zt-arco" stroke-dasharray="${VUELTA}" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                </svg>
+                <span class="zt-centro"><b class="zt-tiempo">--:--</b><small class="zt-texto">Pulsa al verla cerrarse</small></span>
+              </button>
+              <div class="zt-nombre">Puerta</div>
+              <div class="zt-botones">
+                <button data-accion="menos10" aria-label="Quitar 10 segundos">−10s</button>
+                <button data-accion="reiniciar" aria-label="Borrar">↺</button>
+                <button data-accion="mas10" aria-label="Sumar 10 segundos">+10s</button>
+              </div>
+            </div>
+            <p class="zona-ayuda">Cada servidor lleva su propio reloj. Pulsa el círculo justo cuando la puerta termine de cerrarse y ajusta con −10s / +10s. Las luces azules del Ghost Arena se encienden 30 s antes de que abra.</p>
+          </div>
+        </div>` : ''}
+      ${z.grupos.map((g, gi) => `
+        <div class="zona-grupo" data-tipo="${g.tipo}"><h4>${esc(g.titulo)} · ${IMPRESORA_MIN} min</h4>
+          <div class="zona-fila">${g.items.map((it, ii) => anillo(`${z.id}-${gi}-${ii}`, g.tipo, it)).join('')}</div>
+        </div>`).join('')}
+    </section>`).join('');
+
+  const cbCaja = document.getElementById('compboards');
+  function pintarCompboards() {
+    cbCaja.innerHTML = COMPBOARDS.map((c) => `
+      <button class="cb${guardado.cb.includes(c.n) ? ' tengo' : ''}" data-cb="${c.n}" aria-pressed="${guardado.cb.includes(c.n)}">
+        <b>${c.n}</b><small>${c.donde}</small>
+      </button>`).join('');
+    document.getElementById('cb-cuenta').textContent = `${guardado.cb.length} / 7`;
+    document.getElementById('cb-barra').style.width = `${(guardado.cb.length / 7) * 100}%`;
+  }
+  cbCaja.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-cb]');
+    if (!b) return;
+    const n = Number(b.dataset.cb);
+    guardado.cb = guardado.cb.includes(n) ? guardado.cb.filter((x) => x !== n) : [...guardado.cb, n].sort((a, b2) => a - b2);
+    guardar();
+    pintarCompboards();
+  });
+  document.getElementById('cb-borrar').onclick = () => { guardado.cb = []; guardar(); pintarCompboards(); };
+
+  // Avisos: sonido corto + notificación si el usuario la activó en la página
+  let sonido = localStorage.getItem('zonas-sonido') !== '0';
+  const btnSonido = document.getElementById('zonas-sonido');
+  const pintarSonido = () => { btnSonido.textContent = sonido ? '🔊 Sonido: sí' : '🔇 Sonido: no'; };
+  btnSonido.onclick = () => { sonido = !sonido; localStorage.setItem('zonas-sonido', sonido ? '1' : '0'); pintarSonido(); if (sonido) pitido(); };
+  pintarSonido();
+  let audio;
+  function pitido() {
+    if (!sonido) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.18].forEach((t) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = 880; g.gain.value = 0.08;
+        o.connect(g).connect(audio.destination);
+        o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.12);
+      });
+    } catch {}
+  }
+  function avisar(texto) {
+    pitido();
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('⏱️ Zonas disputadas', { body: texto, icon: document.querySelector('link[rel=icon]')?.href }); } catch {}
+    }
+  }
+  document.getElementById('zonas-avisos').onclick = async () => {
+    if (!('Notification' in window)) return;
+    await Notification.requestPermission();
+    pintarAvisos();
+  };
+  function pintarAvisos() {
+    const b = document.getElementById('zonas-avisos');
+    if (!('Notification' in window)) { b.hidden = true; return; }
+    b.textContent = Notification.permission === 'granted' ? '🔔 Avisos: activados' : '🔔 Activar avisos';
+    b.disabled = Notification.permission === 'granted';
+  }
+  pintarAvisos();
+
+  document.getElementById('zonas-borrar').onclick = () => {
+    if (!confirm('¿Borrar todos los temporizadores?')) return;
+    guardado.fin = {}; delete guardado.puerta; guardar(); pintar();
+  };
+
+  caja.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-accion]');
+    if (!b) return;
+    const zt = b.closest('.zt');
+    const id = zt.dataset.id;
+    const accion = b.dataset.accion;
+    const ahora = Date.now();
+    if (accion === 'iniciar') guardado.fin[id] = ahora + IMPRESORA_MIN * 60e3;
+    else if (accion === 'mas' && guardado.fin[id]) guardado.fin[id] += 60e3;
+    else if (accion === 'menos' && guardado.fin[id]) guardado.fin[id] -= 60e3;
+    else if (accion === 'puerta') guardado.puerta = ahora;
+    else if (accion === 'mas10' && guardado.puerta) guardado.puerta += 10e3;
+    else if (accion === 'menos10' && guardado.puerta) guardado.puerta -= 10e3;
+    else if (accion === 'reiniciar') { if (id === 'ruin-puerta') delete guardado.puerta; else delete guardado.fin[id]; }
+    guardar();
+    pintar();
+  });
+
+  const avisados = new Set();
+  function ponerAnillo(zt, parte, tiempo, texto, estado) {
+    zt.querySelector('.zt-arco').setAttribute('stroke-dashoffset', String(VUELTA * (1 - parte)));
+    zt.querySelector('.zt-tiempo').textContent = tiempo;
+    zt.querySelector('.zt-texto').textContent = texto;
+    zt.dataset.estado = estado;
+  }
+  function pintar() {
+    const ahora = Date.now();
+    let activos = 0;
+    caja.querySelectorAll('.zt').forEach((zt) => {
+      const id = zt.dataset.id;
+      if (id === 'ruin-puerta') {
+        if (!guardado.puerta) return ponerAnillo(zt, 1, '--:--', 'Pulsa al verla cerrarse', 'parado');
+        activos++;
+        const ciclo = PUERTA.cerradaSeg + PUERTA.abiertaSeg;
+        const pos = ((((ahora - guardado.puerta) / 1000) % ciclo) + ciclo) % ciclo;
+        if (pos < PUERTA.cerradaSeg) {
+          const falta = PUERTA.cerradaSeg - pos;
+          const clave = `puerta-${Math.floor((ahora - guardado.puerta) / 1000 / ciclo)}`;
+          if (falta <= PUERTA.avisoSeg && !avisados.has(clave)) { avisados.add(clave); avisar('La puerta de The Vault abre en 30 segundos.'); }
+          return ponerAnillo(zt, falta / PUERTA.cerradaSeg, mmss(falta), falta <= PUERTA.avisoSeg ? '¡Abre ya!' : 'para que abra', falta <= PUERTA.avisoSeg ? 'pronto' : 'contando');
+        }
+        const falta = ciclo - pos;
+        return ponerAnillo(zt, falta / PUERTA.abiertaSeg, mmss(falta), 'ABIERTA', 'listo');
+      }
+      const fin = guardado.fin[id];
+      if (!fin) return ponerAnillo(zt, 1, mmss(IMPRESORA_MIN * 60), 'Pulsa al recoger', 'parado');
+      const falta = (fin - ahora) / 1000;
+      if (falta <= 0) {
+        if (!avisados.has(id + fin)) { avisados.add(id + fin); if (ahora - fin < 5000) avisar(`Ya puedes imprimir otra vez: ${zt.querySelector('.zt-nombre').textContent}.`); }
+        return ponerAnillo(zt, 0, 'LISTA', 'Puedes imprimir', 'listo');
+      }
+      activos++;
+      ponerAnillo(zt, Math.min(1, falta / (IMPRESORA_MIN * 60)), mmss(Math.ceil(falta)), 'para imprimir', falta <= 60 ? 'pronto' : 'contando');
+    });
+    document.getElementById('zonas-estado').textContent = activos
+      ? `${activos} temporizador${activos === 1 ? '' : 'es'} en marcha. Siguen contando aunque cierres la web.`
+      : 'Ningún temporizador en marcha. Pulsa un círculo cuando recojas la tarjeta.';
+  }
+
+  pintarCompboards();
+  pintar();
+  setInterval(pintar, 1000);
+})();
