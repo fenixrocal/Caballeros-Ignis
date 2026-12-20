@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipo: armas, armaduras y componentes · Caballeros Ignis</title>
+  <meta name="description" content="Dónde comprar armas, armaduras, equipo FPS y componentes de nave en Star Citizen, a qué precio, y qué misiones dan su blueprint.">
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="ajustes.js"></script>
+  <script src="comun.js"></script>
+  <script src="aplicar.js"></script>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🛒 Equipo</h1>
+      <p>Armas, armaduras, equipo FPS y componentes de nave: <b>dónde comprarlos</b> en el juego y a qué precio, dónde venderlos y, si se craftean, <b>qué misiones dan el blueprint</b>.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="formulario" style="grid-template-columns:2fr 1fr">
+        <label>🔎 Busca un objeto<input type="search" id="q-obj" placeholder="Arclight, Morozov, FS-9, P4-AR, Pembroke…"></label>
+        <label>🧩 o mira por tipo<select id="cat"><option value="">Elige un tipo…</option></select></label>
+      </div>
+      <div id="r-obj" class="resultado"></div>
+      <p class="nota">Precios en vivo de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad) · crafteo y misiones de <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>.</p>
+    </div>
+  </main>
+  <script src="equipo.js"></script>
+</body>
+</html>

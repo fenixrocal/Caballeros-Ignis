@@ -3,6 +3,7 @@
   const MENU = [
     ['index.html', '🏠', 'Inicio'],
     ['comercio.html', '💰', 'Comercio'],
+    ['equipo.html', '🛒', 'Equipo'],
     ['crafteo.html', '📐', 'Crafteo'],
     ['mineria.html', '⛏️', 'Minería'],
     ['hangar.html', '🏛️', 'Hangar'],
@@ -58,8 +59,10 @@
     if (!q) return [];
     const n = (x) => W.normalizar(campo(x));
     const exacto = lista.filter((x) => n(x) === q);
-    const empieza = lista.filter((x) => n(x) !== q && n(x).startsWith(q));
-    const contiene = lista.filter((x) => !n(x).startsWith(q) && n(x).includes(q));
+    // Dentro de cada grupo, primero los nombres más cortos (la versión normal antes que las ediciones especiales)
+    const corto = (a, b) => n(a).length - n(b).length;
+    const empieza = lista.filter((x) => n(x) !== q && n(x).startsWith(q)).sort(corto);
+    const contiene = lista.filter((x) => !n(x).startsWith(q) && n(x).includes(q)).sort(corto);
     return [...exacto, ...empieza, ...contiene];
   };
   /** "500k", "1.5M", "250,000" → número */

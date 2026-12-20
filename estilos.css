@@ -187,3 +187,4 @@ a.tarjeta-enlace { display: block; text-decoration: none; color: inherit; transi
 a.tarjeta-enlace:hover { transform: translateY(-3px); border-color: var(--principal); }
 a.tarjeta-enlace .ir { color: var(--principal); font-weight: 700; margin-top: .6rem; display: inline-block; }
 .oculto { display: none !important; }
+@media (max-width: 640px) { .formulario { grid-template-columns: 1fr !important; } }
