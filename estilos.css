@@ -330,7 +330,7 @@ a.tarea.con-img h3 { text-shadow: 0 2px 8px #000; }
 .ignis-guardian > div { max-width: 480px; }
 .ignis-guardian h2 { margin-top: 0; }
 .unete.con-imagen { position: relative; isolation: isolate; padding-block: 6rem; }
-.unete.con-imagen::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--fondo), color-mix(in srgb, var(--fondo) 60%, transparent) 30%, color-mix(in srgb, var(--fondo) 70%, transparent) 70%, var(--fondo)), url(img/reclutamiento.webp) center 48% / cover no-repeat; }
+.unete.con-imagen::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--fondo), color-mix(in srgb, var(--fondo) 78%, transparent) 30%, color-mix(in srgb, var(--fondo) 82%, transparent) 70%, var(--fondo)), url(img/reclutamiento.webp) center 48% / cover no-repeat; }
 .unete.con-imagen p { color: var(--texto); text-shadow: 0 2px 8px #000; }
 @media (max-width: 640px) {
   .ignis-guardian { min-height: 360px; align-items: flex-end; background: linear-gradient(0deg, var(--fondo) 10%, color-mix(in srgb, var(--fondo) 55%, transparent) 55%, transparent), url(img/ignis-guardian.webp) 70% center / cover no-repeat; }
@@ -348,3 +348,12 @@ a.tarea.con-img h3 { text-shadow: 0 2px 8px #000; }
 .profesion:hover { border-color: var(--principal); }
 .profesion span { padding: .6rem .8rem; font-weight: 700; text-shadow: 0 2px 6px #000; }
 .credito-rsi { font-size: .78rem; color: var(--suave); margin-top: .8rem; }
+.unete.con-imagen .contenido { position: relative; }
+.unete-caballero { display: block; width: min(300px, 70vw); margin: -2rem auto .5rem; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .8)) drop-shadow(0 0 30px rgba(255, 150, 40, .25)); animation: flotar 7s ease-in-out infinite; }
+@media (min-width: 900px) {
+  .unete.con-imagen .contenido { display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; align-items: center; text-align: left; }
+  .unete-caballero { grid-column: 2; grid-row: 1 / span 3; margin: 0; width: 320px; }
+  .unete.con-imagen h2, .unete.con-imagen p, .unete.con-imagen .boton { grid-column: 1; }
+  .unete.con-imagen p { margin-left: 0; }
+  .unete.con-imagen .boton { justify-self: start; }
+}

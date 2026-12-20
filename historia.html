@@ -117,7 +117,7 @@
     document.querySelectorAll('[data-historia]').forEach((img) => {
       img.decoding = 'async';
       img.onload = () => { img.hidden = false; img.nextElementSibling?.remove(); img.parentElement.classList.add('ampliable'); };
-      img.src = `img/historia-${img.dataset.historia}.webp?v=2`;
+      img.src = `img/historia-${img.dataset.historia}.webp?v=3`;
     });
     // Tocar una ilustración la abre en grande
     const visor = document.createElement('div');

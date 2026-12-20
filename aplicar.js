@@ -41,7 +41,7 @@
       A.rangos.forEach(([n, r], i) => {
         const d = document.createElement('div');
         d.className = 'rango';
-        d.innerHTML = (i < 10 ? `<img class="insignia" src="img/rangos/rango-${i + 1}.webp" alt="" loading="lazy">` : '') + '<div class="nivel"></div><div><b></b><small></small></div>';
+        d.innerHTML = (i < 10 ? `<img class="insignia" src="img/rangos/rango-${i + 1}.webp?v=3" alt="" loading="lazy">` : '') + '<div class="nivel"></div><div><b></b><small></small></div>';
         d.querySelector('.nivel').textContent = n;
         d.querySelector('b').textContent = r;
         d.querySelector('small').textContent = `nivel ${n}`;
