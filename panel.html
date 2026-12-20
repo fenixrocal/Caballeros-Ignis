@@ -100,6 +100,7 @@
         <div class="campo"><label for="nombre">Nombre</label><input type="text" id="nombre"><small>La última palabra sale en color en la portada.</small></div>
         <div class="campo"><label for="lema">Frase de la portada</label><textarea id="lema"></textarea></div>
         <div class="campo"><label for="discord">Invitación del Discord</label><input type="text" id="discord"></div>
+        <div class="campo"><label for="referido">Tu código de referido de RSI (déjalo vacío para quitar la tarjeta)</label><input type="text" id="referido" placeholder="STAR-XXXX-XXXX"></div>
         <div class="campo"><label for="sendas.fuego">🔥 Senda de Fuego</label><textarea id="sendas.fuego"></textarea></div>
         <div class="campo"><label for="sendas.aire">💨 Senda de Aire</label><textarea id="sendas.aire"></textarea></div>
         <div class="campo"><label for="sendas.tierra">🌱 Senda de Tierra</label><textarea id="sendas.tierra"></textarea></div>
@@ -165,7 +166,7 @@
     const $ = (id) => document.getElementById(id);
     const leer = (k) => k.split('.').reduce((o, x) => (o ? o[x] : undefined), A);
     const escribir = (k, v) => { const p = k.split('.'); const u = p.pop(); p.reduce((o, x) => (o[x] ??= {}), A)[u] = v; };
-    const TEXTOS = ['nombre', 'lema', 'discord', 'logo', 'sendas.fuego', 'sendas.aire', 'sendas.tierra', 'unete', 'traduccion'];
+    const TEXTOS = ['nombre', 'lema', 'discord', 'referido', 'logo', 'sendas.fuego', 'sendas.aire', 'sendas.tierra', 'unete', 'traduccion'];
 
     function llenar() {
       $('colores').innerHTML = '';

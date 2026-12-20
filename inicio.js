@@ -135,3 +135,10 @@ document.querySelectorAll('a.tarea').forEach((t) => t.addEventListener('pointerm
   t.style.setProperty('--mx', `${e.clientX - r.left}px`);
   t.style.setProperty('--my', `${e.clientY - r.top}px`);
 }));
+
+// Copiar el código de referido
+document.getElementById('copiar-referido')?.addEventListener('click', async (e) => {
+  const b = e.currentTarget, codigo = b.querySelector('[data-referido]').textContent.trim(), aviso = b.querySelector('small');
+  try { await navigator.clipboard.writeText(codigo); aviso.textContent = '✅ ¡Copiado!'; } catch { aviso.textContent = 'Mantén presionado para copiar'; }
+  setTimeout(() => { aviso.textContent = '📋 Copiar'; }, 2000);
+});

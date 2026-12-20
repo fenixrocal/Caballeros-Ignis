@@ -18,6 +18,11 @@
       el.innerHTML = el.dataset.nombre === 'dos' && b.length ? `${a} <span>${b.join(' ')}</span>` : A.nombre;
     });
     if (A.discord) poner('[data-discord]', (el) => { el.href = A.discord; });
+    // Código de referido de RSI: si no hay, la tarjeta se esconde
+    const ref = String(A.referido || '').trim();
+    poner('[data-referido-caja]', (el) => { el.hidden = !ref; });
+    poner('[data-referido]', (el) => { el.textContent = ref; });
+    poner('[data-referido-enlace]', (el) => { el.href = `https://robertsspaceindustries.com/enlist?referral=${encodeURIComponent(ref)}`; });
     poner('[data-texto]', (el) => {
       const v = el.dataset.texto.split('.').reduce((o, k) => (o ? o[k] : undefined), A);
       if (typeof v === 'string') el.innerHTML = v;

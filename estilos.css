@@ -263,3 +263,19 @@ a.tarea .emoji { font-size: 2rem; }
   .heroe-contenido, .emblema img, .emblema .anillo-a, .emblema .anillo-b, .heroe h1 span, .bajar, .vivo .punto { animation: none; }
   .revelar { opacity: 1; transform: none; }
 }
+
+/* 🚀 Código de referido */
+.referido-seccion { padding-top: 1.5rem; padding-bottom: 0; }
+.referido { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; align-items: center; padding: 1.6rem 1.8rem; border-radius: 20px; position: relative; overflow: hidden;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--principal) 22%, var(--tarjeta)), var(--tarjeta) 55%, color-mix(in srgb, var(--secundario) 22%, var(--tarjeta)));
+  border: 1px solid color-mix(in srgb, var(--principal) 45%, transparent); box-shadow: 0 0 40px color-mix(in srgb, var(--principal) 15%, transparent); }
+.referido h2 { margin: 0 0 .4rem; font-size: clamp(1.3rem, 3vw, 1.7rem); }
+.referido p { margin: 0; color: var(--suave); }
+.referido-codigo { display: grid; gap: .7rem; justify-items: stretch; }
+.codigo { display: grid; gap: .15rem; justify-items: center; padding: .8rem 1rem; border-radius: 14px; cursor: pointer; color: var(--texto);
+  background: rgba(0, 0, 0, .35); border: 2px dashed color-mix(in srgb, var(--principal) 70%, transparent); transition: border-color .15s, transform .15s; }
+.codigo:hover { border-color: var(--principal); transform: translateY(-1px); }
+.codigo span { font: 800 clamp(1.2rem, 3.4vw, 1.6rem)/1.1 ui-monospace, Consolas, monospace; letter-spacing: .12em; color: var(--principal); text-shadow: 0 0 14px color-mix(in srgb, var(--principal) 50%, transparent); }
+.codigo small { color: var(--suave); font-size: .8rem; }
+.referido-codigo .boton { justify-content: center; }
+@media (max-width: 760px) { .referido { grid-template-columns: 1fr; padding: 1.3rem; } }
