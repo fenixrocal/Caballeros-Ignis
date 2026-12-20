@@ -131,7 +131,7 @@
   </div>
 
   <script>
-    const ORIGINAL = JSON.parse(JSON.stringify(window.AJUSTES));
+    let ORIGINAL = JSON.parse(JSON.stringify(window.AJUSTES));
     let A = JSON.parse(JSON.stringify(window.AJUSTES));
     let logoLocal = null; // la imagen elegida, solo para verla aquí
 
@@ -141,7 +141,7 @@
       aire: 'Senda de Aire', tierra: 'Senda de Tierra', discord: 'Botón del Discord',
     };
     const TEMAS = {
-      '🔥 Fuego (original)': ORIGINAL.colores,
+      '🔥 Fuego (original)': { fondo: '#0d0b0a', fondo2: '#17120f', tarjeta: '#1e1814', borde: '#3a2a20', texto: '#f3ece6', suave: '#b9a99c', principal: '#e67e22', secundario: '#c0392b' },
       '🧊 Hielo': { fondo: '#070b10', fondo2: '#0d141c', tarjeta: '#121c27', borde: '#22364a', texto: '#e8f1f8', suave: '#9fb3c4', principal: '#4fc3f7', secundario: '#1e88e5' },
       '👑 Oro real': { fondo: '#0c0a06', fondo2: '#15110a', tarjeta: '#1d1810', borde: '#3d321c', texto: '#f6efe0', suave: '#bfae8c', principal: '#f1c40f', secundario: '#b9770e' },
       '🩸 Sangre': { fondo: '#0b0607', fondo2: '#14090b', tarjeta: '#1c0e11', borde: '#3d1a20', texto: '#f5e9eb', suave: '#bf9aa0', principal: '#e74c3c', secundario: '#8e1b24' },
@@ -254,6 +254,15 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
         const yo = await gh('/user');
         if (!yo || yo.login?.toLowerCase() !== DUENO) throw new Error('Esa llave no es de la cuenta del dueño.');
         if (guardarla) (($('recordar').checked) ? localStorage : sessionStorage).setItem('llave-panel', llave);
+        // Los ajustes de verdad, recién sacados de GitHub (el navegador puede tener una copia vieja)
+        try {
+          const f = await gh(`/repos/${REPO}/contents/ajustes.js?ref=main&t=${Date.now()}`);
+          const texto = new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+          const json = texto.slice(texto.indexOf('{'), texto.lastIndexOf('}') + 1);
+          const vivo = JSON.parse(json);
+          vivo.colores = { ...ORIGINAL.colores, ...vivo.colores };
+          A = vivo; ORIGINAL = JSON.parse(JSON.stringify(vivo));
+        } catch { /* si no se puede, se usa la copia del navegador */ }
         $('entrada').classList.add('oculto');
         $('panel').classList.remove('oculto');
         llenar();
