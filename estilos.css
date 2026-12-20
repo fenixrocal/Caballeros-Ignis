@@ -338,3 +338,13 @@ a.tarea.con-img h3 { text-shadow: 0 2px 8px #000; }
 /* Escudo transparente: se ve entero, sin recorte redondo */
 .emblema img[src*="escudo-orden"] { object-fit: contain; border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 22px rgba(255, 150, 40, .55)) drop-shadow(0 0 50px rgba(60, 200, 255, .18)); }
 .fondo-centro.con-fondo:not(.con-arte) .emblema { width: clamp(170px, 24vw, 250px); }
+/* 🚀 Imágenes oficiales de naves (RSI) y profesiones */
+.profesiones-titulo { margin: 2rem 0 .8rem; }
+.profesiones { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.profesion { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radio); overflow: hidden; border: 1px solid var(--borde); display: flex; align-items: flex-end; isolation: isolate; }
+.profesion::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--img) center / cover no-repeat; transition: transform .6s ease; }
+.profesion::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(0, 0, 0, .85), transparent 60%); }
+.profesion:hover::before { transform: scale(1.07); }
+.profesion:hover { border-color: var(--principal); }
+.profesion span { padding: .6rem .8rem; font-weight: 700; text-shadow: 0 2px 6px #000; }
+.credito-rsi { font-size: .78rem; color: var(--suave); margin-top: .8rem; }
