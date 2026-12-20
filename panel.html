@@ -39,11 +39,38 @@
     <nav class="menu"><a href="index.html">Ver la web</a></nav>
   </header>
 
-  <div class="panel">
+  <div class="contenido" id="entrada" style="max-width:560px;padding:3rem 1.2rem">
+    <div class="tarjeta">
+      <h2>🔒 Solo el dueño</h2>
+      <p class="paso">Para entrar necesitas tu <b>llave de GitHub</b>. Sin ella no se puede ver ni guardar nada.</p>
+      <div class="campo">
+        <label for="llave">Llave de GitHub</label>
+        <input type="password" id="llave" placeholder="github_pat_..." autocomplete="off">
+      </div>
+      <label class="paso"><input type="checkbox" id="recordar" checked> Recordarme en este dispositivo</label>
+      <div class="botones" style="justify-content:flex-start;margin-top:1rem">
+        <button class="boton" id="entrar">🔓 Entrar</button>
+      </div>
+      <p id="aviso-entrada" style="color:#ff6b5b;font-weight:700;min-height:1.4em"></p>
+      <details class="paso">
+        <summary><b>¿Cómo saco mi llave?</b> (solo una vez)</summary>
+        <ol>
+          <li>Entra a GitHub con tu cuenta y abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página</a>.</li>
+          <li><b>Token name:</b> Panel web Ignis · <b>Expiration:</b> 1 año.</li>
+          <li><b>Repository access:</b> <i>Only select repositories</i> → <b>Caballeros-Ignis</b>.</li>
+          <li><b>Permissions → Repository permissions → Contents:</b> <i>Read and write</i>.</li>
+          <li>Pulsa <b>Generate token</b>, cópiala y pégala aquí arriba.</li>
+        </ol>
+        No se la pases a nadie ni la pegues en Discord: es como tu contraseña para esta web. Si un día crees que alguien la vio, bórrala en esa misma página de GitHub y saca otra.
+      </details>
+    </div>
+  </div>
+
+  <div class="panel oculto" id="panel">
     <div class="opciones">
       <div class="tarjeta paso">
         <b>Cómo funciona:</b> cambia lo que quieras aquí y míralo a la derecha al momento. Cuando te guste, pulsa
-        <b>💾 Guardar en GitHub</b>. Solo tú puedes guardar, porque GitHub te pide tu cuenta.
+        <b>💾 Guardar</b> (abajo).
       </div>
 
       <div class="tarjeta">
@@ -59,13 +86,12 @@
             <img class="logo-vista" id="logo-vista" src="img/logo.svg" alt="">
             <input type="file" id="logo-archivo" accept="image/*">
           </div>
-          <small>Elige la imagen para verla aquí. Para que salga en la web, súbela también a GitHub con el botón de abajo.</small>
+          <small>Elige la imagen y se ve al momento a la derecha. Se sube a la web cuando pulses <b>Guardar</b>.</small>
         </div>
         <div class="campo">
           <label for="logo">Archivo de la imagen</label>
           <input type="text" id="logo" placeholder="img/fenix.png">
         </div>
-        <a class="boton secundario" href="https://github.com/fenixrocal/Caballeros-Ignis/upload/main/img" target="_blank" rel="noopener">⬆️ Subir la imagen a GitHub (carpeta img)</a>
       </div>
 
       <div class="tarjeta">
@@ -88,25 +114,18 @@
 
       <div class="tarjeta">
         <h3>💾 Guardar</h3>
-        <div class="paso">
-          <ol>
-            <li>Pulsa <b>Copiar ajustes</b>.</li>
-            <li>Pulsa <b>Guardar en GitHub</b>. Se abre el archivo <code>ajustes.js</code>.</li>
-            <li>Ahí borra todo (Ctrl+A y Suprimir), pega (Ctrl+V) y pulsa <b>Commit changes</b>.</li>
-            <li>En 1 o 2 minutos la web ya sale con los cambios.</li>
-          </ol>
-        </div>
+        <p class="paso">Sube los cambios a la web. Tarda 1 o 2 minutos en verse para todos.</p>
         <div class="botones" style="justify-content:flex-start">
-          <button class="boton" id="copiar">📋 Copiar ajustes</button>
-          <a class="boton discord" href="https://github.com/fenixrocal/Caballeros-Ignis/edit/main/ajustes.js" target="_blank" rel="noopener">💾 Guardar en GitHub</a>
+          <button class="boton" id="guardar">💾 Guardar</button>
           <button class="boton secundario" id="deshacer">↩️ Deshacer cambios</button>
+          <button class="boton secundario" id="salir">🚪 Salir</button>
         </div>
         <p id="aviso"></p>
       </div>
     </div>
 
     <div class="vista">
-      <iframe id="vista" src="index.html" title="Vista previa"></iframe>
+      <iframe id="vista" title="Vista previa"></iframe>
     </div>
   </div>
 
@@ -178,25 +197,73 @@
       const r = new FileReader();
       r.onload = () => { logoLocal = r.result; $('logo-vista').src = logoLocal; ver(); };
       r.readAsDataURL(f);
-      const nombre = 'img/' + f.name.replace(/\s+/g, '-');
+      archivoLogo = f;
+      const nombre = 'img/' + f.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
       A.logo = nombre; $('logo').value = nombre;
     });
 
     function archivo() {
       return `// ⚙️ AJUSTES DE LA WEB DE CABALLEROS IGNIS
-// Lo más fácil: abre panel.html en la web, cambia lo que quieras y pulsa "Guardar en GitHub".
+// Lo más fácil: abre panel.html en la web, cambia lo que quieras y pulsa "Guardar".
 // También puedes editar este archivo a mano: cambia solo lo que está entre comillas.
 window.AJUSTES = ${JSON.stringify(A, null, 2)};
 `;
     }
-    $('copiar').onclick = async () => {
-      try { await navigator.clipboard.writeText(archivo()); $('aviso').textContent = '✅ Copiado. Ahora pulsa "Guardar en GitHub".'; }
-      catch { $('aviso').textContent = '⚠️ No se pudo copiar solo. Intenta de nuevo o usa otro navegador.'; }
-    };
-    $('deshacer').onclick = () => { A = JSON.parse(JSON.stringify(ORIGINAL)); logoLocal = null; llenar(); ver(); $('aviso').textContent = ''; };
+    // ===== Entrar con la llave de GitHub (solo el dueño) =====
+    const DUENO = 'fenixrocal';
+    const REPO = 'fenixrocal/Caballeros-Ignis';
+    const API = 'https://api.github.com';
+    let llave = localStorage.getItem('llave-panel') || sessionStorage.getItem('llave-panel') || '';
+    let archivoLogo = null; // la imagen elegida, para subirla al guardar
 
-    llenar();
+    const gh = async (ruta, opciones = {}) => {
+      const r = await fetch(API + ruta, { ...opciones, headers: { Authorization: `Bearer ${llave}`, Accept: 'application/vnd.github+json', ...(opciones.headers || {}) } });
+      if (!r.ok && r.status !== 404) throw new Error(`GitHub respondió ${r.status}`);
+      return r.status === 404 ? null : r.json();
+    };
+    const base64 = (bytes) => { let t = ''; for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(t); };
+    async function subir(ruta, bytes, mensaje) {
+      const actual = await gh(`/repos/${REPO}/contents/${ruta}?ref=main`);
+      await gh(`/repos/${REPO}/contents/${ruta}`, { method: 'PUT', body: JSON.stringify({ message: mensaje, content: base64(bytes), branch: 'main', ...(actual?.sha ? { sha: actual.sha } : {}) }) });
+    }
+
+    async function entrar(guardarla) {
+      $('aviso-entrada').textContent = '';
+      try {
+        const yo = await gh('/user');
+        if (!yo || yo.login?.toLowerCase() !== DUENO) throw new Error('Esa llave no es de la cuenta del dueño.');
+        if (guardarla) (($('recordar').checked) ? localStorage : sessionStorage).setItem('llave-panel', llave);
+        $('entrada').classList.add('oculto');
+        $('panel').classList.remove('oculto');
+        llenar();
+        $('vista').src = 'index.html';
+      } catch (e) {
+        localStorage.removeItem('llave-panel'); sessionStorage.removeItem('llave-panel');
+        $('aviso-entrada').textContent = e.message.startsWith('GitHub respondió 401') ? '❌ Esa llave no sirve o ya caducó.' : `❌ ${e.message}`;
+      }
+    }
+    $('entrar').onclick = () => { llave = $('llave').value.trim(); if (llave) entrar(true); };
+    $('llave').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('entrar').click(); });
+    $('salir').onclick = () => { localStorage.removeItem('llave-panel'); sessionStorage.removeItem('llave-panel'); location.reload(); };
+
+    $('guardar').onclick = async () => {
+      $('guardar').disabled = true;
+      $('aviso').textContent = '⏳ Guardando…';
+      try {
+        if (archivoLogo) {
+          await subir(A.logo, new Uint8Array(await archivoLogo.arrayBuffer()), `Foto nueva: ${A.logo}`);
+          archivoLogo = null;
+        }
+        await subir('ajustes.js', new TextEncoder().encode(archivo()), 'Ajustes de la web desde el panel');
+        $('aviso').textContent = '✅ Guardado. En 1 o 2 minutos se ve en la web (si no, recarga con Ctrl+F5).';
+      } catch (e) {
+        $('aviso').textContent = e.message.includes('403') ? '❌ La llave no tiene permiso para guardar (revisa Contents: Read and write).' : `❌ No se pudo guardar: ${e.message}`;
+      } finally { $('guardar').disabled = false; }
+    };
+    $('deshacer').onclick = () => { A = JSON.parse(JSON.stringify(ORIGINAL)); logoLocal = null; archivoLogo = null; llenar(); ver(); $('aviso').textContent = ''; };
+
     $('vista').addEventListener('load', ver);
+    if (llave) entrar(false);
   </script>
 </body>
 </html>

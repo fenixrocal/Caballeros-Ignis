@@ -1,5 +1,5 @@
 // ⚙️ AJUSTES DE LA WEB DE CABALLEROS IGNIS
-// Lo más fácil: abre panel.html en la web, cambia lo que quieras y pulsa "Guardar en GitHub".
+// Lo más fácil: abre panel.html en la web, cambia lo que quieras y pulsa "Guardar".
 // También puedes editar este archivo a mano: cambia solo lo que está entre comillas.
 window.AJUSTES = {
   nombre: 'CABALLEROS IGNIS',

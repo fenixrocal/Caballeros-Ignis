@@ -12,8 +12,8 @@ Web de la comunidad **Caballeros Ignis**: La Orden, sus Sendas y rangos, el bot 
 
 Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.
 
-## ⚙️ Cambiar colores, foto y textos
+## ⚙️ Cambiar colores, foto y textos (solo el dueño)
 
-Entra a **https://fenixrocal.github.io/Caballeros-Ignis/panel.html** (o toca ⚙️ abajo de la web).
-Cambia lo que quieras, pulsa **Copiar ajustes** y luego **Guardar en GitHub**: pega en `ajustes.js` y pulsa *Commit changes*.
-Para una foto nueva, súbela a la carpeta `img/` y pon su nombre en el panel.
+Entra a **https://fenixrocal.github.io/Caballeros-Ignis/panel.html** con tu llave de GitHub
+(el panel explica cómo sacarla: token *fine-grained* solo para este repositorio, con *Contents: Read and write*).
+Cambia lo que quieras y pulsa **Guardar**. Sin la llave, el panel no deja ver ni guardar nada.
