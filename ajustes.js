@@ -9,6 +9,13 @@ window.AJUSTES = {
   "logo": "img/escudo-orden.webp",
   "fondo": "img/portada-mirador.webp",
   "fondoLado": "izquierda",
+  "rotar": true,
+  "fondos": [
+    "img/portada-mirador.webp",
+    "img/portada-cabina.webp",
+    "img/portada-atardecer.webp",
+    "img/portada-sala.webp"
+  ],
   "colores": {
     "fondo": "#0d0b0a",
     "fondo2": "#17120f",

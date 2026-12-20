@@ -19,11 +19,23 @@
     });
     if (A.discord) poner('[data-discord]', (el) => { el.href = A.discord; });
     // Portada: fondo y personaje (se suben desde el panel)
+    // Si hay varias portadas y está activado, se elige una distinta en cada visita
+    let fondo = A.fondo;
+    const portadas = Array.isArray(A.fondos) ? A.fondos.filter(Boolean) : [];
+    if (A.rotar && portadas.length > 1 && document.querySelector('[data-portada]')) {
+      if (!pintar.fondo) {
+        let ultima = ''; try { ultima = localStorage.getItem('portada-ultima') || ''; } catch (e) { /* sin memoria */ }
+        const otras = portadas.filter((f) => f !== ultima);
+        pintar.fondo = otras[Math.floor(Math.random() * otras.length)];
+        try { localStorage.setItem('portada-ultima', pintar.fondo); } catch (e) { /* sin memoria */ }
+      }
+      fondo = pintar.fondo;
+    }
     poner('[data-portada]', (el) => {
-      el.style.setProperty('--portada-fondo', A.fondo ? `url("${A.fondo}")` : 'none');
-      el.classList.toggle('con-fondo', !!A.fondo);
+      el.style.setProperty('--portada-fondo', fondo ? `url("${fondo}")` : 'none');
+      el.classList.toggle('con-fondo', !!fondo);
       el.classList.toggle('con-arte', !!A.arte);
-      el.classList.toggle('fondo-centro', !!A.fondo && A.fondoLado === 'centro');
+      el.classList.toggle('fondo-centro', !!fondo && A.fondoLado === 'centro');
     });
     poner('[data-arte]', (el) => { el.hidden = !A.arte; if (A.arte) el.src = A.arte; });
     // Código de referido de RSI: si no hay, la tarjeta se esconde
