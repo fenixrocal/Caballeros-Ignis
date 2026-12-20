@@ -64,7 +64,7 @@ function pintar() {
   $('sub').textContent = e.estaAbierto ? (pronto ? '⚠️ ¡cierra pronto!' : 'para que cierre') : pronto ? '🟡 ¡abre pronto!' : 'para que abra';
   $('hora-cambio').textContent = `${e.estaAbierto ? 'Cierra' : 'Abre'} a las ${hora(e.cambio)} (tu hora)`;
   const hecho = 1 - e.falta / e.fase;
-  $('arco').setAttribute('stroke-dashoffset', String(502.65 * hecho));
+  $('arco').setAttribute('stroke-dashoffset', String(502.65 * (1 - hecho)));
   // 5 luces como en la puerta del juego:
   // cerrado → empiezan rojas y se pone una verde cada 24 min · abierto → las verdes se van apagando
   const n = Math.floor(hecho * 5);
@@ -83,47 +83,50 @@ function pintar() {
   antes = e;
 }
 
-// 🔥 El fénix de la Orden.
-// Cerrado: nace como brasa y crece, se enciende y abre las alas mientras se acerca la apertura.
-// Abierto: arde al máximo y, a medida que se acaba el tiempo, pierde fuerza hasta volverse ceniza.
+// 🔥 El fénix de la Orden: un fénix pequeño en holograma vuela por el anillo y su rastro es el arco.
+// Cerrado: empieza como una llama pequeña que crece y, antes de abrir, se convierte en fénix.
+// Abierto: vuela con fuerza y, al acercarse el cierre, se apaga, se vuelve gris y deja ceniza.
 const mezcla = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t));
 const rgb = (c) => `rgb(${c.join(',')})`;
-const COL = { brasa: [[140, 40, 20], [70, 15, 8], [160, 50, 25]], fuego: [[255, 214, 110], [255, 90, 30], [255, 140, 60]], ceniza: [[120, 118, 115], [60, 58, 56], [90, 88, 85]] };
+const COL = { brasa: [[255, 150, 70], [200, 50, 20], [255, 90, 40]], fuego: [[255, 222, 120], [255, 95, 30], [255, 150, 60]], ceniza: [[150, 148, 144], [80, 78, 76], [120, 118, 115]] };
 let chispasModo = '';
 function fenix(e, hecho) {
-  const svg = document.getElementById('fenix');
-  if (!svg) return;
-  // vida: 0 = cenizas · 1 = fénix completo
+  const sprite = document.getElementById('fx-sprite');
+  if (!sprite) return;
   const vida = e.estaAbierto ? 1 - Math.pow(hecho, 2.2) : Math.pow(hecho, 1.15);
-  const escala = e.estaAbierto ? 0.78 + 0.2 * vida : 0.3 + 0.68 * vida;
-  // alas: plegadas (60°) → abiertas (-14°); al morir caen
-  const ala = e.estaAbierto ? -14 + (1 - vida) * 70 : 60 - vida * 74;
+  const esAve = e.estaAbierto || vida >= 0.7;
+  document.getElementById('fx-llama').style.display = esAve ? 'none' : '';
+  document.getElementById('fx-ave').style.display = esAve ? '' : 'none';
+  const escala = esAve ? (e.estaAbierto ? 0.75 + 0.55 * vida : 1.1 + 0.2 * (vida - 0.7) / 0.3) : 0.45 + 0.7 * (vida / 0.7);
   const [claro, oscuro, brillo] = e.estaAbierto
-    ? COL.fuego.map((c, i) => mezcla(COL.ceniza[i], c, Math.min(1, vida * 1.4)))
+    ? COL.fuego.map((c, i) => mezcla(COL.ceniza[i], c, Math.min(1, vida * 1.5)))
     : COL.fuego.map((c, i) => mezcla(COL.brasa[i], c, vida));
-  svg.style.setProperty('--fx-claro', rgb(claro));
-  svg.style.setProperty('--fx-oscuro', rgb(oscuro));
-  svg.style.setProperty('--fx-brillo', rgb(brillo));
-  svg.style.opacity = String(0.55 + 0.45 * Math.max(vida, 0.25));
-  document.getElementById('fx-ave').setAttribute('transform', `translate(100 ${e.estaAbierto ? 92 + (1 - vida) * 16 : 112 - vida * 20}) scale(${escala.toFixed(3)})`);
-  document.getElementById('fx-ala-i').setAttribute('transform', `translate(-6 -6) rotate(${ala.toFixed(1)})`);
-  document.getElementById('fx-ala-d').setAttribute('transform', `translate(6 -6) scale(-1 1) rotate(${ala.toFixed(1)})`);
-  document.getElementById('fx-aura').setAttribute('r', String(30 + 45 * vida));
-  // chispas que suben (vivo) o ceniza que cae (muriendo)
-  const modo = e.estaAbierto && vida < 0.45 ? 'ceniza' : vida > 0.35 ? 'chispas' : 'brasa';
+  sprite.style.setProperty('--fx-claro', rgb(claro));
+  sprite.style.setProperty('--fx-oscuro', rgb(oscuro));
+  sprite.style.setProperty('--fx-brillo', rgb(brillo));
+  sprite.style.opacity = String(0.6 + 0.4 * Math.max(vida, 0.3));
+  // posición en el anillo (r = 80): sale de arriba y gira en el sentido del reloj
+  const a = hecho * Math.PI * 2;
+  const x = 100 + 80 * Math.sin(a), y = 100 - 80 * Math.cos(a);
+  sprite.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(hecho * 360).toFixed(1)}) scale(${escala.toFixed(3)})`);
+  // chispas (vivo) o ceniza (muriendo) que salen del fénix
+  const caja = document.getElementById('fx-chispas');
+  caja.style.setProperty('--px', `${(x / 2).toFixed(1)}%`);
+  caja.style.setProperty('--py', `${(y / 2).toFixed(1)}%`);
+  const modo = e.estaAbierto && vida < 0.45 ? 'ceniza' : esAve ? 'chispas' : 'brasa';
   if (modo !== chispasModo) {
     chispasModo = modo;
-    const n = modo === 'brasa' ? 4 : 14;
-    document.getElementById('fx-chispas').innerHTML = Array.from({ length: n }, () => {
-      const x = 30 + Math.random() * 40, dx = (Math.random() - 0.5) * 60;
+    const n = modo === 'brasa' ? 3 : modo === 'ceniza' ? 12 : 8;
+    caja.innerHTML = Array.from({ length: n }, () => {
+      const dx = (Math.random() - 0.5) * 40;
       const c = modo === 'ceniza' ? '#9a948c' : modo === 'brasa' ? '#ff6a2a' : (Math.random() < 0.5 ? '#ffd36b' : '#ff8a3d');
-      return `<i style="left:${x}%;--x:${dx}px;--t:${(2.4 + Math.random() * 2.6).toFixed(1)}s;--d:${(-Math.random() * 5).toFixed(1)}s;--c:${c};--anim:${modo === 'ceniza' ? 'fx-cae' : 'fx-sube'}"></i>`;
+      return `<i style="--x:${dx}px;--t:${(1.6 + Math.random() * 2).toFixed(1)}s;--d:${(-Math.random() * 4).toFixed(1)}s;--c:${c};--anim:${modo === 'ceniza' ? 'fx-cae' : 'fx-sube'}"></i>`;
     }).join('');
   }
   const leyenda = document.getElementById('fx-leyenda');
   if (leyenda) leyenda.textContent = e.estaAbierto
-    ? (vida > 0.6 ? '🔥 El fénix arde: el hangar está abierto.' : vida > 0.2 ? '🕯️ El fénix se apaga: el hangar va a cerrar.' : '🌫️ El fénix se vuelve ceniza…')
-    : (vida < 0.15 ? '🌑 Cenizas: el fénix volverá a nacer cuando se acerque la apertura.' : vida < 0.7 ? '✨ El fénix está renaciendo de sus cenizas.' : '🔥 El fénix está por despertar: ¡abre pronto!');
+    ? (vida > 0.6 ? '🔥 El fénix vuela: el hangar está abierto.' : vida > 0.2 ? '🕯️ El fénix se apaga: el hangar va a cerrar.' : '🌫️ El fénix se vuelve ceniza…')
+    : (vida < 0.15 ? '🕯️ Una pequeña llama: el fénix volverá a nacer.' : vida < 0.7 ? '✨ La llama crece: el fénix está renaciendo.' : '🔥 ¡El fénix despertó: abre pronto!');
 }
 
 function proximas() {
