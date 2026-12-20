@@ -48,7 +48,9 @@
 .hn.normal .hn-nave{width:100%;animation:none}
 .hn.normal .hn-nave img{filter:none;-webkit-mask:none;mask:none;border-radius:12px;animation:none}
 .hn.normal.muerta .hn-nave img{filter:grayscale(1) brightness(.5)}
-.hn-cambiar{display:block;margin:.4rem auto 0;border:1px solid color-mix(in srgb,var(--hn) 45%,transparent);background:rgba(0,0,0,.35);color:color-mix(in srgb,var(--hn) 40%,white);border-radius:99px;padding:.3rem .9rem;font:600 .8rem system-ui,sans-serif;cursor:pointer}
+.hn-cambiar{position:absolute;top:.4rem;right:.4rem;z-index:6;border:1px solid var(--hn);background:#03121bee;color:#eaffff;border-radius:99px;padding:.35rem .8rem;font:700 .8rem system-ui,sans-serif;cursor:pointer;box-shadow:0 0 10px color-mix(in srgb,var(--hn) 45%,transparent)}
+.hn-cambiar:hover{background:color-mix(in srgb,var(--hn) 25%,#03121b)}
+.hn-escena{margin-top:1.6rem}
 @keyframes hn-gira{to{transform:rotate(360deg)}}
 @keyframes hn-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes hn-barrido{to{background-position:0 40px}}
@@ -97,9 +99,8 @@
     el.style.setProperty('--hn', color);
     el.style.color = color;
     el.style.setProperty('--hn-filtro', filtro(color));
-    el.innerHTML = `<div class="hn-escena"><div class="hn-haz"></div><div class="hn-base">${ANILLOS}</div>
+    el.innerHTML = `<button type="button" class="hn-cambiar"></button><div class="hn-escena"><div class="hn-haz"></div><div class="hn-base">${ANILLOS}</div>
       <div class="hn-nave">${SILUETA}</div><div class="hn-escudo"></div></div>
-      <button type="button" class="hn-cambiar"></button>
       <div class="hn-nombre"></div>
       <div class="hn-barras"><div class="hn-barra esc">Escudo<i><b></b></i><span>—</span></div><div class="hn-barra cas">Casco<i><b></b></i><span>—</span></div></div>`;
     el.querySelector('.hn-nombre').textContent = nombre;
