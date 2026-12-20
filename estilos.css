@@ -282,7 +282,7 @@ a.tarea .emoji { font-size: 2rem; }
 
 /* 🌌 Portada con imágenes del panel */
 .heroe.con-fondo::before { content: ""; position: absolute; inset: 0; z-index: -3;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--fondo) 80%, transparent) 0%, color-mix(in srgb, var(--fondo) 30%, transparent) 45%, transparent 70%), var(--portada-fondo) right center / cover no-repeat; }
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fondo) 80%, transparent) 0%, color-mix(in srgb, var(--fondo) 30%, transparent) 45%, transparent 70%), var(--portada-fondo) right top / cover no-repeat; }
 .heroe.con-fondo #estrellas { opacity: .45; }
 .heroe-arte { position: absolute; right: max(0px, calc(50% - 720px)); bottom: 0; height: min(92%, 820px); max-width: 55%; object-fit: contain; object-position: bottom right; z-index: -1; pointer-events: none;
   filter: drop-shadow(0 0 40px color-mix(in srgb, var(--principal) 25%, transparent)); animation: aparecer 1.2s ease-out both; }
