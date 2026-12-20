@@ -114,6 +114,20 @@
       </div>
 
       <div class="tarjeta">
+        <h3>🏛️ Calibrar el Executive Hangar</h3>
+        <p class="paso">Solo si en el juego ves otro tiempo que en la web. Mira el panel del hangar en el juego y pon lo que marca.</p>
+        <div class="campo"><label for="hg-estado">En el juego ahora está</label>
+          <select id="hg-estado" style="width:100%;background:var(--fondo);color:var(--texto);border:1px solid var(--borde);border-radius:10px;padding:.6rem .8rem"><option value="abierto">🟢 Abierto</option><option value="cerrado">🔴 Cerrado</option></select></div>
+        <div class="campo"><label for="hg-falta">Y le falta para cambiar (minutos:segundos)</label><input type="text" id="hg-falta" placeholder="42:15"></div>
+        <div class="campo"><label for="hg-ciclo">Ciclo (minutos abierto / cerrado)</label><input type="text" id="hg-ciclo" placeholder="65/120"><small>Déjalo vacío si no cambió.</small></div>
+        <div class="botones" style="justify-content:flex-start">
+          <button class="boton secundario" id="hg-calibrar">🎯 Calibrar</button>
+          <button class="boton secundario" id="hg-quitar">↩️ Volver a la referencia de la comunidad</button>
+        </div>
+        <p class="paso" id="hg-aviso"></p>
+      </div>
+
+      <div class="tarjeta">
         <h3>💾 Guardar</h3>
         <p class="paso">Sube los cambios a la web. Tarda 1 o 2 minutos en verse para todos.</p>
         <div class="botones" style="justify-content:flex-start">
@@ -168,6 +182,7 @@
       for (const k of TEXTOS) $(k).value = leer(k) ?? '';
       $('rangos').value = (A.rangos || []).map(([n, r]) => `${n} - ${r}`).join('\n');
       $('logo-vista').src = logoLocal || A.logo;
+      if (typeof avisoHangar === 'function') avisoHangar();
     }
 
     function ver() {
@@ -211,6 +226,30 @@
 window.AJUSTES = ${JSON.stringify(A, null, 2)};
 `;
     }
+
+    // ===== Hangar =====
+    function avisoHangar() {
+      $('hg-aviso').textContent = A.hangar ? `Calibrado: ${new Date(A.hangar.referencia).toLocaleString('es-MX')} · ciclo ${A.hangar.abiertoMin}/${A.hangar.cerradoMin}. Pulsa Guardar para que salga en la web.` : 'Usando la referencia de la comunidad.';
+    }
+    $('hg-calibrar').onclick = () => {
+      const m = $('hg-falta').value.trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/);
+      if (!m) return ($('hg-aviso').textContent = '❌ Escribe el tiempo así: 42:15 (minutos:segundos).');
+      const c = $('hg-ciclo').value.trim().match(/^(\d{1,3})\s*[/ ,-]\s*(\d{1,3})$/);
+      const ab = c ? Number(c[1]) : A.hangar?.abiertoMin ?? 65;
+      const ce = c ? Number(c[2]) : A.hangar?.cerradoMin ?? 120;
+      const desfase = ab === 65 && ce === 120 ? 295 : 0;
+      const ciclo = (ab + ce) * 60e3 + desfase;
+      const abierto = Math.round((ciclo * ab) / (ab + ce));
+      const resta = (Number(m[1]) * 60 + Number(m[2] || 0)) * 1000;
+      const estado = $('hg-estado').value;
+      if (resta > (estado === 'abierto' ? abierto : ciclo - abierto)) return ($('hg-aviso').textContent = '❌ Falta más tiempo del que dura esa fase. Revisa el tiempo o el ciclo.');
+      const ahora = Date.now();
+      const ref = estado === 'abierto' ? ahora + resta - abierto : ahora + resta - ciclo;
+      A.hangar = { referencia: new Date(ref).toISOString(), abiertoMin: ab, cerradoMin: ce, desfaseMs: desfase };
+      avisoHangar();
+    };
+    $('hg-quitar').onclick = () => { delete A.hangar; avisoHangar(); };
+
     // ===== Entrar con la llave de GitHub (solo el dueño) =====
     const DUENO = 'fenixrocal';
     const REPO = 'fenixrocal/Caballeros-Ignis';

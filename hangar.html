@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executive Hangar de Pyro · Caballeros Ignis</title>
+  <meta name="description" content="¿Está abierto el Executive Hangar de Pyro? Cuenta atrás en vivo y próximas aperturas en tu hora.">
+  <link rel="icon" href="img/logo.svg">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="ajustes.js"></script>
+  <script src="comun.js"></script>
+  <script src="aplicar.js"></script>
+  <style>
+    .holo-escena { --holo: #5ff5ff; --estado: #5ff5ff; position: relative; display: grid; place-items: center; padding: 2rem 1rem 1rem; overflow: hidden; }
+    .holo-escena.abierto { --estado: #3dff9a; }
+    .holo-escena.cerrado { --estado: #ff4d5e; }
+    .holo-escena.pronto { --estado: #ffc94d; }
+    .holo { position: relative; width: min(420px, 88vw); aspect-ratio: 1; }
+    .holo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .anillo { transform-origin: 50% 50%; }
+    .gira1 { animation: girar 40s linear infinite; }
+    .gira2 { animation: girar 26s linear infinite reverse; }
+    .gira3 { animation: girar 70s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .holo .brillo { filter: drop-shadow(0 0 6px var(--estado)) drop-shadow(0 0 18px color-mix(in srgb, var(--estado) 55%, transparent)); }
+    .holo-centro { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
+    .holo-centro .estado { font-size: clamp(1rem, 4.2vw, 1.25rem); letter-spacing: .35em; font-weight: 800; color: var(--estado); text-shadow: 0 0 12px var(--estado); }
+    .holo-centro .reloj { font-variant-numeric: tabular-nums; font-size: clamp(2.6rem, 13vw, 4.4rem); font-weight: 800; line-height: 1.05; color: #eaffff; text-shadow: 0 0 10px var(--estado), 0 0 30px color-mix(in srgb, var(--estado) 60%, transparent); }
+    .holo-centro .sub { color: color-mix(in srgb, var(--holo) 75%, white); font-size: .95rem; opacity: .85; }
+    .holo-escena::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(95, 245, 255, .05) 0 2px, transparent 2px 5px); animation: barrido 6s linear infinite; }
+    .holo-escena::after { content: ""; position: absolute; left: 50%; bottom: 0; width: min(520px, 95vw); height: 70px; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--estado) 45%, transparent), transparent 70%); filter: blur(4px); pointer-events: none; }
+    @keyframes barrido { to { background-position: 0 50px; } }
+    .holo-centro > div { animation: parpadeo 7s infinite; }
+    @keyframes parpadeo { 0%, 96%, 100% { opacity: 1; } 97% { opacity: .55; } 98% { opacity: .9; } 99% { opacity: .65; } }
+    .luces { display: flex; gap: .6rem; justify-content: center; margin: 1rem 0 .2rem; }
+    .luz { width: 34px; height: 12px; border-radius: 6px; background: #1b2a2e; border: 1px solid #2c4a50; transition: .4s; }
+    .luz.on { background: var(--estado); box-shadow: 0 0 10px var(--estado), 0 0 22px color-mix(in srgb, var(--estado) 50%, transparent); border-color: transparent; }
+    .linea-tiempo { position: relative; height: 16px; border-radius: 999px; overflow: hidden; background: #ff4d5e33; border: 1px solid var(--borde); }
+    .linea-tiempo .ab { position: absolute; top: 0; bottom: 0; left: 0; background: #3dff9a55; }
+    .linea-tiempo .marca { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #fff; box-shadow: 0 0 8px #fff; }
+    .leyenda-tiempo { display: flex; justify-content: space-between; color: var(--suave); font-size: .85rem; margin-top: .3rem; }
+    @media (prefers-reduced-motion: reduce) { .gira1, .gira2, .gira3, .holo-escena::before, .holo-centro > div { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🏛️ Executive Hangar · Pyro</h1>
+      <p>¿Está abierto? Cuenta atrás en vivo y las próximas aperturas en <b>tu hora</b>. Es lo mismo que <code>/hangar</code> de Ignis.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="tarjeta holo-escena" id="escena">
+        <div class="holo">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="nucleo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#5ff5ff" stop-opacity=".18"/><stop offset="70%" stop-color="#5ff5ff" stop-opacity=".03"/><stop offset="100%" stop-color="#5ff5ff" stop-opacity="0"/></radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="92" fill="url(#nucleo)"/>
+            <g class="anillo gira3" stroke="#5ff5ff" stroke-opacity=".35" fill="none">
+              <circle cx="100" cy="100" r="97" stroke-width=".4" stroke-dasharray="1 3"/>
+            </g>
+            <g class="anillo gira1" stroke="#5ff5ff" stroke-opacity=".6" fill="none">
+              <circle cx="100" cy="100" r="90" stroke-width="1" stroke-dasharray="30 8 4 8"/>
+            </g>
+            <g class="anillo gira2" stroke="#5ff5ff" stroke-opacity=".45" fill="none">
+              <circle cx="100" cy="100" r="62" stroke-width="2.5" stroke-dasharray="2 6"/>
+              <path d="M100 34 L104 42 L96 42 Z" fill="#5ff5ff" fill-opacity=".7" stroke="none"/>
+            </g>
+            <!-- Arco de la fase: cuánto queda -->
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#5ff5ff" stroke-opacity=".12" stroke-width="7"/>
+            <circle class="brillo" id="arco" cx="100" cy="100" r="80" fill="none" stroke="var(--estado)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="502.65" stroke-dashoffset="0"/>
+            <g id="marcas" stroke="#5ff5ff" stroke-opacity=".5"></g>
+          </svg>
+          <div class="holo-centro"><div>
+            <div class="estado" id="estado">CARGANDO</div>
+            <div class="reloj" id="reloj">--:--</div>
+            <div class="sub" id="sub">&nbsp;</div>
+          </div></div>
+        </div>
+        <div class="luces" id="luces"></div>
+        <p class="nota" style="margin:.2rem 0 0;text-align:center" id="hora-cambio"></p>
+      </div>
+
+      <div class="dos-columnas" style="margin-top:1rem">
+        <div class="tarjeta">
+          <h3>🕒 Este ciclo</h3>
+          <div class="linea-tiempo"><div class="ab" id="lt-ab"></div><div class="marca" id="lt-marca"></div></div>
+          <div class="leyenda-tiempo"><span>🟢 Abierto <span id="lt-abierto"></span></span><span>🔴 Cerrado <span id="lt-cerrado"></span></span></div>
+          <div class="botones" style="justify-content:flex-start;margin-top:1rem">
+            <button class="boton" id="avisar">🔔 Avísame 10 min antes</button>
+          </div>
+          <p class="nota" id="aviso-estado">Te avisa este navegador mientras tengas la página abierta. En el Discord, Ignis avisa siempre en el canal del hangar.</p>
+        </div>
+        <div class="tarjeta">
+          <h3>📅 Próximas aperturas (tu hora)</h3>
+          <ul class="lista-limpia" id="proximas"></ul>
+        </div>
+      </div>
+      <p class="nota">El hangar abre y cierra en un ciclo fijo. Ciclo y referencia de la comunidad (<a href="https://github.com/Igloo526/Exec_Hangar" target="_blank" rel="noopener">Exec_Hangar</a>). Si CIG lo cambia con un parche, el staff lo calibra y se corrige aquí solo. Si en el juego ves otra cosa, avísanos en el Discord.</p>
+    </div>
+  </main>
+  <script src="hangar.js"></script>
+</body>
+</html>

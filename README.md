@@ -20,6 +20,7 @@ Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marca
 | `comercio.html` | Rutas de comercio y precios (como `/calcular` y `/precio`) | UEX en vivo |
 | `crafteo.html` | Blueprints, misiones y materiales (como `/blueprint` y `/mision`) | `datos/crafteo.json` |
 | `mineria.html` | Minerales, mejor configuración y firmas (como `/mineral` y `/firma`) | `datos/mineria.json`, `datos/firmas.json` |
+| `hangar.html` | Executive Hangar de Pyro con holograma y cuenta atrás (como `/hangar`); se calibra en el panel | ciclo de la comunidad (Exec_Hangar) |
 | `naves.html` | Ficha de la nave y dónde comprarla o rentarla (como `/nave`) | UEX en vivo |
 | `dps.html` | Taller de naves: ProteoDPS de Braisro28 | ProteoDPS |
 

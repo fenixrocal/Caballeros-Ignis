@@ -5,6 +5,7 @@
     ['comercio.html', '💰', 'Comercio'],
     ['crafteo.html', '📐', 'Crafteo'],
     ['mineria.html', '⛏️', 'Minería'],
+    ['hangar.html', '🏛️', 'Hangar'],
     ['naves.html', '🚀', 'Naves'],
     ['dps.html', '🛠️', 'Taller'],
     ['index.html#traduccion', '🌎', 'Traducción'],
