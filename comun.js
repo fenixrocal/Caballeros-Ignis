@@ -2,6 +2,7 @@
 (function () {
   const MENU = [
     ['index.html', '🏠', 'Inicio'],
+    ['historia.html', '📜', 'Historia'],
     ['comercio.html', '💰', 'Comercio'],
     ['equipo.html', '🛒', 'Equipo'],
     ['crafteo.html', '📐', 'Crafteo'],
