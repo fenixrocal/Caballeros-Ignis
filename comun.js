@@ -45,7 +45,28 @@
     return f;
   }
 
+  // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
+  const BANNERS = { 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller' };
+  const CUANTOS = { taller: 2 };
+  function banner(el, seccion) {
+    if (!el) return;
+    const n = CUANTOS[seccion] || 3;
+    const clave = `banner-${seccion}`;
+    let i;
+    try {
+      const antes = Number(localStorage.getItem(clave));
+      do { i = 1 + Math.floor(Math.random() * n); } while (n > 1 && i === antes);
+      localStorage.setItem(clave, i);
+    } catch { i = 1 + Math.floor(Math.random() * n); }
+    el.style.setProperty('--banner', `url("img/banners/${seccion}-${i}.webp")`);
+    el.classList.add('con-banner');
+  }
+  window.IgnisBanner = banner;
+
   document.addEventListener('DOMContentLoaded', () => {
+    const sec = BANNERS[pagina];
+    if (sec) banner(document.querySelector('.cabecera-pagina, .historia-portada, main section, body > section'), sec);
+    if (pagina === 'index.html') banner(document.getElementById('traduccion'), 'traduccion');
     if (!document.querySelector('header.barra')) document.body.prepend(barra());
     if (!document.querySelector('footer')) document.body.append(pie());
   });

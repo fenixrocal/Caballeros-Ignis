@@ -364,5 +364,36 @@ a.tarea.con-img h3 { text-shadow: 0 2px 8px #000; }
 @media (min-width: 1341px) and (max-width: 1560px) {
   .menu { gap: 0; }
   .menu a { font-size: .86rem; padding: .4rem .48rem; }
-  .marca span { font-size: .92rem; }
+}
+
+/* 🖼️ Banners del caballero: imagen a la derecha, texto a la izquierda sobre la parte oscura */
+.con-banner { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; min-height: clamp(300px, 34vw, 480px); }
+.con-banner::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 30%, color-mix(in srgb, var(--fondo) 50%, transparent) 48%, transparent 66%),
+              linear-gradient(0deg, var(--fondo) 0%, transparent 30%); }
+.con-banner::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; z-index: -2; aspect-ratio: 16 / 9; max-width: 100%;
+  background: var(--banner) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
+.cabecera-pagina.con-banner { padding-top: 3rem; padding-bottom: 2.4rem; }
+.cabecera-pagina.con-banner p { color: var(--texto); text-shadow: 0 1px 8px rgba(0,0,0,.8); max-width: 560px; }
+.cabecera-pagina.con-banner h1 { text-shadow: 0 2px 16px rgba(0,0,0,.85); }
+.historia-portada.con-banner { text-align: left; }
+.historia-portada.con-banner .sobre-titulo { width: fit-content; }
+.historia-portada.con-banner > * { max-width: 620px; margin-left: max(1.2rem, calc((100vw - 1100px) / 2)); }
+.historia-portada.con-banner p { margin-left: max(1.2rem, calc((100vw - 1100px) / 2)); color: var(--texto); }
+section.con-banner > .contenido { width: 100%; }
+section.con-banner .intro, section.con-banner > .contenido > p { max-width: 560px; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+@media (max-width: 760px) {
+  .con-banner { min-height: 0; }
+  .con-banner::before { background: linear-gradient(0deg, var(--fondo) 0%, color-mix(in srgb, var(--fondo) 70%, transparent) 55%, color-mix(in srgb, var(--fondo) 35%, transparent) 100%); }
+  .con-banner::after { left: 0; aspect-ratio: auto; background-position: 70% center; -webkit-mask-image: none; mask-image: none; }
+}
+
+/* Barra: el nombre de la Orden centrado y las pestañas en una fila debajo (en PC) */
+@media (min-width: 1341px) {
+  .barra { flex-direction: column; gap: .35rem; padding: .55rem 1.2rem .5rem; }
+  .marca { justify-content: center; }
+  .marca img { width: 40px; height: 40px; }
+  .marca span { font-size: 1.15rem; letter-spacing: .12em; }
+  .menu { justify-content: center; }
 }
