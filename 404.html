@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- GitHub Pages muestra esta página en cualquier ruta que no exista: la base hace que las rutas funcionen -->
+  <base href="/Caballeros-Ignis/">
+  <meta name="robots" content="noindex">
+  <title>Ruta perdida · Caballeros Ignis</title>
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612211600">
+  <script src="ajustes.js?v=202612211600"></script>
+  <script src="comun.js?v=202612211600"></script>
+  <script src="aplicar.js?v=202612211600"></script>
+  <style>
+    .perdido { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 3rem 1.2rem; }
+    .perdido .num404 { font-size: clamp(4rem, 18vw, 8rem); font-weight: 900; letter-spacing: .08em; line-height: 1; margin: 0;
+      background: linear-gradient(180deg, #ffd36b, #ff5a1f); -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 24px rgba(255, 120, 40, .35)); }
+    .perdido h1 { margin: .6rem 0 .4rem; font-size: clamp(1.4rem, 4.5vw, 2rem); }
+    .perdido p { color: var(--suave); max-width: 520px; margin: 0 auto 1.6rem; }
+    .fenix-404 { position: relative; width: min(280px, 70vw); aspect-ratio: 1; margin: 0 auto -1rem; }
+    .fenix-404 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; }
+    .fenix-404 .f-vivo { opacity: 0; animation: renacer 6s ease-in-out infinite; }
+    .fenix-404 .f-ceniza { animation: ceniza 6s ease-in-out infinite; }
+    @keyframes renacer { 0%, 35% { opacity: 0; transform: scale(.96); } 60%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+    @keyframes ceniza { 0%, 35% { opacity: .9; } 55%, 90% { opacity: 0; } 100% { opacity: .9; } }
+    @media (prefers-reduced-motion: reduce) { .fenix-404 .f-vivo, .fenix-404 .f-ceniza { animation: none; } .fenix-404 .f-vivo { opacity: 1; } .fenix-404 .f-ceniza { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <main class="perdido">
+    <div>
+      <div class="fenix-404" aria-hidden="true">
+        <img class="f-ceniza" src="img/fenix/ceniza.webp" alt="">
+        <img class="f-vivo" src="img/fenix/alas-arriba.webp" alt="">
+      </div>
+      <p class="num404">404</p>
+      <h1>Esta ruta se perdió en el vacío</h1>
+      <p>El enlace está roto o la página cambió de lugar. Pero como el fénix de la Orden, siempre hay un camino de vuelta.</p>
+      <div class="botones">
+        <a class="boton" href="index.html">🏠 Volver al inicio</a>
+        <a class="boton secundario" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Avisar en el Discord</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
