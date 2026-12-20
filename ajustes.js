@@ -8,7 +8,7 @@ window.AJUSTES = {
   "logo": "img/logo.svg",
   "colores": {
     "fondo": "#0d0b0a",
-    "fondo2": "#61187c",
+    "fondo2": "#012f7b",
     "tarjeta": "#1e1814",
     "borde": "#3a2a20",
     "texto": "#f3ece6",
