@@ -18,6 +18,13 @@
       el.innerHTML = el.dataset.nombre === 'dos' && b.length ? `${a} <span>${b.join(' ')}</span>` : A.nombre;
     });
     if (A.discord) poner('[data-discord]', (el) => { el.href = A.discord; });
+    // Portada: fondo y personaje (se suben desde el panel)
+    poner('[data-portada]', (el) => {
+      el.style.setProperty('--portada-fondo', A.fondo ? `url("${A.fondo}")` : 'none');
+      el.classList.toggle('con-fondo', !!A.fondo);
+      el.classList.toggle('con-arte', !!A.arte);
+    });
+    poner('[data-arte]', (el) => { el.hidden = !A.arte; if (A.arte) el.src = A.arte; });
     // Código de referido de RSI: si no hay, la tarjeta se esconde
     const ref = String(A.referido || '').trim();
     poner('[data-referido-caja]', (el) => { el.hidden = !ref; });

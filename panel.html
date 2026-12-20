@@ -81,6 +81,27 @@
       </div>
 
       <div class="tarjeta">
+        <h3>🌌 Portada del inicio</h3>
+        <div class="campo">
+          <label>Fondo (una escena grande, horizontal)</label>
+          <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+            <img class="logo-vista" id="fondo-vista" alt="" style="border-radius:10px;width:120px;object-fit:cover">
+            <input type="file" id="fondo-archivo" accept="image/*">
+            <button class="boton secundario" type="button" id="fondo-quitar">Quitar</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label>Personaje o arte de la derecha (mejor PNG con fondo transparente)</label>
+          <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap">
+            <img class="logo-vista" id="arte-vista" alt="" style="border-radius:10px;object-fit:contain;background:#000">
+            <input type="file" id="arte-archivo" accept="image/*">
+            <button class="boton secundario" type="button" id="arte-quitar">Quitar</button>
+          </div>
+          <small>Si pones un personaje, el título pasa a la izquierda y el personaje a la derecha. Sin imágenes se ve el cielo de estrellas.</small>
+        </div>
+      </div>
+
+      <div class="tarjeta">
         <h3>🖼️ Foto o escudo</h3>
         <div class="campo">
           <div style="display:flex;gap:.8rem;align-items:center">
@@ -149,6 +170,7 @@
     let ORIGINAL = JSON.parse(JSON.stringify(window.AJUSTES));
     let A = JSON.parse(JSON.stringify(window.AJUSTES));
     let logoLocal = null; // la imagen elegida, solo para verla aquí
+    const imagenLocal = {}, archivoImagen = {}; // fondo y arte de la portada
 
     const NOMBRES = {
       fondo: 'Fondo', fondo2: 'Fondo 2 (franjas)', tarjeta: 'Tarjetas', borde: 'Bordes',
@@ -184,6 +206,7 @@
       $('rangos').value = (A.rangos || []).map(([n, r]) => `${n} - ${r}`).join('\n');
       $('logo-vista').src = logoLocal || A.logo;
       if (typeof avisoHangar === 'function') avisoHangar();
+      for (const k of ['fondo', 'arte']) { const v = $(`${k}-vista`); v.src = imagenLocal[k] || A[k] || ''; v.style.visibility = v.src && (imagenLocal[k] || A[k]) ? 'visible' : 'hidden'; }
     }
 
     function ver() {
@@ -191,6 +214,7 @@
       if (!v || !v.pintarAjustes) return;
       v.AJUSTES = JSON.parse(JSON.stringify(A));
       if (logoLocal) v.AJUSTES.logo = logoLocal;
+      for (const k of ['fondo', 'arte']) if (imagenLocal[k]) v.AJUSTES[k] = imagenLocal[k];
       for (const [k, c] of Object.entries(A.colores)) v.document.documentElement.style.setProperty(`--${k}`, c);
       v.pintarAjustes();
       for (const [k, c] of Object.entries(A.colores)) document.documentElement.style.setProperty(`--${k}`, c);
@@ -219,6 +243,20 @@
       const nombre = `img/${base}.webp`;
       A.logo = nombre; $('logo').value = nombre;
     });
+
+    // Fondo y personaje de la portada: se ven al momento y se suben al Guardar
+    for (const k of ['fondo', 'arte']) {
+      $(`${k}-archivo`).addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { imagenLocal[k] = r.result; llenar(); ver(); };
+        r.readAsDataURL(f);
+        archivoImagen[k] = f;
+        A[k] = `img/portada-${k}-${Date.now().toString(36)}.webp`;
+      });
+      $(`${k}-quitar`).onclick = () => { delete A[k]; delete imagenLocal[k]; delete archivoImagen[k]; $(`${k}-archivo`).value = ''; llenar(); ver(); };
+    }
 
     function archivo() {
       return `// ⚙️ AJUSTES DE LA WEB DE CABALLEROS IGNIS
@@ -277,14 +315,14 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
       }
     }
     /** Achica la foto a 512 px (la web no necesita más) para que cargue rápido. */
-    async function achicar(archivo) {
+    async function achicar(archivo, maximo = 512, calidad = 0.9) {
       const img = await createImageBitmap(archivo);
-      const lado = Math.min(512, Math.max(img.width, img.height));
+      const lado = Math.min(maximo, Math.max(img.width, img.height));
       const escala = lado / Math.max(img.width, img.height);
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.9));
+      const blob = await new Promise((r) => c.toBlob(r, 'image/webp', calidad));
       return new Uint8Array(await blob.arrayBuffer());
     }
 
@@ -324,6 +362,8 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
           await subir(A.logo, await achicar(archivoLogo), `Foto nueva: ${A.logo}`);
           archivoLogo = null;
         }
+        if (archivoImagen.fondo) { await subir(A.fondo, await achicar(archivoImagen.fondo, 1920, 0.8), `Fondo de portada: ${A.fondo}`); delete archivoImagen.fondo; }
+        if (archivoImagen.arte) { await subir(A.arte, await achicar(archivoImagen.arte, 1200, 0.88), `Arte de portada: ${A.arte}`); delete archivoImagen.arte; }
         await subir('ajustes.js', new TextEncoder().encode(archivo()), 'Ajustes de la web desde el panel');
         $('aviso').textContent = '✅ Guardado. En 1 o 2 minutos se ve en la web (si no, recarga con Ctrl+F5).';
       } catch (e) {
@@ -331,7 +371,7 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
         $('aviso').textContent = e.message.includes('403') ? '❌ La llave no tiene permiso para guardar (revisa Contents: Read and write).' : `❌ No se pudo guardar: ${e.message}`;
       } finally { $('guardar').disabled = false; }
     };
-    $('deshacer').onclick = () => { A = JSON.parse(JSON.stringify(ORIGINAL)); logoLocal = null; archivoLogo = null; llenar(); ver(); $('aviso').textContent = ''; };
+    $('deshacer').onclick = () => { A = JSON.parse(JSON.stringify(ORIGINAL)); logoLocal = null; archivoLogo = null; for (const k of ['fondo', 'arte']) { delete imagenLocal[k]; delete archivoImagen[k]; } llenar(); ver(); $('aviso').textContent = ''; };
 
     $('vista').addEventListener('load', ver);
     if (llave) entrar(false);
