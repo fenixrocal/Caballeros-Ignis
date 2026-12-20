@@ -6,10 +6,10 @@
   <title>Executive Hangar de Pyro · Caballeros Ignis</title>
   <meta name="description" content="¿Está abierto el Executive Hangar de Pyro? Cuenta atrás en vivo y próximas aperturas en tu hora.">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612211430">
-  <script src="ajustes.js?v=202612211430"></script>
-  <script src="comun.js?v=202612211430"></script>
-  <script src="aplicar.js?v=202612211430"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612211500">
+  <script src="ajustes.js?v=202612211500"></script>
+  <script src="comun.js?v=202612211500"></script>
+  <script src="aplicar.js?v=202612211500"></script>
   <style>
     .holo-escena { --holo: #5ff5ff; --estado: #5ff5ff; position: relative; display: grid; place-items: center; padding: 2rem 1rem 1rem; overflow: hidden; }
     .holo-escena.abierto { --estado: #3dff9a; }
@@ -83,6 +83,19 @@
     .linea-tiempo .ab { position: absolute; top: 0; bottom: 0; left: 0; background: #3dff9a55; }
     .linea-tiempo .marca { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #fff; box-shadow: 0 0 8px #fff; }
     .leyenda-tiempo { display: flex; justify-content: space-between; color: var(--suave); font-size: .85rem; margin-top: .3rem; }
+    /* 🔥 El fénix de la Orden: nace mientras se acerca la apertura y se vuelve ceniza al cerrar */
+    .fenix { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; --fx-claro: #ffd36b; --fx-oscuro: #ff5a1f; --fx-brillo: #ff8a3d;
+      filter: drop-shadow(0 0 6px var(--fx-brillo)) drop-shadow(0 0 22px color-mix(in srgb, var(--fx-brillo) 60%, transparent)); transition: opacity 1s; }
+    .fenix #fx-ave { transition: transform 1s ease; }
+    .fenix .fx-cola { animation: fx-llama 1.6s ease-in-out infinite alternate; transform-origin: 0 26px; }
+    @keyframes fx-llama { from { transform: scaleY(.92) skewX(-3deg); } to { transform: scaleY(1.06) skewX(3deg); } }
+    .holo-centro .reloj, .holo-centro .estado { position: relative; }
+    .holo-centro > div { padding: .2rem .8rem; border-radius: 18px; background: radial-gradient(ellipse, rgba(5, 10, 14, .35), transparent 70%); }
+    .fx-chispas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 50%; }
+    .fx-chispas i { position: absolute; bottom: 30%; width: 4px; height: 4px; border-radius: 50%; background: var(--c, #ffb347); box-shadow: 0 0 6px var(--c, #ffb347); opacity: 0; animation: var(--anim, fx-sube) var(--t, 3s) linear infinite; animation-delay: var(--d, 0s); }
+    @keyframes fx-sube { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(var(--x, 0), -150px); opacity: 0; } }
+    @keyframes fx-cae { 0% { transform: translate(0, -60px); opacity: 0; } 20% { opacity: .7; } 100% { transform: translate(var(--x, 0), 90px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .fenix .fx-cola, .fx-chispas i { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .gira1, .gira2, .gira3, .holo-escena::before, .holo-centro > div { animation: none; } }
   </style>
 </head>
@@ -117,6 +130,27 @@
             <circle class="brillo" id="arco" cx="100" cy="100" r="80" fill="none" stroke="var(--estado)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="502.65" stroke-dashoffset="0"/>
             <g id="marcas" stroke="#5ff5ff" stroke-opacity=".5"></g>
           </svg>
+          <svg class="fenix" id="fenix" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="fx-aura" cx="50%" cy="48%" r="50%"><stop offset="0%" stop-color="var(--fx-brillo)" stop-opacity=".22"/><stop offset="100%" stop-color="var(--fx-brillo)" stop-opacity="0"/></radialGradient>
+              <linearGradient id="fx-fuego" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fx-claro)"/><stop offset="100%" stop-color="var(--fx-oscuro)"/></linearGradient>
+            </defs>
+            <circle id="fx-aura" cx="100" cy="98" r="70" fill="url(#fx-aura)"/>
+            <g id="fx-ave" transform="translate(100 100) scale(.3)" stroke="var(--fx-claro)" stroke-width="1.6" stroke-linejoin="round">
+              <g class="fx-cola">
+                <path d="M-6 26 C-20 50 -14 72 -30 94 C-6 80 -4 60 0 44 C4 60 6 80 30 94 C14 72 20 50 6 26 Z" fill="url(#fx-fuego)" opacity=".9"/>
+                <path d="M-2 30 C-6 56 -2 76 0 100 C2 76 6 56 2 30 Z" fill="var(--fx-claro)" opacity=".8"/>
+              </g>
+              <g id="fx-ala-i" transform="translate(-6 -6) rotate(0)"><path d="M0 0 C-14 -6 -30 -20 -44 -40 L-40 -30 C-48 -36 -56 -46 -62 -58 L-58 -44 C-66 -48 -74 -56 -80 -66 L-74 -48 C-82 -50 -88 -54 -94 -60 L-86 -42 C-70 -30 -48 -14 -26 -6 C-16 -3 -8 -1 0 2 Z" fill="url(#fx-fuego)"/></g>
+              <g id="fx-ala-d" transform="translate(6 -6) scale(-1 1) rotate(0)"><path d="M0 0 C-14 -6 -30 -20 -44 -40 L-40 -30 C-48 -36 -56 -46 -62 -58 L-58 -44 C-66 -48 -74 -56 -80 -66 L-74 -48 C-82 -50 -88 -54 -94 -60 L-86 -42 C-70 -30 -48 -14 -26 -6 C-16 -3 -8 -1 0 2 Z" fill="url(#fx-fuego)"/></g>
+              <path d="M0 -26 C10 -20 12 0 8 22 C4 32 -4 32 -8 22 C-12 0 -10 -20 0 -26 Z" fill="url(#fx-fuego)"/>
+              <circle cx="0" cy="-32" r="8" fill="var(--fx-claro)"/>
+              <path d="M5 -34 L16 -30 L5 -28 Z" fill="var(--fx-claro)"/>
+              <path d="M-3 -40 C-8 -52 -2 -58 2 -64 C2 -54 6 -50 3 -40 Z" fill="var(--fx-claro)" opacity=".85"/>
+              <circle cx="2" cy="-33" r="1.6" fill="#1a0a05"/>
+            </g>
+          </svg>
+          <div class="fx-chispas" id="fx-chispas" aria-hidden="true"></div>
           <div class="holo-centro"><div>
             <div class="estado" id="estado">CARGANDO</div>
             <div class="reloj" id="reloj">--:--</div>
@@ -125,6 +159,7 @@
         </div>
         <div class="luces" id="luces"></div>
         <p class="nota" style="margin:.2rem 0 0;text-align:center" id="hora-cambio"></p>
+        <p class="nota fx-leyenda" id="fx-leyenda" style="margin:.2rem 0 0;text-align:center"></p>
       </div>
 
       <div class="dos-columnas" style="margin-top:1rem">
@@ -171,7 +206,7 @@
       <p class="nota">Tiempos y ubicaciones según la <a href="https://starcitizen.tools/Guide:Executive_Hangars" target="_blank" rel="noopener">Star Citizen Wiki</a> (CC BY-SA 4.0). Los relojes del juego a veces fallan: si ves otro tiempo, ajústalo con −1 / +1 y avísanos en el Discord.</p>
     </div>
   </main>
-  <script src="hangar.js?v=202612211430"></script>
-  <script src="zonas.js?v=202612211430"></script>
+  <script src="hangar.js?v=202612211500"></script>
+  <script src="zonas.js?v=202612211500"></script>
 </body>
 </html>
