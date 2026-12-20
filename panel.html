@@ -30,6 +30,7 @@
     .paso { color: var(--suave); font-size: .92rem; }
     .paso ol { padding-left: 1.2rem; margin: .4rem 0; }
     #aviso { color: var(--tierra); font-weight: 700; min-height: 1.4em; }
+    #aviso.mal { color: #ff6b5b; }
     .logo-vista { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--borde); }
   </style>
 </head>
@@ -198,7 +199,8 @@
       r.onload = () => { logoLocal = r.result; $('logo-vista').src = logoLocal; ver(); };
       r.readAsDataURL(f);
       archivoLogo = f;
-      const nombre = 'img/' + f.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+      const base = f.name.replace(/\.[^.]*$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 40) || 'logo';
+      const nombre = `img/${base}.webp`;
       A.logo = nombre; $('logo').value = nombre;
     });
 
@@ -217,14 +219,33 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
     let archivoLogo = null; // la imagen elegida, para subirla al guardar
 
     const gh = async (ruta, opciones = {}) => {
-      const r = await fetch(API + ruta, { ...opciones, headers: { Authorization: `Bearer ${llave}`, Accept: 'application/vnd.github+json', ...(opciones.headers || {}) } });
+      const r = await fetch(API + ruta, { cache: 'no-store', ...opciones, headers: { Authorization: `Bearer ${llave}`, Accept: 'application/vnd.github+json', ...(opciones.headers || {}) } });
       if (!r.ok && r.status !== 404) throw new Error(`GitHub respondió ${r.status}`);
       return r.status === 404 ? null : r.json();
     };
     const base64 = (bytes) => { let t = ''; for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(t); };
     async function subir(ruta, bytes, mensaje) {
-      const actual = await gh(`/repos/${REPO}/contents/${ruta}?ref=main`);
-      await gh(`/repos/${REPO}/contents/${ruta}`, { method: 'PUT', body: JSON.stringify({ message: mensaje, content: base64(bytes), branch: 'main', ...(actual?.sha ? { sha: actual.sha } : {}) }) });
+      for (let intento = 1; ; intento++) {
+        const actual = await gh(`/repos/${REPO}/contents/${ruta}?ref=main&t=${Date.now()}`);
+        try {
+          return await gh(`/repos/${REPO}/contents/${ruta}`, { method: 'PUT', body: JSON.stringify({ message: mensaje, content: base64(bytes), branch: 'main', ...(actual?.sha ? { sha: actual.sha } : {}) }) });
+        } catch (e) {
+          // 409/422: GitHub tenía una versión más nueva; se vuelve a pedir y se intenta otra vez
+          if (intento >= 3 || !/40[9]|422/.test(e.message)) throw e;
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+      }
+    }
+    /** Achica la foto a 512 px (la web no necesita más) para que cargue rápido. */
+    async function achicar(archivo) {
+      const img = await createImageBitmap(archivo);
+      const lado = Math.min(512, Math.max(img.width, img.height));
+      const escala = lado / Math.max(img.width, img.height);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.9));
+      return new Uint8Array(await blob.arrayBuffer());
     }
 
     async function entrar(guardarla) {
@@ -248,15 +269,16 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
 
     $('guardar').onclick = async () => {
       $('guardar').disabled = true;
-      $('aviso').textContent = '⏳ Guardando…';
+      $('aviso').textContent = '⏳ Guardando…'; $('aviso').classList.remove('mal');
       try {
         if (archivoLogo) {
-          await subir(A.logo, new Uint8Array(await archivoLogo.arrayBuffer()), `Foto nueva: ${A.logo}`);
+          await subir(A.logo, await achicar(archivoLogo), `Foto nueva: ${A.logo}`);
           archivoLogo = null;
         }
         await subir('ajustes.js', new TextEncoder().encode(archivo()), 'Ajustes de la web desde el panel');
         $('aviso').textContent = '✅ Guardado. En 1 o 2 minutos se ve en la web (si no, recarga con Ctrl+F5).';
       } catch (e) {
+        $('aviso').classList.add('mal');
         $('aviso').textContent = e.message.includes('403') ? '❌ La llave no tiene permiso para guardar (revisa Contents: Read and write).' : `❌ No se pudo guardar: ${e.message}`;
       } finally { $('guardar').disabled = false; }
     };
