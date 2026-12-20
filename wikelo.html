@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wikelo: tratos y qué llevarle · Caballeros Ignis</title>
-  <meta name="description" content="Todos los tratos de Wikelo en Star Citizen: qué naves, armaduras y armas da, qué tienes que llevarle y cuánta reputación ganas.">
+  <meta name="description" content="Todos los tratos de Wikelo en Star Citizen: qué naves, armaduras y armas da, qué tienes que llevarle y dónde conseguirlo, cuánta reputación ganas y tus proyectos.">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612200410">
-  <script src="ajustes.js?v=202612200410"></script>
-  <script src="comun.js?v=202612200410"></script>
-  <script src="aplicar.js?v=202612200410"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612201900">
+  <script src="ajustes.js?v=202612201900"></script>
+  <script src="comun.js?v=202612201900"></script>
+  <script src="aplicar.js?v=202612201900"></script>
   <style>
     .wk-info { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 1.4rem; }
     .wk-info .tarjeta h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
@@ -25,7 +25,36 @@
     .wk-da li { color: var(--texto); }
     .wk-pide button { all: unset; cursor: pointer; border-bottom: 1px dotted var(--suave); }
     .wk-pide button:hover { color: var(--principal); border-color: var(--principal); }
-    .wk-marcar { margin-top: auto; display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--suave); cursor: pointer; }
+    .wk-pide li, .wk-progreso li { display: block; }
+    .wk-fila { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+    .wk-donde { margin: .15rem 0 .35rem; font-size: .84rem; color: var(--suave); }
+    .wk-donde summary { cursor: pointer; width: fit-content; opacity: .85; }
+    .wk-donde summary:hover { color: var(--principal); opacity: 1; }
+    .wk-donde ul { margin: .3rem 0 0; padding-left: 1.1rem; display: grid; gap: .2rem; }
+    .wk-donde em { color: var(--suave); }
+    .wk-accion { margin-top: auto; justify-content: center; text-align: center; padding: .6rem 1rem; font-size: .95rem; }
+    .wk-barra { height: 8px; border-radius: 999px; background: var(--borde); overflow: hidden; margin: .25rem 0; }
+    .wk-barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--principal), #f1c40f); border-radius: inherit; transition: width .25s; }
+    .wk-proyectos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); margin-bottom: 1rem; }
+    .wk-proyecto { display: flex; flex-direction: column; gap: .5rem; }
+    .wk-proyecto.completo { border-color: #f1c40f; }
+    .wk-proyecto-cab { display: flex; justify-content: space-between; gap: .8rem; align-items: flex-start; }
+    .wk-proyecto-cab h3 { margin: 0 0 .2rem; }
+    .wk-proyecto-cab p { margin: 0; font-size: .9rem; }
+    .wk-pct { font-size: 1.6rem; font-weight: 800; color: var(--principal); white-space: nowrap; }
+    .wk-listo { color: #f1c40f !important; font-weight: 700; margin: .2rem 0; }
+    .wk-progreso { gap: .55rem; margin-top: .4rem; }
+    .wk-progreso li { padding-bottom: .45rem; border-bottom: 1px solid var(--borde); }
+    .wk-progreso li.listo { opacity: .7; }
+    .wk-progreso .wk-barra { height: 5px; }
+    .wk-contador { display: inline-flex; align-items: center; gap: .25rem; white-space: nowrap; }
+    .wk-contador button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo, #120c09); color: var(--texto); font-size: 1.1rem; cursor: pointer; }
+    .wk-contador button:hover { border-color: var(--principal); color: var(--principal); }
+    .wk-contador input { width: 4.6rem; height: 30px; text-align: center; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo, #120c09); color: var(--texto); font: inherit; }
+    .wk-contador b { color: var(--suave); font-weight: 600; min-width: 3.5rem; }
+    .wk-borrar { align-self: flex-start; padding: .45rem .9rem; font-size: .88rem; }
+    #wk-resumen .wk-lista button { all: unset; cursor: pointer; border-bottom: 1px dotted var(--suave); }
+    @media (max-width: 520px) { .wk-fila { flex-wrap: wrap; } .wk-contador { margin-left: auto; } }
     .wk-trato.marcado { border-color: var(--principal); box-shadow: 0 0 0 1px var(--principal) inset; }
     #wk-cuenta { font-size: .95rem; color: var(--suave); margin: 0 0 .8rem; }
     #wk-mi-lista .wk-lista li { padding: .3rem 0; border-bottom: 1px solid var(--borde); }
@@ -35,7 +64,7 @@
   <div class="cabecera-pagina">
     <div class="contenido">
       <h1>🦎 Wikelo</h1>
-      <p>Wikelo es el comerciante Banu que cambia cosas raras por versiones especiales de naves, armaduras y armas. Aquí ves cada trato: qué te da, qué tienes que llevarle y cuánta reputación ganas. <span id="version" class="chip"></span></p>
+      <p>Wikelo es el comerciante Banu que cambia cosas raras por versiones especiales de naves, armaduras y armas. Aquí ves cada trato: qué te da, qué tienes que llevarle, dónde conseguirlo y cuánta reputación ganas. Crea un proyecto y ve anotando lo que llevas. <span id="version" class="chip"></span></p>
     </div>
   </div>
   <main class="herramienta">
@@ -52,9 +81,10 @@
         <div class="tarjeta">
           <h3>💡 Cómo funciona</h3>
           <ul>
-            <li>Primero haz su trato de bienvenida.</li>
+            <li>Primero haz su trato de bienvenida (pestaña 👋 Para empezar).</li>
             <li>Acepta el trato en el mobiGlas y llévale todo lo de la lista a su estación.</li>
-            <li>Muchos tratos de naves piden <b>Wikelo Favor</b>: se ganan haciéndole otros tratos.</li>
+            <li>Muchos tratos de naves piden <b>Wikelo Favor</b>: se ganan con sus tratos pequeños (pestaña 📦 Otros).</li>
+            <li>Pulsa <b>➕ Crear proyecto</b> y ve anotando lo que llevas.</li>
           </ul>
         </div>
       </div>
@@ -65,17 +95,17 @@
         <button data-tipo="armadura">🛡️ Armaduras</button>
         <button data-tipo="arma">🔫 Armas</button>
         <button data-tipo="otro">📦 Otros</button>
-        <button data-tipo="inicio">👋 Bienvenida</button>
-        <button data-tipo="mios">🧾 Mi lista</button>
+        <button data-tipo="inicio">👋 Para empezar</button>
+        <button data-tipo="mios">🛠️ Mis proyectos</button>
       </div>
       <div class="buscador-grande"><input type="search" id="wk-q" placeholder="🔎 Busca una nave, armadura o lo que tienes: Polaris, Carinite, Kopion…"></div>
       <p id="wk-cuenta"></p>
-      <div id="wk-mi-lista" class="tarjeta oculto"></div>
+      <div id="wk-mi-lista" class="oculto"></div>
       <div id="wk-tratos" class="wk-tratos"></div>
 
-      <p class="nota">Datos del juego vía la <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">API de la wiki de Star Citizen</a>. Los nombres de los objetos van en inglés, como salen en el juego. Toca un objeto de "Le llevas" para ver todos los tratos que lo piden. Marca los tratos que quieres hacer y en <b>🧾 Mi lista</b> te sumamos todo lo que tienes que juntar.</p>
+      <p class="nota">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>, que se actualiza en cada parche. Los nombres de los objetos van en inglés, como salen en el juego. Toca un objeto de "Le llevas" para ver todos los tratos que lo piden, y abre <b>📍 Dónde conseguirlo</b> para saber de dónde sale (minería, misiones, otros tratos de Wikelo…). Lo marcado como <em>pista</em> es una ayuda general: los datos del juego no dicen dónde sale exactamente. En Discord tienes lo mismo con <code>/wikelo</code>.</p>
     </div>
   </main>
-  <script src="wikelo.js?v=202612200410"></script>
+  <script src="wikelo.js?v=202612201900"></script>
 </body>
 </html>
