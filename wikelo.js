@@ -28,8 +28,9 @@
   }
   const barra = (pct) => `<div class="wk-barra"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></div>`;
 
-  function bloqueDonde(n) {
-    const lineas = donde(n);
+  function bloqueDonde(n, t) {
+    let lineas = donde(n);
+    if (t && t.planos.includes(n)) lineas = ['📐 Este mismo trato te da el plano al aceptarlo: fabrícalo (receta en la página Crafteo) y entrégaselo.', ...lineas.filter((l) => !l.startsWith('📐 Wikelo te da el plano'))];
     if (!lineas.length) return '';
     return `<details class="wk-donde"><summary>📍 Dónde conseguirlo${esPista(n) ? ' <em>(pista)</em>' : ''}</summary><ul>${lineas.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></details>`;
   }
@@ -52,7 +53,7 @@
       <ul class="wk-lista wk-da">${da}</ul>
       ${t.planos.length ? `<h4>📐 Al aceptar te da el plano de</h4><ul class="wk-lista wk-da">${t.planos.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul>` : ''}
       <h4>📦 Le llevas</h4>
-      <ul class="wk-lista wk-pide">${t.pide.map((x) => `<li><div class="wk-fila"><button type="button" data-buscar="${esc(x.n)}">${esc(x.n)}</button><b>${cant(x)}</b></div>${bloqueDonde(x.n)}</li>`).join('')}</ul>
+      <ul class="wk-lista wk-pide">${t.pide.map((x) => `<li><div class="wk-fila"><button type="button" data-buscar="${esc(x.n)}">${esc(x.n)}</button><b>${cant(x)}</b></div>${bloqueDonde(x.n, t)}</li>`).join('')}</ul>
       ${p
         ? `<button type="button" class="boton secundario wk-accion" data-abrir="${esc(t.id)}">🛠️ Ver mi proyecto (${avance(t, p).pct} %)</button>`
         : `<button type="button" class="boton wk-accion" data-crear="${esc(t.id)}">➕ Crear proyecto</button>`}
@@ -76,7 +77,7 @@
             <b>/ ${cant(x).replace('×', '')}</b>
           </span></div>
         ${barra(meta(x) ? (llevo / meta(x)) * 100 : 100)}
-        ${listo ? '' : bloqueDonde(x.n)}
+        ${listo ? '' : bloqueDonde(x.n, t)}
       </li>`;
     }).join('');
     return `<article class="tarjeta wk-proyecto${a.pct >= 100 ? ' completo' : ''}" id="proy-${esc(t.id)}">
