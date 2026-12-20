@@ -43,6 +43,12 @@
 .hn-barra.cas i b{background:linear-gradient(90deg,#ffb347,#ffe0a3);box-shadow:0 0 8px #ffb347}
 .hn-barra.cas.baja i b{background:linear-gradient(90deg,#ff4d5e,#ff9aa4);box-shadow:0 0 8px #ff4d5e}
 .hn-barra span{text-align:right;font-variant-numeric:tabular-nums;color:#eaffff}
+/* Vista de foto normal */
+.hn.normal .hn-haz,.hn.normal .hn-base,.hn.normal .hn-escudo,.hn.normal .hn-escena::before{display:none}
+.hn.normal .hn-nave{width:100%;animation:none}
+.hn.normal .hn-nave img{filter:none;-webkit-mask:none;mask:none;border-radius:12px;animation:none}
+.hn.normal.muerta .hn-nave img{filter:grayscale(1) brightness(.5)}
+.hn-cambiar{display:block;margin:.4rem auto 0;border:1px solid color-mix(in srgb,var(--hn) 45%,transparent);background:rgba(0,0,0,.35);color:color-mix(in srgb,var(--hn) 40%,white);border-radius:99px;padding:.3rem .9rem;font:600 .8rem system-ui,sans-serif;cursor:pointer}
 @keyframes hn-gira{to{transform:rotate(360deg)}}
 @keyframes hn-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes hn-barrido{to{background-position:0 40px}}
@@ -93,6 +99,7 @@
     el.style.setProperty('--hn-filtro', filtro(color));
     el.innerHTML = `<div class="hn-escena"><div class="hn-haz"></div><div class="hn-base">${ANILLOS}</div>
       <div class="hn-nave">${SILUETA}</div><div class="hn-escudo"></div></div>
+      <button type="button" class="hn-cambiar"></button>
       <div class="hn-nombre"></div>
       <div class="hn-barras"><div class="hn-barra esc">Escudo<i><b></b></i><span>—</span></div><div class="hn-barra cas">Casco<i><b></b></i><span>—</span></div></div>`;
     el.querySelector('.hn-nombre').textContent = nombre;
@@ -111,6 +118,19 @@
     };
     probar(0);
 
+    // Botón para cambiar entre holograma y foto normal (se recuerda en este dispositivo)
+    const boton = el.querySelector('.hn-cambiar');
+    const ponerVista = (normal) => {
+      el.classList.toggle('normal', normal);
+      boton.textContent = normal ? '🛸 Ver holograma' : '🖼️ Ver foto normal';
+    };
+    ponerVista(localStorage.getItem('hn-vista') === 'normal');
+    boton.onclick = () => {
+      const normal = !el.classList.contains('normal');
+      try { localStorage.setItem('hn-vista', normal ? 'normal' : 'holo'); } catch { /* sin espacio */ }
+      document.querySelectorAll('.hn').forEach((h) => h.dispatchEvent(new CustomEvent('hn-vista', { detail: normal })));
+    };
+    el.addEventListener('hn-vista', (e) => ponerVista(e.detail));
     const [bE, bC] = el.querySelectorAll('.hn-barra b');
     const [tE, tC] = el.querySelectorAll('.hn-barra span');
     const api = {
