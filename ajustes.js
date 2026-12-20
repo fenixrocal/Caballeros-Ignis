@@ -17,7 +17,8 @@ window.AJUSTES = {
     "img/portada-sala.webp",
     "img/banners/inicio-1.webp",
     "img/banners/inicio-2.webp",
-    "img/banners/inicio-3.webp"
+    "img/banners/inicio-3.webp",
+    "img/portada-outland.webp"
   ],
   "colores": {
     "fondo": "#0d0b0a",
