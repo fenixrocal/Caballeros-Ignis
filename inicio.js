@@ -87,7 +87,7 @@
     ['Rutas de comercio', '🧮', 'comercio.html#rutas'], ['Precios de mercancías', '📈', 'comercio.html#precios'], ['Equipo y armas', '🛒', 'equipo.html'],
     ['Crafteo y blueprints', '📐', 'crafteo.html'], ['Minería', '⛏️', 'mineria.html'], ['Firmas del escáner', '📡', 'mineria.html#firmas'],
     ['Executive Hangar', '🏛️', 'hangar.html'], ['Naves', '🚀', 'naves.html'], ['Taller ProteoDPS', '🛠️', 'dps.html'], ['Wikelo: tratos', '🦎', 'wikelo.html'],
-    ['Tablón: misiones de la Orden', '📋', 'tablon.html'], ['Bitácora de la Orden', '📖', 'tablon.html#bitacora'], ['Notas de parche', '🛠️', 'tablon.html#parches'],
+    ['Tablón: misiones de la Orden', '📋', 'tablon.html'], ['Miembros de la Orden', '👥', 'miembros.html'], ['Bitácora de la Orden', '📖', 'tablon.html#bitacora'], ['Notas de parche', '🛠️', 'tablon.html#parches'],
   ].map(([nombre, emoji, url]) => ({ nombre, emoji, url, tipo: 'Página' }));
   let TODO = PAGINAS, cargado = false;
   const input = document.getElementById('q-todo');

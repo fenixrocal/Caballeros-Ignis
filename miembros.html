@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miembros de la Orden · Caballeros Ignis</title>
+  <meta name="description" content="Los Caballeros Ignis: rango, nivel, Senda y profesiones de los miembros de la Orden en Star Citizen.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Miembros de la Orden · Caballeros Ignis">
+  <meta property="og:description" content="Los Caballeros Ignis: rango, nivel, Senda y profesiones de los miembros de la Orden en Star Citizen.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/miembros.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612211700">
+  <script src="ajustes.js?v=202612211700"></script>
+  <script src="comun.js?v=202612211700"></script>
+  <script src="aplicar.js?v=202612211700"></script>
+  <style>
+    .mb-filtros { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
+    .mb-filtros input { flex: 1 1 240px; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: 12px; padding: .7rem .9rem; font: inherit; }
+    .mb-rejilla { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .mb-ficha { display: grid; grid-template-columns: auto 1fr; gap: .2rem .9rem; align-items: center; }
+    .mb-foto { position: relative; width: 64px; height: 64px; grid-row: span 2; }
+    .mb-foto img.av { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid color-mix(in srgb, var(--principal) 60%, transparent); background: var(--fondo2); }
+    .mb-foto img.ins { position: absolute; right: -10px; bottom: -8px; width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 4px rgba(0,0,0,.8)); }
+    .mb-ficha h3 { margin: 0; font-size: 1.08rem; overflow-wrap: anywhere; }
+    .mb-rango { color: var(--principal); font-weight: 700; font-size: .92rem; }
+    .mb-ficha .chips { grid-column: 1 / -1; margin: .5rem 0 0; }
+    .mb-ficha .mb-pie { grid-column: 1 / -1; color: var(--suave); font-size: .86rem; display: flex; flex-wrap: wrap; gap: .3rem .9rem; }
+    #mb-cuenta { color: var(--suave); }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>👥 Miembros de la Orden</h1>
+      <p>Los caballeros que quisieron aparecer aquí, con su rango, Senda y profesiones. Ignis actualiza la lista solo.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="pestanas" id="mb-sendas">
+        <button data-senda="" class="activa">Todos</button>
+        <button data-senda="fuego">🔥 Fuego</button>
+        <button data-senda="aire">💨 Aire</button>
+        <button data-senda="tierra">🌱 Tierra</button>
+      </div>
+      <div class="mb-filtros">
+        <input type="search" id="mb-q" placeholder="🔎 Busca un nombre, rango o profesión…">
+        <span id="mb-cuenta"></span>
+      </div>
+      <div id="mb-lista" class="mb-rejilla"></div>
+      <p class="nota">¿Quieres salir aquí? En el Discord escribe <code>/perfil mostrar-en-web:Sí</code>. Para quitarte, <code>/perfil mostrar-en-web:No</code>. Solo se muestra lo que ves en la ficha: nada privado.</p>
+    </div>
+  </main>
+  <script src="miembros.js?v=202612211700"></script>
+</body>
+</html>
