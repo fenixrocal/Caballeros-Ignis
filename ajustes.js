@@ -2,36 +2,70 @@
 // Lo más fácil: abre panel.html en la web, cambia lo que quieras y pulsa "Guardar".
 // También puedes editar este archivo a mano: cambia solo lo que está entre comillas.
 window.AJUSTES = {
-  nombre: 'CABALLEROS IGNIS',
-  lema: 'La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.',
-  discord: 'https://discord.gg/hcDkEtE42a',
-  // Foto o escudo: sube la imagen a la carpeta img/ y pon aquí su nombre (por ejemplo 'img/fenix.png')
-  logo: 'img/logo.svg',
-  colores: {
-    fondo: '#0d0b0a',
-    fondo2: '#17120f',
-    tarjeta: '#1e1814',
-    borde: '#3a2a20',
-    texto: '#f3ece6',
-    suave: '#b9a99c',
-    principal: '#e67e22',
-    secundario: '#c0392b',
-    aire: '#7fd1c7',
-    tierra: '#2ecc71',
-    discord: '#5865f2',
+  "nombre": "CABALLEROS IGNIS",
+  "lema": "La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.",
+  "discord": "https://discord.gg/hcDkEtE42a",
+  "logo": "img/logo.svg",
+  "colores": {
+    "fondo": "#0d0b0a",
+    "fondo2": "#012f7b",
+    "tarjeta": "#1e1814",
+    "borde": "#3a2a20",
+    "texto": "#f3ece6",
+    "suave": "#b9a99c",
+    "principal": "#0061fe",
+    "secundario": "#c0392b",
+    "aire": "#7fd1c7",
+    "tierra": "#2ecc71",
+    "discord": "#5865f2"
   },
-  sendas: {
-    fuego: '<b>Crónicas de Fénix</b>, la novela de la casa. Cada capítulo nuevo se anuncia en el Discord.',
-    aire: '<b>Star Citizen</b>: minería, comercio, combate, eventos y salidas en grupo. Elige tus profesiones: minería, chatarrería, abastecedor, transportista, mercenario o pirata.',
-    tierra: '<b>Otros juegos</b>: lo que estemos jugando en el momento, con salas de voz propias.',
+  "sendas": {
+    "fuego": "<b>Crónicas de Fénix</b>, la novela de la casa. Cada capítulo nuevo se anuncia en el Discord.",
+    "aire": "<b>Star Citizen</b>: minería, comercio, combate, eventos y salidas en grupo. Elige tus profesiones: minería, chatarrería, abastecedor, transportista, mercenario o pirata.",
+    "tierra": "<b>Otros juegos</b>: lo que estemos jugando en el momento, con salas de voz propias."
   },
-  unete: 'Entra al Discord, elige tu Senda y preséntate. Somos una comunidad pequeña y en crecimiento: aquí nadie vuela solo.',
-  traduccion: 'La publicaremos aquí para descargar cuando esté lista para la versión 5.0. Mientras tanto, entra al Discord para enterarte primero.',
-  // Rangos: [nivel, nombre]. Deben ser los mismos que da Ignis en el Discord.
-  rangos: [
-    [1, 'Aspirante a la orden'], [4, 'Escudero'], [8, 'Escudero Veterano'],
-    [12, 'Caballero 1'], [16, 'Caballero 2'], [20, 'Caballero 3'],
-    [25, 'Caballero Ignis 1'], [30, 'Caballero Ignis 2'], [35, 'Caballero Ignis 3'],
-    [40, 'Caballero Primordial'],
-  ],
+  "unete": "Entra al Discord, elige tu Senda y preséntate. Somos una comunidad pequeña y en crecimiento: aquí nadie vuela solo.",
+  "traduccion": "La publicaremos aquí para descargar cuando esté lista para la versión 5.0. Mientras tanto, entra al Discord para enterarte primero.",
+  "rangos": [
+    [
+      1,
+      "Aspirante a la orden"
+    ],
+    [
+      4,
+      "Escudero"
+    ],
+    [
+      8,
+      "Escudero Veterano"
+    ],
+    [
+      12,
+      "Caballero 1"
+    ],
+    [
+      16,
+      "Caballero 2"
+    ],
+    [
+      20,
+      "Caballero 3"
+    ],
+    [
+      25,
+      "Caballero Ignis 1"
+    ],
+    [
+      30,
+      "Caballero Ignis 2"
+    ],
+    [
+      35,
+      "Caballero Ignis 3"
+    ],
+    [
+      40,
+      "Caballero Primordial"
+    ]
+  ]
 };
