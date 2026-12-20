@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Panel del dueño · Caballeros Ignis</title>
-  <link rel="stylesheet" href="estilos.css?v=202612202352">
-  <script src="ajustes.js?v=202612202352"></script>
-  <script src="aplicar.js?v=202612202352"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612211230">
+  <script src="ajustes.js?v=202612211230"></script>
+  <script src="aplicar.js?v=202612211230"></script>
   <style>
     .panel { display: grid; gap: 1rem; grid-template-columns: 1fr; padding: 1rem; }
     @media (min-width: 1000px) { .panel { grid-template-columns: 420px 1fr; } .vista { position: sticky; top: 1rem; height: calc(100vh - 2rem); } }
@@ -31,6 +31,13 @@
     .paso ol { padding-left: 1.2rem; margin: .4rem 0; }
     #aviso { color: var(--tierra); font-weight: 700; min-height: 1.4em; }
     #aviso.mal { color: #ff6b5b; }
+    .lista-ed details { border: 1px solid var(--borde); border-radius: 12px; padding: .5rem .8rem; margin-bottom: .6rem; background: var(--fondo); }
+    .lista-ed summary { cursor: pointer; font-weight: 700; }
+    .lista-ed summary small { font-weight: 400; color: var(--suave); }
+    .lista-ed .campo { margin: .6rem 0 0; }
+    .lista-ed select, .lista-ed input[type=date], .lista-ed input[type=datetime-local] { width: 100%; background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: .55rem .8rem; font: inherit; }
+    .lista-ed .quitar { margin-top: .6rem; padding: .4rem .8rem; font-size: .88rem; }
+    .lista-ed h4 { margin: 1rem 0 .5rem; }
     .logo-vista { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--borde); }
   </style>
 </head>
@@ -138,6 +145,16 @@
         <small class="paso">Para negritas escribe &lt;b&gt;texto&lt;/b&gt;.</small>
       </div>
 
+      <div class="tarjeta lista-ed">
+        <h3>📋 Tablón de la Orden</h3>
+        <p class="paso">Lo que pongas aquí sale en la página <b>Tablón</b>. Las fechas de las misiones se escriben en <b>tu hora</b> y cada miembro las ve en la suya.</p>
+        <div class="botones" style="justify-content:flex-start"><button class="boton secundario" type="button" id="ver-tablon">👀 Ver el tablón a la derecha</button><button class="boton secundario" type="button" id="ver-inicio">🏠 Ver el inicio</button></div>
+        <div id="ed-misiones"></div>
+        <div id="ed-bitacora"></div>
+        <div id="ed-parches"></div>
+        <small class="paso">En los textos puedes usar &lt;b&gt;negritas&lt;/b&gt;. En los parches escribe el resumen con tus palabras (no copies el texto de RSI) y pon el enlace a las notas oficiales.</small>
+      </div>
+
       <div class="tarjeta">
         <h3>🏛️ Calibrar el Executive Hangar</h3>
         <p class="paso">Solo si en el juego ves otro tiempo que en la web. Mira el panel del hangar en el juego y pon lo que marca.</p>
@@ -209,6 +226,7 @@
       $('rangos').value = (A.rangos || []).map(([n, r]) => `${n} - ${r}`).join('\n');
       $('logo-vista').src = logoLocal || A.logo;
       if (typeof avisoHangar === 'function') avisoHangar();
+      if (typeof editorListas === 'function') editorListas();
       $('rotar').checked = !!A.rotar;
       $('fondo-lado').value = A.fondoLado === 'centro' ? 'centro' : 'izquierda';
       for (const k of ['fondo', 'arte']) { const v = $(`${k}-vista`); v.src = imagenLocal[k] || A[k] || ''; v.style.visibility = v.src && (imagenLocal[k] || A[k]) ? 'visible' : 'hidden'; }
@@ -220,8 +238,10 @@
       v.AJUSTES = JSON.parse(JSON.stringify(A));
       if (logoLocal) v.AJUSTES.logo = logoLocal;
       for (const k of ['fondo', 'arte']) if (imagenLocal[k]) v.AJUSTES[k] = imagenLocal[k];
+      for (const e of v.AJUSTES.bitacora || []) if (fotoLocal[e.imagen]) e.imagen = fotoLocal[e.imagen];
       for (const [k, c] of Object.entries(A.colores)) v.document.documentElement.style.setProperty(`--${k}`, c);
       v.pintarAjustes();
+      if (v.pintarTablon) v.pintarTablon();
       for (const [k, c] of Object.entries(A.colores)) document.documentElement.style.setProperty(`--${k}`, c);
     }
 
@@ -273,6 +293,76 @@
 window.AJUSTES = ${JSON.stringify(A, null, 2)};
 `;
     }
+
+    // ===== Tablón: misiones, bitácora y parches =====
+    const PROF = { todos: '🤝 Para todos', mineria: '⛏️ Minería', chatarreria: '🔧 Chatarrería', abastecedor: '⛽ Abastecedor', transportista: '📦 Transportista', mercenario: '🎯 Mercenario', pirata: '🏴‍☠️ Pirata', combate: '⚔️ Combate', exploracion: '🔭 Exploración' };
+    const ESTADO = { abierta: '🟢 Plazas abiertas', llena: '🟡 Completa', hecha: '✅ Hecha', cancelada: '❌ Cancelada' };
+    const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const LISTAS = {
+      misiones: { titulo: '⚔️ Misiones', boton: '➕ Nueva misión', resumen: (m) => [m.titulo || 'Sin título', m.fecha ? new Date(m.fecha).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : ''],
+        nuevo: () => ({ titulo: '', fecha: new Date(Math.ceil((Date.now() + 864e5) / 36e5) * 36e5).toISOString(), estado: 'abierta', profesion: 'todos', lugar: '', plazas: '', lider: '', descripcion: '' }),
+        campos: [['titulo', 'Título', 'texto'], ['fecha', 'Fecha y hora (tu hora)', 'fechahora'], ['profesion', 'Profesión', 'opciones', PROF], ['estado', 'Estado', 'opciones', ESTADO], ['lugar', 'Lugar de reunión', 'texto'], ['plazas', 'Plazas (ej. 8 o 4/8)', 'texto'], ['lider', 'Quién dirige', 'texto'], ['descripcion', 'Qué vamos a hacer y qué llevar', 'area']] },
+      bitacora: { titulo: '📖 Bitácora', boton: '➕ Nueva entrada', resumen: (e) => [e.titulo || 'Sin título', e.fecha || ''],
+        nuevo: () => ({ fecha: hoy(), titulo: '', autor: '', texto: '' }),
+        campos: [['fecha', 'Fecha', 'fecha'], ['titulo', 'Título', 'texto'], ['autor', 'Quién la escribe', 'texto'], ['texto', 'Qué pasó', 'area'], ['imagen', 'Foto (opcional)', 'imagen']] },
+      parches: { titulo: '🛠️ Parches', boton: '➕ Nuevo parche', resumen: (p) => [p.version || 'Sin versión', p.fecha || ''],
+        nuevo: () => ({ version: '', fecha: hoy(), autor: '', enlace: '', puntos: [] }),
+        campos: [['version', 'Versión (ej. Alpha 4.1)', 'texto'], ['fecha', 'Fecha', 'fecha'], ['autor', 'Quién hizo el resumen', 'texto'], ['puntos', 'Resumen con tus palabras (un punto por línea)', 'lineas'], ['enlace', 'Enlace a las notas oficiales de RSI', 'texto']] },
+    };
+    const fotoLocal = {}, fotoArchivo = {}; // ruta → vista previa / archivo para subir al guardar
+    const aLocal = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+    function editorListas() {
+      for (const [clave, def] of Object.entries(LISTAS)) {
+        const caja = $(`ed-${clave}`);
+        caja.innerHTML = '';
+        const h = document.createElement('h4'); h.textContent = def.titulo; caja.appendChild(h);
+        const lista = (A[clave] ||= []);
+        lista.forEach((item, i) => {
+          const d = document.createElement('details');
+          const s = document.createElement('summary');
+          const pintarResumen = () => { const [t, f] = def.resumen(item); s.textContent = t + ' '; const sm = document.createElement('small'); sm.textContent = f; s.appendChild(sm); };
+          pintarResumen(); d.appendChild(s);
+          for (const [k, etiqueta, tipo, opciones] of def.campos) {
+            const c = document.createElement('div'); c.className = 'campo';
+            const l = document.createElement('label'); l.textContent = etiqueta; c.appendChild(l);
+            let el;
+            if (tipo === 'area' || tipo === 'lineas') { el = document.createElement('textarea'); el.value = tipo === 'lineas' ? (item[k] || []).join('\n') : item[k] || ''; }
+            else if (tipo === 'opciones') { el = document.createElement('select'); for (const [v, t] of Object.entries(opciones)) el.add(new Option(t, v, false, item[k] === v)); }
+            else if (tipo === 'imagen') {
+              el = document.createElement('input'); el.type = 'file'; el.accept = 'image/*';
+              const vista = document.createElement('img'); vista.className = 'logo-vista'; vista.style.cssText = 'border-radius:10px;width:120px;object-fit:cover'; vista.src = fotoLocal[item.imagen] || item.imagen || ''; vista.style.visibility = item.imagen ? 'visible' : 'hidden';
+              const quitar = document.createElement('button'); quitar.type = 'button'; quitar.className = 'boton secundario'; quitar.textContent = 'Quitar foto';
+              quitar.onclick = () => { delete item.imagen; editorListas(); ver(); };
+              el.onchange = () => {
+                const f = el.files[0]; if (!f) return;
+                const ruta = `img/bitacora/${Date.now().toString(36)}.webp`;
+                fotoArchivo[ruta] = f; item.imagen = ruta;
+                const r = new FileReader(); r.onload = () => { fotoLocal[ruta] = r.result; vista.src = r.result; vista.style.visibility = 'visible'; ver(); }; r.readAsDataURL(f);
+              };
+              const fila = document.createElement('div'); fila.style.cssText = 'display:flex;gap:.8rem;align-items:center;flex-wrap:wrap'; fila.append(vista, el, quitar);
+              c.appendChild(fila); d.appendChild(c); continue;
+            }
+            else { el = document.createElement('input'); el.type = tipo === 'fecha' ? 'date' : tipo === 'fechahora' ? 'datetime-local' : 'text'; el.value = tipo === 'fechahora' ? aLocal(item[k]) : item[k] || ''; }
+            el.addEventListener('input', () => {
+              if (tipo === 'lineas') item[k] = el.value.split('\n').map((x) => x.trim()).filter(Boolean);
+              else if (tipo === 'fechahora') { const f = new Date(el.value); if (!Number.isNaN(f.getTime())) item[k] = f.toISOString(); }
+              else item[k] = tipo === 'opciones' ? el.value : el.value.trim();
+              pintarResumen(); ver();
+            });
+            if (tipo === 'opciones') el.addEventListener('change', () => el.dispatchEvent(new Event('input')));
+            c.appendChild(el); d.appendChild(c);
+          }
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'boton secundario quitar'; b.textContent = '🗑️ Borrar';
+          b.onclick = () => { if (confirm('¿Borrar esto del tablón?')) { lista.splice(i, 1); editorListas(); ver(); } };
+          d.appendChild(b); caja.appendChild(d);
+        });
+        const nuevo = document.createElement('button'); nuevo.type = 'button'; nuevo.className = 'boton secundario'; nuevo.textContent = def.boton;
+        nuevo.onclick = () => { lista.unshift(def.nuevo()); editorListas(); caja.querySelector('details').open = true; ver(); };
+        caja.appendChild(nuevo);
+      }
+    }
+    $('ver-tablon').onclick = () => { $('vista').src = 'tablon.html'; };
+    $('ver-inicio').onclick = () => { $('vista').src = 'index.html'; };
 
     // ===== Hangar =====
     function avisoHangar() {
@@ -372,6 +462,10 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
         }
         if (archivoImagen.fondo) { await subir(A.fondo, await achicar(archivoImagen.fondo, 1920, 0.8), `Fondo de portada: ${A.fondo}`); delete archivoImagen.fondo; }
         if (archivoImagen.arte) { await subir(A.arte, await achicar(archivoImagen.arte, 1200, 0.88), `Arte de portada: ${A.arte}`); delete archivoImagen.arte; }
+        for (const [ruta, f] of Object.entries(fotoArchivo)) {
+          if ((A.bitacora || []).some((e) => e.imagen === ruta)) await subir(ruta, await achicar(f, 1200, 0.85), `Foto de la bitácora: ${ruta}`);
+          delete fotoArchivo[ruta];
+        }
         await subir('ajustes.js', new TextEncoder().encode(archivo()), 'Ajustes de la web desde el panel');
         $('aviso').textContent = '✅ Guardado. En 1 o 2 minutos se ve en la web (si no, recarga con Ctrl+F5).';
       } catch (e) {
@@ -379,7 +473,7 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
         $('aviso').textContent = e.message.includes('403') ? '❌ La llave no tiene permiso para guardar (revisa Contents: Read and write).' : `❌ No se pudo guardar: ${e.message}`;
       } finally { $('guardar').disabled = false; }
     };
-    $('deshacer').onclick = () => { A = JSON.parse(JSON.stringify(ORIGINAL)); logoLocal = null; archivoLogo = null; for (const k of ['fondo', 'arte']) { delete imagenLocal[k]; delete archivoImagen[k]; } llenar(); ver(); $('aviso').textContent = ''; };
+    $('deshacer').onclick = () => { A = JSON.parse(JSON.stringify(ORIGINAL)); logoLocal = null; for (const k in fotoArchivo) delete fotoArchivo[k]; archivoLogo = null; for (const k of ['fondo', 'arte']) { delete imagenLocal[k]; delete archivoImagen[k]; } llenar(); ver(); $('aviso').textContent = ''; };
 
     $('vista').addEventListener('load', ver);
     if (llave) entrar(false);

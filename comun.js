@@ -3,6 +3,7 @@
   const MENU = [
     ['index.html', '🏠', 'Inicio'],
     ['historia.html', '📜', 'Historia'],
+    ['tablon.html', '📋', 'Tablón'],
     ['comercio.html', '💰', 'Comercio'],
     ['equipo.html', '🛒', 'Equipo'],
     ['crafteo.html', '📐', 'Crafteo'],

@@ -83,5 +83,21 @@ window.AJUSTES = {
     "abiertoMin": 65,
     "cerradoMin": 120,
     "desfaseMs": 295
-  }
+  },
+  "misiones": [],
+  "parches": [],
+  "bitacora": [
+    {
+      "fecha": "2026-12-20",
+      "titulo": "Ignis aprende a negociar con Wikelo",
+      "autor": "FenixRocal",
+      "texto": "Ignis estrena el comando <b>/wikelo</b>: los 76 tratos del parche 5.0, dónde conseguir cada material, cuánta reputación da cada uno y proyectos para ir anotando lo que llevamos. En la web también está la página de Wikelo."
+    },
+    {
+      "fecha": "2026-12-20",
+      "titulo": "La Orden estrena su casa en la red",
+      "autor": "FenixRocal",
+      "texto": "Abrimos la web de los Caballeros Ignis: nuestra historia, el escudo nuevo de la Orden y las herramientas de Star Citizen en español (comercio, minería, crafteo, naves, el Executive Hangar y más)."
+    }
+  ]
 };

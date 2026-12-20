@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablón de la Orden: misiones, bitácora y parches · Caballeros Ignis</title>
+  <meta name="description" content="Las operaciones de la Orden de los Caballeros Ignis, su bitácora y los resúmenes de cada parche de Star Citizen en español.">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612211230">
+  <script src="ajustes.js?v=202612211230"></script>
+  <script src="comun.js?v=202612211230"></script>
+  <script src="aplicar.js?v=202612211230"></script>
+  <style>
+    .tb-lista { display: grid; gap: 1rem; }
+    .tb-mision { display: grid; gap: .6rem; grid-template-columns: auto 1fr; align-items: start; }
+    .tb-fecha { min-width: 5.2rem; text-align: center; border: 1px solid var(--borde); border-radius: 14px; padding: .55rem .4rem; background: var(--fondo2); line-height: 1.1; }
+    .tb-fecha .dia { font-size: 1.9rem; font-weight: 800; color: var(--principal); }
+    .tb-fecha .mes { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+    .tb-fecha .hora { font-size: .9rem; margin-top: .25rem; color: var(--texto); }
+    .tb-mision h3, .tb-entrada h3, .tb-parche h3 { margin: 0 0 .35rem; }
+    .tb-mision p, .tb-entrada p { margin: .35rem 0; }
+    .tb-mision.hecha { opacity: .7; }
+    .tb-cuenta { font-weight: 700; color: var(--principal); }
+    .tb-entrada { display: grid; gap: 1rem; }
+    @media (min-width: 760px) { .tb-entrada.con-foto { grid-template-columns: 280px 1fr; } }
+    .tb-entrada img { width: 100%; border-radius: 12px; border: 1px solid var(--borde); object-fit: cover; aspect-ratio: 16/10; }
+    .tb-meta { color: var(--suave); font-size: .9rem; }
+    .tb-parche ul { margin: .4rem 0 .6rem; padding-left: 1.2rem; display: grid; gap: .3rem; }
+    .tb-texto { white-space: pre-line; color: var(--suave); }
+    #tb-zona { font-size: .88rem; color: var(--suave); margin: -.6rem 0 1rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>📋 Tablón de la Orden</h1>
+      <p>Las operaciones que vienen, lo que ya hicimos juntos y lo nuevo de cada parche de Star Citizen, explicado en español por la Orden.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="pestanas" id="tb-tabs">
+        <button data-tab="misiones" class="activa">⚔️ Misiones</button>
+        <button data-tab="bitacora">📖 Bitácora</button>
+        <button data-tab="parches">🛠️ Parches</button>
+      </div>
+      <p id="tb-zona"></p>
+      <div id="tb-contenido" class="tb-lista"></div>
+    </div>
+  </main>
+  <script src="tablon.js?v=202612211230"></script>
+</body>
+</html>
