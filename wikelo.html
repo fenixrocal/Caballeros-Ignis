@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wikelo: tratos y qué llevarle · Caballeros Ignis</title>
+  <meta name="description" content="Todos los tratos de Wikelo en Star Citizen: qué naves, armaduras y armas da, qué tienes que llevarle y cuánta reputación ganas.">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="ajustes.js"></script>
+  <script src="comun.js"></script>
+  <script src="aplicar.js"></script>
+  <style>
+    .wk-info { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 1.4rem; }
+    .wk-info .tarjeta h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+    .wk-info ul { margin: 0; padding-left: 1.1rem; color: var(--suave); }
+    .wk-tratos { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    .wk-trato { display: flex; flex-direction: column; gap: .55rem; }
+    .wk-trato h3 { margin: 0; font-size: 1.08rem; }
+    .wk-trato .chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .wk-trato h4 { margin: .2rem 0 0; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+    .wk-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+    .wk-lista li { display: flex; justify-content: space-between; gap: .6rem; font-size: .93rem; }
+    .wk-lista li b { color: var(--principal); white-space: nowrap; }
+    .wk-da li { color: var(--texto); }
+    .wk-pide button { all: unset; cursor: pointer; border-bottom: 1px dotted var(--suave); }
+    .wk-pide button:hover { color: var(--principal); border-color: var(--principal); }
+    .wk-marcar { margin-top: auto; display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--suave); cursor: pointer; }
+    .wk-trato.marcado { border-color: var(--principal); box-shadow: 0 0 0 1px var(--principal) inset; }
+    #wk-cuenta { font-size: .95rem; color: var(--suave); margin: 0 0 .8rem; }
+    #wk-mi-lista .wk-lista li { padding: .3rem 0; border-bottom: 1px solid var(--borde); }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🦎 Wikelo</h1>
+      <p>Wikelo es el comerciante Banu que cambia cosas raras por versiones especiales de naves, armaduras y armas. Aquí ves cada trato: qué te da, qué tienes que llevarle y cuánta reputación ganas. <span id="version" class="chip"></span></p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="wk-info">
+        <div class="tarjeta">
+          <h3>📍 Dónde está</h3>
+          <ul id="wk-estaciones"></ul>
+        </div>
+        <div class="tarjeta">
+          <h3>⭐ Su reputación</h3>
+          <ul id="wk-niveles"></ul>
+        </div>
+        <div class="tarjeta">
+          <h3>💡 Cómo funciona</h3>
+          <ul>
+            <li>Primero haz su trato de bienvenida.</li>
+            <li>Acepta el trato en el mobiGlas y llévale todo lo de la lista a su estación.</li>
+            <li>Muchos tratos de naves piden <b>Wikelo Favor</b>: se ganan haciéndole otros tratos.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pestanas" id="wk-tipos">
+        <button data-tipo="" class="activa">Todos</button>
+        <button data-tipo="nave">🚀 Naves y vehículos</button>
+        <button data-tipo="armadura">🛡️ Armaduras</button>
+        <button data-tipo="arma">🔫 Armas</button>
+        <button data-tipo="otro">📦 Otros</button>
+        <button data-tipo="inicio">👋 Bienvenida</button>
+        <button data-tipo="mios">🧾 Mi lista</button>
+      </div>
+      <div class="buscador-grande"><input type="search" id="wk-q" placeholder="🔎 Busca una nave, armadura o lo que tienes: Polaris, Carinite, Kopion…"></div>
+      <p id="wk-cuenta"></p>
+      <div id="wk-mi-lista" class="tarjeta oculto"></div>
+      <div id="wk-tratos" class="wk-tratos"></div>
+
+      <p class="nota">Datos del juego vía la <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">API de la wiki de Star Citizen</a>. Los nombres de los objetos van en inglés, como salen en el juego. Toca un objeto de "Le llevas" para ver todos los tratos que lo piden. Marca los tratos que quieres hacer y en <b>🧾 Mi lista</b> te sumamos todo lo que tienes que juntar.</p>
+    </div>
+  </main>
+  <script src="wikelo.js"></script>
+</body>
+</html>

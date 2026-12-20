@@ -7,7 +7,7 @@ window.AJUSTES = {
   "discord": "https://discord.gg/hcDkEtE42a",
   "referido": "STAR-72DM-G9FZ",
   "logo": "img/escudo-orden.webp",
-  "fondo": "img/portada-armada.webp",
+  "fondo": "img/portada-mirador.webp",
   "fondoLado": "izquierda",
   "colores": {
     "fondo": "#0d0b0a",

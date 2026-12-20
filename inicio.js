@@ -86,7 +86,7 @@
   const PAGINAS = [
     ['Rutas de comercio', '🧮', 'comercio.html#rutas'], ['Precios de mercancías', '📈', 'comercio.html#precios'], ['Equipo y armas', '🛒', 'equipo.html'],
     ['Crafteo y blueprints', '📐', 'crafteo.html'], ['Minería', '⛏️', 'mineria.html'], ['Firmas del escáner', '📡', 'mineria.html#firmas'],
-    ['Executive Hangar', '🏛️', 'hangar.html'], ['Naves', '🚀', 'naves.html'], ['Taller ProteoDPS', '🛠️', 'dps.html'],
+    ['Executive Hangar', '🏛️', 'hangar.html'], ['Naves', '🚀', 'naves.html'], ['Taller ProteoDPS', '🛠️', 'dps.html'], ['Wikelo: tratos', '🦎', 'wikelo.html'],
   ].map(([nombre, emoji, url]) => ({ nombre, emoji, url, tipo: 'Página' }));
   let TODO = PAGINAS, cargado = false;
   const input = document.getElementById('q-todo');
