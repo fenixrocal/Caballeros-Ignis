@@ -6,10 +6,43 @@
   <title>Minería: minerales y firmas · Caballeros Ignis</title>
   <meta name="description" content="Dónde minar cada mineral en Star Citizen, la mejor configuración de nave y láser, dónde refinar y qué es cada firma del escáner.">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612202351">
-  <script src="ajustes.js?v=202612202351"></script>
-  <script src="comun.js?v=202612202351"></script>
-  <script src="aplicar.js?v=202612202351"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612202352">
+  <script src="ajustes.js?v=202612202352"></script>
+  <script src="comun.js?v=202612202352"></script>
+  <script src="aplicar.js?v=202612202352"></script>
+  <style>
+    /* 🧪 Tabla de minerales: filas por rareza, celdas tipo elemento */
+    .tm-controles { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
+    .tm-controles input { flex: 1 1 220px; max-width: 360px; }
+    .tm-controles .chips { margin: 0; }
+    .tm-controles button.chip { cursor: pointer; font: inherit; background: transparent; }
+    .tm-controles button.chip.activa { border-color: var(--principal); color: var(--texto); background: color-mix(in srgb, var(--principal) 22%, transparent); }
+    .tm-tabla { display: grid; gap: .7rem; }
+    .tm-fila { display: grid; grid-template-columns: 34px 1fr; gap: .6rem; }
+    .tm-etiqueta { display: grid; place-items: center; border-radius: 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, transparent), transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+    .tm-etiqueta span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--c); font-weight: 800; white-space: nowrap; }
+    .tm-celdas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .5rem; }
+    .el { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; text-align: left; aspect-ratio: 1 / 1.08; padding: .45rem .55rem .5rem; border-radius: 12px; cursor: pointer; font: inherit; color: var(--texto);
+      border: 1px solid color-mix(in srgb, var(--c) 35%, var(--borde));
+      background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 60%), linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, var(--tarjeta)), var(--fondo));
+      transition: transform .18s, box-shadow .18s, opacity .25s, filter .25s; }
+    .el::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 12px 0 0 12px; background: var(--c); box-shadow: 0 0 10px var(--c); }
+    .el:hover, .el:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 22px color-mix(in srgb, var(--c) 30%, transparent); outline: none; border-color: var(--c); }
+    .el.apagado { opacity: .15; filter: grayscale(1); pointer-events: none; }
+    .el-num { font-size: .66rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+    .el-expl { position: absolute; top: .35rem; right: .45rem; font-size: .8rem; }
+    .el-sim { align-self: center; font-size: 1.85rem; line-height: 1; font-weight: 800; color: var(--c); text-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent); }
+    .el-nom { font-size: .78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .el-precio { font-size: .72rem; color: var(--oro); font-variant-numeric: tabular-nums; }
+    .el-pie { display: flex; align-items: center; gap: .35rem; margin-top: .25rem; }
+    .el-met { font-size: .7rem; letter-spacing: -.05em; }
+    .el-res { flex: 1; height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--borde) 80%, transparent); overflow: hidden; }
+    .el-res i { display: block; height: 100%; background: linear-gradient(90deg, var(--tierra), var(--oro), var(--secundario)); }
+    .tm-res-ej { display: inline-block; width: 40px; vertical-align: middle; }
+    .tm-leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: 1rem; color: var(--suave); font-size: .85rem; }
+    @media (max-width: 560px) { .tm-celdas { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); } .el { aspect-ratio: auto; min-height: 112px; gap: .1rem; } .el-sim { font-size: 1.5rem; } .el-nom { font-size: .72rem; } .tm-fila { grid-template-columns: 24px 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .el { transition: none; } }
+  </style>
 </head>
 <body>
   <div class="cabecera-pagina">
@@ -21,10 +54,12 @@
   <main class="herramienta">
     <div class="contenido">
       <div class="pestanas">
+        <button data-pestana="tabla">🧪 Tabla de minerales</button>
         <button data-pestana="minerales">💎 Minerales</button>
         <button data-pestana="firmas">📡 Firmas del escáner</button>
       </div>
-      <div data-panel="minerales">
+      <div data-panel="tabla" id="tabla-minerales"></div>
+      <div data-panel="minerales" class="oculto">
         <div class="buscador-grande"><input type="search" id="q-mineral" placeholder="🔎 Busca un mineral: Quantanium, Taranite, Hadanite…"></div>
         <div id="lista-minerales" class="chips" style="margin-bottom:1.2rem"></div>
         <div id="r-mineral" class="resultado"></div>
@@ -37,9 +72,9 @@
         <div id="r-firma" class="resultado" style="margin-bottom:1.5rem"></div>
         <div class="tarjeta"><h3>📋 Tabla de firmas</h3><p class="nota" style="margin-top:0">Con varias rocas juntas, la firma es la de una roca por el número de rocas.</p><div class="tabla-envoltura" id="tabla-firmas"></div></div>
       </div>
-      <p class="nota">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> y naves de <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS</a>. Es una recomendación: en la roca manda el escáner.</p>
+      <p class="nota">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>, precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> y naves de <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS</a>. Es una recomendación: en la roca manda el escáner.</p>
     </div>
   </main>
-  <script src="mineria.js?v=202612202351"></script>
+  <script src="mineria.js?v=202612202352"></script>
 </body>
 </html>

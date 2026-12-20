@@ -223,8 +223,130 @@ function tablaFirmas() {
   document.getElementById('tabla-firmas').innerHTML = `<table><thead><tr><th>Mineral</th><th class="n">1 roca</th><th class="n">2</th><th class="n">3</th><th class="n">4</th></tr></thead><tbody>${filas}</tbody></table>`;
 }
 
+// ---------- Tabla de minerales (diseño propio de Ignis) ----------
+// Filas por rareza, como los periodos de una tabla periódica. Las gemas (ROC y a mano) van en su propia fila.
+const FILAS = [
+  { id: 'legendary', titulo: 'Legendario', color: '#ff9f1a' },
+  { id: 'epic', titulo: 'Épico', color: '#b36bff' },
+  { id: 'rare', titulo: 'Raro', color: '#3da5ff' },
+  { id: 'uncommon', titulo: 'Poco común', color: '#2ecc71' },
+  { id: 'common', titulo: 'Común', color: '#b9a99c' },
+  { id: 'gema', titulo: 'Gemas · ROC y a mano', color: '#7fd1c7' },
+];
+// Los que son elementos reales llevan su símbolo de verdad; el resto se arma con sus letras.
+const SIMBOLOS_REALES = { copper: 'Cu', gold: 'Au', iron: 'Fe', tin: 'Sn', silicon: 'Si', aluminium: 'Al', titanium: 'Ti', tungsten: 'W' };
+function simbolos(lista) {
+  const usados = new Set(Object.values(SIMBOLOS_REALES));
+  const res = {};
+  for (const f of lista) {
+    if (SIMBOLOS_REALES[f.clave]) { res[f.clave] = SIMBOLOS_REALES[f.clave]; continue; }
+    const letras = f.nombre.replace(/[^a-z]/gi, '');
+    let s = null;
+    for (let i = 1; i < letras.length && !s; i++) {
+      const c = letras[0].toUpperCase() + letras[i].toLowerCase();
+      if (!usados.has(c)) s = c;
+    }
+    s = s ?? letras.slice(0, 2);
+    usados.add(s);
+    res[f.clave] = s;
+  }
+  return res;
+}
+const filaDe = (f) => (f.lugares.nave && f.rareza ? f.rareza : 'gema');
+const metodosIconos = (f) => ['nave', 'roc', 'mano'].filter((m) => f.lugares[m]?.length).map((m) => ({ nave: '🚀', roc: '🚙', mano: '⛏️' })[m]).join('');
+
+/** Precio medio de venta en UEX (aUEC por SCU). Se busca el refinado y, si no hay, el que se vende tal cual. */
+async function preciosUex(minerales) {
+  try {
+    const lista = await Ignis.uex('commodities', 360, (d) => d.map((c) => [c.name, Number(c.price_sell) || 0, Number(c.is_raw) === 1 ? 1 : 0]));
+    const precio = {};
+    for (const f of minerales) {
+      const nombres = [f.material, f.nombre].filter(Boolean).map((n) => n.toLowerCase());
+      const candidatos = lista.filter(([n, p]) => p > 0 && nombres.some((x) => n.toLowerCase() === x || n.toLowerCase().startsWith(`${x} (`)));
+      candidatos.sort((a, b) => a[2] - b[2]);
+      if (candidatos[0]) precio[f.clave] = candidatos[0][1];
+    }
+    return precio;
+  } catch { return {}; }
+}
+
+let mostrarPestana = null;
+function tablaMinerales(precios = {}) {
+  const caja = document.getElementById('tabla-minerales');
+  const filtro = { metodo: 'todos', texto: '' };
+  const sim = simbolos([...D.minerales].sort((a, b) => a.nombre.localeCompare(b.nombre)));
+  let numero = 0;
+  const celda = (f, fila) => {
+    numero++;
+    const r = f.roca ?? {};
+    const res = Math.max(0, Math.min(1, r.res ?? 0));
+    const explota = (r.expl ?? 0) >= 100;
+    const precio = precios[f.clave];
+    return `<button class="el" data-mineral="${esc(f.clave)}" style="--c:${fila.color}" data-metodos="${Object.keys(f.lugares).join(' ')}" data-nombre="${esc(normalizar(f.nombre))}"
+      title="${esc(f.nombre)}${precio ? ` · ${num(precio)} aUEC/SCU` : ''}">
+      <span class="el-num">${numero}</span>
+      ${explota ? '<span class="el-expl" title="Explota fuerte si te pasas de carga">💥</span>' : ''}
+      <b class="el-sim">${esc(sim[f.clave])}</b>
+      <span class="el-nom">${esc(f.nombre)}</span>
+      <span class="el-precio">${precio ? `${num(precio)}` : '—'}</span>
+      <span class="el-pie"><span class="el-met">${metodosIconos(f)}</span><span class="el-res" title="Resistencia ${num((r.res ?? 0) * 100)} %"><i style="width:${res * 100}%"></i></span></span>
+    </button>`;
+  };
+  const porFila = FILAS.map((fila) => ({ fila, lista: D.minerales.filter((f) => filaDe(f) === fila.id).sort((a, b) => (precios[b.clave] ?? 0) - (precios[a.clave] ?? 0) || a.nombre.localeCompare(b.nombre)) })).filter((x) => x.lista.length);
+  caja.innerHTML = `
+    <div class="tm-controles">
+      <input type="search" id="tm-q" placeholder="🔎 Filtra por nombre…" aria-label="Filtrar minerales">
+      <div class="chips" id="tm-metodo">
+        <button class="chip activa" data-m="todos">Todos</button>
+        <button class="chip" data-m="nave">🚀 Nave</button>
+        <button class="chip" data-m="roc">🚙 ROC</button>
+        <button class="chip" data-m="mano">⛏️ A mano</button>
+      </div>
+      <span class="chip" id="tm-cuenta"></span>
+    </div>
+    <div class="tm-tabla">${porFila.map(({ fila, lista }) => `
+      <div class="tm-fila" style="--c:${fila.color}">
+        <div class="tm-etiqueta"><span>${esc(fila.titulo)}</span></div>
+        <div class="tm-celdas">${lista.map((f) => celda(f, fila)).join('')}</div>
+      </div>`).join('')}
+    </div>
+    <div class="tm-leyenda">
+      <span>Pulsa un mineral para ver dónde sale y cómo minarlo</span>
+      <span>Número: precio medio de venta en <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (aUEC por SCU)</span>
+      <span>🚀 nave · 🚙 ROC · ⛏️ a mano</span>
+      <span><span class="el-res tm-res-ej"><i style="width:60%"></i></span> resistencia de la roca</span>
+      <span>💥 explota fuerte si te pasas de carga</span>
+    </div>`;
+  const aplicar = () => {
+    let vis = 0;
+    caja.querySelectorAll('.el').forEach((b) => {
+      const ok = (filtro.metodo === 'todos' || b.dataset.metodos.split(' ').includes(filtro.metodo)) && (!filtro.texto || b.dataset.nombre.includes(filtro.texto));
+      b.classList.toggle('apagado', !ok);
+      if (ok) vis++;
+    });
+    caja.querySelector('#tm-cuenta').textContent = `${vis} de ${D.minerales.length} minerales`;
+  };
+  caja.querySelector('#tm-q').addEventListener('input', (e) => { filtro.texto = normalizar(e.target.value); aplicar(); });
+  caja.querySelector('#tm-metodo').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    filtro.metodo = b.dataset.m;
+    caja.querySelectorAll('#tm-metodo [data-m]').forEach((x) => x.classList.toggle('activa', x === b));
+    aplicar();
+  });
+  caja.querySelector('.tm-tabla').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mineral]');
+    if (!b) return;
+    const f = D.minerales.find((x) => x.clave === b.dataset.mineral);
+    mostrarPestana?.('minerales');
+    document.getElementById('q-mineral').value = f.nombre;
+    verMineral(f);
+  });
+  aplicar();
+}
+
 // ---------- Inicio ----------
-Ignis.pestanas();
+mostrarPestana = Ignis.pestanas();
 const portada = document.getElementById('r-mineral');
 Ignis.cargando(portada, 'Cargando minerales…');
 Promise.all([Ignis.datos('mineria'), Ignis.datos('firmas')]).then(([d, firmas]) => {
@@ -244,6 +366,8 @@ Promise.all([Ignis.datos('mineria'), Ignis.datos('firmas')]).then(([d, firmas]) 
   const elegido = pedido && (D.minerales.find((x) => x.clave === pedido) ?? Ignis.buscar(D.minerales, pedido)[0]);
   if (elegido) { document.getElementById('q-mineral').value = elegido.nombre; verMineral(elegido); }
   tablaFirmas();
+  tablaMinerales();
+  preciosUex(D.minerales).then((p) => { if (Object.keys(p).length) tablaMinerales(p); });
   document.getElementById('b-firma').onclick = verFirma;
   document.getElementById('firma').addEventListener('keydown', (e) => e.key === 'Enter' && verFirma());
   document.getElementById('firma').addEventListener('input', verFirma);
