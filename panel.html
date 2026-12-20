@@ -89,6 +89,8 @@
             <input type="file" id="fondo-archivo" accept="image/*">
             <button class="boton secundario" type="button" id="fondo-quitar">Quitar</button>
           </div>
+          <label for="fondo-lado" style="margin-top:.6rem">¿Dónde va el título?</label>
+          <select id="fondo-lado" style="width:100%;background:var(--fondo);color:var(--texto);border:1px solid var(--borde);border-radius:10px;padding:.6rem .8rem"><option value="centro">Al centro (fondo con el centro oscuro)</option><option value="izquierda">A la izquierda (fondo con lo importante a la derecha)</option></select>
         </div>
         <div class="campo">
           <label>Personaje o arte de la derecha (mejor PNG con fondo transparente)</label>
@@ -206,6 +208,7 @@
       $('rangos').value = (A.rangos || []).map(([n, r]) => `${n} - ${r}`).join('\n');
       $('logo-vista').src = logoLocal || A.logo;
       if (typeof avisoHangar === 'function') avisoHangar();
+      $('fondo-lado').value = A.fondoLado === 'centro' ? 'centro' : 'izquierda';
       for (const k of ['fondo', 'arte']) { const v = $(`${k}-vista`); v.src = imagenLocal[k] || A[k] || ''; v.style.visibility = v.src && (imagenLocal[k] || A[k]) ? 'visible' : 'hidden'; }
     }
 
@@ -244,6 +247,7 @@
       A.logo = nombre; $('logo').value = nombre;
     });
 
+    $('fondo-lado').onchange = (e) => { A.fondoLado = e.target.value; ver(); };
     // Fondo y personaje de la portada: se ven al momento y se suben al Guardar
     for (const k of ['fondo', 'arte']) {
       $(`${k}-archivo`).addEventListener('change', (e) => {

@@ -11,7 +11,7 @@
     const poner = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
     if (A.logo) {
       poner('img[data-logo]', (el) => { el.src = A.logo; });
-      poner('link[rel="icon"]', (el) => { el.href = A.logo; });
+      poner('link[rel="icon"]', (el) => { el.href = A.logo === 'img/escudo.webp' ? 'img/favicon.png' : A.logo; });
     }
     if (A.nombre) poner('[data-nombre]', (el) => {
       const [a, ...b] = A.nombre.split(' ');
@@ -23,6 +23,7 @@
       el.style.setProperty('--portada-fondo', A.fondo ? `url("${A.fondo}")` : 'none');
       el.classList.toggle('con-fondo', !!A.fondo);
       el.classList.toggle('con-arte', !!A.arte);
+      el.classList.toggle('fondo-centro', !!A.fondo && A.fondoLado === 'centro');
     });
     poner('[data-arte]', (el) => { el.hidden = !A.arte; if (A.arte) el.src = A.arte; });
     // Código de referido de RSI: si no hay, la tarjeta se esconde
@@ -37,15 +38,15 @@
     const lista = document.getElementById('lista-rangos');
     if (lista && Array.isArray(A.rangos)) {
       lista.innerHTML = '';
-      for (const [n, r] of A.rangos) {
+      A.rangos.forEach(([n, r], i) => {
         const d = document.createElement('div');
         d.className = 'rango';
-        d.innerHTML = '<div class="nivel"></div><div><b></b><small></small></div>';
+        d.innerHTML = (i < 10 ? `<img class="insignia" src="img/rangos/rango-${i + 1}.webp" alt="" loading="lazy">` : '') + '<div class="nivel"></div><div><b></b><small></small></div>';
         d.querySelector('.nivel').textContent = n;
         d.querySelector('b').textContent = r;
         d.querySelector('small').textContent = `nivel ${n}`;
         lista.appendChild(d);
-      }
+      });
     }
   }
   window.pintarAjustes = pintar;

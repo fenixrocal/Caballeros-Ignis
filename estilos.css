@@ -300,3 +300,38 @@ a.tarea .emoji { font-size: 2rem; }
   :is(.con-arte, .con-fondo) .botones { justify-content: center; }
   .heroe.con-fondo::before { background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 50%, transparent), color-mix(in srgb, var(--fondo) 80%, transparent)), var(--portada-fondo) 75% center / cover no-repeat; }
 }
+
+/* 🖼️ Identidad visual: portada al centro, tarjetas, Sendas, rangos, Ignis y reclutamiento */
+.heroe.con-fondo.fondo-centro { place-items: center; }
+.heroe.con-fondo.fondo-centro::before { background: radial-gradient(ellipse 42% 60% at 50% 48%, color-mix(in srgb, var(--fondo) 55%, transparent), transparent 100%), var(--portada-fondo) center / cover no-repeat; }
+.fondo-centro.con-fondo:not(.con-arte) .heroe-contenido { text-align: center; margin-left: auto; margin-right: auto; }
+.fondo-centro.con-fondo:not(.con-arte) .emblema, .fondo-centro.con-fondo:not(.con-arte) .lema, .fondo-centro.con-fondo:not(.con-arte) .buscador-heroe { margin-left: auto; margin-right: auto; }
+.fondo-centro.con-fondo:not(.con-arte) .botones { justify-content: center; }
+.fondo-centro .emblema img { filter: drop-shadow(0 0 28px rgba(255, 180, 60, .45)); }
+@media (max-width: 900px) {
+  .heroe.con-fondo.fondo-centro::before { background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 35%, transparent), color-mix(in srgb, var(--fondo) 85%, transparent) 70%), var(--portada-fondo) 12% center / cover no-repeat; }
+}
+a.tarea.con-img { isolation: isolate; padding-top: clamp(8rem, 15vw, 10.5rem); }
+a.tarea.con-img::after { content: ""; position: absolute; inset: 0 0 auto; aspect-ratio: 16 / 9; z-index: -1; background: var(--img) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent 98%); mask-image: linear-gradient(#000 45%, transparent 98%); transition: transform .6s ease; transform-origin: top center; }
+a.tarea.con-img:hover::after { transform: scale(1.05); }
+a.tarea.con-img .emoji { display: none; }
+a.tarea.con-img h3 { text-shadow: 0 2px 8px #000; }
+.senda-emblema { width: 96px; height: 96px; object-fit: contain; display: block; margin-bottom: .4rem; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .6)); transition: transform .3s; }
+.senda:hover .senda-emblema { transform: translateY(-4px) scale(1.05); }
+.sendas-dormidas { display: flex; align-items: center; gap: .6rem; margin-top: 1.2rem; padding: .8rem 1rem; border: 1px dashed var(--borde); border-radius: var(--radio); color: var(--suave); }
+.sendas-dormidas img { width: 52px; height: 52px; object-fit: contain; filter: grayscale(.6) brightness(.75); }
+.sendas-dormidas p { margin: 0 0 0 .4rem; }
+.rango .insignia { width: 52px; height: 52px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .6)); }
+.rango .insignia + .nivel { display: none; }
+.rango:hover .insignia { transform: scale(1.08); transition: transform .2s; }
+.ignis-guardian { position: relative; min-height: 300px; display: flex; align-items: center; margin-bottom: 1.6rem; padding: 2rem clamp(1rem, 3vw, 2.2rem); border-radius: 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--principal) 35%, transparent);
+  background: linear-gradient(90deg, var(--fondo) 0%, color-mix(in srgb, var(--fondo) 75%, transparent) 40%, transparent 70%), url(img/ignis-guardian.webp) right center / cover no-repeat; }
+.ignis-guardian > div { max-width: 480px; }
+.ignis-guardian h2 { margin-top: 0; }
+.unete.con-imagen { position: relative; isolation: isolate; padding-block: 6rem; }
+.unete.con-imagen::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--fondo), color-mix(in srgb, var(--fondo) 60%, transparent) 30%, color-mix(in srgb, var(--fondo) 70%, transparent) 70%, var(--fondo)), url(img/reclutamiento.webp) center 48% / cover no-repeat; }
+.unete.con-imagen p { color: var(--texto); text-shadow: 0 2px 8px #000; }
+@media (max-width: 640px) {
+  .ignis-guardian { min-height: 360px; align-items: flex-end; background: linear-gradient(0deg, var(--fondo) 10%, color-mix(in srgb, var(--fondo) 55%, transparent) 55%, transparent), url(img/ignis-guardian.webp) 70% center / cover no-repeat; }
+}
