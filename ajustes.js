@@ -67,5 +67,11 @@ window.AJUSTES = {
       40,
       "Caballero Primordial"
     ]
-  ]
+  ],
+  "hangar": {
+    "referencia": "2026-11-12T19:02:05.977Z",
+    "abiertoMin": 65,
+    "cerradoMin": 120,
+    "desfaseMs": 295
+  }
 };
