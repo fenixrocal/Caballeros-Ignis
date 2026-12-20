@@ -95,16 +95,17 @@ function fenix(e, hecho) {
   if (!sprite) return;
   const vida = e.estaAbierto ? 1 - Math.pow(hecho, 2.2) : Math.pow(hecho, 1.15);
   const esAve = e.estaAbierto || vida >= 0.7;
-  document.getElementById('fx-llama').style.display = esAve ? 'none' : '';
-  document.getElementById('fx-ave').style.display = esAve ? '' : 'none';
-  const escala = esAve ? (e.estaAbierto ? 0.75 + 0.55 * vida : 1.1 + 0.2 * (vida - 0.7) / 0.3) : 0.45 + 0.7 * (vida / 0.7);
+  // qué dibujo se ve: llama → fénix aleteando → fénix apagándose → ceniza
+  const cuadro = !esAve ? 'llama' : !e.estaAbierto || vida >= 0.5 ? 'ave' : vida >= 0.2 ? 'apagado' : 'ceniza';
+  for (const id of ['llama', 'ave', 'apagado', 'ceniza']) document.getElementById(`fx-${id}`).style.display = id === cuadro ? '' : 'none';
+  const escala = esAve ? (e.estaAbierto ? 0.8 + 0.35 * vida : 1 + 0.15 * (vida - 0.7) / 0.3) : 0.45 + 0.55 * (vida / 0.7);
   const [claro, oscuro, brillo] = e.estaAbierto
     ? COL.fuego.map((c, i) => mezcla(COL.ceniza[i], c, Math.min(1, vida * 1.5)))
     : COL.fuego.map((c, i) => mezcla(COL.brasa[i], c, vida));
   sprite.style.setProperty('--fx-claro', rgb(claro));
   sprite.style.setProperty('--fx-oscuro', rgb(oscuro));
   sprite.style.setProperty('--fx-brillo', rgb(brillo));
-  sprite.style.opacity = String(0.6 + 0.4 * Math.max(vida, 0.3));
+  sprite.style.opacity = String(cuadro === 'ceniza' ? 0.85 : 1);
   // posición en el anillo (r = 80): sale de arriba y gira en el sentido del reloj
   const a = hecho * Math.PI * 2;
   const x = 100 + 80 * Math.sin(a), y = 100 - 80 * Math.cos(a);
