@@ -23,8 +23,73 @@ async function cargar() {
   return { naves: naves.filter((v) => !/\bmodule\b/i.test(v.nombre)), compras: agrupar(compras), rentas: agrupar(rentas) };
 }
 
+// 🛸 Datos de combate de ProteoDPS (de Braisro28): escudo, casco, blindaje y armas de serie
+const PROTEO = 'https://raw.githubusercontent.com/braisswc-stack/ProteoDPS-/main/docs/';
+let PD = null;
+async function proteo() {
+  const clave = 'proteo1';
+  try {
+    const c = JSON.parse(localStorage.getItem(clave));
+    if (c && Date.now() - c.t < 12 * 3600e3) return c.d;
+  } catch { /* sin caché */ }
+  const [d, fotos] = await Promise.all([
+    fetch(`${PROTEO}data.json`).then((r) => r.json()),
+    fetch(`${PROTEO}fotos.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  ]);
+  const armas = new Map(d.w.map((w) => [w.id, w]));
+  const cabe = (w, h) => w && w.s >= (h.mn ?? h.s) && w.s <= h.s && ((h.rq || []).length ? !!w.lk && h.rq.includes(w.lk) : !w.lk);
+  const naves = d.s.map((s) => {
+    let piloto = 0, torretas = 0;
+    for (const h of s.hp || []) {
+      const w = armas.get(h.w);
+      if (!cabe(w, h)) continue;
+      if (h.k === 'T') torretas += w.dps; else piloto += w.dps;
+    }
+    return { id: s.id, n: s.n, sh: s.sh, hu: s.hu, ar: s.ar, rg: s.rg, abP: s.abP, rP: s.rP, rD: s.rD, rE: s.rE, mE: s.mE, mP: s.mP, piloto, torretas, foto: fotos[s.id] || null };
+  });
+  const datos = { ver: d.ver, naves };
+  try { localStorage.setItem(clave, JSON.stringify({ t: Date.now(), d: datos })); } catch { /* lleno */ }
+  return datos;
+}
+function combate(v) {
+  if (!PD) return null;
+  const n = (x) => Ignis.normalizar(x).replace(/[^a-z0-9]+/g, ' ').trim();
+  const a = n(v.nombre), b = n(v.corto);
+  const sin = (x) => n(x.n.split(' ').slice(1).join(' '));
+  return PD.naves.find((x) => n(x.n) === a) ?? PD.naves.find((x) => sin(x) === b)
+    ?? PD.naves.filter((x) => n(x.n).startsWith(a)).sort((x, y) => x.n.length - y.n.length)[0] ?? null;
+}
+const pct = (x) => `${Math.round(x * 100)} %`;
+function holograma(v) {
+  const caja = document.getElementById('holo-nave');
+  if (!caja || !window.HoloNave) return;
+  const c = combate(v);
+  const h = HoloNave.crear({ nombre: v.nombre, foto: c?.foto, fotos: [v.foto, v.fotoUex] });
+  caja.replaceChildren(h.el);
+  if (!c) {
+    h.estado({ escudo: 1, casco: 1 });
+    caja.insertAdjacentHTML('beforeend', `<p class="nota" style="text-align:center">${PD ? 'ProteoDPS aún no tiene datos de combate de esta nave.' : 'Cargando datos de combate…'}</p>`);
+    return;
+  }
+  h.estado({ escudo: 1, casco: 1, escudoHp: c.sh, cascoHp: c.hu });
+  const dato = (t, x) => `<div><small>${t}</small><b>${x}</b></div>`;
+  caja.insertAdjacentHTML('beforeend', `
+    <div class="holo-datos">
+      ${dato('⚙️ Blindaje', `${num(c.ar)} HP`)}
+      ${dato('🔫 DPS piloto', num(c.piloto))}${c.torretas ? dato('🎯 DPS torretas', num(c.torretas)) : ''}${c.rg ? dato('♻️ Recarga escudo', `${num(c.rg)}/s`) : ''}
+    </div>
+    <ul class="lista-limpia holo-dano">
+      <li><b style="color:#5cc8f2">⚡ Energía</b>: baja el escudo al 100 %${c.rE ? ` (resiste ${pct(c.rE)})` : ''}; en el casco hace el <b>${pct(c.mE)}</b>.</li>
+      <li><b style="color:#d9a066">💥 Balística</b>: el <b>${pct(1 - c.abP)}</b> atraviesa el escudo directo al casco; en el casco hace el <b>${pct(c.mP)}</b>.</li>
+      <li><b style="color:#b892ff">🌀 Distorsión</b>: no daña el casco${c.rD ? `, y el escudo resiste el ${pct(c.rD)}` : ''}.</li>
+    </ul>
+    <div class="botones"><a class="boton" href="dps.html">⚔️ Comparar y equipar en ProteoDPS</a></div>
+    <p class="nota" style="text-align:center">Datos de combate de <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS de Braisro28</a> (${esc(PD.ver)}). DPS en ráfaga con las armas de serie.</p>`);
+}
+
 const ROL = (v) => [v.carga && '📦 Carga', v.terrestre && '🚙 Vehículo terrestre', v.concepto && '🧪 Concepto (aún no vuela)'].filter(Boolean);
 function verNave(v) {
+  actual = v;
   const salida = document.getElementById('r-nave');
   const compra = N.compras.get(v.id) ?? [];
   const renta = N.rentas.get(v.id) ?? [];
@@ -32,7 +97,7 @@ function verNave(v) {
   const medidas = v.largo ? `${num(v.largo, 1)} × ${num(v.ancho, 1)} × ${num(v.alto, 1)} m` : null;
   salida.innerHTML = `
     <div class="dos-columnas">
-      <div>${v.foto || v.fotoUex ? `<img class="foto-grande" id="foto" src="${esc(v.foto || v.fotoUex)}" alt="${esc(v.nombre)}" referrerpolicy="no-referrer">` : ''}</div>
+      <div class="tarjeta holo-tarjeta" id="holo-nave"></div>
       <div class="tarjeta">
         <h2>🚀 ${esc(v.nombre)}</h2>
         <div class="chips">${v.fabricante ? `<span class="chip">🏭 <b>${esc(v.fabricante)}</b></span>` : ''}${ROL(v).map((r) => `<span class="chip">${r}</span>`).join('')}</div>
@@ -54,14 +119,14 @@ function verNave(v) {
       <div class="tarjeta"><h3>🛒 Dónde comprarla en el juego</h3>${compra.length ? lista(compra, '') : '<p class="nota">No se vende en el juego según UEX.</p>'}</div>
       <div class="tarjeta"><h3>🔑 Dónde rentarla</h3>${renta.length ? lista(renta, ' /día') : '<p class="nota">No se renta en el juego según UEX.</p>'}</div>
     </div>`;
-  const img = document.getElementById('foto');
-  if (img && v.fotoUex && v.foto !== v.fotoUex) img.onerror = () => { img.onerror = () => img.remove(); img.src = v.fotoUex; };
-  else if (img) img.onerror = () => img.remove();
+  holograma(v);
   history.replaceState(null, '', `?nave=${encodeURIComponent(v.corto || v.nombre)}`);
 }
 
 const salida = document.getElementById('r-nave');
 Ignis.cargando(salida, 'Cargando naves…');
+let actual = null;
+proteo().then((d) => { PD = d; if (actual) holograma(actual); }).catch(() => { /* sin datos de combate: solo la ficha */ });
 cargar().then((d) => {
   N = d;
   salida.innerHTML = `<div class="vacio"><div class="emoji">🚀</div>${num(N.naves.length)} naves y vehículos. Escribe el nombre y elígela de la lista.</div>`;

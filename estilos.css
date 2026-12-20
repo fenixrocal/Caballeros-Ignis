@@ -188,3 +188,11 @@ a.tarjeta-enlace:hover { transform: translateY(-3px); border-color: var(--princi
 a.tarjeta-enlace .ir { color: var(--principal); font-weight: 700; margin-top: .6rem; display: inline-block; }
 .oculto { display: none !important; }
 @media (max-width: 640px) { .formulario { grid-template-columns: 1fr !important; } }
+
+/* 🛸 Holograma de naves */
+.holo-tarjeta { background: radial-gradient(ellipse at 50% 35%, #06283a 0%, #04121c 60%, #020a10 100%); border-color: color-mix(in srgb, #5ff5ff 30%, transparent); }
+.holo-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .5rem; margin: 1rem 0 .75rem; }
+.holo-datos div { background: rgba(95, 245, 255, .06); border: 1px solid rgba(95, 245, 255, .18); border-radius: 10px; padding: .45rem .6rem; }
+.holo-datos small { display: block; color: #9fd9e0; font-size: .78rem; }
+.holo-datos b { color: #eaffff; font-variant-numeric: tabular-nums; }
+.holo-dano li { font-size: .92rem; }
