@@ -240,6 +240,9 @@ Promise.all([Ignis.datos('mineria'), Ignis.datos('firmas')]).then(([d, firmas]) 
     const b = e.target.closest('[data-mineral]');
     if (b) { const f = D.minerales.find((x) => x.clave === b.dataset.mineral); document.getElementById('q-mineral').value = f.nombre; verMineral(f); }
   });
+  const pedido = new URLSearchParams(location.search).get('mineral');
+  const elegido = pedido && (D.minerales.find((x) => x.clave === pedido) ?? Ignis.buscar(D.minerales, pedido)[0]);
+  if (elegido) { document.getElementById('q-mineral').value = elegido.nombre; verMineral(elegido); }
   tablaFirmas();
   document.getElementById('b-firma').onclick = verFirma;
   document.getElementById('firma').addEventListener('keydown', (e) => e.key === 'Enter' && verFirma());

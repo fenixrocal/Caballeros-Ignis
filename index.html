@@ -10,38 +10,74 @@
   <script src="ajustes.js"></script>
   <script src="comun.js"></script>
   <script src="aplicar.js"></script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#04101f">
 </head>
 <body>
 
-  <div class="portada" id="inicio">
-    <img src="img/logo.svg" alt="Escudo de Caballeros Ignis" data-logo>
-    <h1 data-nombre="dos">CABALLEROS <span>IGNIS</span></h1>
-    <p data-texto="lema">La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.</p>
-    <div class="botones">
-      <a class="boton discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Únete al Discord</a>
-      <a class="boton secundario" href="#herramientas">🧰 Herramientas</a>
+  <header class="heroe" id="inicio">
+    <canvas id="estrellas" aria-hidden="true"></canvas>
+    <div class="heroe-contenido">
+      <div class="emblema">
+        <svg class="anillo-a" viewBox="-110 -110 220 220" aria-hidden="true"><g fill="none" stroke="currentColor"><circle r="104" stroke-opacity=".35" stroke-dasharray="2 7"/><circle r="96" stroke-opacity=".8" stroke-width="1.5" stroke-dasharray="60 18 8 18"/></g></svg>
+        <svg class="anillo-b" viewBox="-110 -110 220 220" aria-hidden="true"><g fill="none" stroke="currentColor"><circle r="86" stroke-opacity=".5" stroke-dasharray="1 5" stroke-width="3"/><path d="M0 -92 L5 -84 L-5 -84 Z M0 92 L5 84 L-5 84 Z" fill="currentColor" stroke="none"/></g></svg>
+        <img src="img/escudo-ignis.webp" alt="Escudo de Caballeros Ignis" data-logo>
+      </div>
+      <p class="sobre-titulo">⚔️ La Orden · Star Citizen en español</p>
+      <h1 data-nombre="dos">CABALLEROS <span>IGNIS</span></h1>
+      <p class="lema" data-texto="lema">La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.</p>
+      <div class="buscador-heroe"><input type="search" id="q-todo" placeholder="🔎 Nave, arma, mineral o blueprint…" aria-label="Buscar en la web"></div>
+      <div class="botones">
+        <a class="boton discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Únete al Discord</a>
+        <a class="boton secundario" href="#herramientas">🧰 Herramientas</a>
+        <button class="boton secundario oculto" id="instalar" type="button">📲 Instalar app</button>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <section id="herramientas">
+  <section class="en-vivo" id="vivo">
     <div class="contenido">
-      <h2>🧰 Herramientas de la Orden</h2>
-      <p class="intro">Lo mismo que hace Ignis en el Discord, ahora también aquí, desde el celular o la PC.</p>
-      <div class="herramientas-rejilla">
-        <a class="tarjeta tarjeta-enlace" href="comercio.html#rutas"><div class="emoji">🧮</div><h3>Rutas de comercio</h3><p>Dinos tu dinero y tu nave, y te decimos qué comprar, dónde y dónde venderlo para ganar más.</p><span class="ir">Calcular →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="comercio.html#precios"><div class="emoji">📈</div><h3>Precios</h3><p>Dónde vender más caro y comprar más barato cada mercancía, en Stanton, Pyro y Nyx.</p><span class="ir">Ver precios →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="equipo.html"><div class="emoji">🛒</div><h3>Equipo y armas</h3><p>Dónde comprar armas, armaduras, equipo FPS y componentes, a qué precio, y qué misiones dan su blueprint.</p><span class="ir">Buscar equipo →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="crafteo.html"><div class="emoji">📐</div><h3>Crafteo</h3><p>Recetas, tiempo, calidad de materiales y qué misiones dan cada blueprint.</p><span class="ir">Buscar blueprint →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="mineria.html"><div class="emoji">⛏️</div><h3>Minería</h3><p>Dónde sale cada mineral, la mejor configuración para tu grupo, si rompes tu roca y dónde refinar.</p><span class="ir">Buscar mineral →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="mineria.html#firmas"><div class="emoji">📡</div><h3>Firmas del escáner</h3><p>Escribe el número que marca tu escáner y te decimos qué mineral es y cuántas rocas.</p><span class="ir">¿Qué es? →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="hangar.html"><div class="emoji">🏛️</div><h3>Executive Hangar</h3><p>¿Está abierto? Holograma con la cuenta atrás en vivo y las próximas aperturas en tu hora.</p><span class="ir">Ver hangar →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="naves.html"><div class="emoji">🚀</div><h3>Naves</h3><p>La ficha de cada nave y dónde comprarla o rentarla en el juego con aUEC.</p><span class="ir">Buscar nave →</span></a>
-        <a class="tarjeta tarjeta-enlace" href="dps.html"><div class="emoji">🛠️</div><h3>Taller (ProteoDPS)</h3><p>Cambia armas, componentes y misiles y mira el DPS y el escudo. De Braisro28, ya en la 5.0.</p><span class="ir">Abrir taller →</span></a>
+      <div class="vivo-rejilla">
+        <a class="vivo" id="vivo-hangar" href="hangar.html"><span class="punto"></span><small>🏛️ Executive Hangar · Pyro</small><b>…</b><em>&nbsp;</em></a>
+        <a class="vivo" id="vivo-discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener"><span class="punto verde"></span><small>💬 Discord de la Orden</small><b>Únete</b><em>Elige tu Senda y preséntate</em></a>
+        <a class="vivo" id="vivo-version" href="crafteo.html"><span class="punto azul"></span><small>🎮 Datos del juego</small><b>5.0</b><em>Crafteo, minería y misiones</em></a>
+        <a class="vivo" href="dps.html"><span class="punto naranja"></span><small>🛠️ Taller de naves</small><b>ProteoDPS</b><em>De Braisro28, ya en la 5.0</em></a>
       </div>
     </div>
   </section>
 
-  <section id="orden">
+  <section id="herramientas">
+    <div class="contenido">
+      <h2>🧭 ¿Qué quieres hacer hoy?</h2>
+      <p class="intro">Lo mismo que hace Ignis en el Discord, ahora también aquí, desde el celular o la PC.</p>
+      <div class="grupo-tareas">
+        <h3 class="grupo-titulo">💰 Ganar aUEC</h3>
+        <div class="herramientas-rejilla">
+          <a class="tarjeta tarjeta-enlace tarea" href="comercio.html#rutas"><div class="emoji">🧮</div><h3>Una ruta de comercio</h3><p>Dinos tu dinero y tu nave: qué comprar, dónde y dónde venderlo para ganar más.</p><span class="camino">Menú › Comercio › Rutas</span></a>
+          <a class="tarjeta tarjeta-enlace tarea" href="comercio.html#precios"><div class="emoji">📈</div><h3>Vender caro</h3><p>Dónde vender más caro y comprar más barato cada mercancía, en Stanton, Pyro y Nyx.</p><span class="camino">Menú › Comercio › Precios</span></a>
+          <a class="tarjeta tarjeta-enlace tarea" href="mineria.html"><div class="emoji">⛏️</div><h3>Salir a minar</h3><p>Dónde sale cada mineral, la mejor configuración para tu grupo y dónde refinar.</p><span class="camino">Menú › Minería</span></a>
+        </div>
+      </div>
+      <div class="grupo-tareas">
+        <h3 class="grupo-titulo">🛡️ Equiparte</h3>
+        <div class="herramientas-rejilla">
+          <a class="tarjeta tarjeta-enlace tarea" href="equipo.html"><div class="emoji">🛒</div><h3>Comprar armas y armadura</h3><p>Dónde comprar cada arma, armadura y equipo FPS, a qué precio, y qué misiones dan su blueprint.</p><span class="camino">Menú › Equipo</span></a>
+          <a class="tarjeta tarjeta-enlace tarea" href="crafteo.html"><div class="emoji">📐</div><h3>Fabricar algo</h3><p>Recetas, tiempo, calidad de materiales y qué misiones dan cada blueprint.</p><span class="camino">Menú › Crafteo</span></a>
+          <a class="tarjeta tarjeta-enlace tarea" href="dps.html"><div class="emoji">🛠️</div><h3>Armar mi nave</h3><p>Cambia armas, componentes y misiles y mira el DPS y el escudo, con ProteoDPS.</p><span class="camino">Menú › Taller</span></a>
+        </div>
+      </div>
+      <div class="grupo-tareas">
+        <h3 class="grupo-titulo">🚀 Volar</h3>
+        <div class="herramientas-rejilla">
+          <a class="tarjeta tarjeta-enlace tarea" href="naves.html"><div class="emoji">🛸</div><h3>Conocer una nave</h3><p>Holograma con escudo, casco y DPS, y dónde comprarla o rentarla con aUEC.</p><span class="camino">Menú › Naves</span></a>
+          <a class="tarjeta tarjeta-enlace tarea" href="hangar.html"><div class="emoji">🏛️</div><h3>Entrar al Executive Hangar</h3><p>¿Está abierto? Cuenta atrás en vivo, próximas aperturas en tu hora y aviso antes de abrir.</p><span class="camino">Menú › Hangar</span></a>
+          <a class="tarjeta tarjeta-enlace tarea" href="mineria.html#firmas"><div class="emoji">📡</div><h3>¿Qué es esa firma?</h3><p>Escribe el número que marca tu escáner y te decimos qué mineral es y cuántas rocas.</p><span class="camino">Menú › Minería › Firmas</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="orden" class="revelar">
     <div class="contenido">
       <h2>🔥 La Orden</h2>
       <p class="intro">Al entrar eliges tu <b>Senda</b> y ves la parte del servidor que te interesa. Puedes tomar una o varias.</p>
@@ -65,7 +101,7 @@
     </div>
   </section>
 
-  <section id="rangos">
+  <section id="rangos" class="revelar">
     <div class="contenido">
       <h2>🎖️ Rangos de la Orden</h2>
       <p class="intro">Todos empiezan en nivel 0 y suben hablando en el Discord. Al llegar a cada nivel, Ignis te da el rango solo.</p>
@@ -74,7 +110,7 @@
     </div>
   </section>
 
-  <section id="ignis">
+  <section id="ignis" class="revelar">
     <div class="contenido">
       <h2>🤖 Ignis, el bot de la Orden</h2>
       <p class="intro">Ignis es nuestro propio bot, hecho para la comunidad. Esto es lo que puedes hacer con él en el Discord (escribe <code>/ayuda</code> y te lo explica paso a paso).</p>
@@ -155,7 +191,7 @@
     </div>
   </section>
 
-  <section id="traduccion">
+  <section id="traduccion" class="revelar">
     <div class="contenido">
       <h2>🌎 Star Citizen en español latino</h2>
       <p class="intro">Estamos haciendo desde cero una traducción del juego al español latino: menús, HUD, misiones, tutorial, tiendas y más de 31,000 textos.</p>
@@ -166,7 +202,7 @@
     </div>
   </section>
 
-  <section id="unete" class="unete">
+  <section id="unete" class="unete revelar">
     <div class="contenido">
       <h2>⚔️ Únete a la Orden</h2>
       <p data-texto="unete">Entra al Discord, elige tu Senda y preséntate. Somos una comunidad pequeña y en crecimiento: aquí nadie vuela solo.</p>
@@ -174,6 +210,6 @@
     </div>
   </section>
 
-
+  <script src="inicio.js"></script>
 </body>
 </html>
