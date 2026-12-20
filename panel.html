@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel del dueño · Caballeros Ignis</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="ajustes.js"></script>
+  <script src="aplicar.js"></script>
+  <style>
+    .panel { display: grid; gap: 1rem; grid-template-columns: 1fr; padding: 1rem; }
+    @media (min-width: 1000px) { .panel { grid-template-columns: 420px 1fr; } .vista { position: sticky; top: 1rem; height: calc(100vh - 2rem); } }
+    .opciones { display: grid; gap: 1rem; }
+    .opciones h3 { margin: 0 0 .6rem; }
+    .campo { display: grid; gap: .25rem; margin-bottom: .8rem; }
+    .campo label { font-weight: 700; font-size: .92rem; }
+    .campo small { color: var(--suave); }
+    .campo input[type=text], .campo textarea {
+      width: 100%; background: var(--fondo); color: var(--texto);
+      border: 1px solid var(--borde); border-radius: 10px; padding: .6rem .8rem; font: inherit; font-size: .95rem;
+    }
+    .campo textarea { min-height: 5rem; resize: vertical; }
+    .colores { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem .8rem; }
+    .color { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+    .color input { width: 42px; height: 32px; border: 1px solid var(--borde); border-radius: 8px; background: none; padding: 0; cursor: pointer; }
+    .temas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+    .temas button { padding: .45rem .9rem; font-size: .9rem; }
+    .vista iframe { width: 100%; height: 100%; min-height: 70vh; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); }
+    .paso { color: var(--suave); font-size: .92rem; }
+    .paso ol { padding-left: 1.2rem; margin: .4rem 0; }
+    #aviso { color: var(--tierra); font-weight: 700; min-height: 1.4em; }
+    .logo-vista { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--borde); }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="index.html"><img src="img/logo.svg" alt="" data-logo><span>⚙️ Panel del dueño</span></a>
+    <nav class="menu"><a href="index.html">Ver la web</a></nav>
+  </header>
+
+  <div class="panel">
+    <div class="opciones">
+      <div class="tarjeta paso">
+        <b>Cómo funciona:</b> cambia lo que quieras aquí y míralo a la derecha al momento. Cuando te guste, pulsa
+        <b>💾 Guardar en GitHub</b>. Solo tú puedes guardar, porque GitHub te pide tu cuenta.
+      </div>
+
+      <div class="tarjeta">
+        <h3>🎨 Colores</h3>
+        <div class="temas" id="temas"></div>
+        <div class="colores" id="colores"></div>
+      </div>
+
+      <div class="tarjeta">
+        <h3>🖼️ Foto o escudo</h3>
+        <div class="campo">
+          <div style="display:flex;gap:.8rem;align-items:center">
+            <img class="logo-vista" id="logo-vista" src="img/logo.svg" alt="">
+            <input type="file" id="logo-archivo" accept="image/*">
+          </div>
+          <small>Elige la imagen para verla aquí. Para que salga en la web, súbela también a GitHub con el botón de abajo.</small>
+        </div>
+        <div class="campo">
+          <label for="logo">Archivo de la imagen</label>
+          <input type="text" id="logo" placeholder="img/fenix.png">
+        </div>
+        <a class="boton secundario" href="https://github.com/fenixrocal/Caballeros-Ignis/upload/main/img" target="_blank" rel="noopener">⬆️ Subir la imagen a GitHub (carpeta img)</a>
+      </div>
+
+      <div class="tarjeta">
+        <h3>✍️ Nombre y textos</h3>
+        <div class="campo"><label for="nombre">Nombre</label><input type="text" id="nombre"><small>La última palabra sale en color en la portada.</small></div>
+        <div class="campo"><label for="lema">Frase de la portada</label><textarea id="lema"></textarea></div>
+        <div class="campo"><label for="discord">Invitación del Discord</label><input type="text" id="discord"></div>
+        <div class="campo"><label for="sendas.fuego">🔥 Senda de Fuego</label><textarea id="sendas.fuego"></textarea></div>
+        <div class="campo"><label for="sendas.aire">💨 Senda de Aire</label><textarea id="sendas.aire"></textarea></div>
+        <div class="campo"><label for="sendas.tierra">🌱 Senda de Tierra</label><textarea id="sendas.tierra"></textarea></div>
+        <div class="campo"><label for="unete">⚔️ Texto de "Únete"</label><textarea id="unete"></textarea></div>
+        <div class="campo"><label for="traduccion">🌎 Texto de la traducción</label><textarea id="traduccion"></textarea></div>
+        <div class="campo">
+          <label for="rangos">🎖️ Rangos (uno por línea: nivel - nombre)</label>
+          <textarea id="rangos" style="min-height:12rem"></textarea>
+          <small>Deben ser los mismos que da Ignis en el Discord.</small>
+        </div>
+        <small class="paso">Para negritas escribe &lt;b&gt;texto&lt;/b&gt;.</small>
+      </div>
+
+      <div class="tarjeta">
+        <h3>💾 Guardar</h3>
+        <div class="paso">
+          <ol>
+            <li>Pulsa <b>Copiar ajustes</b>.</li>
+            <li>Pulsa <b>Guardar en GitHub</b>. Se abre el archivo <code>ajustes.js</code>.</li>
+            <li>Ahí borra todo (Ctrl+A y Suprimir), pega (Ctrl+V) y pulsa <b>Commit changes</b>.</li>
+            <li>En 1 o 2 minutos la web ya sale con los cambios.</li>
+          </ol>
+        </div>
+        <div class="botones" style="justify-content:flex-start">
+          <button class="boton" id="copiar">📋 Copiar ajustes</button>
+          <a class="boton discord" href="https://github.com/fenixrocal/Caballeros-Ignis/edit/main/ajustes.js" target="_blank" rel="noopener">💾 Guardar en GitHub</a>
+          <button class="boton secundario" id="deshacer">↩️ Deshacer cambios</button>
+        </div>
+        <p id="aviso"></p>
+      </div>
+    </div>
+
+    <div class="vista">
+      <iframe id="vista" src="index.html" title="Vista previa"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const ORIGINAL = JSON.parse(JSON.stringify(window.AJUSTES));
+    let A = JSON.parse(JSON.stringify(window.AJUSTES));
+    let logoLocal = null; // la imagen elegida, solo para verla aquí
+
+    const NOMBRES = {
+      fondo: 'Fondo', fondo2: 'Fondo 2 (franjas)', tarjeta: 'Tarjetas', borde: 'Bordes',
+      texto: 'Texto', suave: 'Texto suave', principal: 'Color principal', secundario: 'Color secundario',
+      aire: 'Senda de Aire', tierra: 'Senda de Tierra', discord: 'Botón del Discord',
+    };
+    const TEMAS = {
+      '🔥 Fuego (original)': ORIGINAL.colores,
+      '🧊 Hielo': { fondo: '#070b10', fondo2: '#0d141c', tarjeta: '#121c27', borde: '#22364a', texto: '#e8f1f8', suave: '#9fb3c4', principal: '#4fc3f7', secundario: '#1e88e5' },
+      '👑 Oro real': { fondo: '#0c0a06', fondo2: '#15110a', tarjeta: '#1d1810', borde: '#3d321c', texto: '#f6efe0', suave: '#bfae8c', principal: '#f1c40f', secundario: '#b9770e' },
+      '🩸 Sangre': { fondo: '#0b0607', fondo2: '#14090b', tarjeta: '#1c0e11', borde: '#3d1a20', texto: '#f5e9eb', suave: '#bf9aa0', principal: '#e74c3c', secundario: '#8e1b24' },
+      '🌌 Espacio': { fondo: '#07060d', fondo2: '#0e0c18', tarjeta: '#161325', borde: '#2c2647', texto: '#ece9f8', suave: '#a9a2c8', principal: '#9b59b6', secundario: '#5b2c83' },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const leer = (k) => k.split('.').reduce((o, x) => (o ? o[x] : undefined), A);
+    const escribir = (k, v) => { const p = k.split('.'); const u = p.pop(); p.reduce((o, x) => (o[x] ??= {}), A)[u] = v; };
+    const TEXTOS = ['nombre', 'lema', 'discord', 'logo', 'sendas.fuego', 'sendas.aire', 'sendas.tierra', 'unete', 'traduccion'];
+
+    function llenar() {
+      $('colores').innerHTML = '';
+      for (const k of Object.keys(NOMBRES)) {
+        const l = document.createElement('label');
+        l.className = 'color';
+        l.innerHTML = `<input type="color"> <span></span>`;
+        l.querySelector('span').textContent = NOMBRES[k];
+        const i = l.querySelector('input');
+        i.value = A.colores[k] || ORIGINAL.colores[k];
+        i.oninput = () => { A.colores[k] = i.value; ver(); };
+        $('colores').appendChild(l);
+      }
+      for (const k of TEXTOS) $(k).value = leer(k) ?? '';
+      $('rangos').value = (A.rangos || []).map(([n, r]) => `${n} - ${r}`).join('\n');
+      $('logo-vista').src = logoLocal || A.logo;
+    }
+
+    function ver() {
+      const v = $('vista').contentWindow;
+      if (!v || !v.pintarAjustes) return;
+      v.AJUSTES = JSON.parse(JSON.stringify(A));
+      if (logoLocal) v.AJUSTES.logo = logoLocal;
+      for (const [k, c] of Object.entries(A.colores)) v.document.documentElement.style.setProperty(`--${k}`, c);
+      v.pintarAjustes();
+      for (const [k, c] of Object.entries(A.colores)) document.documentElement.style.setProperty(`--${k}`, c);
+    }
+
+    for (const [nombre, colores] of Object.entries(TEMAS)) {
+      const b = document.createElement('button');
+      b.className = 'boton secundario';
+      b.textContent = nombre;
+      b.onclick = () => { A.colores = { ...A.colores, ...colores }; llenar(); ver(); };
+      $('temas').appendChild(b);
+    }
+    for (const k of TEXTOS) $(k).addEventListener('input', () => { escribir(k, $(k).value.trim()); if (k === 'logo') { logoLocal = null; $('logo-vista').src = A.logo; } ver(); });
+    $('rangos').addEventListener('input', () => {
+      A.rangos = $('rangos').value.split('\n').map((l) => l.match(/^\s*(\d+)\s*[-–:]\s*(.+?)\s*$/)).filter(Boolean).map((m) => [Number(m[1]), m[2]]);
+      ver();
+    });
+    $('logo-archivo').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { logoLocal = r.result; $('logo-vista').src = logoLocal; ver(); };
+      r.readAsDataURL(f);
+      const nombre = 'img/' + f.name.replace(/\s+/g, '-');
+      A.logo = nombre; $('logo').value = nombre;
+    });
+
+    function archivo() {
+      return `// ⚙️ AJUSTES DE LA WEB DE CABALLEROS IGNIS
+// Lo más fácil: abre panel.html en la web, cambia lo que quieras y pulsa "Guardar en GitHub".
+// También puedes editar este archivo a mano: cambia solo lo que está entre comillas.
+window.AJUSTES = ${JSON.stringify(A, null, 2)};
+`;
+    }
+    $('copiar').onclick = async () => {
+      try { await navigator.clipboard.writeText(archivo()); $('aviso').textContent = '✅ Copiado. Ahora pulsa "Guardar en GitHub".'; }
+      catch { $('aviso').textContent = '⚠️ No se pudo copiar solo. Intenta de nuevo o usa otro navegador.'; }
+    };
+    $('deshacer').onclick = () => { A = JSON.parse(JSON.stringify(ORIGINAL)); logoLocal = null; llenar(); ver(); $('aviso').textContent = ''; };
+
+    llenar();
+    $('vista').addEventListener('load', ver);
+  </script>
+</body>
+</html>

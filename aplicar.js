@@ -1,0 +1,42 @@
+// Aplica ajustes.js a la página: colores, logo, nombre, textos y enlace del Discord.
+(function () {
+  const colores = () => {
+    for (const [k, v] of Object.entries((window.AJUSTES || {}).colores || {})) document.documentElement.style.setProperty(`--${k}`, v);
+  };
+  colores();
+
+  function pintar() {
+    const A = window.AJUSTES || {};
+    colores();
+    const poner = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+    if (A.logo) {
+      poner('img[data-logo]', (el) => { el.src = A.logo; });
+      poner('link[rel="icon"]', (el) => { el.href = A.logo; });
+    }
+    if (A.nombre) poner('[data-nombre]', (el) => {
+      const [a, ...b] = A.nombre.split(' ');
+      el.innerHTML = el.dataset.nombre === 'dos' && b.length ? `${a} <span>${b.join(' ')}</span>` : A.nombre;
+    });
+    if (A.discord) poner('[data-discord]', (el) => { el.href = A.discord; });
+    poner('[data-texto]', (el) => {
+      const v = el.dataset.texto.split('.').reduce((o, k) => (o ? o[k] : undefined), A);
+      if (typeof v === 'string') el.innerHTML = v;
+    });
+    const lista = document.getElementById('lista-rangos');
+    if (lista && Array.isArray(A.rangos)) {
+      lista.innerHTML = '';
+      for (const [n, r] of A.rangos) {
+        const d = document.createElement('div');
+        d.className = 'rango';
+        d.innerHTML = '<div class="nivel"></div><div><b></b><small></small></div>';
+        d.querySelector('.nivel').textContent = n;
+        d.querySelector('b').textContent = r;
+        d.querySelector('small').textContent = `nivel ${n}`;
+        lista.appendChild(d);
+      }
+    }
+  }
+  window.pintarAjustes = pintar;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pintar);
+  else pintar();
+})();

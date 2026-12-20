@@ -7,10 +7,12 @@
   <meta name="description" content="Caballeros Ignis: comunidad en español de Star Citizen, Crónicas de Fénix y otros juegos. Únete a La Orden en Discord.">
   <link rel="icon" href="img/logo.svg">
   <link rel="stylesheet" href="estilos.css">
+  <script src="ajustes.js"></script>
+  <script src="aplicar.js"></script>
 </head>
 <body>
   <header class="barra">
-    <a class="marca" href="#inicio"><img src="img/logo.svg" alt="">CABALLEROS IGNIS</a>
+    <a class="marca" href="#inicio"><img src="img/logo.svg" alt="" data-logo><span data-nombre>CABALLEROS IGNIS</span></a>
     <nav class="menu">
       <a href="#orden">La Orden</a>
       <a href="#rangos">Rangos</a>
@@ -22,9 +24,9 @@
   </header>
 
   <div class="portada" id="inicio">
-    <img src="img/logo.svg" alt="Escudo de Caballeros Ignis">
-    <h1>CABALLEROS <span>IGNIS</span></h1>
-    <p>La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.</p>
+    <img src="img/logo.svg" alt="Escudo de Caballeros Ignis" data-logo>
+    <h1 data-nombre="dos">CABALLEROS <span>IGNIS</span></h1>
+    <p data-texto="lema">La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.</p>
     <div class="botones">
       <a class="boton discord" href="#unete">💬 Únete al Discord</a>
       <a class="boton secundario" href="dps.html">🛠️ Taller de naves</a>
@@ -39,17 +41,17 @@
         <div class="tarjeta senda fuego">
           <div class="emoji">🔥</div>
           <h3>Fuego</h3>
-          <p><b>Crónicas de Fénix</b>, la novela de la casa. Cada capítulo nuevo se anuncia en el Discord.</p>
+          <p data-texto="sendas.fuego"><b>Crónicas de Fénix</b>, la novela de la casa. Cada capítulo nuevo se anuncia en el Discord.</p>
         </div>
         <div class="tarjeta senda aire">
           <div class="emoji">💨</div>
           <h3>Aire</h3>
-          <p><b>Star Citizen</b>: minería, comercio, combate, eventos y salidas en grupo. Elige tus profesiones: minería, chatarrería, abastecedor, transportista, mercenario o pirata.</p>
+          <p data-texto="sendas.aire"><b>Star Citizen</b>: minería, comercio, combate, eventos y salidas en grupo. Elige tus profesiones: minería, chatarrería, abastecedor, transportista, mercenario o pirata.</p>
         </div>
         <div class="tarjeta senda tierra">
           <div class="emoji">🌱</div>
           <h3>Tierra</h3>
-          <p><b>Otros juegos</b>: lo que estemos jugando en el momento, con salas de voz propias.</p>
+          <p data-texto="sendas.tierra"><b>Otros juegos</b>: lo que estemos jugando en el momento, con salas de voz propias.</p>
         </div>
       </div>
     </div>
@@ -113,7 +115,6 @@
           <ul>
             <li><code>/nave</code>: ficha completa, dónde comprarla y rentarla en el juego.</li>
             <li><code>/taller</code> o <code>/dps</code>: abre el Taller de naves de la Orden, <a href="dps.html">ProteoDPS</a> de Braisro28 (datos de la 5.0).</li>
-            <li><code>/dps</code>: la calculadora ProteoDPS, ya en la 5.0.</li>
             <li><code>/jugador</code>: la ficha pública de RSI de cualquier piloto.</li>
           </ul>
         </div>
@@ -163,7 +164,7 @@
       <p class="intro">Estamos haciendo desde cero una traducción del juego al español latino: menús, HUD, misiones, tutorial, tiendas y más de 31,000 textos.</p>
       <div class="tarjeta">
         <h3>⏳ Próximamente</h3>
-        <p>La publicaremos aquí para descargar cuando esté lista para la versión 5.0. Mientras tanto, entra al Discord para enterarte primero.</p>
+        <p data-texto="traduccion">La publicaremos aquí para descargar cuando esté lista para la versión 5.0. Mientras tanto, entra al Discord para enterarte primero.</p>
       </div>
     </div>
   </section>
@@ -171,27 +172,15 @@
   <section id="unete" class="unete">
     <div class="contenido">
       <h2>⚔️ Únete a la Orden</h2>
-      <p>Entra al Discord, elige tu Senda y preséntate. Somos una comunidad pequeña y en crecimiento: aquí nadie vuela solo.</p>
-      <!-- 👇 Cambia este enlace por la invitación permanente del Discord -->
-      <a class="boton discord" id="invitacion" href="https://discord.gg/CAMBIAR" target="_blank" rel="noopener">💬 Entrar al Discord</a>
+      <p data-texto="unete">Entra al Discord, elige tu Senda y preséntate. Somos una comunidad pequeña y en crecimiento: aquí nadie vuela solo.</p>
+      <a class="boton discord" id="invitacion" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Entrar al Discord</a>
     </div>
   </section>
 
   <footer>
-    <p>🔥 Caballeros Ignis · La Orden</p>
+    <p>🔥 Caballeros Ignis · La Orden · <a href="panel.html" style="color:var(--suave)">⚙️</a></p>
     <p>Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.</p>
   </footer>
 
-  <script>
-    // Rangos: los mismos que da Ignis (src/config.js del bot)
-    const RANGOS = [
-      [1, 'Aspirante a la orden'], [4, 'Escudero'], [8, 'Escudero Veterano'],
-      [12, 'Caballero 1'], [16, 'Caballero 2'], [20, 'Caballero 3'],
-      [25, 'Caballero Ignis 1'], [30, 'Caballero Ignis 2'], [35, 'Caballero Ignis 3'],
-      [40, 'Caballero Primordial'],
-    ];
-    document.getElementById('lista-rangos').innerHTML = RANGOS.map(([n, r]) =>
-      `<div class="rango"><div class="nivel">${n}</div><div><b>${r}</b><small>nivel ${n}</small></div></div>`).join('');
-  </script>
 </body>
 </html>
