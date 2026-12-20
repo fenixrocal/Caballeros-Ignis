@@ -5,10 +5,10 @@ window.AJUSTES = {
   "nombre": "CABALLEROS IGNIS",
   "lema": "La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.",
   "discord": "https://discord.gg/hcDkEtE42a",
-  "logo": "img/b848897c-c74d-4694-8ef8-fa8990d866f3.png",
+  "logo": "img/logo.svg",
   "colores": {
     "fondo": "#0d0b0a",
-    "fondo2": "#012f7b",
+    "fondo2": "#61187c",
     "tarjeta": "#1e1814",
     "borde": "#3a2a20",
     "texto": "#f3ece6",
