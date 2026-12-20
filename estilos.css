@@ -335,3 +335,6 @@ a.tarea.con-img h3 { text-shadow: 0 2px 8px #000; }
 @media (max-width: 640px) {
   .ignis-guardian { min-height: 360px; align-items: flex-end; background: linear-gradient(0deg, var(--fondo) 10%, color-mix(in srgb, var(--fondo) 55%, transparent) 55%, transparent), url(img/ignis-guardian.webp) 70% center / cover no-repeat; }
 }
+/* Escudo transparente: se ve entero, sin recorte redondo */
+.emblema img[src*="escudo-orden"] { object-fit: contain; border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 22px rgba(255, 150, 40, .55)) drop-shadow(0 0 50px rgba(60, 200, 255, .18)); }
+.fondo-centro.con-fondo:not(.con-arte) .emblema { width: clamp(170px, 24vw, 250px); }

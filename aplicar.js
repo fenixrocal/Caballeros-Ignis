@@ -11,7 +11,7 @@
     const poner = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
     if (A.logo) {
       poner('img[data-logo]', (el) => { el.src = A.logo; });
-      poner('link[rel="icon"]', (el) => { el.href = A.logo === 'img/escudo.webp' ? 'img/favicon.png' : A.logo; });
+      poner('link[rel="icon"]', (el) => { el.href = A.logo === 'img/escudo-orden.webp' ? 'img/favicon-orden.png' : A.logo; });
     }
     if (A.nombre) poner('[data-nombre]', (el) => {
       const [a, ...b] = A.nombre.split(' ');

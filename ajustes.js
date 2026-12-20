@@ -6,7 +6,7 @@ window.AJUSTES = {
   "lema": "La Orden: una comunidad en español para volar juntos en Star Citizen, leer Crónicas de Fénix y jugar lo que venga.",
   "discord": "https://discord.gg/hcDkEtE42a",
   "referido": "STAR-72DM-G9FZ",
-  "logo": "img/escudo.webp",
+  "logo": "img/escudo-orden.webp",
   "fondo": "img/portada-orden.webp",
   "fondoLado": "centro",
   "colores": {
