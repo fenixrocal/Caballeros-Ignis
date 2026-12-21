@@ -41,14 +41,14 @@
   function pie() {
     const f = document.createElement('footer');
     f.innerHTML = `
-      <p>🔥 <span data-nombre>Caballeros Ignis</span> · La Orden · <a data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord</a></p>
-      <p>Datos: <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (precios y naves) · <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> (crafteo y minería) · <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS de Braisro28</a> (taller)</p>
+      <p>🔥 <span data-nombre>Caballeros Ignis</span> · La Orden · <a data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord</a> · <a href="fondos.html">🖼️ Fondos de la Orden</a></p>
+      <p>Datos: <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (precios y naves) · <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> (crafteo, misiones y minería) · <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS de Braisro28</a> (taller)</p>
       <p>Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.</p>`;
     return f;
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'misiones.html': 'tablon', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'misiones.html': 'tablon', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio' };
   const CUANTOS = { taller: 2 };
   function banner(el, seccion) {
     if (!el) return;
