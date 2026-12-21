@@ -30,7 +30,7 @@
       ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'Armas y componentes de tu nave'],
       ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
     ]],
-    ['index.html#traduccion', '🌎', 'Traducción'],
+    ['traduccion.html', '🌎', 'Traducción'],
   ];
   const pagina = location.pathname.split('/').pop() || 'index.html';
 
@@ -101,7 +101,7 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion' };
   const CUANTOS = { taller: 2 };
   function banner(el, seccion) {
     if (!el) return;
