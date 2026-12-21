@@ -1,0 +1,8 @@
+{
+ "formato": 1,
+ "nota": "Naves con holograma 3D. Solo modelos con permiso de RSI/CIG (ver models/naves/LEEME.md). Ejemplo: \"Cutlass Black\": { \"glb\": \"models/naves/cutlass-black.glb\", \"credito\": \"Modelo 3D © Roberts Space Industries / Cloud Imperium Games. Visor de fans, no oficial.\", \"rsi\": \"https://robertsspaceindustries.com/...\" }",
+ "naves": {},
+ "orden": {
+  "Escudo de la Orden": { "glb": "models/orden/escudo-orden.glb", "credito": "Modelo 3D de Caballeros Ignis, arte propio de la Orden." }
+ }
+}
