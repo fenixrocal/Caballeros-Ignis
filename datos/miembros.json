@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-21T04:19:57.770Z",
+ "actualizado": "2026-12-21T09:59:33.453Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -20,6 +20,22 @@
     "Mercenario",
     "Pirata"
    ],
+   "rsi": null,
+   "flota": 0,
+   "desde": "2026-08"
+  },
+  {
+   "nombre": "MAcarri",
+   "avatar": "img/miembros/30f5208ca98ae3839dcc.webp",
+   "nivel": 1,
+   "rango": "Aspirante a la orden",
+   "rangoN": 1,
+   "sendas": [
+    "fuego",
+    "aire",
+    "tierra"
+   ],
+   "profesiones": [],
    "rsi": null,
    "flota": 0,
    "desde": "2026-08"
