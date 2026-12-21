@@ -1,22 +1,50 @@
 // Partes comunes de todas las páginas: menú de arriba, pie y funciones de ayuda.
 (function () {
+  // Menú agrupado: [emoji, nombre, [[url, emoji, texto, descripción], …]] o una sola página [url, emoji, texto]
   const MENU = [
     ['index.html', '🏠', 'Inicio'],
-    ['historia.html', '📜', 'Historia'],
-    ['tablon.html', '📋', 'Tablón'],
-    ['miembros.html', '👥', 'Miembros'],
-    ['comercio.html', '💰', 'Comercio'],
-    ['equipo.html', '🛒', 'Equipo'],
-    ['misiones.html', '🎯', 'Misiones'],
-    ['crafteo.html', '📐', 'Crafteo'],
-    ['wikelo.html', '🦎', 'Wikelo'],
-    ['mineria.html', '⛏️', 'Minería'],
-    ['hangar.html', '🏛️', 'Hangar'],
-    ['naves.html', '🚀', 'Naves'],
-    ['dps.html', '🛠️', 'Taller'],
+    ['🏰', 'La Orden', [
+      ['historia.html', '📜', 'Historia', 'Crónicas de Fénix y las Sendas'],
+      ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
+      ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
+      ['fondos.html', '🎁', 'Regalos', 'Fondos de pantalla, escudo y más'],
+    ]],
+    ['💰', 'Comercio', [
+      ['comercio.html#rutas', '🧮', 'Rutas de comercio', 'La ruta que más gana con tu dinero'],
+      ['comercio.html#precios', '📈', 'Precios', 'Dónde comprar barato y vender caro'],
+      ['equipo.html', '🛒', 'Equipo y armas', 'Dónde comprar cada cosa'],
+    ]],
+    ['📐', 'Crafteo y misiones', [
+      ['crafteo.html#blueprints', '📐', 'Blueprints', 'Recetas, calidad y quién los da'],
+      ['crafteo.html#misiones', '🎯', 'Misiones', 'Paga, reputación, rango y enemigos'],
+      ['crafteo.html#materiales', '🧪', 'Por material', 'Qué se craftea con cada material'],
+      ['wikelo.html', '🦎', 'Wikelo', 'Sus tratos y tus proyectos'],
+    ]],
+    ['⛏️', 'Minería', [
+      ['mineria.html#tabla', '🧪', 'Tabla de minerales', 'Todos los minerales de un vistazo'],
+      ['mineria.html#minerales', '💎', 'Minerales', 'Dónde sale cada uno y cómo romperlo'],
+      ['mineria.html#firmas', '📡', 'Firmas del escáner', 'Qué es cada número del radar'],
+    ]],
+    ['🚀', 'Naves', [
+      ['naves.html', '🚀', 'Naves', 'Ficha y dónde comprarla con aUEC'],
+      ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'Armas y componentes de tu nave'],
+      ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
+    ]],
     ['index.html#traduccion', '🌎', 'Traducción'],
   ];
   const pagina = location.pathname.split('/').pop() || 'index.html';
+
+  const paginaDe = (url) => url.split('#')[0];
+  const enlace = ([url, e, t, d]) => `<a href="${url}"><span class="e">${e}</span><span class="t">${t}${d ? `<small>${d}</small>` : ''}</span></a>`;
+  function item(x) {
+    if (!Array.isArray(x[2])) return `<a class="menu-solo${x[0] === pagina ? ' activo' : ''}" href="${x[0]}"${x[0] === pagina ? ' aria-current="page"' : ''}><span>${x[1]}</span> ${x[2]}</a>`;
+    const [e, t, hijos] = x;
+    const activo = hijos.some(([url]) => paginaDe(url) === pagina);
+    return `<div class="menu-grupo${activo ? ' activo' : ''}">
+      <button type="button" class="menu-boton" aria-expanded="false"><span>${e}</span> ${t} <i>▾</i></button>
+      <div class="menu-sub">${hijos.map(enlace).join('')}</div>
+    </div>`;
+  }
 
   function barra() {
     const h = document.createElement('header');
@@ -25,7 +53,8 @@
       <a class="marca" href="index.html"><img src="img/logo.svg" alt="" data-logo><span data-nombre>CABALLEROS IGNIS</span></a>
       <button class="hamburguesa" aria-label="Abrir menú" aria-expanded="false">☰</button>
       <nav class="menu">
-        ${MENU.map(([url, e, t]) => `<a href="${url}"${url === pagina ? ' class="activo" aria-current="page"' : ''}><span>${e}</span> ${t}</a>`).join('')}
+        ${MENU.map(item).join('')}
+        <a class="menu-regalos${pagina === 'fondos.html' ? ' activo' : ''}" href="fondos.html">🎁 Regalos</a>
         <a class="menu-discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Discord</a>
       </nav>`;
     const b = h.querySelector('.hamburguesa');
@@ -34,7 +63,27 @@
       b.setAttribute('aria-expanded', abierto);
       b.textContent = abierto ? '✕' : '☰';
     };
-    h.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => { h.classList.remove('abierto'); b.textContent = '☰'; }));
+    const cerrarGrupos = (menos) => h.querySelectorAll('.menu-grupo.abierto').forEach((g) => { if (g !== menos) { g.classList.remove('abierto'); g.querySelector('.menu-boton').setAttribute('aria-expanded', 'false'); } });
+    h.querySelectorAll('.menu-boton').forEach((bt) => bt.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const g = bt.parentElement;
+      cerrarGrupos(g);
+      const abierto = g.classList.toggle('abierto');
+      bt.setAttribute('aria-expanded', abierto);
+    }));
+    document.addEventListener('click', (ev) => { if (!ev.target.closest('.menu-grupo')) cerrarGrupos(); });
+    // Marca la página (y la pestaña) en la que estás
+    const marcar = () => {
+      const enEsta = [...h.querySelectorAll('.menu-sub a')].filter((a) => paginaDe(a.getAttribute('href')) === pagina);
+      const hash = location.hash.slice(1);
+      const conHash = enEsta.filter((a) => a.getAttribute('href').includes('#'));
+      const elegido = enEsta.find((a) => a.getAttribute('href').split('#')[1] === hash) || conHash[0] || enEsta[0];
+      enEsta.forEach((a) => a.classList.toggle('activo', a === elegido));
+    };
+    marcar();
+    window.addEventListener('hashchange', marcar);
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrarGrupos(); });
+    h.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => { h.classList.remove('abierto'); b.textContent = '☰'; cerrarGrupos(); }));
     return h;
   }
 
@@ -48,7 +97,7 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'misiones.html': 'tablon', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio' };
   const CUANTOS = { taller: 2 };
   function banner(el, seccion) {
     if (!el) return;
@@ -161,6 +210,10 @@
     botones.forEach((b) => (b.onclick = () => mostrar(b.dataset.pestana)));
     const inicial = location.hash.slice(1);
     mostrar(botones.some((b) => b.dataset.pestana === inicial) ? inicial : botones[0]?.dataset.pestana, false);
+    window.addEventListener('hashchange', () => {
+      const id = location.hash.slice(1);
+      if (botones.some((b) => b.dataset.pestana === id)) { mostrar(id, false); scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
     return mostrar;
   };
 

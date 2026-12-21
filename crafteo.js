@@ -78,7 +78,7 @@ const material = (o) => `${o.recurso ? `<b>${num(o.cantidad, 2)} SCU</b> de ⛏�
 function bloqueMision(m, p) {
   const tipo = TIPO_MISION[m.tipo] ?? m.tipo;
   return `<li>
-    ${p != null ? `<span class="chip bien">🎲 ${porciento(p)}</span> ` : ''}<a href="#misiones" data-mision="${esc(m.titulo)}|${esc(m.faccion ?? '')}"><b>${esc(m.titulo)}</b></a>${m.faccion ? ` · ${esc(m.faccion)}` : ''}
+    ${p != null ? `<span class="chip bien">🎲 ${porciento(p)}</span> ` : ''}<a href="#misiones" data-mision="${esc(m.titulo)}"><b>${esc(m.titulo)}</b></a>${m.faccion ? ` · ${esc(m.faccion)}` : ''}
     <div class="chips">${[tipo && `<span class="chip">${esc(tipo)}</span>`, m.sistemas.length && `<span class="chip">🌌 ${esc(m.sistemas.join(', '))}</span>`, `<span class="chip">🏅 ${esc(m.rango ?? 'sin requisito')}</span>`, m.paga && `<span class="chip">💰 <b>${num(m.paga)}</b> aUEC</span>`, m.rep && `<span class="chip">⭐ +${num(m.rep)} rep</span>`, m.ilegal && '<span class="chip mal">🚨 ilegal</span>'].filter(Boolean).join('')}</div>
   </li>`;
 }
@@ -101,7 +101,9 @@ function verBlueprint(b) {
   const misiones = () => b.misiones.length
     ? `<ul class="lista-limpia">${b.misiones.slice(0, mostradas).map(([id, p]) => bloqueMision(D.misiones[id], p)).join('')}</ul>${b.misiones.length > mostradas ? `<button class="mas" id="mas-m">Ver más misiones (${b.misiones.length - mostradas})</button>` : ''}`
     : '<p class="nota">Ninguna misión lo da en este parche: puede ser de inicio, de botín, de Wikelo o de un evento.</p>';
+  document.getElementById('cf-lista-bp').classList.add('oculto');
   salida.innerHTML = `
+    <button type="button" class="boton secundario cf-volver" data-volver="bp">⬅️ Volver a todos los blueprints</button>
     <h2>📐 ${esc(b.nombre)}</h2>
     <div class="chips"><span class="chip"><b>${tipoTexto(b)}</b></span>${b.fabricante ? `<span class="chip">🏭 ${esc(b.fabricante)}</span>` : ''}<span class="chip">⏱️ Crafteo: <b>${duracion(b.segundos)}</b></span></div>
     <div class="dos-columnas">
@@ -118,65 +120,104 @@ function verBlueprint(b) {
   const masMisiones = () => document.getElementById('mas-m')?.addEventListener('click', () => { mostradas += 10; document.getElementById('lista-m').innerHTML = misiones(); masMisiones(); });
   masMisiones();
   salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function verMision(g) {
-  const salida = document.getElementById('r-mision');
-  const vs = g.variantes.slice().sort((a, b) => a.repMin - b.repMin || a.paga - b.paga);
-  const bps = new Map();
-  for (const v of vs) for (const [id, p] of v.bps) bps.set(id, Math.max(bps.get(id) ?? 0, p));
-  const lista = [...bps].map(([id, p]) => ({ b: D.porId.get(id), p })).filter((x) => x.b).sort((a, b) => b.p - a.p || a.b.nombre.localeCompare(b.b.nombre));
-  const tipos = [...new Set(vs.map((v) => TIPO_MISION[v.tipo] ?? v.tipo).filter(Boolean))].join(', ');
-  salida.innerHTML = `
-    <h2>🎯 ${esc(g.nombre)}</h2>
-    <div class="chips">${g.faccion ? `<span class="chip">🏛️ <b>${esc(g.faccion)}</b></span>` : ''}${tipos ? `<span class="chip">${esc(tipos)}</span>` : ''}${vs.some((v) => v.ilegal) ? '<span class="chip mal">🚨 ilegal</span>' : ''}</div>
-    <div class="tarjeta"><h3>📋 ${vs.length > 1 ? `${vs.length} variantes` : 'Requisitos y paga'}</h3>
-      <div class="tabla-envoltura"><table><thead><tr><th>Sistema</th><th>Rango que pide</th><th class="n">Paga</th><th class="n">Reputación</th></tr></thead><tbody>
-      ${vs.map((v) => `<tr><td>${esc(v.sistemas.join(', ') || '—')}</td><td>${esc(v.rango ?? 'ninguno')}</td><td class="n">${v.paga ? `${num(v.paga)} aUEC` : '—'}</td><td class="n">${v.rep ? `+${num(v.rep)}` : '—'}</td></tr>`).join('')}
-      </tbody></table></div></div>
-    <div class="tarjeta"><h3>📜 Blueprints que puede dar (${lista.length})</h3><ul class="lista-limpia">${lista.map((x) => `<li><span class="chip bien">🎲 ${porciento(x.p)}</span> <a href="#blueprints" data-bp="${esc(x.b.id)}"><b>${esc(x.b.nombre)}</b></a> · ${tipoTexto(x.b)}</li>`).join('')}</ul></div>`;
+  history.replaceState(null, '', `?bp=${encodeURIComponent(b.nombre)}#blueprints`);
 }
 
 function verMaterial(nombre) {
   const salida = document.getElementById('r-material');
   const q = normalizar(nombre);
   const usan = D.blueprints.filter((b) => b.ingredientes.some((i) => i.opciones.some((o) => normalizar(o.nombre) === q)));
-  salida.innerHTML = `<h2>🧪 Se craftea con ${esc(nombre)} (${usan.length})</h2>
-    <div class="tarjeta"><ul class="lista-limpia">${usan.map((b) => `<li><a href="#blueprints" data-bp="${esc(b.id)}"><b>${esc(b.nombre)}</b></a> · ${tipoTexto(b)}${b.misiones.length ? '' : ' · <small>sin misión</small>'}</li>`).join('') || '<li>Nada usa este material.</li>'}</ul></div>`;
+  document.getElementById('cf-lista-mat').classList.add('oculto');
+  history.replaceState(null, '', `?material=${encodeURIComponent(nombre)}#materiales`);
+  salida.innerHTML = `<button type="button" class="boton secundario cf-volver" data-volver="mat">⬅️ Volver a todos los materiales</button>
+    <h2>🧪 Se craftea con ${esc(nombre)} (${usan.length})</h2>
+    <div class="cf-rejilla">${usan.map(tarjetaBp).join('') || '<p class="nota">Nada usa este material.</p>'}</div>`;
+  salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function listaPorTipo(tipo) {
-  const salida = document.getElementById('r-bp');
-  const lista = D.blueprints.filter((b) => (b.tipo ?? `gear:${b.gear}`) === tipo);
-  salida.innerHTML = `<h2>${esc(tipoTexto(lista[0] ?? {}))} (${lista.length})</h2><div class="tarjeta"><ul class="lista-limpia">${lista.map((b) => `<li><a href="#blueprints" data-bp="${esc(b.id)}"><b>${esc(b.nombre)}</b></a>${b.fabricante ? ` · ${esc(b.fabricante)}` : ''} · ⏱️ ${duracion(b.segundos)} · 🎯 ${b.misiones.length} misiones</li>`).join('')}</ul></div>`;
+// ---------- Listas que se ven al entrar ----------
+const emoji = (b) => tipoTexto(b).split(' ')[0];
+const recursos = (b) => [...new Set(b.ingredientes.flatMap((i) => i.opciones.filter((o) => o.recurso).map((o) => o.nombre)))];
+function tarjetaBp(b) {
+  const mats = recursos(b);
+  return `<button type="button" class="cf-bp" data-bp="${esc(b.id)}">
+    <span class="cf-icono" aria-hidden="true">${emoji(b)}</span>
+    <span><h3>${esc(b.nombre)}</h3><p>${esc(tipoTexto(b).replace(/^\S+\s/, ''))}${b.fabricante ? ` · ${esc(b.fabricante)}` : ''}</p>
+      <span class="chips"><span class="chip">⏱️ ${duracion(b.segundos)}</span>${b.misiones.length ? `<span class="chip bien">🎯 ${b.misiones.length}</span>` : ''}${mats.slice(0, 2).map((m) => `<span class="chip">⛏️ ${esc(m)}</span>`).join('')}</span></span>
+  </button>`;
+}
+const POR_PAGINA = 48;
+let mostrarBp = POR_PAGINA;
+function pintarBps() {
+  const q = normalizar(document.getElementById('q-bp').value);
+  const tipo = document.getElementById('tipo-bp').value;
+  const fab = document.getElementById('fab-bp').value;
+  const conMision = document.getElementById('mis-bp').checked;
+  const orden = document.getElementById('orden-bp').value;
+  let lista = D.blueprints.filter((b) => (!tipo || (b.tipo ?? `gear:${b.gear}`) === tipo) && (!fab || b.fabricante === fab) && (!conMision || b.misiones.length) && (!q || b._q.includes(q)));
+  if (orden === 'misiones') lista = lista.slice().sort((a, b) => b.misiones.length - a.misiones.length || a.nombre.localeCompare(b.nombre));
+  else if (orden === 'rapido') lista = lista.slice().sort((a, b) => (a.segundos || 1e9) - (b.segundos || 1e9) || a.nombre.localeCompare(b.nombre));
+  document.getElementById('cuenta-bp').textContent = `${num(lista.length)} de ${num(D.blueprints.length)} blueprints`;
+  document.getElementById('rejilla-bp').innerHTML = lista.slice(0, mostrarBp).map(tarjetaBp).join('') || '<div class="vacio" style="grid-column:1/-1"><div class="emoji">📐</div>No hay blueprints con esos filtros.</div>';
+  const mas = document.getElementById('mas-bp');
+  mas.classList.toggle('oculto', lista.length <= mostrarBp);
+  mas.textContent = `Ver más (${num(lista.length - mostrarBp)} más)`;
+}
+function pintarMateriales() {
+  const q = normalizar(document.getElementById('q-material').value);
+  const cuenta = new Map(), esRecurso = new Set();
+  for (const b of D.blueprints) {
+    const usados = new Set();
+    for (const i of b.ingredientes) for (const o of i.opciones) { usados.add(o.nombre); if (o.recurso) esRecurso.add(o.nombre); }
+    for (const n of usados) cuenta.set(n, (cuenta.get(n) || 0) + 1);
+  }
+  const lista = [...cuenta].filter(([n]) => !q || normalizar(n).includes(q)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const bloque = (titulo, filas) => (filas.length ? `<h3 class="cf-mat-grupo">${titulo} (${filas.length})</h3><div class="cf-materiales">${filas.map(([n, c]) => `<button type="button" class="cf-mat" data-material="${esc(n)}"><b>${esc(n)}</b><small>${c} blueprints</small></button>`).join('')}</div>` : '');
+  document.getElementById('rejilla-mat').innerHTML = (bloque('⛏️ Minerales y recursos', lista.filter(([n]) => esRecurso.has(n))) + bloque('📦 Objetos', lista.filter(([n]) => !esRecurso.has(n)))) || '<div class="vacio"><div class="emoji">🧪</div>No hay materiales con ese nombre.</div>';
 }
 
 // ---------- Inicio ----------
-const ir = Ignis.pestanas();
-const portada = document.getElementById('r-bp');
+let misionesListas = false;
+const ir = Ignis.pestanas((id) => {
+  if (id === 'misiones' && !misionesListas && window.IgnisMisiones) { misionesListas = true; window.IgnisMisiones.iniciar(); }
+});
+const portada = document.getElementById('rejilla-bp');
 Ignis.cargando(portada, 'Cargando blueprints…');
 Ignis.datos('crafteo').then((d) => {
   D = indexar(d);
+  for (const b of D.blueprints) b._q = normalizar([b.nombre, b.fabricante, tipoTexto(b), ...recursos(b)].join(' '));
   document.getElementById('version').textContent = `Parche ${String(d.version).split('-')[0]}`;
-  portada.innerHTML = `<div class="vacio"><div class="emoji">📐</div>${num(D.blueprints.length)} blueprints y ${num(D.grupos.length)} misiones. Escribe lo que buscas y elígelo de la lista.</div>`;
-  Ignis.sugerir(document.getElementById('q-bp'), D.blueprints, verBlueprint, { extra: (b) => tipoTexto(b) });
-  Ignis.sugerir(document.getElementById('q-mision'), D.grupos, verMision, { extra: (g) => esc(g.faccion ?? '') });
-  Ignis.sugerir(document.getElementById('q-material'), D.listaMateriales, (m) => verMaterial(m.nombre));
   const tipos = new Map();
   for (const b of D.blueprints) tipos.set(b.tipo ?? `gear:${b.gear}`, tipoTexto(b));
   document.getElementById('tipo-bp').innerHTML += [...tipos].sort((a, b) => a[1].localeCompare(b[1])).map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('');
-  document.getElementById('tipo-bp').onchange = (e) => e.target.value && listaPorTipo(e.target.value);
+  const fabs = [...new Set(D.blueprints.map((b) => b.fabricante).filter(Boolean))].sort();
+  document.getElementById('fab-bp').innerHTML += fabs.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  const cambio = () => { mostrarBp = POR_PAGINA; pintarBps(); };
+  document.getElementById('q-bp').addEventListener('input', cambio);
+  for (const id of ['tipo-bp', 'fab-bp', 'orden-bp', 'mis-bp']) document.getElementById(id).addEventListener('change', cambio);
+  document.getElementById('mas-bp').addEventListener('click', () => { mostrarBp += POR_PAGINA; pintarBps(); });
+  document.getElementById('q-material').addEventListener('input', pintarMateriales);
+  pintarBps();
+  pintarMateriales();
   // Enlaces entre pestañas
   document.addEventListener('click', (e) => {
+    const v = e.target.closest('[data-volver]');
+    if (v) {
+      const bp = v.dataset.volver === 'bp';
+      document.getElementById(bp ? 'r-bp' : 'r-material').innerHTML = '';
+      document.getElementById(bp ? 'cf-lista-bp' : 'cf-lista-mat').classList.remove('oculto');
+      history.replaceState(null, '', `${location.pathname}#${bp ? 'blueprints' : 'materiales'}`);
+      return;
+    }
     const a = e.target.closest('[data-bp],[data-mision],[data-material]');
-    if (!a) return;
+    if (!a || a.closest('#ms-lista')) return;
     e.preventDefault();
-    if (a.dataset.bp) { ir('blueprints'); const b = D.porId.get(a.dataset.bp); document.getElementById('q-bp').value = b.nombre; verBlueprint(b); }
-    else if (a.dataset.mision) { ir('misiones'); const [t, f] = a.dataset.mision.split('|'); const g = D.grupos.find((x) => x.nombre === t && (x.faccion ?? '') === f); document.getElementById('q-mision').value = g.nombre; verMision(g); }
-    else { ir('materiales'); document.getElementById('q-material').value = a.dataset.material; verMaterial(a.dataset.material); }
+    if (a.dataset.bp) { ir('blueprints'); const b = D.porId.get(a.dataset.bp); if (b) verBlueprint(b); }
+    else if (a.dataset.mision) { ir('misiones'); window.IgnisMisiones?.buscar(a.dataset.mision); }
+    else { ir('materiales'); verMaterial(a.dataset.material); }
   });
   // Abrir directo: crafteo.html?bp=Arclight o ?material=Taranite
   const p = new URLSearchParams(location.search);
-  if (p.get('material')) { ir('materiales'); document.getElementById('q-material').value = p.get('material'); verMaterial(Ignis.buscar(D.listaMateriales, p.get('material'))[0]?.nombre ?? p.get('material')); }
-  if (p.get('bp')) { const b = Ignis.buscar(D.blueprints, p.get('bp'))[0]; if (b) verBlueprint(b); }
+  if (p.get('material')) { ir('materiales'); verMaterial(Ignis.buscar(D.listaMateriales, p.get('material'))[0]?.nombre ?? p.get('material')); }
+  if (p.get('bp')) { const b = Ignis.buscar(D.blueprints, p.get('bp'))[0]; if (b) { ir('blueprints'); verBlueprint(b); } }
 }).catch((e) => Ignis.error(portada, e));

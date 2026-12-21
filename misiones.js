@@ -1,4 +1,4 @@
-// Misiones: todas las del juego con filtros (sistema, facción, tipo, legalidad, blueprint, rango, enemigos)
+// Misiones (pestaña de crafteo.html): todas las del juego con filtros (sistema, facción, tipo, legalidad, blueprint, rango, enemigos)
 // y orden por paga, reputación o rango. Las rivalidades entre facciones las anota la Orden en el panel
 // (ajustes.js → rivalidades), porque el juego no las publica.
 (function () {
@@ -12,7 +12,7 @@
   let D = null;
   let mostrar = POR_PAGINA;
   const campos = ['q', 'sistema', 'faccion', 'mi-rango', 'tipo', 'cat', 'contra', 'legal', 'orden'];
-  const marcas = ['bp', 'darep', 'sinrango', 'comp', 'naves'];
+  const marcas = ['conbp', 'darep', 'sinrango', 'comp', 'naves'];
 
   // Rivalidades que anota la Orden: [{ a: 'Headhunters', b: 'XenoThreat', nota: '' }]
   const rivales = (nombre) => {
@@ -76,7 +76,7 @@
       if (v.contra && !m.contra.includes(v.contra)) return false;
       if (v.legal === 'legal' && m.il) return false;
       if (v.legal === 'ilegal' && !m.il) return false;
-      if (v.bp && !m.bps.length) return false;
+      if (v.conbp && !m.bps.length) return false;
       if (v.darep && !m.rep.length) return false;
       if (v.sinrango && m.req) return false;
       if (v.comp && !m.comp) return false;
@@ -134,15 +134,19 @@
     const p = new URLSearchParams();
     for (const c of campos) if (v[c] && !(c === 'orden' && v[c] === 'paga')) p.set(c, v[c]);
     for (const c of marcas) if (v[c]) p.set(c, '1');
-    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+    if (location.hash === '#misiones') history.replaceState(null, '', (p.toString() ? `?${p}` : location.pathname) + '#misiones');
   }
 
   function opciones(id, lista) {
     $(id).innerHTML += lista.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
   }
 
+  let listo = null;
+  function iniciar() {
+  if (listo) return listo;
   if (window.matchMedia('(max-width: 700px)').matches) $('ms-ayuda').open = false;
-  Ignis.datos('misiones').then((d) => {
+  Ignis.cargando?.($('ms-lista'), 'Cargando misiones…');
+  return (listo = Ignis.datos('misiones').then((d) => {
     D = d;
     $('version').textContent = `Parche ${String(d.version).split('-')[0]}`;
     for (const m of D.misiones) m._q = norm([m.t, fac(m.f).n, m.tipo, ...m.bps.map((b) => b[0]), ...m.rep.map((r) => fac(r[0]).n)].join(' '));
@@ -185,5 +189,12 @@
       cambio();
       window.scrollTo({ top: $('ms-faccion').getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
     });
-  }).catch((e) => Ignis.error($('ms-lista'), e));
+  }).catch((e) => Ignis.error($('ms-lista'), e)));
+  }
+  window.IgnisMisiones = {
+    iniciar,
+    buscar: (texto) => iniciar().then(() => { for (const c of campos) $('ms-' + c).value = c === 'orden' ? 'paga' : ''; for (const c of marcas) $('ms-' + c).checked = false; rangosDe(null); infoFaccion(null); $('ms-q').value = texto; mostrar = POR_PAGINA; pintar(); }),
+  };
+  // Si se abre directo en la pestaña de misiones
+  if (location.hash === '#misiones') iniciar();
 })();
