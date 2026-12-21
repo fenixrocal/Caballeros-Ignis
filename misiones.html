@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Misiones: paga, reputación y blueprints · Caballeros Ignis</title>
+  <meta name="description" content="Todas las misiones de Star Citizen con filtros: cuánto pagan, cuánta reputación dan y con qué facción, qué rango piden, qué blueprints pueden dar y contra quién peleas.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Misiones: paga, reputación y blueprints · Caballeros Ignis">
+  <meta property="og:description" content="Todas las misiones de Star Citizen con filtros: cuánto pagan, cuánta reputación dan y con qué facción, qué rango piden, qué blueprints pueden dar y contra quién peleas.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/misiones.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/misiones.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612212000">
+  <script src="ajustes.js?v=202612212000"></script>
+  <script src="comun.js?v=202612212000"></script>
+  <script src="aplicar.js?v=202612212000"></script>
+  <style>
+    .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; margin-bottom: .8rem; }
+    .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .85rem; }
+    .ms-filtros .ms-q { grid-column: 1 / -1; }
+    .ms-marcas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+    .ms-marcas label { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 999px; padding: .35rem .8rem; font-size: .9rem; color: var(--suave); user-select: none; }
+    .ms-marcas input { accent-color: var(--principal); margin: 0; }
+    .ms-marcas label:has(input:checked) { border-color: var(--principal); color: var(--texto); background: color-mix(in srgb, var(--principal) 18%, var(--tarjeta)); }
+    .ms-barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; margin-bottom: .8rem; }
+    #ms-cuenta { color: var(--suave); margin: 0; }
+    .ms-faccion { margin-bottom: 1rem; display: grid; gap: .4rem; }
+    .ms-faccion h3 { margin: 0; }
+    .ms-faccion p { margin: 0; color: var(--suave); }
+    .ms-lista { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+    .ms-mision { display: flex; flex-direction: column; gap: .5rem; }
+    .ms-mision h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+    .ms-quien { margin: -.2rem 0 0; color: var(--suave); font-size: .9rem; }
+    .ms-quien button { all: unset; cursor: pointer; border-bottom: 1px dotted var(--suave); }
+    .ms-quien button:hover { color: var(--principal); border-color: var(--principal); }
+    .ms-mision .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .ms-mision .chip { font-size: .8rem; padding: .15rem .6rem; }
+    .ms-datos { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .92rem; }
+    .ms-datos li { display: flex; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--borde); padding-bottom: .3rem; }
+    .ms-datos li:last-child { border-bottom: 0; }
+    .ms-datos li span { color: var(--suave); }
+    .ms-datos li b { text-align: right; }
+    .ms-paga { color: #f1c40f; }
+    .ms-rep { color: var(--tierra); }
+    .ms-mision h4 { margin: .2rem 0 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+    .ms-bps { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; font-size: .9rem; }
+    .ms-bps li { display: flex; justify-content: space-between; gap: .5rem; }
+    .ms-bps a { color: var(--texto); }
+    .ms-bps a:hover { color: var(--principal); }
+    .ms-aviso { font-size: .86rem; color: #ff9c90; margin: 0; }
+    .ms-mas { display: flex; justify-content: center; margin: 1.2rem 0; }
+    .ms-ayuda { margin-bottom: 1rem; }
+    .ms-ayuda summary { cursor: pointer; color: var(--suave); font-weight: 700; margin-bottom: .8rem; width: fit-content; }
+    .ms-ayuda summary:hover { color: var(--principal); }
+    .ms-info { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 1.2rem; }
+    .ms-info .tarjeta h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
+    .ms-info ul { margin: 0; padding-left: 1.1rem; color: var(--suave); font-size: .93rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🎯 Misiones</h1>
+      <p>Todas las misiones del juego con filtros: cuánto pagan, cuánta reputación dan y con quién, qué rango piden, qué blueprints pueden dar y contra quién peleas. <span id="version" class="chip"></span></p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <details class="ms-ayuda" id="ms-ayuda" open>
+      <summary>💡 Cómo leer esta página</summary>
+      <div class="ms-info">
+        <div class="tarjeta">
+          <h3>⭐ Reputación</h3>
+          <ul>
+            <li>Cada misión dice cuánta reputación ganas y <b>con quién</b>. Muchas también suben tu reputación con un <b>gremio</b> (Mercenary Guild, Interstellar Transport Guild…).</li>
+            <li>🔒 es el rango que necesitas para que te salga. Elige una facción y pon tu rango para ver solo las que puedes hacer.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <h3>⚔️ Enemigos y rivales</h3>
+          <ul>
+            <li><b>Peleas contra</b> sale de los datos del juego: qué naves te atacan o tienes que destruir.</li>
+            <li>El juego no publica qué facciones son rivales entre sí. Las <b>rivalidades</b> que ves las anota la Orden con lo que va comprobando.</li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <h3>🚨 Misiones ilegales</h3>
+          <ul>
+            <li>Las marcadas <b>ILEGAL</b> son trabajos fuera de la ley: lo que haces en ellas (atacar, robar, contrabando) te puede dar CrimeStat.</li>
+            <li>⚖️ junto a cada facción te dice si es legal o ilegal.</li>
+          </ul>
+        </div>
+      </div>
+      </details>
+
+      <div class="ms-filtros">
+        <label class="ms-q">🔎 Busca<input type="search" id="ms-q" placeholder="Nombre de la misión, facción o blueprint: Headhunters, stomping, Arclight…"></label>
+        <label>🌌 Sistema<select id="ms-sistema"><option value="">Todos</option></select></label>
+        <label>🏢 Facción<select id="ms-faccion"><option value="">Todas</option></select></label>
+        <label id="ms-mi-rango-l" class="oculto">🔒 Mi rango<select id="ms-mi-rango"><option value="">Cualquiera</option></select></label>
+        <label>🧭 Tipo<select id="ms-tipo"><option value="">Todos</option></select></label>
+        <label>📖 Categoría<select id="ms-cat"><option value="">Todas</option><option value="career">Trabajos</option><option value="story">Historia</option><option value="event">Evento</option></select></label>
+        <label>⚔️ Peleas contra<select id="ms-contra"><option value="">Cualquiera</option></select></label>
+        <label>⚖️ Legalidad<select id="ms-legal"><option value="">Todas</option><option value="legal">Solo legales</option><option value="ilegal">Solo ilegales</option></select></label>
+        <label>↕️ Ordenar<select id="ms-orden"><option value="paga">💰 Más paga</option><option value="rep">⭐ Más reputación</option><option value="rango">🔒 Menos rango</option><option value="nombre">🔤 Nombre</option></select></label>
+      </div>
+      <div class="ms-marcas">
+        <label><input type="checkbox" id="ms-bp"> 📐 Da blueprint</label>
+        <label><input type="checkbox" id="ms-darep"> ⭐ Da reputación</label>
+        <label><input type="checkbox" id="ms-sinrango"> 🔓 Sin rango</label>
+        <label><input type="checkbox" id="ms-comp"> 👥 Se puede compartir</label>
+        <label><input type="checkbox" id="ms-naves"> 🚀 Con combate</label>
+      </div>
+      <div id="ms-faccion-info"></div>
+      <div class="ms-barra"><p id="ms-cuenta"></p><button type="button" class="boton secundario" id="ms-limpiar">🧹 Quitar filtros</button></div>
+      <div id="ms-lista" class="ms-lista"></div>
+      <div class="ms-mas"><button type="button" class="boton secundario oculto" id="ms-mas">Ver más</button></div>
+
+      <p class="nota">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>, que se actualiza en cada parche. Si una facción es legal o ilegal viene de la <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a>. Los nombres de las misiones van en inglés, como salen en el juego. La probabilidad 🎲 de un blueprint es la de que esa misión te lo dé; tócalo para ver su receta en Crafteo.</p>
+    </div>
+  </main>
+  <script src="misiones.js?v=202612212000"></script>
+</body>
+</html>

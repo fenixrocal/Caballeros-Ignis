@@ -7,6 +7,7 @@
     ['miembros.html', '👥', 'Miembros'],
     ['comercio.html', '💰', 'Comercio'],
     ['equipo.html', '🛒', 'Equipo'],
+    ['misiones.html', '🎯', 'Misiones'],
     ['crafteo.html', '📐', 'Crafteo'],
     ['wikelo.html', '🦎', 'Wikelo'],
     ['mineria.html', '⛏️', 'Minería'],
@@ -47,7 +48,7 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'misiones.html': 'tablon', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller' };
   const CUANTOS = { taller: 2 };
   function banner(el, seccion) {
     if (!el) return;

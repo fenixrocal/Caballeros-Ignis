@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Panel del dueño · Caballeros Ignis</title>
-  <link rel="stylesheet" href="estilos.css?v=202612211900">
-  <script src="ajustes.js?v=202612211900"></script>
-  <script src="aplicar.js?v=202612211900"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612212000">
+  <script src="ajustes.js?v=202612212000"></script>
+  <script src="aplicar.js?v=202612212000"></script>
   <style>
     .panel { display: grid; gap: 1rem; grid-template-columns: 1fr; padding: 1rem; }
     @media (min-width: 1000px) { .panel { grid-template-columns: 420px 1fr; } .vista { position: sticky; top: 1rem; height: calc(100vh - 2rem); } }
@@ -153,6 +153,13 @@
         <div id="ed-bitacora"></div>
         <div id="ed-parches"></div>
         <small class="paso">En los textos puedes usar &lt;b&gt;negritas&lt;/b&gt;. En los parches escribe el resumen con tus palabras (no copies el texto de RSI) y pon el enlace a las notas oficiales.</small>
+      </div>
+
+      <div class="tarjeta lista-ed">
+        <h3>🎯 Rivalidades (página Misiones)</h3>
+        <p class="paso">El juego no publica qué facciones son rivales. Anota aquí las que la Orden compruebe jugando: en la página <b>Misiones</b> sale "⚠️ Rival de…" en las misiones de esas facciones. Basta con anotar cada pareja una vez.</p>
+        <div class="botones" style="justify-content:flex-start"><a class="boton secundario" href="misiones.html" target="_blank" rel="noopener">👀 Abrir la página Misiones</a></div>
+        <div id="ed-rivalidades"></div>
       </div>
 
       <div class="tarjeta">
@@ -308,7 +315,17 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
       parches: { titulo: '🛠️ Parches', boton: '➕ Nuevo parche', resumen: (p) => [p.version || 'Sin versión', p.fecha || ''],
         nuevo: () => ({ version: '', fecha: hoy(), autor: '', enlace: '', puntos: [] }),
         campos: [['version', 'Versión (ej. Alpha 4.1)', 'texto'], ['fecha', 'Fecha', 'fecha'], ['autor', 'Quién hizo el resumen', 'texto'], ['puntos', 'Resumen con tus palabras (un punto por línea)', 'lineas'], ['enlace', 'Enlace a las notas oficiales de RSI', 'texto']] },
+      rivalidades: { titulo: '⚔️ Rivalidades entre facciones', boton: '➕ Nueva rivalidad', resumen: (r) => [`${r.a || '¿?'} ⚔️ ${r.b || '¿?'}`, r.nota || ''],
+        nuevo: () => ({ a: '', b: '', nota: '' }),
+        campos: [['a', 'Facción', 'faccion'], ['b', 'Es rival de', 'faccion'], ['nota', 'Qué comprobaron (ej. "al hacer sus misiones baja la reputación con la otra")', 'texto']] },
     };
+    // Nombres de las facciones (de la página Misiones) para elegirlas al escribir
+    fetch('datos/misiones.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) return;
+      const dl = document.createElement('datalist'); dl.id = 'lista-facciones';
+      for (const n of [...new Set([...d.facciones.map((f) => f.n), 'XenoThreat', 'Nine Tails'])].sort()) dl.appendChild(new Option(n));
+      document.body.appendChild(dl);
+    }).catch(() => {});
     const fotoLocal = {}, fotoArchivo = {}; // ruta → vista previa / archivo para subir al guardar
     const aLocal = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
     function editorListas() {
@@ -342,7 +359,7 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
               const fila = document.createElement('div'); fila.style.cssText = 'display:flex;gap:.8rem;align-items:center;flex-wrap:wrap'; fila.append(vista, el, quitar);
               c.appendChild(fila); d.appendChild(c); continue;
             }
-            else { el = document.createElement('input'); el.type = tipo === 'fecha' ? 'date' : tipo === 'fechahora' ? 'datetime-local' : 'text'; el.value = tipo === 'fechahora' ? aLocal(item[k]) : item[k] || ''; }
+            else { el = document.createElement('input'); el.type = tipo === 'fecha' ? 'date' : tipo === 'fechahora' ? 'datetime-local' : 'text'; el.value = tipo === 'fechahora' ? aLocal(item[k]) : item[k] || ''; if (tipo === 'faccion') el.setAttribute('list', 'lista-facciones'); }
             el.addEventListener('input', () => {
               if (tipo === 'lineas') item[k] = el.value.split('\n').map((x) => x.trim()).filter(Boolean);
               else if (tipo === 'fechahora') { const f = new Date(el.value); if (!Number.isNaN(f.getTime())) item[k] = f.toISOString(); }
@@ -353,7 +370,7 @@ window.AJUSTES = ${JSON.stringify(A, null, 2)};
             c.appendChild(el); d.appendChild(c);
           }
           const b = document.createElement('button'); b.type = 'button'; b.className = 'boton secundario quitar'; b.textContent = '🗑️ Borrar';
-          b.onclick = () => { if (confirm('¿Borrar esto del tablón?')) { lista.splice(i, 1); editorListas(); ver(); } };
+          b.onclick = () => { if (confirm('¿Borrar esto?')) { lista.splice(i, 1); editorListas(); ver(); } };
           d.appendChild(b); caja.appendChild(d);
         });
         const nuevo = document.createElement('button'); nuevo.type = 'button'; nuevo.className = 'boton secundario'; nuevo.textContent = def.boton;

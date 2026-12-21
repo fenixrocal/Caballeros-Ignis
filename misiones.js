@@ -1,0 +1,189 @@
+// Misiones: todas las del juego con filtros (sistema, facción, tipo, legalidad, blueprint, rango, enemigos)
+// y orden por paga, reputación o rango. Las rivalidades entre facciones las anota la Orden en el panel
+// (ajustes.js → rivalidades), porque el juego no las publica.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => Ignis.esc(String(s ?? ''));
+  const norm = (s) => Ignis.normalizar(String(s ?? ''));
+  const num = (n) => Number(n || 0).toLocaleString('es-MX');
+  const POR_PAGINA = 60;
+  const CONTRA = { criminal: '🏴‍☠️ Criminales', ninetails: '🦊 Nine Tails', xenothreat: '☢️ XenoThreat', vanduul: '👽 Vanduul', uee: '🎖️ Armada UEE', security: '🛡️ Seguridad', advocacy: '⚖️ Advocacy', civilian: '🧑‍🚀 Civiles', unmanned: '🤖 Drones' };
+  const CAT = { career: '', story: '📖 Historia', event: '🎉 Evento' };
+  let D = null;
+  let mostrar = POR_PAGINA;
+  const campos = ['q', 'sistema', 'faccion', 'mi-rango', 'tipo', 'cat', 'contra', 'legal', 'orden'];
+  const marcas = ['bp', 'darep', 'sinrango', 'comp', 'naves'];
+
+  // Rivalidades que anota la Orden: [{ a: 'Headhunters', b: 'XenoThreat', nota: '' }]
+  const rivales = (nombre) => {
+    const lista = Array.isArray(window.AJUSTES?.rivalidades) ? window.AJUSTES.rivalidades : [];
+    const n = norm(nombre);
+    return lista.filter((r) => r && (norm(r.a) === n || norm(r.b) === n)).map((r) => ({ con: norm(r.a) === n ? r.b : r.a, nota: r.nota || '' }));
+  };
+  const fac = (i) => D.facciones[i] || { n: '¿?', legal: null };
+  const legalChip = (f) => (f.legal === true ? '<span class="chip bien">⚖️ Legal</span>' : f.legal === false ? '<span class="chip mal">⚖️ Ilegal</span>' : '');
+  const repTotal = (m) => m.rep.reduce((s, r) => s + r[2], 0);
+
+  function tarjeta(m) {
+    const f = fac(m.f);
+    const chips = [
+      ...m.sis.map((s) => `<span class="chip">🌌 ${esc(s)}</span>`),
+      `<span class="chip">🧭 ${esc(m.tipo)}</span>`,
+      m.il ? '<span class="chip mal">🚨 ILEGAL</span>' : '',
+      CAT[m.cat] ? `<span class="chip">${CAT[m.cat]}</span>` : '',
+      m.una ? '<span class="chip">1️⃣ Solo una vez</span>' : '',
+      m.cad ? '<span class="chip">🔗 En cadena</span>' : '',
+      m.comp ? '<span class="chip">👥 Compartible</span>' : '<span class="chip">👤 Solo tú</span>',
+      m.bps.length ? '<span class="chip bien">📐 Blueprint</span>' : '',
+    ].join('');
+    const filas = [
+      `<li><span>💰 Paga</span><b class="ms-paga">${m.paga ? num(m.paga) + ' aUEC' : 'Variable'}</b></li>`,
+      m.entrada ? `<li><span>🎟️ Entrada</span><b>${num(m.entrada)} aUEC</b></li>` : '',
+      ...m.rep.map(([i, e, n]) => `<li><span>⭐ ${esc(e)} con ${esc(fac(i).n)}</span><b class="ms-rep">${n > 0 ? '+' : ''}${num(n)}</b></li>`),
+      m.req ? `<li><span>🔒 Necesitas</span><b>${esc(m.req.r)} (${num(m.req.n)})${m.req.f !== m.f ? ` con ${esc(fac(m.req.f).n)}` : ''}</b></li>` : '<li><span>🔓 Rango</span><b>No pide</b></li>',
+      m.tope ? `<li><span>⏏️ Deja de salir en</span><b>${esc(m.tope)}</b></li>` : '',
+      m.contra.length ? `<li><span>⚔️ Peleas contra</span><b>${m.contra.map((c) => CONTRA[c] || esc(c)).join(', ')}</b></li>` : '',
+      m.min ? `<li><span>⏱️ Tiempo</span><b>${m.min} min</b></li>` : '',
+    ].join('');
+    const riv = rivales(f.n);
+    return `<article class="tarjeta ms-mision">
+      <h3>${esc(m.t)}</h3>
+      <p class="ms-quien">🏢 <button type="button" data-faccion="${m.f}">${esc(f.n)}</button> ${legalChip(f)}</p>
+      <div class="chips">${chips}</div>
+      <ul class="ms-datos">${filas}</ul>
+      ${riv.length ? `<p class="ms-aviso">⚠️ Rival de: ${riv.map((r) => esc(r.con)).join(', ')}</p>` : ''}
+      ${m.bps.length ? `<h4>📐 Puede darte</h4><ul class="ms-bps">${m.bps.slice(0, 6).map(([n, p]) => `<li><a href="crafteo.html?bp=${encodeURIComponent(n)}">${esc(n)}</a><span>🎲 ${Math.round(p * 1000) / 10} %</span></li>`).join('')}${m.bps.length > 6 ? `<li><span>…y ${m.bps.length - 6} más</span></li>` : ''}</ul>` : ''}
+    </article>`;
+  }
+
+  function valores() {
+    const v = {};
+    for (const c of campos) v[c] = $('ms-' + c).value;
+    for (const c of marcas) v[c] = $('ms-' + c).checked;
+    return v;
+  }
+
+  function filtrar(v) {
+    const q = norm(v.q).trim();
+    const faccion = v.faccion === '' ? null : Number(v.faccion);
+    const miRango = v['mi-rango'] === '' ? null : Number(v['mi-rango']);
+    let lista = D.misiones.filter((m) => {
+      if (v.sistema && !m.sis.includes(v.sistema)) return false;
+      if (faccion != null && m.f !== faccion && !m.rep.some((r) => r[0] === faccion)) return false;
+      if (miRango != null && m.req && m.req.f === faccion && m.req.n > miRango) return false;
+      if (v.tipo && m.tipo !== v.tipo) return false;
+      if (v.cat && m.cat !== v.cat) return false;
+      if (v.contra && !m.contra.includes(v.contra)) return false;
+      if (v.legal === 'legal' && m.il) return false;
+      if (v.legal === 'ilegal' && !m.il) return false;
+      if (v.bp && !m.bps.length) return false;
+      if (v.darep && !m.rep.length) return false;
+      if (v.sinrango && m.req) return false;
+      if (v.comp && !m.comp) return false;
+      if (v.naves && !m.contra.length) return false;
+      if (q && !m._q.includes(q)) return false;
+      return true;
+    });
+    const orden = {
+      paga: (a, b) => b.paga - a.paga,
+      rep: (a, b) => repTotal(b) - repTotal(a) || b.paga - a.paga,
+      rango: (a, b) => (a.req?.n ?? 0) - (b.req?.n ?? 0) || b.paga - a.paga,
+      nombre: (a, b) => a.t.localeCompare(b.t),
+    }[v.orden] || (() => 0);
+    lista = lista.slice().sort(orden);
+    return lista;
+  }
+
+  function infoFaccion(i) {
+    const caja = $('ms-faccion-info');
+    if (i == null) { caja.innerHTML = ''; return; }
+    const f = fac(i);
+    const suyas = D.misiones.filter((m) => m.f === i);
+    const conRep = D.misiones.filter((m) => m.f !== i && m.rep.some((r) => r[0] === i)).length;
+    const riv = rivales(f.n);
+    caja.innerHTML = `<div class="tarjeta ms-faccion">
+      <h3>🏢 ${esc(f.n)} ${legalChip(f)}</h3>
+      <p>${suyas.length} misiones suyas${conRep ? ` · ${conRep} de otras facciones también te dan reputación con ${esc(f.n)}` : ''}.</p>
+      ${riv.length ? `<p class="ms-aviso">⚠️ Rivales que anotó la Orden: ${riv.map((r) => esc(r.con) + (r.nota ? ` (${esc(r.nota)})` : '')).join(', ')}</p>` : '<p>La Orden todavía no anotó rivales de esta facción.</p>'}
+    </div>`;
+  }
+
+  function rangosDe(i) {
+    const sel = $('ms-mi-rango');
+    const l = $('ms-mi-rango-l');
+    sel.innerHTML = '<option value="">Cualquiera</option>';
+    if (i == null) { l.classList.add('oculto'); return; }
+    const vistos = new Map();
+    for (const m of D.misiones) if (m.req && m.req.f === i && !vistos.has(m.req.n)) vistos.set(m.req.n, m.req.r);
+    if (!vistos.size) { l.classList.add('oculto'); return; }
+    sel.innerHTML += `<option value="0">Recién empiezo (0)</option>` + [...vistos].sort((a, b) => a[0] - b[0]).map(([n, r]) => `<option value="${n}">${esc(r)} (${num(n)})</option>`).join('');
+    l.classList.remove('oculto');
+  }
+
+  function pintar() {
+    const v = valores();
+    const lista = filtrar(v);
+    $('ms-cuenta').textContent = `${num(lista.length)} de ${num(D.misiones.length)} misiones`;
+    $('ms-lista').innerHTML = lista.length
+      ? lista.slice(0, mostrar).map(tarjeta).join('')
+      : '<div class="vacio" style="grid-column:1/-1"><div class="emoji">🎯</div>No hay misiones con esos filtros. Prueba quitando alguno.</div>';
+    const mas = $('ms-mas');
+    mas.classList.toggle('oculto', lista.length <= mostrar);
+    mas.textContent = `Ver más (${num(lista.length - mostrar)} más)`;
+    // Guardar los filtros en el enlace, para compartirlo
+    const p = new URLSearchParams();
+    for (const c of campos) if (v[c] && !(c === 'orden' && v[c] === 'paga')) p.set(c, v[c]);
+    for (const c of marcas) if (v[c]) p.set(c, '1');
+    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+  }
+
+  function opciones(id, lista) {
+    $(id).innerHTML += lista.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  }
+
+  if (window.matchMedia('(max-width: 700px)').matches) $('ms-ayuda').open = false;
+  Ignis.datos('misiones').then((d) => {
+    D = d;
+    $('version').textContent = `Parche ${String(d.version).split('-')[0]}`;
+    for (const m of D.misiones) m._q = norm([m.t, fac(m.f).n, m.tipo, ...m.bps.map((b) => b[0]), ...m.rep.map((r) => fac(r[0]).n)].join(' '));
+    opciones('ms-sistema', [...new Set(D.misiones.flatMap((m) => m.sis))].sort().map((s) => [s, s]));
+    const cuenta = new Map();
+    for (const m of D.misiones) cuenta.set(m.f, (cuenta.get(m.f) || 0) + 1);
+    opciones('ms-faccion', D.facciones.map((f, i) => [i, `${f.n} (${cuenta.get(i) || 0})`]).filter(([i]) => cuenta.get(i)).sort((a, b) => a[1].localeCompare(b[1])));
+    opciones('ms-tipo', [...new Set(D.misiones.map((m) => m.tipo))].sort().map((t) => [t, t]));
+    opciones('ms-contra', Object.keys(CONTRA).filter((c) => D.misiones.some((m) => m.contra.includes(c))).map((c) => [c, CONTRA[c]]));
+
+    // Filtros que vienen en el enlace
+    const p = new URLSearchParams(location.search);
+    if (p.get('faccion') && !/^\d+$/.test(p.get('faccion'))) { // ?faccion=Headhunters
+      const i = D.facciones.findIndex((f) => norm(f.n) === norm(p.get('faccion')));
+      if (i >= 0) p.set('faccion', String(i));
+    }
+    for (const c of campos) if (p.get(c) != null && c !== 'mi-rango') $('ms-' + c).value = p.get(c);
+    for (const c of marcas) $('ms-' + c).checked = p.get(c) === '1';
+    const fi = $('ms-faccion').value === '' ? null : Number($('ms-faccion').value);
+    rangosDe(fi);
+    if (p.get('mi-rango') != null) $('ms-mi-rango').value = p.get('mi-rango');
+    infoFaccion(fi);
+    pintar();
+
+    const cambio = () => { mostrar = POR_PAGINA; pintar(); };
+    $('ms-faccion').addEventListener('change', () => { const i = $('ms-faccion').value === '' ? null : Number($('ms-faccion').value); rangosDe(i); infoFaccion(i); });
+    for (const c of campos) $('ms-' + c).addEventListener(c === 'q' ? 'input' : 'change', cambio);
+    for (const c of marcas) $('ms-' + c).addEventListener('change', cambio);
+    $('ms-mas').addEventListener('click', () => { mostrar += POR_PAGINA; pintar(); });
+    $('ms-limpiar').addEventListener('click', () => {
+      for (const c of campos) $('ms-' + c).value = c === 'orden' ? 'paga' : '';
+      for (const c of marcas) $('ms-' + c).checked = false;
+      rangosDe(null); infoFaccion(null); cambio();
+    });
+    $('ms-lista').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-faccion]');
+      if (!b) return;
+      $('ms-faccion').value = b.dataset.faccion;
+      $('ms-faccion').dispatchEvent(new Event('change'));
+      cambio();
+      window.scrollTo({ top: $('ms-faccion').getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+    });
+  }).catch((e) => Ignis.error($('ms-lista'), e));
+})();

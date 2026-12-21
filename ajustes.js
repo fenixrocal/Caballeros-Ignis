@@ -90,6 +90,7 @@ window.AJUSTES = {
   },
   "misiones": [],
   "parches": [],
+  "rivalidades": [],
   "bitacora": [
     {
       "fecha": "2026-12-20",
