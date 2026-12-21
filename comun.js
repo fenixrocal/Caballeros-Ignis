@@ -7,7 +7,7 @@
       ['historia.html', '📜', 'Historia', 'Crónicas de Fénix y las Sendas'],
       ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
       ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
-      ['fondos.html', '🎁', 'Regalos', 'Fondos de pantalla, escudo y más'],
+      ['fondos.html', '🎁', 'Regalos', 'Fondos para PC y celular, escudo y más'],
     ]],
     ['💰', 'Comercio', [
       ['comercio.html#rutas', '🧮', 'Rutas de comercio', 'La ruta que más gana con tu dinero'],
