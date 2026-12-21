@@ -102,6 +102,7 @@ function tarjetaRuta(r, i) {
 async function calcular(e) {
   e?.preventDefault();
   const salida = document.getElementById('r-rutas');
+  document.getElementById('rutas-portada').innerHTML = '';
   const presupuesto = Ignis.leerDinero(document.getElementById('presupuesto').value);
   if (!presupuesto) return (salida.innerHTML = '<div class="tarjeta aviso-mal">❌ No entiendo tu dinero. Escribe por ejemplo <b>500k</b>, <b>1.5M</b> o <b>250000</b>.</div>');
   Ignis.cargando(salida, 'Leyendo precios de UEX…');
@@ -143,6 +144,8 @@ async function calcular(e) {
 // ================= PRECIOS =================
 function verPrecio(nombre) {
   const salida = document.getElementById('r-precios');
+  document.getElementById('precios-portada').classList.add('oculto');
+  document.getElementById('mercancia').value = nombre;
   const filas = datos.filas.filter((f) => f.nombre === nombre);
   const vender = filas.filter((f) => f.venta > 0).sort((a, b) => b.venta - a.venta);
   const comprar = filas.filter((f) => f.compra > 0).sort((a, b) => a.compra - b.compra);
@@ -151,17 +154,67 @@ function verPrecio(nombre) {
     : '<p class="nota">Nadie lo reporta en UEX.</p>';
   const ilegal = filas.some((f) => f.ilegal);
   salida.innerHTML = `
+    <button type="button" class="boton secundario" id="volver-precios" style="margin-bottom:1rem">⬅️ Volver a las más vendidas</button>
     <h2>📦 ${esc(nombre)} ${ilegal ? '<span class="chip mal">🚨 contrabando</span>' : ''}</h2>
     <div class="dos-columnas">
       <div class="tarjeta"><h3>📈 Dónde VENDER más caro</h3>${lista(vender, 'venta', (f) => (f.demanda ? `compran hasta ${num(f.demanda)} SCU` : 'demanda desconocida'))}</div>
       <div class="tarjeta"><h3>📉 Dónde COMPRAR más barato</h3>${lista(comprar, 'compra', (f) => (f.stock ? `${num(f.stock)} SCU en venta` : 'stock desconocido'))}</div>
     </div>`;
+  document.getElementById('volver-precios').onclick = () => { salida.innerHTML = ''; document.getElementById('mercancia').value = ''; document.getElementById('precios-portada').classList.remove('oculto'); };
+  salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ================= LO QUE SE VE AL ENTRAR =================
+// Rutas: las mejores con un ejemplo fijo (1 millón y 96 SCU), con datos de hoy, de 3 días o de la semana
+const EJEMPLO = { presupuesto: 1_000_000, scu: 96 };
+let periodo = 1;
+function portadaRutas() {
+  const caja = document.getElementById('rutas-portada');
+  const filas = datos.filas.filter((f) => !f.ilegal);
+  const rutas = calcularRutas(filas, { ...EJEMPLO, maxDias: periodo }).slice(0, 5);
+  const boton = (d, t) => `<button type="button" class="chip${periodo === d ? ' bien' : ''}" data-periodo="${d}" style="cursor:pointer">${t}</button>`;
+  caja.innerHTML = `<h2 style="margin-bottom:.3rem">🔥 Las mejores rutas ahora</h2>
+    <p class="nota" style="margin-top:0">Ejemplo con <b>${dinero(EJEMPLO.presupuesto)}</b> y una bodega de <b>${num(EJEMPLO.scu)} SCU</b>, sin contrabando. Pon arriba tu dinero y tu nave para calcular la tuya.</p>
+    <div class="cm-periodos">${boton(1, '📅 Precios de hoy')}${boton(3, '🗓️ Últimos 3 días')}${boton(7, '📆 Esta semana')}</div>
+    ${rutas.length ? rutas.map(tarjetaRuta).join('') : '<div class="tarjeta">😕 Nadie reportó precios suficientes en este tiempo. Prueba con más días.</div>'}`;
+  caja.querySelectorAll('[data-periodo]').forEach((b) => (b.onclick = () => { periodo = Number(b.dataset.periodo); portadaRutas(); }));
+}
+// Precios: las que mejor se venden, las que más margen dejan y todas las mercancías
+function portadaPrecios() {
+  const caja = document.getElementById('precios-portada');
+  const semana = Date.now() / 1000 - 7 * 86400;
+  const porNombre = new Map();
+  for (const f of datos.filas) {
+    if (f.ilegal || f.fecha < semana) continue;
+    const m = porNombre.get(f.nombre) ?? { nombre: f.nombre, venta: null, compra: null };
+    if (f.venta > 0 && (!m.venta || f.venta > m.venta.venta)) m.venta = f;
+    if (f.compra > 0 && (!m.compra || f.compra < m.compra.compra)) m.compra = f;
+    porNombre.set(f.nombre, m);
+  }
+  const todas = [...porNombre.values()];
+  // Solo mercancías de comercio (que también se compran en algún lado): así no salen menas sin refinar, regalos ni objetos raros
+  const comerciables = new Set(datos.filas.filter((f) => f.compra > 0).map((f) => f.nombre));
+  const caras = todas.filter((m) => m.venta && comerciables.has(m.nombre)).sort((a, b) => b.venta.venta - a.venta.venta).slice(0, 10);
+  const margen = todas.filter((m) => m.venta && m.compra && m.venta.terminal !== m.compra.terminal && m.venta.venta > m.compra.compra)
+    .sort((a, b) => (b.venta.venta - b.compra.compra) - (a.venta.venta - a.compra.compra)).slice(0, 10);
+  const fila = (m, valor, detalle) => `<li><span><button type="button" data-mercancia="${esc(m.nombre)}">${esc(m.nombre)}</button><small>${detalle}</small></span><span class="precio">${valor}</span></li>`;
+  caja.innerHTML = `<div class="cm-top">
+      <div class="tarjeta"><h3>💎 Las 10 que mejor se venden</h3><ol>${caras.map((m) => fila(m, `${num(m.venta.venta)}/SCU`, `en ${esc(m.venta.terminal)} · ${hace(m.venta.fecha)}`)).join('')}</ol></div>
+      <div class="tarjeta"><h3>📊 Las 10 que más dejan por SCU</h3><ol>${margen.map((m) => fila(m, `+${num(m.venta.venta - m.compra.compra)}/SCU`, `compra en ${esc(m.compra.terminal)} · vende en ${esc(m.venta.terminal)}`)).join('')}</ol></div>
+    </div>
+    <h3>📦 Todas las mercancías (${datos.nombres.length})</h3>
+    <div class="cm-todas">${datos.nombres.map((x) => `<button type="button" class="chip" data-mercancia="${esc(x.nombre)}">${x.ilegal ? '🚨 ' : ''}${esc(x.nombre)}</button>`).join('')}</div>
+    <p class="nota">Con precios de la última semana que reporta la comunidad en UEX, sin contrabando. Toca una para ver dónde comprarla y venderla.</p>`;
+  caja.querySelectorAll('[data-mercancia]').forEach((b) => (b.onclick = () => verPrecio(b.dataset.mercancia)));
 }
 
 // ================= INICIO =================
 Ignis.pestanas();
 document.getElementById('f-rutas').addEventListener('submit', calcular);
+Ignis.cargando(document.getElementById('rutas-portada'), 'Leyendo precios de UEX…');
 cargar().then((d) => {
+  portadaRutas();
+  portadaPrecios();
   Ignis.sugerir(document.getElementById('mercancia'), d.nombres, (x) => verPrecio(x.nombre), { extra: (x) => (x.ilegal ? '🚨' : '') });
   Ignis.sugerir(document.getElementById('nave'), d.naves.filter((v) => v.scu > 0 && !v.terrestre), () => {}, { extra: (v) => `${num(v.scu)} SCU` });
-}).catch((e) => Ignis.error(document.getElementById('r-precios'), e));
+}).catch((e) => { Ignis.error(document.getElementById('precios-portada'), e); Ignis.error(document.getElementById('rutas-portada'), e); });

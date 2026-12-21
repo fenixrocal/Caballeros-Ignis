@@ -14,7 +14,8 @@ const NOMBRE = {
   'Mining Modules': 'Módulos de minería', 'Scraper Beams': 'Rayos de recuperación', Guns: 'Cañones', 'Missile Racks': 'Lanzamisiles', Missiles: 'Misiles', Turrets: 'Torretas',
   'Tractor Beams': 'Rayos tractores', Eyeware: 'Gafas', Bombs: 'Bombas', Dresses: 'Vestidos', Mobiglas: 'MobiGlas', Batteries: 'Baterías', 'Flight Blade': 'Flight Blades',
   Radar: 'Radares', 'Gravity Generator': 'Generadores de gravedad', 'Jump Modules': 'Módulos de salto', 'Point Defense Cannon': 'Defensa de punto', 'Torpedo Tubes': 'Tubos de torpedo',
-  Drinks: 'Bebidas', Foods: 'Comida', Container: 'Contenedores',
+  Drinks: 'Bebidas', Foods: 'Comida', Container: 'Contenedores', 'Bomb Racks': 'Portabombas', 'Salvage Beams': 'Rayos de salvamento', Fabricator: 'Fabricadores',
+  Liveries: 'Pinturas', Decorations: 'Decoraciones', Miscellaneous: 'Varios', Utility: 'Utilidad', Medical: 'Médico',
 };
 const TIPO_MISION = { Mercenary: 'Mercenario', 'Bounty Hunter': 'Cazarrecompensas', 'Ship Mining': 'Minería con nave', 'Hand Mining': 'Minería a mano', Salvage: 'Recuperación', Delivery: 'Reparto', Courier: 'Mensajería', Hauling: 'Transporte de carga', Collection: 'Recolección', Investigation: 'Investigación', Priority: 'Prioritaria' };
 const catTexto = (c) => (c ? `${SECCION[c[0]] ?? c[0]} · ${NOMBRE[c[1]] ?? c[1]}` : '📐 Solo se craftea');
@@ -26,7 +27,7 @@ const lista = [];
 async function verObjeto(x) {
   const salida = document.getElementById('r-obj');
   const bp = x.bp ?? C?.porNombre.get(normalizar(x.nombre));
-  salida.innerHTML = `<h2>${esc(x.nombre)}</h2><div class="chips"><span class="chip"><b>${esc(catTexto(x.cat))}</b></span>${bp ? '<span class="chip bien">📐 Se craftea</span>' : ''}</div><div id="precios"></div><div id="bp"></div>`;
+  salida.innerHTML = `<button type="button" class="boton secundario" data-portada style="margin-bottom:1rem">⬅️ Ver todas las categorías</button><h2>${esc(x.nombre)}</h2><div class="chips"><span class="chip"><b>${esc(catTexto(x.cat))}</b></span>${bp ? '<span class="chip bien">📐 Se craftea</span>' : ''}</div><div id="precios"></div><div id="bp"></div>`;
   // Crafteo
   if (bp) {
     const ms = bp.misiones.slice(0, 6).map(([id, p]) => C.misiones[id]).filter(Boolean);
@@ -57,8 +58,29 @@ async function verObjeto(x) {
 function porCategoria(id) {
   const salida = document.getElementById('r-obj');
   const de = lista.filter((x) => (x.idCat ? String(x.idCat) === id : id === 'bp'));
-  salida.innerHTML = `<h2>${esc(id === 'bp' ? '📐 Solo se craftea' : catTexto(O.categorias[id]))} (${de.length})</h2>
+  salida.innerHTML = `<button type="button" class="boton secundario" data-portada style="margin-bottom:1rem">⬅️ Ver todas las categorías</button>
+    <h2>${esc(id === 'bp' ? '📐 Solo se craftea' : catTexto(O.categorias[id]))} (${de.length})</h2>
     <div class="tarjeta"><ul class="lista-limpia">${de.map((x, i) => `<li><a href="#" data-i="${lista.indexOf(x)}"><b>${esc(x.nombre)}</b></a>${x.bp || C?.porNombre.has(normalizar(x.nombre)) ? ' · 📐' : ''}</li>`).join('')}</ul></div>`;
+}
+
+// Lo que se ve al entrar: todas las categorías con cuántos objetos tiene cada una
+function portada() {
+  const salida = document.getElementById('r-obj');
+  const cuenta = new Map();
+  for (const x of lista) cuenta.set(x.idCat || 'bp', (cuenta.get(x.idCat || 'bp') || 0) + 1);
+  const grupos = new Map();
+  for (const [id, c] of Object.entries(O.categorias)) {
+    if (!cuenta.get(Number(id)) || ['Commodities', 'Data'].includes(c[0])) continue;
+    if (!grupos.has(c[0])) grupos.set(c[0], []);
+    grupos.get(c[0]).push([id, NOMBRE[c[1]] ?? c[1], cuenta.get(Number(id))]);
+  }
+  const orden = Object.keys(SECCION);
+  const bloques = [...grupos].sort((a, b) => (orden.indexOf(a[0]) + 99 * (orden.indexOf(a[0]) < 0)) - (orden.indexOf(b[0]) + 99 * (orden.indexOf(b[0]) < 0)))
+    .map(([sec, cats]) => `<div class="tarjeta eq-grupo"><h3>${esc(SECCION[sec] ?? sec)}</h3><div class="chips">${cats.sort((a, b) => b[2] - a[2]).map(([id, n, c]) => `<button type="button" class="chip" data-cat="${id}">${esc(n)} <b>${num(c)}</b></button>`).join('')}</div></div>`);
+  if (cuenta.get('bp')) bloques.push(`<div class="tarjeta eq-grupo"><h3>📐 Solo se craftea</h3><div class="chips"><button type="button" class="chip" data-cat="bp">No se vende en tiendas <b>${num(cuenta.get('bp'))}</b></button></div></div>`);
+  salida.innerHTML = `<p class="nota" style="margin-top:0">${num(lista.length)} objetos. Busca uno arriba o elige una categoría:</p><div class="eq-grupos">${bloques.join('')}</div>`;
+  document.getElementById('cat').value = '';
+  history.replaceState(null, '', location.pathname);
 }
 
 const salida = document.getElementById('r-obj');
@@ -74,12 +96,17 @@ Promise.all([Ignis.datos('objetos'), Ignis.datos('crafteo').catch(() => null)]).
   for (const [id, nombre, idCat] of o.items) { lista.push({ id, nombre, idCat, cat: o.categorias[idCat] }); vistos.add(normalizar(nombre)); }
   if (C) for (const [k, b] of C.porNombre) if (!vistos.has(k)) lista.push({ id: 0, nombre: b.nombre, idCat: 0, cat: null, bp: b });
   lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
-  salida.innerHTML = `<div class="vacio"><div class="emoji">🛒</div>${num(lista.length)} objetos. Escribe el nombre y elígelo de la lista.</div>`;
+  portada();
   Ignis.sugerir(document.getElementById('q-obj'), lista, verObjeto, { extra: (x) => esc(catTexto(x.cat).split(' · ').pop()) + (x.bp || C?.porNombre.has(normalizar(x.nombre)) ? ' · 📐' : '') });
   const usadas = new Set(lista.map((x) => x.idCat));
   const opciones = Object.entries(o.categorias).filter(([id, c]) => usadas.has(Number(id)) && !['Commodities', 'Data'].includes(c[0])).sort((a, b) => catTexto(a[1]).localeCompare(catTexto(b[1])));
   document.getElementById('cat').innerHTML += opciones.map(([id, c]) => `<option value="${id}">${esc(catTexto(c))}</option>`).join('') + '<option value="bp">📐 Solo se craftea (no se vende)</option>';
   document.getElementById('cat').onchange = (e) => e.target.value && porCategoria(e.target.value);
+  salida.addEventListener('click', (e) => {
+    if (e.target.closest('[data-portada]')) { document.getElementById('q-obj').value = ''; portada(); return; }
+    const c = e.target.closest('[data-cat]');
+    if (c) { document.getElementById('cat').value = c.dataset.cat; porCategoria(c.dataset.cat); return; }
+  });
   salida.addEventListener('click', (e) => { const a = e.target.closest('[data-i]'); if (a) { e.preventDefault(); const x = lista[Number(a.dataset.i)]; document.getElementById('q-obj').value = x.nombre; verObjeto(x); scrollTo({ top: 0, behavior: 'smooth' }); } });
   const q = new URLSearchParams(location.search).get('q');
   if (q) { const x = Ignis.buscar(lista, q)[0]; if (x) { document.getElementById('q-obj').value = x.nombre; verObjeto(x); } }

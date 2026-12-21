@@ -15,10 +15,25 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612212200">
-  <script src="ajustes.js?v=202612212200"></script>
-  <script src="comun.js?v=202612212200"></script>
-  <script src="aplicar.js?v=202612212200"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612212300">
+  <script src="ajustes.js?v=202612212300"></script>
+  <script src="comun.js?v=202612212300"></script>
+  <script src="aplicar.js?v=202612212300"></script>
+  <style>
+    .cm-periodos { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 1rem; }
+    .cm-top { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); margin-bottom: 1.2rem; }
+    .cm-top ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+    .cm-top li { counter-increment: n; display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--borde); }
+    .cm-top li:last-child { border-bottom: 0; }
+    .cm-top li::before { content: counter(n); font-weight: 800; color: var(--principal); text-align: center; }
+    .cm-top li button { all: unset; cursor: pointer; font-weight: 700; }
+    .cm-top li button:hover { color: var(--principal); }
+    .cm-top li small { display: block; color: var(--suave); font-weight: 400; font-size: .8rem; }
+    .cm-top li .precio { white-space: nowrap; }
+    .cm-todas { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .cm-todas button { cursor: pointer; }
+    .cm-todas button:hover { border-color: var(--principal); color: var(--texto); }
+  </style>
 </head>
 <body>
   <div class="cabecera-pagina">
@@ -49,15 +64,17 @@
           <button class="boton" type="submit">🧮 Calcular</button>
         </form>
         <div id="r-rutas" class="resultado"></div>
+        <div id="rutas-portada"></div>
       </div>
 
       <div data-panel="precios" class="oculto">
         <div class="buscador-grande"><input type="search" id="mercancia" placeholder="🔎 Busca una mercancía: Laranite, Agricium, Medical Supplies…"></div>
-        <div id="r-precios" class="resultado"><div class="vacio"><div class="emoji">📈</div>Escribe el nombre de una mercancía y elígela de la lista.</div></div>
+        <div id="r-precios" class="resultado"></div>
+        <div id="precios-portada"><p class="nota">⏳ Leyendo precios de UEX…</p></div>
       </div>
       <p class="nota">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>, que los reporta la comunidad: pueden variar en el juego. Se guardan 15 minutos en tu navegador.</p>
     </div>
   </main>
-  <script src="comercio.js?v=202612212200"></script>
+  <script src="comercio.js?v=202612212300"></script>
 </body>
 </html>

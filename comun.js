@@ -155,7 +155,8 @@
     const d = Date.now() / 1000 - seg;
     if (d < 3600) return `hace ${Math.max(1, Math.round(d / 60))} min`;
     if (d < 86400) return `hace ${Math.round(d / 3600)} h`;
-    return `hace ${Math.round(d / 86400)} días`;
+    const dias = Math.round(d / 86400);
+    return `hace ${dias} ${dias === 1 ? 'día' : 'días'}`;
   };
 
   /** Pide algo a UEX (sin clave) y lo guarda en el navegador un rato para no pedirlo a cada rato. */
