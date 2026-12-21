@@ -36,6 +36,15 @@
       el.classList.toggle('con-fondo', !!fondo);
       el.classList.toggle('con-arte', !!A.arte);
       el.classList.toggle('fondo-centro', !!fondo && A.fondoLado === 'centro');
+      // Si la portada tiene contenido de CIG (naves o marcas del juego), lleva el aviso de marca y "Made By The Community"
+      const conCig = /portada-outland/.test(fondo || '') || (Array.isArray(A.fondosCig) && A.fondosCig.includes(fondo));
+      let aviso = el.querySelector(':scope > .aviso-cig');
+      if (conCig && !aviso) {
+        aviso = document.createElement('div');
+        aviso.className = 'aviso-cig';
+        aviso.innerHTML = '<span>Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC</span><b>Made By The Community</b>';
+        el.appendChild(aviso);
+      } else if (!conCig && aviso) aviso.remove();
     });
     poner('[data-arte]', (el) => { el.hidden = !A.arte; if (A.arte) el.src = A.arte; });
     // Código de referido de RSI: si no hay, la tarjeta se esconde

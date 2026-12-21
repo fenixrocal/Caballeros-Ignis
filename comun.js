@@ -92,7 +92,11 @@
     f.innerHTML = `
       <p>🔥 <span data-nombre>Caballeros Ignis</span> · La Orden · <a data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord</a> · <a href="fondos.html">🖼️ Fondos de la Orden</a></p>
       <p>Datos: <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (precios y naves) · <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> (crafteo, misiones y minería) · <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS de Braisro28</a> (taller)</p>
-      <p>Sitio de fans, no oficial. Star Citizen® y Roberts Space Industries® son marcas de Cloud Imperium Games. No tenemos relación con Cloud Imperium Games.</p>`;
+      <div class="aviso-fans">
+        <p lang="en"><b>This is an unofficial Star Citizen fan site, not affiliated with the Cloud Imperium group of companies. All content on this site not authored by its host or users are property of their respective owners.</b></p>
+        <p>Este es un sitio de fans no oficial de Star Citizen, sin relación con el grupo de empresas Cloud Imperium. Todo el contenido que no es de la Orden o de sus miembros pertenece a sus dueños. Star Citizen®, Squadron 42®, Roberts Space Industries® y Cloud Imperium® son marcas registradas de Cloud Imperium Rights LLC. La traducción al español latino es una traducción no oficial hecha por fans.</p>
+        <p>🚀 Sitio oficial de Star Citizen: <a href="https://robertsspaceindustries.com" target="_blank" rel="noopener">robertsspaceindustries.com</a></p>
+      </div>`;
     return f;
   }
 

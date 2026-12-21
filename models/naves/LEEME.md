@@ -2,14 +2,15 @@
 
 Aquí van los `.glb` de las naves para el visor 3D (`js/holoviewer.js`).
 
-## Antes de poner una nave aquí
+## Naves de CIG: no
 
-Los modelos de las naves son de Roberts Space Industries / Cloud Imperium Games. Este repositorio es público: lo que se sube aquí se puede descargar desde GitHub aunque la web no tenga botón de descarga. Por eso **solo se sube un modelo si RSI/CIG lo permite** para mostrarlo en una web de fans (por ejemplo, los modelos del Fankit, si su acuerdo lo permite, o un permiso por escrito).
+La FAQ oficial de RSI ("Star Citizen Fankit and Fandom FAQ", sección "3D Models/Printing") dice:
 
-Nunca:
-- Archivos sacados del `Data.p4k` del juego.
-- Mallas copiadas del Holo Viewer del sitio de RSI.
-- Modelos de otras personas sin su permiso.
+> "No permission is given to post, publish, upload, list, or offer our content to print-on-demand stores, 3d modelling, or other content websites for sale to or download by others."
+
+Un `.glb` en esta web queda en un repositorio público y cualquiera lo puede bajar, así que **no se suben modelos de naves de CIG**: ni del Fankit, ni del Holo Viewer de RSI, ni del `Data.p4k`. El Fankit Agreement solo permite usar marcas y gráficos "para mostrar apoyo".
+
+Aquí solo van modelos **propios de la Orden** (como `models/orden/escudo-orden.glb`) o naves diseñadas por nosotros. Si algún día RSI da un permiso por escrito, se guarda la prueba y se actualiza esta guía.
 
 ## Cómo preparar un modelo
 
@@ -18,5 +19,5 @@ Nunca:
    npx gltfpack -i nave.glb -o models/naves/nombre-de-la-nave.glb -cc -si 0.5
    ```
    Objetivo: entre 500 KB y 1.5 MB. Si pesa más, baja `-si` (0.3, 0.2…).
-2. Agrégala en `datos/hologramas.json` → `naves`, con su `glb`, el `credito` (siempre a RSI/CIG) y el enlace `rsi` a su página oficial.
+2. Agrégala en `datos/hologramas.json` (`naves` o `orden`), con su `glb` y su `credito`.
 3. En la página de la nave, `IgnisHolo.boton(contenedor, 'Nombre de la nave')` pone el botón "🛰️ Ver holograma 3D" solo si la nave tiene holograma.
