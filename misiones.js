@@ -14,12 +14,17 @@
   const campos = ['q', 'sistema', 'faccion', 'mi-rango', 'tipo', 'cat', 'contra', 'legal', 'orden'];
   const marcas = ['conbp', 'darep', 'sinrango', 'comp', 'naves'];
 
-  // Rivalidades que anota la Orden: [{ a: 'Headhunters', b: 'XenoThreat', nota: '' }]
+  // Rivales: los que dice el juego (pestaña de reputación del mobiGlas) y los que anota la Orden en el panel
+  // (ajustes.js → rivalidades: [{ a: 'Headhunters', b: 'XenoThreat', nota: '' }])
   const rivales = (nombre) => {
-    const lista = Array.isArray(window.AJUSTES?.rivalidades) ? window.AJUSTES.rivalidades : [];
     const n = norm(nombre);
-    return lista.filter((r) => r && (norm(r.a) === n || norm(r.b) === n)).map((r) => ({ con: norm(r.a) === n ? r.b : r.a, nota: r.nota || '' }));
+    const delJuego = (D.facciones.find((f) => norm(f.n) === n)?.rivales || []).map((con) => ({ con, nota: '', juego: true }));
+    const lista = Array.isArray(window.AJUSTES?.rivalidades) ? window.AJUSTES.rivalidades : [];
+    const deLaOrden = lista.filter((r) => r && (norm(r.a) === n || norm(r.b) === n)).map((r) => ({ con: norm(r.a) === n ? r.b : r.a, nota: r.nota || '' }))
+      .filter((r) => !delJuego.some((x) => norm(x.con) === norm(r.con)));
+    return [...delJuego, ...deLaOrden];
   };
+  const aliados = (nombre) => D.facciones.find((f) => norm(f.n) === norm(nombre))?.aliados || [];
   const fac = (i) => D.facciones[i] || { n: '¿?', legal: null };
   const legalChip = (f) => (f.legal === true ? '<span class="chip bien">⚖️ Legal</span>' : f.legal === false ? '<span class="chip mal">⚖️ Ilegal</span>' : '');
   const repTotal = (m) => m.rep.reduce((s, r) => s + r[2], 0);
@@ -51,7 +56,7 @@
       <p class="ms-quien">🏢 <button type="button" data-faccion="${m.f}">${esc(f.n)}</button> ${legalChip(f)}</p>
       <div class="chips">${chips}</div>
       <ul class="ms-datos">${filas}</ul>
-      ${riv.length ? `<p class="ms-aviso">⚠️ Rival de: ${riv.map((r) => esc(r.con)).join(', ')}</p>` : ''}
+      ${riv.length ? `<p class="ms-aviso">⚔️ Rivales de ${esc(f.n)}: ${riv.map((r) => esc(r.con)).join(', ')}</p>` : ''}
       ${m.bps.length ? `<h4>📐 Puede darte</h4><ul class="ms-bps">${m.bps.slice(0, 6).map(([n, p]) => `<li><a href="crafteo.html?bp=${encodeURIComponent(n)}">${esc(n)}</a><span>🎲 ${Math.round(p * 1000) / 10} %</span></li>`).join('')}${m.bps.length > 6 ? `<li><span>…y ${m.bps.length - 6} más</span></li>` : ''}</ul>` : ''}
     </article>`;
   }
@@ -101,10 +106,15 @@
     const suyas = D.misiones.filter((m) => m.f === i);
     const conRep = D.misiones.filter((m) => m.f !== i && m.rep.some((r) => r[0] === i)).length;
     const riv = rivales(f.n);
+    const ali = aliados(f.n);
+    const juego = riv.filter((r) => r.juego), orden = riv.filter((r) => !r.juego);
     caja.innerHTML = `<div class="tarjeta ms-faccion">
       <h3>🏢 ${esc(f.n)} ${legalChip(f)}</h3>
       <p>${suyas.length} misiones suyas${conRep ? ` · ${conRep} de otras facciones también te dan reputación con ${esc(f.n)}` : ''}.</p>
-      ${riv.length ? `<p class="ms-aviso">⚠️ Rivales que anotó la Orden: ${riv.map((r) => esc(r.con) + (r.nota ? ` (${esc(r.nota)})` : '')).join(', ')}</p>` : '<p>La Orden todavía no anotó rivales de esta facción.</p>'}
+      ${ali.length ? `<p class="ms-aliados">🤝 Aliados según el juego: ${ali.map(esc).join(', ')}</p>` : ''}
+      ${juego.length ? `<p class="ms-aviso">⚔️ Rivales según el juego: ${juego.map((r) => esc(r.con)).join(', ')}</p>` : ''}
+      ${orden.length ? `<p class="ms-aviso">⚠️ Rivales que anotó la Orden: ${orden.map((r) => esc(r.con) + (r.nota ? ` (${esc(r.nota)})` : '')).join(', ')}</p>` : ''}
+      ${!ali.length && !riv.length ? '<p>El juego no dice aliados ni rivales de esta facción.</p>' : ''}
     </div>`;
   }
 
