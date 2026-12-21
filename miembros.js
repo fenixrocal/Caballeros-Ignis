@@ -15,7 +15,7 @@
   function ficha(m) {
     const ins = m.rangoN >= 1 && m.rangoN <= 10 ? `<img class="ins" src="img/rangos/rango-${m.rangoN}.webp?v=3" alt="" loading="lazy">` : '';
     return `<article class="tarjeta mb-ficha">
-      <div class="mb-foto"><img class="av" src="${esc(m.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='img/favicon-orden.png'">${ins}</div>
+      <div class="mb-foto"><img class="av" src="${esc(m.avatar || 'img/favicon-orden.png')}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='img/favicon-orden.png'">${ins}</div>
       <h3>${esc(m.nombre)}</h3>
       <div class="mb-rango">${m.rango ? esc(m.rango) : 'Aspirante'} · nivel ${Number(m.nivel) || 0}</div>
       <div class="chips">
