@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Armería Ignis: arma tus armas y dónde comprar cada accesorio · Caballeros Ignis</title>
+  <meta name="description" content="Elige un arma de Star Citizen, pon mira, boca de cañón, bajo cañón y cargador compatibles, mira cómo cambian sus estadísticas y la ruta para comprarlo todo en aUEC.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Armería Ignis · Caballeros Ignis">
+  <meta property="og:description" content="Arma tus armas: accesorios compatibles, estadísticas y la ruta para comprarlo todo.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/armeria.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612231330">
+  <script src="ajustes.js?v=202612231330"></script>
+  <script src="comun.js?v=202612231330"></script>
+  <script src="aplicar.js?v=202612231330"></script>
+  <style>
+    .ar-titulo { display: flex; align-items: center; gap: .6rem; letter-spacing: .04em; text-transform: uppercase; }
+    .ar-titulo i { color: var(--principal); font-style: normal; font-weight: 900; letter-spacing: -.15em; }
+    /* Elegir arma */
+    .ar-elegir { display: grid; gap: .7rem; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .6rem; }
+    .ar-elegir label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
+    .ar-resultados { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.2rem; }
+    .ar-resultados button { min-height: 40px; border-radius: 999px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--texto); padding: .35rem .9rem; font: inherit; font-size: .9rem; cursor: pointer; }
+    .ar-resultados button.activa { border-color: var(--principal); background: color-mix(in srgb, var(--principal) 22%, var(--tarjeta)); font-weight: 700; }
+    /* Tarjeta principal */
+    .ar-tarjeta { border: 1px solid color-mix(in srgb, var(--principal) 35%, var(--borde)); border-radius: 18px; background: linear-gradient(180deg, #1b1511, #120e0b); overflow: hidden; }
+    .ar-cab { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.3rem; border-bottom: 1px solid var(--borde); }
+    .ar-cab h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); display: flex; gap: .6rem; align-items: center; }
+    .ar-cab h2::before { content: ''; width: 6px; height: 1.6em; background: var(--principal); transform: skewX(-15deg); border-radius: 2px; }
+    .ar-cab p { margin: .1rem 0 0 1.2rem; color: var(--suave); }
+    .ar-tam { border: 1px solid var(--borde-campo); border-radius: 10px; padding: .4rem .8rem; white-space: nowrap; }
+    .ar-tam b { color: var(--oro); font-size: 1.2rem; }
+    /* Banco: ranuras alrededor del holograma */
+    .ar-banco { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr) minmax(180px, 250px); gap: 1.4rem; align-items: center; padding: 1.6rem 1.3rem 1rem; }
+    .ar-lado { display: grid; gap: 1.6rem; }
+    .ar-ranura { position: relative; display: flex; gap: .7rem; align-items: center; width: 100%; min-height: 64px; padding: .7rem .9rem; border-radius: 12px; border: 1.5px dashed var(--borde-campo); background: rgba(0, 0, 0, .25); color: var(--texto); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+    .ar-ranura:hover { border-color: var(--aire); }
+    .ar-ranura.puesta { border-style: solid; border-color: var(--aire); box-shadow: 0 0 18px color-mix(in srgb, var(--aire) 22%, transparent); }
+    .ar-ranura.elegida { border-style: solid; border-color: var(--principal); box-shadow: 0 0 22px color-mix(in srgb, var(--principal) 35%, transparent); }
+    .ar-ranura svg { flex: none; width: 30px; height: 30px; color: var(--principal); }
+    .ar-ranura.puesta svg { color: var(--aire); }
+    .ar-ranura b { display: block; font-size: 1rem; }
+    .ar-ranura small { display: block; color: var(--suave); font-size: .85rem; line-height: 1.3; }
+    .ar-ranura .tam { color: var(--oro); font-weight: 700; }
+    .ar-izq .ar-ranura::after, .ar-der .ar-ranura::before { content: ''; position: absolute; top: 50%; width: 1.4rem; height: 1.5px; background: linear-gradient(90deg, var(--aire), transparent); }
+    .ar-izq .ar-ranura::after { left: 100%; }
+    .ar-der .ar-ranura::before { right: 100%; transform: scaleX(-1); }
+    .ar-ranura.vacia-sin { opacity: .45; cursor: default; }
+    /* Holograma (marco propio, sin modelos ni imágenes de CIG) */
+    .ar-escena { perspective: 1100px; }
+    .ar-holo { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; padding: 1rem; background: radial-gradient(ellipse at 50% 40%, rgba(127, 209, 199, .14), transparent 70%), linear-gradient(160deg, #0d1a1b, #0a0f10); border: 1.5px solid color-mix(in srgb, var(--aire) 60%, transparent); box-shadow: inset 0 0 40px rgba(127, 209, 199, .12), 0 0 30px rgba(127, 209, 199, .12); transform-style: preserve-3d; transition: transform .25s ease-out; overflow: hidden; display: grid; place-items: center; text-align: center; }
+    .ar-holo::before { content: ''; position: absolute; inset: 8px; border-radius: 10px; pointer-events: none;
+      background: linear-gradient(var(--principal), var(--principal)) top left / 34px 3px no-repeat, linear-gradient(var(--principal), var(--principal)) top left / 3px 34px no-repeat,
+                  linear-gradient(var(--principal), var(--principal)) top right / 34px 3px no-repeat, linear-gradient(var(--principal), var(--principal)) top right / 3px 34px no-repeat,
+                  linear-gradient(var(--principal), var(--principal)) bottom left / 34px 3px no-repeat, linear-gradient(var(--principal), var(--principal)) bottom left / 3px 34px no-repeat,
+                  linear-gradient(var(--principal), var(--principal)) bottom right / 34px 3px no-repeat, linear-gradient(var(--principal), var(--principal)) bottom right / 3px 34px no-repeat; }
+    .ar-holo .escaneo { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(127, 209, 199, .05) 0 1px, transparent 1px 4px); }
+    .ar-holo .brillo { position: absolute; inset: -40%; pointer-events: none; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .10) 50%, transparent 60%); transform: translateX(var(--brillo, -60%)); transition: transform .25s ease-out; }
+    .ar-holo.vivo .escaneo { animation: ar-escanear 6s linear infinite; }
+    @keyframes ar-escanear { from { background-position: 0 0; } to { background-position: 0 120px; } }
+    .ar-holo img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 0 18px rgba(127, 209, 199, .35)); }
+    .ar-holo .silueta { display: grid; gap: .5rem; place-items: center; color: color-mix(in srgb, var(--aire) 85%, white); }
+    .ar-holo .silueta svg { width: min(46%, 180px); height: auto; opacity: .85; filter: drop-shadow(0 0 10px rgba(127, 209, 199, .5)); }
+    .ar-holo .silueta b { font-size: clamp(1rem, 2.4vw, 1.4rem); letter-spacing: .08em; text-transform: uppercase; }
+    .ar-holo .silueta small { color: var(--suave); font-size: .82rem; }
+    .ar-holo .credito { position: absolute; right: 1.1rem; bottom: .7rem; font-size: .68rem; color: #9fb7b4; }
+    .ar-base { margin: -.2rem auto 0; width: 78%; height: 26px; border: 1.5px solid color-mix(in srgb, var(--aire) 55%, transparent); border-top: 0; transform: perspective(200px) rotateX(55deg); background: linear-gradient(transparent, rgba(127, 209, 199, .10)); }
+    .ar-interruptor { display: flex; justify-content: center; margin-top: .7rem; }
+    .ar-interruptor label { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: .3rem 1rem; border: 1px solid var(--borde-campo); border-radius: 999px; cursor: pointer; color: var(--suave); }
+    .ar-interruptor input { width: 2.6rem; height: 1.4rem; accent-color: var(--aire); }
+    /* Estadísticas */
+    section.ar-stats { padding: 0; }
+    section.ar-ruta { padding: .9rem 1rem; }
+    .ar-stats { margin: .4rem 1.3rem 1.2rem; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+    .ar-stats-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; padding: .7rem 1rem; border-bottom: 1px solid var(--borde); }
+    .ar-stats-cab h3 { margin: 0; font-size: 1.05rem; letter-spacing: .05em; text-transform: uppercase; }
+    .ar-leyenda { display: flex; gap: 1rem; color: var(--suave); font-size: .85rem; }
+    .ar-leyenda i { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+    .ar-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+    .ar-stat { padding: .8rem 1rem; border-right: 1px solid var(--borde); border-bottom: 1px solid var(--borde); }
+    .ar-stat h4 { margin: 0 0 .5rem; font-size: .95rem; display: flex; justify-content: space-between; gap: .5rem; }
+    .ar-stat h4 { flex-direction: column; gap: 0; } .ar-stat h4 small { color: var(--suave); font-weight: 400; font-size: .8rem; }
+    .ar-barra { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
+    .ar-barra + .ar-barra { margin-top: .35rem; }
+    .ar-barra span { height: 8px; border-radius: 8px; background: #2a211b; overflow: hidden; }
+    .ar-barra span i { display: block; height: 100%; border-radius: 8px; }
+    .ar-barra.base span i { background: #d9c3ae; }
+    .ar-barra.eq span i { background: var(--aire); }
+    .ar-cambio { font-weight: 700; } .ar-cambio.mejor { color: var(--tierra); } .ar-cambio.peor { color: #ff9c90; }
+    .ar-efectos { display: flex; flex-wrap: wrap; gap: .4rem; padding: .8rem 1rem; }
+    /* Ruta y botones */
+    .ar-pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: start; padding: 0 1.3rem 1.3rem; }
+    .ar-ruta { border: 1px solid var(--borde); border-radius: 14px; padding: .9rem 1rem; }
+    .ar-ruta h3 { margin: 0 0 .5rem; }
+    .ar-ruta ol { list-style: none; margin: 0; padding: 0 0 0 1.3rem; border-left: 2px dashed color-mix(in srgb, var(--principal) 50%, transparent); display: grid; gap: .7rem; }
+    .ar-ruta li { position: relative; }
+    .ar-ruta li::before { content: ''; position: absolute; left: -1.75rem; top: .35rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--principal); box-shadow: 0 0 10px var(--principal); }
+    .ar-ruta li.sin::before { background: var(--borde-campo); box-shadow: none; }
+    .ar-ruta li small { display: block; color: var(--suave); }
+    .ar-total { margin-top: .8rem; font-size: 1.15rem; } .ar-total b { color: var(--oro); }
+    .ar-botones { display: grid; gap: .6rem; }
+    .ar-aviso { font-size: .85rem; color: var(--suave); }
+    /* Panel de accesorios: a la derecha en PC, hoja que sube en celular */
+    .ar-fondo { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .55); }
+    .ar-panel { position: fixed; z-index: 901; top: 0; right: 0; bottom: 0; width: min(420px, 100%); display: flex; flex-direction: column; background: #17120f; border-left: 1px solid color-mix(in srgb, var(--principal) 40%, var(--borde)); box-shadow: -20px 0 50px rgba(0, 0, 0, .5); }
+    .ar-panel-cab { padding: 1rem 1.1rem .6rem; border-bottom: 1px solid var(--borde); }
+    .ar-panel-cab h3 { margin: 0; font-size: 1.3rem; display: flex; justify-content: space-between; gap: .5rem; align-items: start; }
+    .ar-panel-cab h3 button { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--texto); font-size: 1.5rem; cursor: pointer; }
+    .ar-panel-cab p { margin: .1rem 0 .6rem; color: var(--suave); }
+    .ar-panel-cab label.marca { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--suave); cursor: pointer; }
+    .ar-lista { overflow-y: auto; padding: .8rem 1.1rem 1.4rem; display: grid; gap: .6rem; align-content: start; overscroll-behavior: contain; }
+    .ar-acc { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: .7rem; align-items: center; padding: .7rem; border: 1px solid var(--borde); border-radius: 12px; background: rgba(0, 0, 0, .2); }
+    .ar-acc.puesto { border-color: var(--aire); }
+    .ar-acc .ico { width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--aire) 50%, transparent); background: radial-gradient(circle, rgba(127, 209, 199, .15), transparent 70%); color: var(--aire); }
+    .ar-acc .ico svg { width: 28px; height: 28px; }
+    .ar-acc b { display: block; line-height: 1.25; }
+    .ar-acc small { display: block; color: var(--suave); font-size: .84rem; }
+    .ar-acc .chips { margin: .25rem 0; }
+    .ar-acc .chip { font-size: .78rem; padding: .05rem .5rem; }
+    .ar-acc button { min-height: 44px; border-radius: 10px; border: 1px solid var(--principal); background: color-mix(in srgb, var(--principal) 18%, transparent); color: var(--texto); font: inherit; font-weight: 700; padding: 0 .9rem; cursor: pointer; }
+    .ar-acc.puesto button { border-color: var(--borde-campo); background: transparent; color: var(--suave); }
+    .ar-precio { color: var(--oro); font-weight: 700; }
+    .ar-barra-movil { display: none; }
+    @media (max-width: 980px) {
+      .ar-banco { grid-template-columns: 1fr 1fr; gap: .8rem; padding: 1rem; }
+      .ar-escena { grid-column: 1 / -1; order: -1; }
+      .ar-lado { display: contents; }
+      .ar-izq .ar-ranura::after, .ar-der .ar-ranura::before { display: none; }
+      .ar-pie { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .ar-panel { top: auto; left: 0; width: 100%; max-height: 82dvh; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--principal) 50%, var(--borde)); border-radius: 20px 20px 0 0; }
+      .ar-panel-cab::before { content: ''; display: block; width: 46px; height: 5px; border-radius: 5px; background: var(--borde-campo); margin: -.3rem auto .6rem; }
+      .ar-cab { padding: .8rem 1rem; } .ar-cab p { margin-left: 1.2rem; font-size: .9rem; }
+      .ar-stats, .ar-pie { margin-left: .8rem; margin-right: .8rem; padding-left: 0; padding-right: 0; }
+      .ar-barra-movil { display: flex; position: sticky; bottom: 0; z-index: 20; justify-content: space-between; align-items: center; gap: .6rem; padding: .6rem 1rem; margin: 0 -1rem; background: color-mix(in srgb, var(--fondo) 92%, transparent); border-top: 1px solid var(--borde); backdrop-filter: blur(6px); }
+      .ar-barra-movil b { color: var(--oro); }
+      .ar-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ar-stat { padding: .7rem .75rem; } .ar-barra { font-size: .82rem; }
+      .ar-ranura { min-height: 58px; padding: .55rem .7rem; } .ar-ranura svg { width: 24px; height: 24px; }
+    }
+    @media (max-width: 480px) { .ar-elegir { grid-template-columns: 1fr; } .ar-cab { flex-wrap: wrap; } .ar-cab > div:first-child { flex: 1 1 100%; } }
+    #ar-ver-todas { border-style: dashed; color: var(--principal); }
+    @media (prefers-reduced-motion: reduce) { .ar-holo, .ar-holo .brillo { transition: none; } .ar-holo.vivo .escaneo { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1 class="ar-titulo"><i>///</i> Armería Ignis <span class="chip" style="font-size:.8rem;letter-spacing:0;text-transform:none">🧪 Prototipo</span></h1>
+      <p>Elige un arma, ponle <b>mira, boca del cañón, bajo cañón y cargador</b> compatibles, mira cómo cambian sus estadísticas y te armamos la <b>ruta para comprarlo todo</b> en el juego.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="ar-elegir">
+        <label>🔎 Busca un arma<input type="search" id="ar-q" placeholder="P6-LR, Karna, Arclight, FS-9…" autocomplete="off"></label>
+        <label>🧩 Tipo<select id="ar-tipo"><option value="">Todos</option></select></label>
+        <label>🎨 Variantes<select id="ar-var"><option value="base">Solo el modelo base</option><option value="todas">Con variantes de color</option></select></label>
+      </div>
+      <div class="ar-resultados" id="ar-resultados" aria-label="Armas"></div>
+
+      <article class="ar-tarjeta" id="ar-tarjeta"><div class="vacio"><div class="emoji">🔫</div>Cargando la armería…</div></article>
+
+      <p class="nota">Datos: <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a> (ranuras, compatibilidad y estadísticas del juego) con precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>. <span id="ar-version"></span> La compatibilidad es la del juego: tipo de ranura, tamaño y el tipo de arma (por ejemplo, un compensador balístico no entra en un arma de energía). Las imágenes de las armas, cuando las haya, serán fotos oficiales de RSI o capturas de la Orden. Tu configuración se guarda en este navegador.</p>
+    </div>
+  </main>
+  <div class="ar-fondo oculto" id="ar-fondo"></div>
+  <aside class="ar-panel oculto" id="ar-panel" role="dialog" aria-modal="true" aria-labelledby="ar-panel-titulo"></aside>
+  <script src="armeria.js?v=202612231330"></script>
+</body>
+</html>

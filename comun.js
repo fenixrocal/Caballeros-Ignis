@@ -27,6 +27,7 @@
     ]],
     ['🚀', 'Naves', [
       ['naves.html', '🚀', 'Naves', 'Ficha y dónde comprarla con aUEC'],
+      ['armeria.html', '🔫', 'Armería', 'Accesorios de tus armas y dónde comprarlos'],
       ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'Armas y componentes de tu nave'],
       ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
     ]],
@@ -119,7 +120,7 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'armeria.html': 'equipo' };
   const CUANTOS = { taller: 2 };
   function banner(el, seccion) {
     if (!el) return;
@@ -136,7 +137,7 @@
   }
   window.IgnisBanner = banner;
   // Páginas de herramientas: banner más bajo para llegar rápido a los controles (la portada no cambia)
-  const COMPACTAS = new Set(['comercio.html', 'equipo.html', 'crafteo.html', 'wikelo.html', 'mineria.html', 'naves.html', 'dps.html', 'taller.html', 'hangar.html', 'academia.html']);
+  const COMPACTAS = new Set(['comercio.html', 'equipo.html', 'crafteo.html', 'wikelo.html', 'mineria.html', 'naves.html', 'dps.html', 'taller.html', 'hangar.html', 'academia.html', 'armeria.html']);
   // Alto del menú fijo, para que al saltar a una sección no tape el título (ver scroll-padding-top en estilos.css)
   function medirBarra() {
     const b = document.querySelector('header.barra');
