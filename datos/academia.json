@@ -2,12 +2,139 @@
   "formato": 1,
   "nota": "Guías de la Academia. Para agregar una guía, pon en 'guias' de su categoría: { \"titulo\": \"…\", \"url\": \"guias/archivo.html o enlace\", \"nivel\": \"Novato|Intermedio|Avanzado\", \"resumen\": \"…\" }",
   "categorias": [
-    { "id": "primeros-pasos", "emoji": "🧭", "titulo": "Primeros pasos", "descripcion": "Para quien acaba de llegar al 'verso: controles, mobiGlas, tu primera nave y tus primeros aUEC.", "herramientas": [["traduccion.html", "🌎 Juego en español"], ["hangar.html", "🏛️ Executive Hangar"]], "guias": [] },
-    { "id": "comercio", "emoji": "💰", "titulo": "Comercio y transporte", "descripcion": "Cómo elegir rutas, cuánto invertir, carga y descarga, y cómo no perder la mercancía.", "herramientas": [["comercio.html#rutas", "🧮 Rutas de comercio"], ["comercio.html#precios", "📈 Precios"]], "guias": [] },
-    { "id": "mineria", "emoji": "⛏️", "titulo": "Minería", "descripcion": "Escanear, romper rocas, láseres y módulos, refinar y vender.", "herramientas": [["mineria.html#tabla", "🧪 Tabla de minerales"], ["mineria.html#firmas", "📡 Firmas del escáner"]], "guias": [] },
-    { "id": "crafteo", "emoji": "📐", "titulo": "Crafteo y blueprints", "descripcion": "Cómo conseguir planos, la calidad de los materiales y qué misiones dan cada blueprint.", "herramientas": [["crafteo.html#blueprints", "📐 Blueprints"], ["crafteo.html#orden", "👥 BP de la Orden"], ["wikelo.html", "🦎 Wikelo"]], "guias": [] },
-    { "id": "misiones", "emoji": "🎯", "titulo": "Misiones y reputación", "descripcion": "Facciones, rangos, aliados y enemigos, y cómo subir de reputación.", "herramientas": [["crafteo.html#misiones", "🎯 Misiones"]], "guias": [] },
-    { "id": "combate", "emoji": "🚀", "titulo": "Naves y combate", "descripcion": "Elegir nave, armas y componentes, combate espacial y a pie.", "herramientas": [["naves.html", "🚀 Naves"], ["dps.html", "🛠️ Taller (ProteoDPS)"], ["equipo.html", "🛒 Equipo y armas"]], "guias": [] },
-    { "id": "orden", "emoji": "🔥", "titulo": "La Orden", "descripcion": "Rangos, Sendas, eventos y cómo usar a Ignis en el Discord.", "herramientas": [["historia.html", "📜 Historia"], ["tablon.html", "📋 Tablón"], ["miembros.html", "👥 Miembros"]], "guias": [] }
+    {
+      "id": "primeros-pasos",
+      "emoji": "🧭",
+      "titulo": "Primeros pasos",
+      "descripcion": "Para quien acaba de llegar al 'verso: controles, mobiGlas, tu primera nave y tus primeros aUEC.",
+      "herramientas": [
+        [
+          "traduccion.html",
+          "🌎 Juego en español"
+        ],
+        [
+          "hangar.html",
+          "🏛️ Executive Hangar"
+        ]
+      ],
+      "guias": []
+    },
+    {
+      "id": "comercio",
+      "emoji": "💰",
+      "titulo": "Comercio y transporte",
+      "descripcion": "Cómo elegir rutas, cuánto invertir, carga y descarga, y cómo no perder la mercancía.",
+      "herramientas": [
+        [
+          "comercio.html#rutas",
+          "🧮 Rutas de comercio"
+        ],
+        [
+          "comercio.html#precios",
+          "📈 Precios"
+        ]
+      ],
+      "guias": []
+    },
+    {
+      "id": "mineria",
+      "emoji": "⛏️",
+      "titulo": "Minería",
+      "descripcion": "Escanear, romper rocas, láseres y módulos, refinar y vender.",
+      "herramientas": [
+        [
+          "mineria.html#tabla",
+          "🧪 Tabla de minerales"
+        ],
+        [
+          "mineria.html#firmas",
+          "📡 Firmas del escáner"
+        ]
+      ],
+      "guias": []
+    },
+    {
+      "id": "crafteo",
+      "emoji": "📐",
+      "titulo": "Crafteo y blueprints",
+      "descripcion": "Cómo conseguir planos, la calidad de los materiales y qué misiones dan cada blueprint.",
+      "herramientas": [
+        [
+          "crafteo.html#blueprints",
+          "📐 Blueprints"
+        ],
+        [
+          "crafteo.html#orden",
+          "👥 BP de la Orden"
+        ],
+        [
+          "wikelo.html",
+          "🦎 Wikelo"
+        ]
+      ],
+      "guias": []
+    },
+    {
+      "id": "misiones",
+      "emoji": "🎯",
+      "titulo": "Misiones y reputación",
+      "descripcion": "Facciones, rangos, aliados y enemigos, y cómo subir de reputación.",
+      "herramientas": [
+        [
+          "crafteo.html#misiones",
+          "🎯 Misiones"
+        ]
+      ],
+      "guias": []
+    },
+    {
+      "id": "combate",
+      "emoji": "🚀",
+      "titulo": "Naves y combate",
+      "descripcion": "Elegir nave, armas y componentes, combate espacial y a pie.",
+      "herramientas": [
+        [
+          "naves.html",
+          "🚀 Naves"
+        ],
+        [
+          "dps.html",
+          "🛠️ Taller (ProteoDPS)"
+        ],
+        [
+          "equipo.html",
+          "🛒 Equipo y armas"
+        ]
+      ],
+      "guias": []
+    },
+    {
+      "id": "orden",
+      "emoji": "🔥",
+      "titulo": "La Orden",
+      "descripcion": "Rangos, Sendas, eventos y cómo usar a Ignis en el Discord.",
+      "herramientas": [
+        [
+          "historia.html",
+          "📜 Historia"
+        ],
+        [
+          "tablon.html",
+          "📋 Tablón"
+        ],
+        [
+          "miembros.html",
+          "👥 Miembros"
+        ]
+      ],
+      "guias": [
+        {
+          "titulo": "Capturas para la Armería",
+          "url": "guia-capturas.html",
+          "nivel": "Novato",
+          "resumen": "Cómo tomar en el juego las fotos de armas, armaduras y naves para las holotarjetas, qué perspectivas y cómo enviarlas."
+        }
+      ]
+    }
   ]
 }

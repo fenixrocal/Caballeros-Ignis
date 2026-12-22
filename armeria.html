@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612231610">
-  <script src="ajustes.js?v=202612231610"></script>
-  <script src="comun.js?v=202612231610"></script>
-  <script src="aplicar.js?v=202612231610"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612231700">
+  <script src="ajustes.js?v=202612231700"></script>
+  <script src="comun.js?v=202612231700"></script>
+  <script src="aplicar.js?v=202612231700"></script>
   <style>
     .ar-titulo { display: flex; align-items: center; gap: .6rem; letter-spacing: .04em; text-transform: uppercase; }
     .ar-titulo i { color: var(--principal); font-style: normal; font-weight: 900; letter-spacing: -.15em; }
@@ -195,15 +195,46 @@
     .ar-modo label { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; border: 1px solid var(--borde-campo); border-radius: 10px; cursor: pointer; font-weight: 700; font-size: .92rem; }
     .ar-modo label:has(input:checked) { border-color: var(--principal); background: color-mix(in srgb, var(--principal) 18%, transparent); }
     .ar-modo input { accent-color: var(--principal); }
-    .ar-holo .ar-foto { position: relative; z-index: 1; max-width: 92%; max-height: 88%; }
-    .ar-holo .silueta[hidden] { display: none; }
+    /* Foto y perspectivas */
+    .ar-lienzo { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; overflow: hidden; touch-action: pan-y; cursor: zoom-in; }
+    .con-zoom .ar-lienzo { cursor: grab; touch-action: none; }
+    .ar-holo .ar-foto { max-width: 90%; max-height: 86%; object-fit: contain; transition: transform .18s ease-out, opacity .3s, filter .3s; will-change: transform; user-select: none; -webkit-user-drag: none;
+      filter: drop-shadow(var(--sx, 0px) var(--sy, 12px) 16px rgba(0, 0, 0, .55)) drop-shadow(0 0 14px rgba(127, 209, 199, .25)); }
+    .ar-holo.vivo .ar-foto { mix-blend-mode: lighten; } /* en modo holograma, el fondo oscuro de la captura se funde con el marco */
+    .ar-foto.saliendo { opacity: 0; } .ar-foto.entrando { animation: ar-entrar .35s ease-out; }
+    @keyframes ar-entrar { from { opacity: 0; transform: scale(.97); } }
+    .ar-holo .silueta svg { filter: drop-shadow(var(--sx, 0px) var(--sy, 8px) 10px rgba(0, 0, 0, .5)) drop-shadow(0 0 10px rgba(127, 209, 199, .5)); }
+    .ar-vistas { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .6rem; }
+    .ar-vistas button { min-height: 44px; min-width: 44px; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--suave); font: inherit; font-size: .9rem; cursor: pointer; }
+    .ar-vistas button.activa { border-color: var(--aire); color: var(--texto); background: rgba(127, 209, 199, .12); font-weight: 700; }
+    .ar-zoom { display: inline-flex; gap: .3rem; margin-left: .4rem; } .ar-zoom button { padding: 0; font-size: 1.1rem; }
+    /* Partículas suaves (se apagan con la vista holográfica o con "reducir movimiento") */
+    .particulas { position: absolute; inset: 0; pointer-events: none; z-index: 2; display: none; }
+    .ar-holo.vivo .particulas { display: block; }
+    .particulas i { position: absolute; bottom: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--aire); box-shadow: 0 0 6px var(--aire); opacity: 0; animation: ar-chispa 7s linear infinite; }
+    .particulas i:nth-child(odd) { background: var(--principal); box-shadow: 0 0 6px var(--principal); }
+    .particulas i:nth-child(1) { left: 13%; animation-delay: 0.00s; animation-duration: 6s; }
+    .particulas i:nth-child(2) { left: 50%; animation-delay: 6.47s; animation-duration: 7s; }
+    .particulas i:nth-child(3) { left: 87%; animation-delay: 5.94s; animation-duration: 8s; }
+    .particulas i:nth-child(4) { left: 28%; animation-delay: 5.41s; animation-duration: 9s; }
+    .particulas i:nth-child(5) { left: 65%; animation-delay: 4.88s; animation-duration: 6s; }
+    .particulas i:nth-child(6) { left: 6%; animation-delay: 4.35s; animation-duration: 7s; }
+    .particulas i:nth-child(7) { left: 43%; animation-delay: 3.82s; animation-duration: 8s; }
+    .particulas i:nth-child(8) { left: 80%; animation-delay: 3.29s; animation-duration: 9s; }
+    .particulas i:nth-child(9) { left: 21%; animation-delay: 2.76s; animation-duration: 6s; }
+    .particulas i:nth-child(10) { left: 58%; animation-delay: 2.23s; animation-duration: 7s; }
+    .particulas i:nth-child(11) { left: 95%; animation-delay: 1.70s; animation-duration: 8s; }
+    .particulas i:nth-child(12) { left: 36%; animation-delay: 1.17s; animation-duration: 9s; }
+    .particulas i:nth-child(13) { left: 73%; animation-delay: 0.64s; animation-duration: 6s; }
+    .particulas i:nth-child(14) { left: 14%; animation-delay: 0.11s; animation-duration: 7s; }
+    @keyframes ar-chispa { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .55; } 80% { opacity: .25; } 100% { opacity: 0; transform: translateY(-260px) translateX(12px); } }
     /* Banner: el fénix completo, con más de sus alas */
     @media (min-width: 761px) {
       .cabecera-pagina.con-banner::after { left: 0; aspect-ratio: auto; max-width: none; background-size: cover; background-position: right center; -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 55%); mask-image: linear-gradient(90deg, transparent 20%, #000 55%); }
       .cabecera-pagina.con-banner::before { background: linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 28%, color-mix(in srgb, var(--fondo) 40%, transparent) 50%, transparent 62%), linear-gradient(0deg, var(--fondo) 0%, transparent 25%); }
       .cabecera-pagina.con-banner.compacto { min-height: clamp(220px, 19vw, 300px); }
     }
-    @media (prefers-reduced-motion: reduce) { .ar-holo, .ar-holo .brillo { transition: none; } .ar-holo.vivo .escaneo { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .ar-holo, .ar-holo .brillo, .ar-holo .ar-foto { transition: none; } .ar-holo.vivo .escaneo { animation: none; } .ar-holo.vivo .particulas { display: none; } }
   </style>
 </head>
 <body>
@@ -237,11 +268,11 @@
       <div data-panel="insignias" class="oculto"><div id="ar-tab-insignias"></div></div>
       <div data-panel="compartir" class="oculto"><div id="ar-tab-compartir"></div></div>
 
-      <p class="nota">Datos: <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a> (ranuras, compatibilidad y estadísticas del juego) con precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>. <span id="ar-version"></span> La compatibilidad es la del juego: tipo de ranura, tamaño y el tipo de arma (por ejemplo, un compensador balístico no entra en un arma de energía). Las imágenes de las armas, cuando las haya, serán fotos oficiales de RSI o capturas de la Orden. Tu configuración se guarda en este navegador.</p>
+      <p class="nota">Datos: <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a> (ranuras, compatibilidad y estadísticas del juego) con precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>. <span id="ar-version"></span> La compatibilidad es la del juego: tipo de ranura, tamaño y el tipo de arma (por ejemplo, un compensador balístico no entra en un arma de energía). Las imágenes de las armas son capturas del juego tomadas por la Orden (¿quieres ayudar? mira la <a href="guia-capturas.html">guía de capturas</a>). Tu configuración se guarda en este navegador.</p>
     </div>
   </main>
   <div class="ar-fondo oculto" id="ar-fondo"></div>
   <aside class="ar-panel oculto" id="ar-panel" role="dialog" aria-modal="true" aria-labelledby="ar-panel-titulo"></aside>
-  <script src="armeria.js?v=202612231610"></script>
+  <script src="armeria.js?v=202612231700"></script>
 </body>
 </html>

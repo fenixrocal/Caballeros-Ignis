@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía: cómo tomar capturas para la Armería · Academia · Caballeros Ignis</title>
+  <meta name="description" content="Cómo tomar capturas de armas, armaduras, accesorios, naves y vehículos en Star Citizen para la Armería Ignis: dónde, qué perspectivas, cómo nombrarlas y cómo enviarlas.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Guía de capturas para la Armería · Caballeros Ignis">
+  <meta property="og:description" content="Dónde y cómo tomar las fotos de armas y naves dentro del juego para la Armería Ignis.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/guia-capturas.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612231700">
+  <script src="ajustes.js?v=202612231700"></script>
+  <script src="comun.js?v=202612231700"></script>
+  <script src="aplicar.js?v=202612231700"></script>
+  <style>
+    .gu-ficha { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin: 0 0 1.4rem; }
+    .gu-ficha div { border: 1px solid var(--borde); border-radius: 12px; padding: .7rem .9rem; background: var(--tarjeta); }
+    .gu-ficha small { display: block; color: var(--suave); }
+    .gu-ficha b { font-size: 1.05rem; }
+    .gu-pasos { counter-reset: paso; list-style: none; padding: 0; display: grid; gap: .9rem; }
+    .gu-pasos > li { counter-increment: paso; position: relative; padding: .9rem 1rem .9rem 3.6rem; border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); }
+    .gu-pasos > li::before { content: counter(paso, decimal-leading-zero); position: absolute; left: .9rem; top: .9rem; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: 10px; border: 1.5px solid var(--aire); color: var(--aire); font-weight: 800; }
+    .gu-pasos h3 { margin: 0 0 .3rem; }
+    .gu-pasos p, .gu-pasos ul { margin: .3rem 0 0; }
+    .gu-tabla { width: 100%; border-collapse: collapse; }
+    .gu-tabla th, .gu-tabla td { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    .gu-tabla td:nth-child(2) { color: var(--oro); font-weight: 700; white-space: nowrap; }
+    .gu-envoltura { overflow-x: auto; border: 1px solid var(--borde); border-radius: 14px; }
+    code { background: var(--fondo2); padding: .1rem .35rem; border-radius: .3rem; }
+    .gu-aviso { border-left: 4px solid var(--principal); }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>📸 Guía: capturas para la Armería</h1>
+      <p>Cómo tomar, dentro del juego, las fotos de armas, armaduras, accesorios, naves y vehículos que salen en las holotarjetas de la <a href="armeria.html">Armería Ignis</a>.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="gu-ficha">
+        <div><small>Dificultad</small><b>🟢 Novato</b></div>
+        <div><small>Versión del juego</small><b>Alpha 5.0</b></div>
+        <div><small>Requisitos</small><b>Tener el juego y pasar por una tienda de armas</b></div>
+        <div><small>Tiempo</small><b>5 a 10 minutos por objeto</b></div>
+      </div>
+
+      <section class="tarjeta gu-aviso">
+        <h2>⚖️ Lo único obligatorio</h2>
+        <ul>
+          <li><b>Solo capturas tomadas por ti dentro del juego.</b> Así la Orden puede usarlas en su web de fans.</li>
+          <li><b>No sirven</b> imágenes de otros visores o webs (GSTool, Style Citizen, wikis), ni renders de modelos sacados de los archivos del juego, ni capturas de videos o directos de otras personas.</li>
+          <li>Las fotos se publican con el crédito «Made By The Community · © Cloud Imperium / RSI».</li>
+        </ul>
+      </section>
+
+      <h2>🗺️ Paso a paso</h2>
+      <ol class="gu-pasos">
+        <li><h3>Prepara la gráfica</h3>
+          <p>Antes de tomar las capturas, sube la calidad gráfica al máximo que aguante tu PC y usa la resolución más alta de tu monitor. Si quieres quitar el texto de rendimiento de la esquina, abre la consola (tecla <code>~</code>) y escribe <code>r_DisplayInfo 0</code>.</p></li>
+        <li><h3>Ve al «estudio fotográfico» del juego</h3>
+          <ul>
+            <li><b>Armas, armaduras y accesorios:</b> en la terminal de una tienda (Centermass, Live Fire, Cubby Blast, Garrity Defense…) el objeto se ve en 3D sobre un fondo limpio y lo puedes girar. Es la mejor opción.</li>
+            <li><b>Naves y vehículos:</b> en tu hangar o en una plataforma de aterrizaje bien iluminada, con la cámara en tercera persona (<code>F4</code>).</li>
+          </ul></li>
+        <li><h3>Encuadra bien</h3>
+          <ul>
+            <li>El objeto <b>completo</b>, centrado y con un poco de espacio alrededor.</li>
+            <li>Mejor sobre un <b>fondo liso y oscuro</b>: así la herramienta lo quita sola y el arma flota dentro del holograma.</li>
+            <li>Que no lo tape el HUD, la mano del personaje ni otros objetos.</li>
+          </ul></li>
+        <li><h3>Toma la captura</h3>
+          <p>Pulsa <code>Impr Pant</code> (Print Screen). El juego la guarda en la carpeta <code>LIVE\ScreenShots</code> de tu instalación de Star Citizen.</p></li>
+        <li><h3>Saca todas las perspectivas</h3>
+          <p>Gira el objeto y toma una captura por cada perspectiva de la tabla de abajo, siempre con la misma luz y distancia para que se vean parejas.</p></li>
+        <li><h3>Nómbralas y envíalas</h3>
+          <p>Ponle a cada archivo el nombre del objeto <b>tal como sale en la Armería</b>, dos guiones bajos y la perspectiva. Por ejemplo: <code>P6-LR Sniper Rifle__lateral.png</code> o <code>P6-LR Sniper Rifle__tres-cuartos.png</code>.</p>
+          <p>Mándalas tal como salen del juego (sin editar) por el <a data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord de la Orden</a>. Si no sabes renombrarlas, escribe en el mensaje qué objeto y qué perspectiva es cada una y el staff las nombra.</p></li>
+      </ol>
+
+      <h2>📐 Qué perspectivas tomar</h2>
+      <div class="gu-envoltura">
+        <table class="gu-tabla">
+          <thead><tr><th>Categoría</th><th>Fotos por objeto</th><th>Perspectivas (nombre del archivo)</th></tr></thead>
+          <tbody>
+            <tr><td>🚀 Naves</td><td>6</td><td><code>tres-cuartos</code> (principal), <code>lateral</code>, <code>frente</code>, <code>trasera</code>, <code>superior</code>, <code>cabina</code></td></tr>
+            <tr><td>🚙 Vehículos</td><td>6</td><td><code>tres-cuartos</code> (principal), <code>lateral</code>, <code>frente</code>, <code>trasera</code>, <code>superior</code>, <code>cabina</code></td></tr>
+            <tr><td>🔫 Armas</td><td>4</td><td><code>lateral</code> (principal, el cañón hacia la derecha), <code>tres-cuartos</code>, <code>superior</code>, <code>detalle</code> (mira o mecanismo)</td></tr>
+            <tr><td>🛡️ Armaduras</td><td>4</td><td><code>frente</code> (principal), <code>espalda</code>, <code>lateral</code>, <code>detalle</code> (casco)</td></tr>
+            <tr><td>🔭 Accesorios</td><td>2</td><td><code>lateral</code> (principal), <code>tres-cuartos</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="nota">Si solo puedes una, toma la principal. Las demás se agregan cuando quieras: la Armería muestra los botones de perspectiva solo de las fotos que existen.</p>
+
+      <h2>💡 Consejos</h2>
+      <ul>
+        <li>Toma todas las capturas de un objeto seguidas, sin mover la luz ni la distancia.</li>
+        <li>Evita el brillo fuerte detrás del objeto: se come los bordes.</li>
+        <li>Para las naves, de día y sin otras naves alrededor queda mejor.</li>
+        <li>No edites ni recortes: la herramienta de la Orden recorta, quita el fondo liso y prepara una versión para PC y otra para celular.</li>
+      </ul>
+
+      <h2>🔗 Herramientas</h2>
+      <p><a class="boton" href="armeria.html">🔫 Ir a la Armería</a> <a class="boton secundario" href="academia.html">🎓 Volver a la Academia</a></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -32,6 +32,57 @@
   const bonito = (n) => String(n ?? '').replace(/([a-z])(\d+)$/, '$1 $2');
   /** Nombre del archivo de foto: "P6-LR Sniper Rifle" → "p6-lr-sniper-rifle" (en img/armeria/) */
   const archivoFoto = (a) => norm(a.n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // ---------- Fotos y perspectivas ----------
+  // datos/armeria-fotos.json: { "p6-lr-sniper-rifle": { "vistas": ["lateral", "tres-cuartos", "superior", "detalle"], "movil": true } }
+  // Archivos: img/armeria/<arma>/<vista>.webp (y <vista>-movil.webp para el celular). Si un arma no tiene, sale la silueta.
+  let FOTOS = {};
+  const VISTAS = { lateral: '◧ Lateral', 'tres-cuartos': '◩ 3/4', frente: '◉ Frente', superior: '⊤ Arriba', espalda: '◐ Espalda', trasera: '◑ Trasera', detalle: '🔍 Detalle', cabina: '🪟 Cabina' };
+  let vista = null;
+  const Z = { escala: 1, x: 0, y: 0 };
+  const fotosDe = (a) => FOTOS[archivoFoto(a)]?.vistas?.length ? FOTOS[archivoFoto(a)] : null;
+  const urlFoto = (a, v, movil = false) => `img/armeria/${archivoFoto(a)}/${v}${movil ? '-movil' : ''}.webp`;
+  const srcset = (a, v) => (fotosDe(a)?.movil ? `${urlFoto(a, v, true)} 900w, ${urlFoto(a, v)} 1800w` : '');
+  function htmlFoto(a) {
+    const f = fotosDe(a);
+    if (!f) return `<div class="silueta">${SILUETA}<b>${esc(a.n)}</b><small>Foto próximamente</small></div>`;
+    if (!f.vistas.includes(vista)) vista = f.vistas[0];
+    return `<div class="ar-lienzo" id="ar-lienzo"><img class="ar-foto" id="ar-foto" src="${urlFoto(a, vista)}" ${srcset(a, vista) ? `srcset="${srcset(a, vista)}" sizes="(max-width: 760px) 92vw, 760px"` : ''} alt="${esc(a.n)} · ${esc((VISTAS[vista] || vista).replace(/^\S+\s/, ''))}" decoding="async" fetchpriority="high" draggable="false" style="transform:translate(${Z.x}px, ${Z.y}px) scale(${Z.escala})"></div>`;
+  }
+  function htmlVistas(a) {
+    const f = fotosDe(a);
+    if (!f) return '';
+    return `<div class="ar-vistas" role="group" aria-label="Perspectivas">${f.vistas.length > 1 ? f.vistas.map((v) => `<button type="button" data-vista="${esc(v)}" class="${v === vista ? 'activa' : ''}" aria-pressed="${v === vista}">${esc(VISTAS[v] || v)}</button>`).join('') : ''}
+      <span class="ar-zoom"><button type="button" data-zoom="-1" aria-label="Alejar">−</button><button type="button" data-zoom="0" aria-label="Tamaño normal">⟲</button><button type="button" data-zoom="1" aria-label="Acercar">+</button></span></div>`;
+  }
+  /** Cambia de perspectiva con transición suave (la foto nueva se baja recién al pedirla) */
+  function cambiarVista(v) {
+    if (!fotosDe(arma) || v === vista) return;
+    const img = $('ar-foto');
+    const nueva = new Image();
+    if (srcset(arma, v)) { nueva.srcset = srcset(arma, v); nueva.sizes = '(max-width: 760px) 92vw, 760px'; }
+    nueva.src = urlFoto(arma, v);
+    img?.classList.add('saliendo');
+    const poner = () => { vista = v; Z.escala = 1; Z.x = 0; Z.y = 0; pintar(); requestAnimationFrame(() => $('ar-foto')?.classList.add('entrando')); setTimeout(() => $('ar-foto')?.classList.remove('entrando'), 400); };
+    (nueva.decode ? nueva.decode() : Promise.resolve()).then(poner, poner);
+  }
+  const precargar = (v) => { if (fotosDe(arma)) { const i = new Image(); if (srcset(arma, v)) { i.srcset = srcset(arma, v); i.sizes = '(max-width: 760px) 92vw, 760px'; } i.src = urlFoto(arma, v); } };
+  function zoomA(escala, cx = 0, cy = 0) {
+    const nueva = Math.min(4, Math.max(1, escala));
+    if (nueva === 1) { Z.x = 0; Z.y = 0; } else { Z.x = (Z.x - cx) * (nueva / Z.escala) + cx; Z.y = (Z.y - cy) * (nueva / Z.escala) + cy; }
+    Z.escala = nueva; limitarPan(); aplicarZoom();
+  }
+  function limitarPan() {
+    const l = $('ar-lienzo'); if (!l) return;
+    const mx = (l.clientWidth * (Z.escala - 1)) / 2, my = (l.clientHeight * (Z.escala - 1)) / 2;
+    Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y));
+  }
+  function aplicarZoom() {
+    const img = $('ar-foto'); if (!img) return;
+    img.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.escala})`;
+    // Con zoom, la versión de alta resolución para que no se vea borrosa
+    if (Z.escala > 1.2 && img.srcset) { img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src = urlFoto(arma, vista); }
+    $('ar-holo')?.classList.toggle('con-zoom', Z.escala > 1);
+  }
   const esInterno = (n) => /^[a-z0-9_]+$/.test(n);
 
   let D = null;
@@ -251,12 +302,13 @@
         <div class="ar-lado ar-izq">${RANURAS.filter((x) => x[2] === 'izq').map((x) => botonRanura(a, x)).join('')}</div>
         <div class="ar-escena">
           <div class="ar-holo${holoVivo() ? ' vivo' : ''}" id="ar-holo">
-            <img class="ar-foto" src="img/armeria/${archivoFoto(a)}.webp" alt="${esc(a.n)}" hidden onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.remove()">
-            <div class="silueta">${SILUETA}<b>${esc(a.n)}</b><small>Foto próximamente</small></div>
+            ${htmlFoto(a)}
+            <div class="particulas" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
             <div class="escaneo"></div><div class="brillo"></div>
             <span class="credito">Made By The Community · © Cloud Imperium / RSI</span>
           </div>
           <div class="ar-base"></div>
+          ${htmlVistas(a)}
           <div class="ar-interruptor"><label><input type="checkbox" id="ar-vivo" ${holoVivo() ? 'checked' : ''}> 💠 Vista holográfica</label></div>
         </div>
         <div class="ar-lado ar-der">${RANURAS.filter((x) => x[2] === 'der').map((x) => botonRanura(a, x)).join('')}</div>
@@ -332,19 +384,21 @@
   const holoVivo = () => (localStorage.getItem('armeria-holo') ?? (quieto ? '0' : '1')) === '1';
   function inclinar(e) {
     const h = $('ar-holo');
-    if (!h || !holoVivo()) return;
+    if (!h || !holoVivo() || Z.escala > 1) return;
     const r = h.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) - 0.5, y = ((e.clientY - r.top) / r.height) - 0.5;
     if (Math.abs(x) > 0.8 || Math.abs(y) > 0.8) return enderezar();
     h.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`;
     h.style.setProperty('--brillo', `${x * 60}%`);
+    h.style.setProperty('--sx', `${(-x * 22).toFixed(1)}px`); h.style.setProperty('--sy', `${(12 - y * 14).toFixed(1)}px`);
   }
-  function enderezar() { const h = $('ar-holo'); if (h) { h.style.transform = ''; h.style.removeProperty('--brillo'); } }
+  function enderezar() { const h = $('ar-holo'); if (h) { h.style.transform = ''; for (const k of ['--brillo', '--sx', '--sy']) h.style.removeProperty(k); } }
 
   // ---------- Elegir arma ----------
   const cfgActual = () => coleccion.find((c) => c.id === actual) || null;
   /** Abre un arma: lo de fábrica, y encima la configuración que le pases ({ ranura: id | null }) */
   function elegir(a, cfg = null, idColeccion = null) {
+    if (arma !== a) { vista = null; Z.escala = 1; Z.x = 0; Z.y = 0; }
     arma = a;
     actual = idColeccion;
     puesto = {};
@@ -563,13 +617,50 @@
     if (e.target.id === 'ar-piloto') { escribir('armeria-piloto', e.target.value); pintarTarjetaCompartir(); }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ranuraAbierta) cerrarPanel(); });
+  document.addEventListener('click', (e) => {
+    const v = e.target.closest('[data-vista]');
+    if (v) return cambiarVista(v.dataset.vista);
+    const z = e.target.closest('[data-zoom]');
+    if (z) { const d = Number(z.dataset.zoom); zoomA(d === 0 ? 1 : Z.escala * (d > 0 ? 1.5 : 1 / 1.5)); }
+  });
+  document.addEventListener('pointerover', (e) => { const v = e.target.closest?.('[data-vista]'); if (v) precargar(v.dataset.vista); });
+  document.addEventListener('dblclick', (e) => {
+    const l = e.target.closest?.('#ar-lienzo'); if (!l) return;
+    const r = l.getBoundingClientRect();
+    zoomA(Z.escala > 1 ? 1 : 2.2, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+  });
+  document.addEventListener('wheel', (e) => {
+    const l = e.target.closest?.('#ar-lienzo'); if (!l || !(e.ctrlKey || Z.escala > 1)) return; // sin Ctrl la rueda baja la página
+    e.preventDefault();
+    const r = l.getBoundingClientRect();
+    zoomA(Z.escala * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+  }, { passive: false });
+  // Arrastrar para mover cuando hay zoom, y pellizcar con dos dedos para acercar
+  const dedos = new Map();
+  let pellizco = null;
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest?.('#ar-lienzo')) return;
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pellizco = { d: Math.hypot(a.x - b.x, a.y - b.y), escala: Z.escala }; }
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!dedos.has(e.pointerId)) return;
+    const antes = dedos.get(e.pointerId);
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (dedos.size === 2 && pellizco) { const [a, b] = [...dedos.values()]; zoomA(pellizco.escala * (Math.hypot(a.x - b.x, a.y - b.y) / pellizco.d)); }
+    else if (Z.escala > 1) { Z.x += e.clientX - antes.x; Z.y += e.clientY - antes.y; limitarPan(); aplicarZoom(); }
+  });
+  const soltar = (e) => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; };
+  document.addEventListener('pointerup', soltar);
+  document.addEventListener('pointercancel', soltar);
   document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') inclinar(e); });
   document.addEventListener('pointerleave', enderezar);
   // En el celular, la inclinación sigue al dedo mientras lo arrastras sobre el holograma
   document.addEventListener('touchmove', (e) => { if (e.target.closest?.('#ar-holo')) inclinar(e.touches[0]); }, { passive: true });
   document.addEventListener('touchend', enderezar);
 
-  Ignis.datos('armeria').then((d) => {
+  Promise.all([Ignis.datos('armeria'), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, fotos]) => {
+    FOTOS = fotos || {};
     D = d;
     d.accesorios = d.accesorios.filter((x) => !esInterno(x.n)); // textos de prueba de CIG
     for (const x of d.accesorios) ACC.set(x.id, x);
