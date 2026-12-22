@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612220700">
-  <script src="ajustes.js?v=202612220700"></script>
-  <script src="comun.js?v=202612220700"></script>
-  <script src="aplicar.js?v=202612220700"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612220800">
+  <script src="ajustes.js?v=202612220800"></script>
+  <script src="comun.js?v=202612220800"></script>
+  <script src="aplicar.js?v=202612220800"></script>
   <style>
     .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; margin-bottom: .8rem; }
     .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .85rem; }
@@ -84,6 +84,7 @@
     .cf-mat-grupo { margin: 1.2rem 0 .5rem; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
   </style>
   <style>.cf-bp.tengo{outline:2px solid #3fb950;outline-offset:-2px;opacity:.85}button.enlace{background:none;border:0;padding:0;color:var(--acento,#e8731c);cursor:pointer;font:inherit;text-decoration:underline}</style>
+  <style>.or-lista{display:grid;gap:.5rem}.or-fila{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;padding:.6rem .8rem;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03)}.or-fila a{font-weight:600}.or-gente{display:flex;flex-wrap:wrap;gap:.3rem}.or-miembro h3{margin:.2rem 0 .5rem}.or-miembro .or-gente a{font-weight:400}</style>
 </head>
 <body>
   <div class="cabecera-pagina">
@@ -98,6 +99,7 @@
         <button data-pestana="blueprints">📐 Blueprints</button>
         <button data-pestana="misiones">🎯 Misiones</button>
         <button data-pestana="materiales">🧪 Por material</button>
+        <button data-pestana="orden">👥 BP de la Orden</button>
       </div>
       <div data-panel="blueprints">
         <div id="r-bp" class="resultado"></div>
@@ -169,6 +171,15 @@
 
       <p class="nota">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>, que se actualiza en cada parche. Si una facción es legal o ilegal viene de la <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a>. Los nombres de las misiones van en inglés, como salen en el juego. La probabilidad 🎲 de un blueprint es la de que esa misión te lo dé; tócalo para ver su receta.</p>
       </div>
+      <div data-panel="orden" class="oculto">
+        <p class="nota">Los blueprints que tiene cada integrante de la Orden. Se anotan en Discord con <b>/misbp tengo</b> o <b>/misbp importar</b> (puedes sacar tu lista del Game.log en la pestaña 📐 Blueprints). Solo salen quienes eligieron aparecer en la web con <b>/perfil mostrar-en-web:Sí</b>. Pulsa un blueprint para ver su receta y sus misiones.</p>
+        <div class="cf-filtros">
+          <label>🔎 Busca un blueprint o un integrante<input type="search" id="q-orden" placeholder="FS-9, Badami, Fenix…" autocomplete="off"></label>
+          <label>👁️ Ver<select id="vista-orden"><option value="bp">📐 Por blueprint</option><option value="miembro">👤 Por integrante</option></select></label>
+        </div>
+        <div class="cf-barra"><span id="cuenta-orden"></span></div>
+        <div id="lista-orden"></div>
+      </div>
       <div data-panel="materiales" class="oculto">
         <div id="r-material" class="resultado"></div>
         <div id="cf-lista-mat">
@@ -179,8 +190,8 @@
       <p class="nota" id="nota-bp">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Los nombres van en inglés, como salen en el juego. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
     </div>
   </main>
-  <script src="importar-bp.js?v=202612220700"></script>
-  <script src="crafteo.js?v=202612220700"></script>
-  <script src="misiones.js?v=202612220700"></script>
+  <script src="importar-bp.js?v=202612220800"></script>
+  <script src="crafteo.js?v=202612220800"></script>
+  <script src="misiones.js?v=202612220800"></script>
 </body>
 </html>

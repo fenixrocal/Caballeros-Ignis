@@ -37,6 +37,35 @@ const lo = (b) => TENGO.has(b.nombre);
 // 👥 Quién de la Orden lo tiene (lo anotan con /misbp en Discord; solo salen quienes eligieron aparecer en la web)
 let ORDEN = new Map(); // nombre del blueprint → [nombres de miembros]
 const deOrden = (b) => ORDEN.get(b.nombre) ?? [];
+let INTEGRANTES = []; // [{ nombre, bps: [] }] de datos/miembros.json
+function pintarOrden() {
+  const caja = document.getElementById('lista-orden');
+  if (!caja || !D) return;
+  const q = normalizar(document.getElementById('q-orden').value);
+  const vista = document.getElementById('vista-orden').value;
+  const porNombre = new Map(D.blueprints.map((b) => [b.nombre, b]));
+  const enlace = (n) => { const b = porNombre.get(n); return b ? `<a href="?bp=${encodeURIComponent(n)}#blueprints" data-bp="${esc(b.id)}">${esc(n)}</a>` : esc(n); };
+  const chip = (t) => `<span class="chip">${esc(t)}</span>`;
+  if (!INTEGRANTES.some((m) => m.bps?.length)) {
+    caja.innerHTML = '<div class="vacio"><div class="emoji">👥</div>Todavía nadie de la Orden ha anotado blueprints.<br>Sé el primero: en Discord usa <b>/misbp tengo</b> o <b>/misbp importar</b>.</div>';
+    document.getElementById('cuenta-orden').textContent = '';
+    return;
+  }
+  if (vista === 'miembro') {
+    const lista = INTEGRANTES.filter((m) => m.bps?.length)
+      .map((m) => ({ ...m, bps: !q || normalizar(m.nombre).includes(q) ? m.bps : m.bps.filter((n) => normalizar(n).includes(q)) }))
+      .filter((m) => m.bps.length)
+      .sort((a, b) => b.bps.length - a.bps.length || a.nombre.localeCompare(b.nombre));
+    document.getElementById('cuenta-orden').textContent = `${num(lista.length)} integrante${lista.length === 1 ? '' : 's'}`;
+    caja.innerHTML = lista.map((m) => `<div class="tarjeta or-miembro"><h3>👤 ${esc(m.nombre)} · ${num(m.bps.length)} blueprint${m.bps.length === 1 ? '' : 's'}</h3><div class="or-gente">${m.bps.slice().sort().map((n) => `<span class="chip">${enlace(n)}</span>`).join('')}</div></div>`).join('') || '<div class="vacio">Nada con esa búsqueda.</div>';
+    return;
+  }
+  const lista = [...ORDEN.entries()]
+    .filter(([n, gente]) => !q || normalizar(n).includes(q) || gente.some((g) => normalizar(g).includes(q)))
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  document.getElementById('cuenta-orden').textContent = `${num(lista.length)} blueprints en la Orden de ${num(D.blueprints.length)} · faltan ${num(D.blueprints.length - ORDEN.size)}`;
+  caja.innerHTML = `<div class="or-lista">${lista.map(([n, gente]) => `<div class="or-fila">📐 ${enlace(n)} <span class="or-gente">${gente.map(chip).join('')}</span></div>`).join('')}</div>` || '<div class="vacio">Nada con esa búsqueda.</div>';
+}
 function cambiarTengo(b) { if (lo(b)) TENGO.delete(b.nombre); else TENGO.add(b.nombre); guardarTengo(); }
 function resumenTengo() {
   const total = D.blueprints.length, tengo = D.blueprints.filter(lo).length;
@@ -212,8 +241,12 @@ Ignis.datos('crafteo').then(async (d) => {
   if (typeof instalarImportadorBP === 'function') instalarImportadorBP();
   try {
     const m = await Ignis.datos('miembros');
-    for (const x of m?.miembros ?? []) for (const n of x.bps ?? []) ORDEN.set(n, [...(ORDEN.get(n) ?? []), x.nombre]);
+    INTEGRANTES = m?.miembros ?? [];
+    for (const x of INTEGRANTES) for (const n of x.bps ?? []) ORDEN.set(n, [...(ORDEN.get(n) ?? []), x.nombre]);
   } catch {}
+  document.getElementById('q-orden').addEventListener('input', pintarOrden);
+  document.getElementById('vista-orden').addEventListener('change', pintarOrden);
+  pintarOrden();
   for (const b of D.blueprints) b._q = normalizar([b.nombre, b.fabricante, tipoTexto(b), ...recursos(b)].join(' '));
   document.getElementById('version').textContent = `Parche ${String(d.version).split('-')[0]}`;
   const tipos = new Map();
