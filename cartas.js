@@ -23,7 +23,7 @@
   const valor = (v) => esc(v).replace(/ (disp\/min|m|rep\.)$/, ' <small>$1</small>');
 
   /** Una carta en HTML. variante: normal | holo | ignis | fotografo */
-  function carta(c, variante = 'normal', fotografo = '') {
+  function carta(c, variante = 'normal', fotografo = '', estampa = false) {
     const arm = c.cat === 'armadura';
     const marco = variante === 'ignis' ? `marco${arm ? '-armadura' : ''}-edicion-ignis` : `marco${arm ? '-armadura' : ''}-${c.r}`;
     const img = foto(c);
@@ -31,8 +31,10 @@
       ? c.datos.map(([e, v, b], i) => `<p class="dato" style="left:491px;top:${224 + i * 206}px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('')
       : c.datos.map(([e, v, b], i) => `<p class="dato" style="left:${[74, 290, 506][i]}px;top:682px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('');
     return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}"><div class="cv">
-      <div class="ventana">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : SILUETA}<b>${esc(c.te && c.te !== '—' ? c.te : c.n)}</b></div>`}</div>
+      <div class="ventana">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
       <img class="marco" src="img/cartas/${marco}.webp" alt="" loading="lazy" decoding="async">
+      ${c.cat === 'wikelo' ? `<img class="sello" src="img/cartas/wikelo-sello-${c.r}.webp" alt="Trato de Wikelo"><p class="te-da">Wikelo te da: ${esc(c.te || '—')}</p>` : ''}
+      ${c.cat === 'wikelo' && estampa ? '<img class="estampa" src="img/cartas/wikelo-estampa.webp" alt="Trato cumplido">' : ''}
       ${variante === 'holo' ? `<img class="capa holo" src="img/cartas/holo${arm ? '-armadura' : ''}.webp" alt="" loading="lazy">` : ''}
       <p class="nombre${c.n.length > 17 ? ' largo' : ''}">${esc(c.n)}</p>
       <img class="ico-cat" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
@@ -49,6 +51,18 @@
       <p class="credito">Made By The Community · © Cloud Imperium / RSI</p>
       ${variante === 'ignis' ? '<img class="escudo" src="img/escudo-orden.webp" alt="">' : '<img class="fenix" src="img/cartas/fenix-naranja.webp" alt="">'}
     </div></div>`;
+  }
+
+  /** Reverso de Wikelo: con el lacre, o sin él para la animación */
+  const reverso = (conLacre = true) => `<div class="carta"><div class="cv"><img class="capa" src="img/cartas/wikelo-reverso${conLacre ? '' : '-sin-lacre'}.webp" alt="Reverso de Tratos de Wikelo"></div></div>`;
+  const COLOR_R = { comun: '#a1a7ab', 'poco-comun': '#2ecc71', rara: '#7fd1c7', epica: '#e67e22', legendaria: '#f1c40f' };
+  /** ¡Trato cumplido!: llega boca abajo, cae el lacre, se rompe en chispas, gira al frente y cae la estampa */
+  function animarTrato(c) {
+    const g = $('cr-grande');
+    const chispas = Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20}deg;--d:${120 + (i % 3) * 60}px"></i>`).join('');
+    g.innerHTML = `<div class="cr-volteo" style="--rc:${COLOR_R[c.r]}"><div class="cara dorso">${reverso(false)}<div class="carta lacre-capa"><div class="cv"><img class="lacre" src="img/cartas/wikelo-lacre.webp" alt=""><div class="chispas">${chispas}</div></div></div></div><div class="cara frente">${carta(c, 'normal', '', true)}</div></div>`;
+    escalar(g);
+    requestAnimationFrame(() => g.querySelector('.cr-volteo').classList.add('jugar'));
   }
 
   // La escala de cada carta según el ancho que tiene en pantalla
@@ -82,12 +96,12 @@
     const c = abierta;
     const tipo = c.cat === 'wikelo' ? 'wikelo' : 'arma';
     $('cr-detalle').innerHTML = `<button type="button" class="cr-cerrar" id="cr-cerrar" aria-label="Cerrar">✕</button>
-      <div class="cr-grande" id="cr-grande">${carta(c, variante)}</div>
+      <div class="cr-grande" id="cr-grande">${variante === 'reverso' ? reverso() : carta(c, variante)}</div>
       <div class="cr-info"><h2>${esc(c.n)}</h2><p class="nota" style="margin-top:0">${esc(c.sub)}</p>
         <p><img src="img/cartas/gema-${c.r}.webp" alt="" width="26" height="26" style="vertical-align:middle"> <b>${RAREZA[c.r]}</b> · ${esc(POR_QUE[tipo][c.r])}</p>
         ${c.te ? `<p>🎁 Wikelo te da: <b>${esc(c.te)}</b></p>` : ''}
         <p>📍 ${esc(c.proc)}</p>
-        <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo']].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
+        <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ...(c.cat === 'wikelo' ? [['reverso', '↩️ Reverso'], ['cumplido', '▶️ ¡Trato cumplido!']] : [])].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
         <p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
         ${c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`}
       </div>`;
@@ -111,7 +125,10 @@
     const b = e.target.closest('[data-carta]');
     if (b) return abrir(D.cartas.find((c) => c.id === b.dataset.carta));
     const v = e.target.closest('[data-variante]');
-    if (v) { variante = v.dataset.variante; return pintarDetalle(); }
+    if (v) {
+      if (v.dataset.variante === 'cumplido') return animarTrato(abierta);
+      variante = v.dataset.variante; return pintarDetalle();
+    }
     if (e.target.id === 'cr-cerrar' || e.target.id === 'cr-fondo' || e.target.id === 'cr-detalle') return cerrar();
     if (e.target.id === 'cr-mas') { mostrar += 36; pintar(); }
   });
