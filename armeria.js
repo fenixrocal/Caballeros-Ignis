@@ -15,11 +15,12 @@
     ['cargador', 'Cargador', 'der'],
   ];
   // Iconos propios de la Orden (trazos simples)
+  // Iconos de ranura (diseño de la Orden)
   const ICONO = {
-    mira: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="9"/><path d="M16 3v6M16 23v6M3 16h6M23 16h6"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/></svg>',
-    canon: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 10v12M12 8v16M17 10v12M22 12v8"/></svg>',
-    bajo: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="3"/><path d="M16 4v5M16 23v5M4 16h5M23 16h5M7.5 7.5l3.5 3.5M21 21l3.5 3.5M7.5 24.5l3.5-3.5M21 11l3.5-3.5"/></svg>',
-    cargador: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="4" width="14" height="24" rx="2"/><path d="M14 4v24M18 4v24"/></svg>',
+    mira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg>',
+    canon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h4v6H2M6 6h14l2 2v8l-2 2H6zM10 10v4m4-4v4m4-4v4"/></svg>',
+    bajo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20M6 4v4h10V4M3 8h15v8H3zM14 8v8m7-6 1-1m-1 5 1 1M7 16v4h6v-4"/></svg>',
+    cargador: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM5 7h14M9 11v6m6-6v6"/></svg>',
   };
   const SILUETA = '<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 42h120l10-8h40v12h-36l-6 6H96l-8 20H70l6-20H10z"/><path d="M60 34h40v8H60z"/><circle cx="160" cy="40" r="3" fill="currentColor"/></svg>';
 
@@ -35,8 +36,15 @@
   let comprarArma = false;
   let verTodas = false;
   const ACC = new Map();
-  let guardado = {};
-  try { guardado = JSON.parse(localStorage.getItem(GUARDA) || '{}'); } catch { guardado = {}; }
+  // Lo que se guarda en este navegador
+  const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
+  const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const COLE = 'armeria-colecciones', COMPRADOS = 'armeria-comprados', HECHAS = 'armeria-rutas-hechas';
+  let coleccion = leer(COLE, []);       // [{ id, nombre, arma, puesto, fav, fecha }]
+  let comprados = leer(COMPRADOS, {});  // { idArma: [nombres ya comprados] }
+  let rutasHechas = leer(HECHAS, []);   // claves de rutas completadas (para la insignia Explorador)
+  let actual = null;                    // configuración de la colección que estás editando
+  const guardado = leer(GUARDA, {});    // formato viejo (una por arma): se pasa a la colección
 
   // ---------- Compatibilidad (la del juego) ----------
   const compatibles = (a, r) => {
@@ -126,13 +134,12 @@
   }
 
   // ---------- Ruta de compras ----------
-  function pintarRuta(a) {
+  function rutaDe(a) {
     const cosas = [];
     if (comprarArma) cosas.push({ n: a.n, tienda: barato(a), craft: a.craft });
     for (const [r] of RANURAS) {
       const x = ACC.get(puesto[r]);
-      if (!x) continue;
-      if (deFabrica(a, r)?.id === x.id) continue; // ya viene con el arma
+      if (!x || deFabrica(a, r)?.id === x.id) continue; // lo de fábrica ya viene con el arma
       cosas.push({ n: x.n, tienda: barato(x), craft: x.craft });
     }
     const porLugar = new Map();
@@ -143,17 +150,53 @@
       const g = porLugar.get(k) || { l: c.tienda.l, s: c.tienda.s, cosas: [], total: 0 };
       g.cosas.push(c); g.total += c.tienda.p; porLugar.set(k, g);
     }
-    const total = [...porLugar.values()].reduce((s, g) => s + g.total, 0);
     const pasos = [...porLugar.values()].sort((x, y) => x.s.localeCompare(y.s) || y.cosas.length - x.cosas.length);
-    return `<section class="ar-ruta" id="ar-ruta"><h3>🗺️ Ruta de compras</h3>
+    const ya = new Set(comprados[a.id] || []);
+    const conTienda = cosas.filter((c) => c.tienda);
+    const pendiente = conTienda.filter((c) => !ya.has(c.n));
+    return { cosas, pasos, sin, ya, total: conTienda.reduce((t, c) => t + c.tienda.p, 0), falta: pendiente.reduce((t, c) => t + c.tienda.p, 0), pendientes: pendiente.length, clave: `${a.id}|${Object.values(puesto).sort().join(',')}` };
+  }
+  function resumenRuta(a) {
+    const r = rutaDe(a);
+    return `<section class="ar-ruta"><h3>🗺️ Ruta de compras</h3>
+      ${r.cosas.length ? `<p><b>${r.pasos.length}</b> parada${r.pasos.length === 1 ? '' : 's'} · <span class="ar-precio">${num(r.falta)} aUEC</span> por comprar${r.sin.length ? ` · ${r.sin.length} no se vende${r.sin.length === 1 ? '' : 'n'} en tiendas` : ''}</p>`
+        : '<p class="ar-aviso">Lo que trae de fábrica no se compra aparte. Pon un accesorio nuevo y aquí sale dónde comprarlo.</p>'}
       <label class="ar-aviso" style="display:inline-flex;gap:.4rem;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="ar-con-arma" ${comprarArma ? 'checked' : ''}> También comprar el arma</label>
-      ${cosas.length ? `<ol>${pasos.map((g, i) => `<li><b>${i + 1}. ${esc(g.l || 'Tienda')}${g.s ? ` · ${esc(g.s)}` : ''}</b>
-          ${g.cosas.map((c) => `<small>${esc(c.n)} — <span class="ar-precio">${num(c.tienda.p)} aUEC</span> en ${esc(c.tienda.t)}</small>`).join('')}</li>`).join('')}
-        ${sin.map((c) => `<li class="sin"><b>${esc(c.n)}</b><small>❓ No se vende en tiendas según UEX${c.craft ? ' · 📐 se craftea: búscalo en Crafteo' : ': puede salir de misiones, botín o eventos'}.</small></li>`).join('')}</ol>
-        <p class="ar-total">Total: <b>${num(total)} aUEC</b></p>
-        <p class="ar-aviso">Es la tienda más barata de cada cosa, según los precios de UEX (pueden cambiar en el juego).</p>`
-        : '<p class="ar-aviso">Lo que traiga de fábrica no se compra aparte. Pon un accesorio nuevo y aquí sale dónde comprarlo.</p>'}
-    </section>`;
+      <p><button type="button" class="boton secundario chico" data-ir="ruta">Ver la ruta completa →</button></p></section>`;
+  }
+  function pintarTabRuta() {
+    const caja = $('ar-tab-ruta');
+    if (!caja || !arma) return;
+    const a = arma, r = rutaDe(a), ocultar = Boolean(leer('armeria-ocultar', false));
+    const fila = (c) => `<label class="ar-parada-cosa${r.ya.has(c.n) ? ' hecha' : ''}${ocultar && r.ya.has(c.n) ? ' oculto' : ''}"><input type="checkbox" data-comprado="${esc(c.n)}" ${r.ya.has(c.n) ? 'checked' : ''}>
+        <span>${esc(c.tienda.t)} <span class="sep">/</span> ${esc(c.n)}</span><b>${num(c.tienda.p)} aUEC</b></label>`;
+    caja.innerHTML = `<div class="ar-dos">
+      <section class="tarjeta ar-itinerario"><h2>Itinerario de compra</h2><p class="ar-aviso">${esc(a.n)} <span class="sep">/</span> ${r.pasos.length} parada${r.pasos.length === 1 ? '' : 's'}${actual ? ` <span class="sep">/</span> ${esc(coleccion.find((c) => c.id === actual)?.nombre || '')}` : ''}</p>
+        ${r.pasos.length ? r.pasos.map((g, i) => `<div class="ar-parada"><span class="num">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(g.l || 'Tienda')}${g.s ? ` · ${esc(g.s)}` : ''}</h3>${g.cosas.map(fila).join('')}</div></div>`).join('')
+          : '<p class="ar-aviso">No hay nada que comprar: pon accesorios en el Configurador (lo de fábrica ya viene con el arma).</p>'}
+        ${r.sin.map((c) => `<div class="ar-parada sin"><span class="num">?</span><div><h3>${esc(c.n)}</h3><p class="ar-aviso">No se vende en tiendas según UEX${c.craft ? ' · 📐 se craftea: búscalo en <a href="crafteo.html#blueprints">Crafteo</a>' : ': puede salir de misiones, botín o eventos'}.</p></div></div>`).join('')}
+        <p class="ar-aviso">Es la tienda más barata de cada cosa según los precios de UEX (pueden cambiar en el juego). Marca lo que vayas comprando.</p>
+      </section>
+      <aside class="tarjeta ar-porcomprar"><p class="ar-mini">Por comprar</p><p class="ar-grande">${num(r.falta)} aUEC</p>
+        <p>${r.pendientes} cosa${r.pendientes === 1 ? '' : 's'} pendiente${r.pendientes === 1 ? '' : 's'}${r.total !== r.falta ? ` · de ${num(r.total)} aUEC` : ''}</p>
+        <label class="ar-marca"><input type="checkbox" id="ar-ocultar" ${ocultar ? 'checked' : ''}> Ocultar comprados</label>
+        <label class="ar-marca"><input type="checkbox" id="ar-con-arma" ${comprarArma ? 'checked' : ''}> También comprar el arma</label>
+        <button type="button" class="boton" id="ar-copiar-ruta" ${r.cosas.length ? '' : 'disabled'}>📋 Copiar ruta</button>
+        <span class="ar-aviso" id="ar-copiado"></span>
+        ${r.cosas.length && !r.pendientes && r.pasos.length ? '<p class="ar-listo">🎉 ¡Ruta completa!</p>' : ''}
+      </aside></div>`;
+  }
+  function textoRuta() {
+    const r = rutaDe(arma);
+    return [`🔫 ${arma.n} — Ruta de compras (Armería Ignis)`, ...r.pasos.map((g, i) => `${i + 1}. ${g.l}${g.s ? ` (${g.s})` : ''}: ${g.cosas.map((c) => `${c.n} · ${num(c.tienda.p)} aUEC en ${c.tienda.t}`).join('; ')}`),
+      ...r.sin.map((c) => `• ${c.n}: no se vende en tiendas`), `Total: ${num(r.total)} aUEC`].join('\n');
+  }
+  function marcarComprado(nombre, si) {
+    const lista = new Set(comprados[arma.id] || []);
+    if (si) lista.add(nombre); else lista.delete(nombre);
+    comprados[arma.id] = [...lista]; escribir(COMPRADOS, comprados);
+    const r = rutaDe(arma);
+    if (r.cosas.length && r.pasos.length && !r.pendientes && !rutasHechas.includes(r.clave)) { rutasHechas.push(r.clave); escribir(HECHAS, rutasHechas); }
   }
 
   // ---------- Pantalla principal ----------
@@ -190,15 +233,15 @@
         <div class="ar-lado ar-der">${RANURAS.filter((x) => x[2] === 'der').map((x) => botonRanura(a, x)).join('')}</div>
       </div>
       ${pintarStats(a)}
-      <div class="ar-pie">${pintarRuta(a)}
+      <div class="ar-pie">${resumenRuta(a)}
         <div class="ar-botones">
-          <button type="button" class="boton" id="ar-guardar">💾 Guardar configuración</button>
+          ${cfgActual() ? `<button type="button" class="boton" id="ar-guardar">💾 Guardar cambios en «${esc(cfgActual().nombre)}»</button><button type="button" class="boton secundario" id="ar-guardar-nueva">➕ Guardar como nueva</button>`
+            : '<button type="button" class="boton" id="ar-guardar-nueva">💾 Guardar en mi colección</button>'}
           <button type="button" class="boton secundario" id="ar-restaurar">↺ Como viene de fábrica</button>
           <span class="ar-aviso" id="ar-guardado"></span>
         </div>
       </div>
-      <div class="ar-barra-movil"><span>🗺️ Total: <b id="ar-total-movil"></b></span><a class="boton secundario chico" href="#ar-ruta">Ver ruta</a></div>`;
-    $('ar-total-movil').textContent = $('ar-ruta').querySelector('.ar-total b')?.textContent || '0 aUEC';
+      <div class="ar-barra-movil"><span>🗺️ Por comprar: <b>${num(rutaDe(a).falta)} aUEC</b></span><button type="button" class="boton secundario chico" data-ir="ruta">Ver ruta</button></div>`;
   }
 
   // ---------- Panel de accesorios ----------
@@ -270,14 +313,32 @@
   function enderezar() { const h = $('ar-holo'); if (h) { h.style.transform = ''; h.style.removeProperty('--brillo'); } }
 
   // ---------- Elegir arma ----------
-  function elegir(a, conGuardado = true) {
+  const cfgActual = () => coleccion.find((c) => c.id === actual) || null;
+  /** Abre un arma: lo de fábrica, y encima la configuración que le pases ({ ranura: id | null }) */
+  function elegir(a, cfg = null, idColeccion = null) {
     arma = a;
+    actual = idColeccion;
     puesto = {};
     for (const [r] of RANURAS) { const f = deFabrica(a, r); if (f) puesto[r] = f.id; }
-    if (conGuardado && guardado[a.id]) for (const [r, id] of Object.entries(guardado[a.id])) { if (id === null) delete puesto[r]; else if (compatibles(a, r).some((x) => x.id === id)) puesto[r] = id; }
-    history.replaceState(null, '', `?arma=${encodeURIComponent(a.n)}`);
+    if (cfg) for (const [r, id] of Object.entries(cfg)) { if (id === null) delete puesto[r]; else if (compatibles(a, r).some((x) => x.id === id)) puesto[r] = id; }
+    history.replaceState(null, '', `?arma=${encodeURIComponent(a.n)}${location.hash}`);
     pintar();
     pintarResultados();
+  }
+  const cfgDePuesto = () => Object.fromEntries(RANURAS.filter(([r]) => arma.ranuras[r]).map(([r]) => [r, puesto[r] ?? null]));
+  function guardarComo(nueva) {
+    if (!nueva && cfgActual()) {
+      Object.assign(cfgActual(), { puesto: cfgDePuesto(), fecha: Date.now() });
+    } else {
+      const corto = arma.n.replace(/ (Sniper Rifle|Rifle|Pistol|Shotgun|SMG|LMG)$/, '');
+      const nombre = (prompt('¿Cómo se llama esta configuración?', `Mi ${corto}`) || '').trim().slice(0, 40);
+      if (!nombre) return;
+      actual = `c${Date.now().toString(36)}`;
+      coleccion.unshift({ id: actual, nombre, arma: arma.id, puesto: cfgDePuesto(), fav: false, fecha: Date.now() });
+    }
+    const ok = escribir(COLE, coleccion);
+    pintar();
+    $('ar-guardado').textContent = ok ? `✅ Guardada en tu colección (${coleccion.length}).` : 'No se pudo guardar en este navegador.';
   }
   function pintarResultados() {
     const q = norm($('ar-q').value), t = $('ar-tipo').value, todas = $('ar-var').value === 'todas';
@@ -293,6 +354,143 @@
       (lista.length > tope ? `<span class="ar-aviso" style="align-self:center">…y ${lista.length - tope} más: escribe para buscar</span>` : '') || '<span class="ar-aviso">Ningún arma con esa búsqueda.</span>';
   }
 
+  // ---------- Colección ----------
+  const ocupadas = (a, cfg) => RANURAS.filter(([r]) => a.ranuras[r] && cfg[r]).length;
+  const total = (a) => RANURAS.filter(([r]) => a.ranuras[r]).length;
+  function pintarColeccion() {
+    const caja = $('ar-tab-coleccion');
+    if (!caja) return;
+    const q = norm($('ar-q-cole')?.value || ''), t = $('ar-tipo-cole')?.value || '';
+    const tipos = [...new Set(coleccion.map((c) => D.armas.find((a) => a.id === c.arma)?.tipo).filter(Boolean))];
+    const lista = coleccion.map((c) => ({ c, a: D.armas.find((x) => x.id === c.arma) })).filter(({ c, a }) => a && (!t || a.tipo === t) && (!q || norm(`${c.nombre} ${a.n}`).includes(q)))
+      .sort((x, y) => (y.c.fav - x.c.fav) || (y.c.fecha - x.c.fecha));
+    const cab = caja.querySelector('.ar-cole-cab');
+    if (!cab) caja.innerHTML = `<div class="ar-cole-cab"><h2>Mis configuraciones</h2><div class="ar-cole-filtros"><input type="search" id="ar-q-cole" placeholder="🔎 Buscar en tu colección" aria-label="Buscar en tu colección"><select id="ar-tipo-cole" aria-label="Tipo de arma"><option value="">Todos los tipos</option></select></div></div><div id="ar-cole-lista"></div>`;
+    const sel = $('ar-tipo-cole');
+    if (sel.options.length !== tipos.length + 1) sel.innerHTML = '<option value="">Todos los tipos</option>' + tipos.map((x) => `<option value="${esc(x)}">${esc(TIPO[x] || x)}</option>`).join('');
+    $('ar-cole-lista').innerHTML = !coleccion.length
+      ? '<div class="vacio"><div class="emoji">🗂️</div>Todavía no guardas ninguna configuración.<br>En el <b>Configurador</b> arma tu arma y pulsa <b>💾 Guardar en mi colección</b>.</div>'
+      : lista.length ? `<div class="ar-cole">${lista.map(({ c, a }) => `<article class="tarjeta ar-cfg${c.id === actual ? ' abierta' : ''}">
+          <div class="ar-cfg-cab"><span class="ico">${ICONO.mira}</span><button type="button" class="ar-estrella${c.fav ? ' si' : ''}" data-fav="${esc(c.id)}" aria-label="${c.fav ? 'Quitar de favoritas' : 'Marcar como favorita'}">${c.fav ? '★' : '☆'}</button></div>
+          <h3>${esc(c.nombre)}</h3><p>${esc(a.n)}</p><p class="ar-aviso">${ocupadas(a, c.puesto)} de ${total(a)} ranuras ocupadas</p>
+          <div class="ar-cfg-botones"><button type="button" class="boton secundario chico" data-abrir="${esc(c.id)}">Abrir configuración →</button><button type="button" class="boton secundario chico" data-borrar="${esc(c.id)}" aria-label="Borrar ${esc(c.nombre)}">🗑️</button></div>
+        </article>`).join('')}</div>` : '<div class="vacio">Nada con esa búsqueda.</div>';
+  }
+
+  // ---------- Insignias (se ganan de verdad, con lo que guardas en este navegador) ----------
+  const ESCUDO = (dentro) => `<svg viewBox="0 0 64 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M32 3 58 13v22c0 17-11 28-26 34C17 63 6 52 6 35V13z"/><path d="M32 10 51 17v18c0 13-8 22-19 27-11-5-19-14-19-27V17z" stroke-width="1.4" opacity=".7"/>${dentro}</svg>`;
+  const INSIGNIAS = [
+    ['Primer arsenal', 'Guarda tu primera configuración.', () => [Math.min(coleccion.length, 1), 1, 'guardada'], '<path d="M32 50c-7 0-11-5-10-11 1-5 5-7 6-12 3 3 3 6 2 9 3-1 5-4 5-8 5 4 8 9 7 14-1 5-5 8-10 8z"/>'],
+    ['Arma completa', 'Llena todas las ranuras de un arma.', () => [coleccion.some((c) => { const a = D.armas.find((x) => x.id === c.arma); return a && ocupadas(a, c.puesto) === total(a) && total(a) >= 3; }) ? 1 : 0, 1, ''], '<circle cx="32" cy="36" r="9"/><path d="M32 22v6M32 44v6M18 36h6M40 36h6"/>'],
+    ['Explorador', 'Completa tres rutas de compras.', () => [Math.min(rutasHechas.length, 3), 3, 'rutas'], '<path d="m38 28-4 10-10 4 4-10z"/><circle cx="32" cy="36" r="13" stroke-width="1.4"/>'],
+    ['Coleccionista', 'Guarda diez configuraciones.', () => [Math.min(coleccion.length, 10), 10, 'guardadas'], '<path d="m32 24 12 6-12 6-12-6z"/><path d="m20 36 12 6 12-6M20 42l12 6 12-6"/>'],
+  ];
+  function pintarInsignias() {
+    const caja = $('ar-tab-insignias');
+    if (!caja) return;
+    const datos = INSIGNIAS.map(([n, d, f, dibujo]) => { const [hecho, meta, unidad] = f(); return { n, d, hecho, meta, unidad, dibujo, ok: hecho >= meta }; });
+    caja.innerHTML = `<div class="ar-cole-cab"><h2>Progreso de la Orden</h2><span class="ar-cuenta">${datos.filter((x) => x.ok).length} de ${datos.length} desbloqueadas</span></div>
+      <div class="ar-cole">${datos.map((x) => `<article class="tarjeta ar-insignia${x.ok ? ' si' : ''}">${ESCUDO(x.dibujo)}<h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
+        <p class="ar-cuenta">${x.ok ? '✅ Desbloqueada' : `${x.hecho} de ${x.meta}${x.unidad ? ` ${x.unidad}` : ''}`}</p></article>`).join('')}</div>
+      <p class="nota">Tu progreso se guarda en este navegador.</p>`;
+  }
+
+  // ---------- Compartir ----------
+  const opcion = (id, def) => { const el = $(id); return el ? el.checked : def; };
+  function pintarCompartir() {
+    const caja = $('ar-tab-compartir');
+    if (!caja) return;
+    if (!caja.querySelector('#ar-tarjeta-compartir')) {
+      caja.innerHTML = `<div class="ar-dos"><div id="ar-tarjeta-compartir"></div>
+        <aside class="tarjeta ar-porcomprar"><h2>Compartir en Discord</h2><p class="ar-aviso">Elige qué incluir en la tarjeta.</p>
+          <label class="ar-campo">Nombre de piloto<input type="text" id="ar-piloto" maxlength="32" placeholder="Tu nombre en el juego" value="${esc(leer('armeria-piloto', ''))}"></label>
+          <label class="ar-marca"><input type="checkbox" id="ar-c-piloto" checked> Nombre de piloto</label>
+          <label class="ar-marca"><input type="checkbox" id="ar-c-costo" checked> Costo de accesorios</label>
+          <label class="ar-marca"><input type="checkbox" id="ar-c-stats"> Estadísticas</label>
+          <button type="button" class="boton" id="ar-png">⬇️ Descargar PNG</button>
+          <button type="button" class="boton secundario" id="ar-enlace">🔗 Copiar enlace</button>
+          <span class="ar-aviso" id="ar-compartido"></span></aside></div>`;
+    }
+    pintarTarjetaCompartir();
+  }
+  function datosTarjeta() {
+    const a = arma, r = rutaDe(a), cfg = cfgActual();
+    const { st } = conAccesorios(a);
+    return {
+      titulo: cfg ? cfg.nombre : a.n, arma: a.n, piloto: opcion('ar-c-piloto', true) ? ($('ar-piloto')?.value.trim() || '') : '',
+      ranuras: RANURAS.filter(([k]) => a.ranuras[k]).map(([k, n]) => [k, `${n} · ${etiquetaRanura(a, k)}`, ACC.get(puesto[k])?.n || 'Vacante']),
+      costo: opcion('ar-c-costo', true) ? `${num(r.total)} aUEC` : '', paradas: r.pasos.length,
+      stats: opcion('ar-c-stats', false) ? [['Daño', num(st.dano, 1)], ['Cadencia', `${num(st.rpm)} /min`], ['Alcance', `${num(st.alcance)} m`], ['Cargador', num(st.cargador)]] : [],
+    };
+  }
+  function pintarTarjetaCompartir() {
+    const caja = $('ar-tarjeta-compartir');
+    if (!caja) return;
+    const t = datosTarjeta();
+    caja.innerHTML = `<article class="ar-share"><div class="ar-share-cab"><p class="ar-mini">Caballeros Ignis</p><h2>${esc(t.titulo)}</h2><p>${t.piloto ? `${esc(t.piloto)} <span class="sep">/</span> ` : ''}${esc(t.arma)}</p></div>
+      <div class="ar-share-ranuras">${t.ranuras.map(([k, n, v]) => `<div><span class="ico">${ICONO[k]}</span><span><b>${esc(n)}</b><small>${esc(v)}</small></span></div>`).join('')}</div>
+      ${t.stats.length ? `<div class="ar-share-stats">${t.stats.map(([k, v]) => `<span><small>${k}</small><b>${esc(v)}</b></span>`).join('')}</div>` : ''}
+      <div class="ar-share-pie"><b>${esc(t.costo)}</b><span>Armería Ignis${t.paradas ? ` <span class="sep">/</span> ${t.paradas} parada${t.paradas === 1 ? '' : 's'}` : ''}</span></div></article>`;
+  }
+  function enlaceCompartir() {
+    const ids = RANURAS.map(([r]) => puesto[r]).filter(Boolean);
+    return `${location.origin}${location.pathname}?arma=${encodeURIComponent(arma.n)}&acc=${ids.join(',')}`;
+  }
+  const cargarImg = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+  async function descargarPng() {
+    const t = datosTarjeta();
+    const W = 1200, H = t.stats.length ? 760 : 630, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const fuente = (peso, tam) => `${peso} ${tam}px system-ui, "Segoe UI", Roboto, sans-serif`;
+    g.fillStyle = '#120e0b'; g.fillRect(0, 0, W, H);
+    try {
+      const fondo = await cargarImg('img/banners/armeria-1.webp');
+      g.drawImage(fondo, 0, 0, fondo.width, fondo.width * (230 / W), 0, 0, W, 230);
+    } catch {}
+    const deg = g.createLinearGradient(0, 0, W * 0.7, 0); deg.addColorStop(0, 'rgba(13,11,10,.95)'); deg.addColorStop(1, 'rgba(13,11,10,0)');
+    g.fillStyle = deg; g.fillRect(0, 0, W, 230);
+    g.strokeStyle = '#e67e22'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, W - 3, H - 3);
+    g.fillStyle = '#e67e22'; g.font = fuente(700, 20); g.fillText('C A B A L L E R O S   I G N I S', 50, 70);
+    g.fillStyle = '#f3ece6'; g.font = fuente(800, 58); g.fillText(t.titulo.slice(0, 32), 50, 140);
+    g.fillStyle = '#cdbfb2'; g.font = fuente(500, 26); g.fillText(`${t.piloto ? `${t.piloto}  /  ` : ''}${t.arma}`.slice(0, 70), 50, 185);
+    const ico = {};
+    for (const [k] of RANURAS) ico[k] = await cargarImg(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICONO[k].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" ').replace(/currentColor/g, '#7fd1c7'))}`).catch(() => null);
+    t.ranuras.forEach(([k, n, v], i) => {
+      const x = 50 + (i % 2) * 560, y = 260 + Math.floor(i / 2) * 120;
+      g.strokeStyle = 'rgba(127,209,199,.6)'; g.lineWidth = 2; g.strokeRect(x, y, 72, 72);
+      if (ico[k]) g.drawImage(ico[k], x + 12, y + 12, 48, 48);
+      g.fillStyle = '#f3ece6'; g.font = fuente(700, 26); g.fillText(n, x + 92, y + 32);
+      g.fillStyle = '#cdbfb2'; g.font = fuente(400, 22); g.fillText(v.slice(0, 34), x + 92, y + 64);
+    });
+    let y = 520;
+    if (t.stats.length) {
+      t.stats.forEach(([k, v], i) => { const x = 50 + i * 280; g.fillStyle = '#cdbfb2'; g.font = fuente(400, 20); g.fillText(k, x, y + 10); g.fillStyle = '#7fd1c7'; g.font = fuente(700, 30); g.fillText(v, x, y + 48); });
+      y += 110;
+    }
+    g.strokeStyle = 'rgba(230,126,34,.35)'; g.beginPath(); g.moveTo(50, y); g.lineTo(W - 50, y); g.stroke();
+    g.fillStyle = '#e67e22'; g.font = fuente(800, 30); if (t.costo) g.fillText(t.costo, 50, y + 55);
+    g.fillStyle = '#7fd1c7'; g.font = fuente(700, 24); g.textAlign = 'right'; g.fillText(`Armería Ignis${t.paradas ? `  /  ${t.paradas} parada${t.paradas === 1 ? '' : 's'}` : ''}`, W - 50, y + 55);
+    g.fillStyle = '#9f8f82'; g.font = fuente(400, 15); g.fillText('Made By The Community · fan site no oficial · Star Citizen © Cloud Imperium', W - 50, H - 22); g.textAlign = 'left';
+    c.toBlob((b) => {
+      if (!b) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = `armeria-ignis-${norm(t.titulo).replace(/[^a-z0-9]+/g, '-')}.png`;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      $('ar-compartido').textContent = '✅ Tarjeta descargada: súbela a Discord.';
+    }, 'image/png');
+  }
+
+  // ---------- Pestañas ----------
+  function pintarPestana(id) {
+    if (!D) return;
+    if (id === 'ruta') pintarTabRuta();
+    if (id === 'coleccion') pintarColeccion();
+    if (id === 'insignias') pintarInsignias();
+    if (id === 'compartir') pintarCompartir();
+  }
+  const ir = Ignis.pestanas(pintarPestana);
+
   // ---------- Eventos ----------
   document.addEventListener('click', (e) => {
     const r = e.target.closest('[data-ranura]');
@@ -301,17 +499,38 @@
     if (b) return elegir(D.armas.find((a) => a.id === b.dataset.arma));
     if (e.target.id === 'ar-fondo') return cerrarPanel();
     if (e.target.id === 'ar-ver-todas') { verTodas = true; return pintarResultados(); }
-    if (e.target.id === 'ar-guardar') {
-      const cfg = {};
-      for (const [rr] of RANURAS) if (arma.ranuras[rr]) cfg[rr] = puesto[rr] ?? null;
-      guardado[arma.id] = cfg;
-      try { localStorage.setItem(GUARDA, JSON.stringify(guardado)); $('ar-guardado').textContent = '✅ Guardada en este navegador.'; } catch { $('ar-guardado').textContent = 'No se pudo guardar.'; }
+    if (e.target.id === 'ar-guardar') return guardarComo(false);
+    if (e.target.id === 'ar-guardar-nueva') return guardarComo(true);
+    if (e.target.id === 'ar-restaurar') return elegir(arma, null, actual);
+    const irA = e.target.closest('[data-ir]');
+    if (irA) { ir(irA.dataset.ir); scrollTo({ top: document.querySelector('.ar-tabs').offsetTop - 90, behavior: 'smooth' }); return; }
+    if (e.target.id === 'ar-copiar-ruta') {
+      const t = textoRuta();
+      navigator.clipboard?.writeText(t).then(() => { $('ar-copiado').textContent = '✅ Copiada: pégala en Discord.'; }, () => prompt('Copia la ruta:', t));
+      return;
     }
-    if (e.target.id === 'ar-restaurar') { delete guardado[arma.id]; try { localStorage.setItem(GUARDA, JSON.stringify(guardado)); } catch {} elegir(arma, false); }
+    const abrir = e.target.closest('[data-abrir]');
+    if (abrir) { const c = coleccion.find((x) => x.id === abrir.dataset.abrir); const a = c && D.armas.find((x) => x.id === c.arma); if (a) { elegir(a, c.puesto, c.id); ir('configurador'); } return; }
+    const fav = e.target.closest('[data-fav]');
+    if (fav) { const c = coleccion.find((x) => x.id === fav.dataset.fav); if (c) { c.fav = !c.fav; escribir(COLE, coleccion); pintarColeccion(); } return; }
+    const borrar = e.target.closest('[data-borrar]');
+    if (borrar) { const c = coleccion.find((x) => x.id === borrar.dataset.borrar); if (c && confirm(`¿Borrar «${c.nombre}» de tu colección?`)) { coleccion = coleccion.filter((x) => x !== c); if (actual === c.id) actual = null; escribir(COLE, coleccion); pintarColeccion(); } return; }
+    if (e.target.id === 'ar-png') return descargarPng();
+    if (e.target.id === 'ar-enlace') {
+      const u = enlaceCompartir();
+      navigator.clipboard?.writeText(u).then(() => { $('ar-compartido').textContent = '✅ Enlace copiado: quien lo abra verá esta misma configuración.'; }, () => prompt('Copia el enlace:', u));
+    }
   });
   document.addEventListener('change', (e) => {
     if (e.target.id === 'ar-vivo') { localStorage.setItem('armeria-holo', e.target.checked ? '1' : '0'); enderezar(); pintar(); }
-    if (e.target.id === 'ar-con-arma') { comprarArma = e.target.checked; pintar(); }
+    if (e.target.id === 'ar-con-arma') { comprarArma = e.target.checked; pintar(); pintarTabRuta(); }
+    if (e.target.dataset?.comprado !== undefined) { marcarComprado(e.target.dataset.comprado, e.target.checked); pintarTabRuta(); pintar(); }
+    if (e.target.id === 'ar-ocultar') { escribir('armeria-ocultar', e.target.checked); pintarTabRuta(); }
+    if (['ar-c-piloto', 'ar-c-costo', 'ar-c-stats'].includes(e.target.id)) pintarCompartir();
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'ar-q-cole' || e.target.id === 'ar-tipo-cole') pintarColeccion();
+    if (e.target.id === 'ar-piloto') { escribir('armeria-piloto', e.target.value); pintarTarjetaCompartir(); }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ranuraAbierta) cerrarPanel(); });
   document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') inclinar(e); });
@@ -328,8 +547,19 @@
     const tipos = [...new Set(d.armas.filter((a) => a.base).map((a) => a.tipo).filter(Boolean))].sort((a, b) => (TIPO[a] || a).localeCompare(TIPO[b] || b));
     $('ar-tipo').innerHTML += tipos.map((t) => `<option value="${esc(t)}">${esc(TIPO[t] || t)}</option>`).join('');
     for (const id of ['ar-q', 'ar-tipo', 'ar-var']) $(id).addEventListener(id === 'ar-q' ? 'input' : 'change', pintarResultados);
-    const pedido = new URLSearchParams(location.search).get('arma');
+    // Las configuraciones del formato viejo (una por arma) pasan a la colección
+    for (const [id, cfg] of Object.entries(guardado)) {
+      const a = d.armas.find((x) => x.id === id);
+      if (a && !coleccion.some((c) => c.arma === id)) coleccion.push({ id: `c${Date.now().toString(36)}${coleccion.length}`, nombre: `Mi ${a.n}`, arma: id, puesto: cfg, fav: false, fecha: Date.now() });
+    }
+    if (Object.keys(guardado).length) { escribir(COLE, coleccion); localStorage.removeItem(GUARDA); }
+    const q = new URLSearchParams(location.search);
+    const pedido = q.get('arma');
     const inicial = (pedido && d.armas.find((a) => norm(a.n) === norm(pedido))) || d.armas.find((a) => a.n === 'P6-LR Sniper Rifle') || d.armas.find((a) => a.base);
-    elegir(inicial);
+    // ?acc=id1,id2… viene de "Copiar enlace": abre esa misma configuración
+    let cfg = null;
+    if (q.get('acc') !== null) { cfg = Object.fromEntries(RANURAS.map(([r]) => [r, null])); for (const id of q.get('acc').split(',').filter(Boolean)) { const x = ACC.get(id); if (x) cfg[x.r] = id; } }
+    elegir(inicial, cfg);
+    pintarPestana(location.hash.slice(1));
   }).catch((e) => Ignis.error($('ar-tarjeta'), e));
 })();

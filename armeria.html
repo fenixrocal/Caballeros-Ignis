@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612231400">
-  <script src="ajustes.js?v=202612231400"></script>
-  <script src="comun.js?v=202612231400"></script>
-  <script src="aplicar.js?v=202612231400"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612231500">
+  <script src="ajustes.js?v=202612231500"></script>
+  <script src="comun.js?v=202612231500"></script>
+  <script src="aplicar.js?v=202612231500"></script>
   <style>
     .ar-titulo { display: flex; align-items: center; gap: .6rem; letter-spacing: .04em; text-transform: uppercase; }
     .ar-titulo i { color: var(--principal); font-style: normal; font-weight: 900; letter-spacing: -.15em; }
@@ -144,6 +144,53 @@
     }
     @media (max-width: 480px) { .ar-elegir { grid-template-columns: 1fr; } .ar-cab { flex-wrap: wrap; } .ar-cab > div:first-child { flex: 1 1 100%; } }
     #ar-ver-todas { border-style: dashed; color: var(--principal); }
+    /* Pestañas nuevas: ruta, colección, insignias y compartir */
+    .sep { color: var(--suave); margin: 0 .3rem; }
+    .ar-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 1.2rem; align-items: start; }
+    .ar-itinerario h2, .ar-porcomprar h2, .ar-cole-cab h2 { margin: 0 0 .2rem; font-size: 1.4rem; }
+    .ar-parada { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: .9rem; padding: .9rem 0; border-top: 1px solid var(--borde); }
+    .ar-parada .num { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--aire) 60%, transparent); background: rgba(127, 209, 199, .08); color: var(--aire); font-weight: 800; font-size: 1.2rem; }
+    .ar-parada.sin .num { border-color: var(--borde-campo); color: var(--suave); background: none; }
+    .ar-parada h3 { margin: .2rem 0 .3rem; font-size: 1.1rem; }
+    .ar-parada-cosa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; min-height: 44px; color: var(--suave); cursor: pointer; }
+    .ar-parada-cosa b { color: var(--aire); white-space: nowrap; }
+    .ar-parada-cosa.hecha span, .ar-parada-cosa.hecha b { text-decoration: line-through; opacity: .6; }
+    .ar-porcomprar { display: grid; gap: .5rem; position: sticky; top: calc(var(--alto-barra, 64px) + 1rem); }
+    .ar-mini { margin: 0; color: var(--principal); font-weight: 700; font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; }
+    .ar-grande { margin: 0; font-size: 2.1rem; font-weight: 800; }
+    .ar-marca { display: flex; gap: .5rem; align-items: center; min-height: 44px; color: var(--suave); cursor: pointer; }
+    .ar-campo { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
+    .ar-listo { color: var(--tierra); font-weight: 700; margin: 0; }
+    .ar-cole-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; padding-bottom: .8rem; margin-bottom: 1rem; border-bottom: 1px solid var(--borde); }
+    .ar-cole-filtros { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .ar-cole-filtros input { width: min(100%, 260px); }
+    .ar-cuenta { color: var(--aire); font-weight: 700; }
+    .ar-cole { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+    .ar-cfg { text-align: center; display: grid; gap: .3rem; }
+    .ar-cfg.abierta { border-color: var(--aire); }
+    .ar-cfg-cab { display: flex; justify-content: space-between; align-items: center; }
+    .ar-cfg .ico, .ar-share .ico { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--aire) 55%, transparent); background: rgba(127, 209, 199, .1); color: var(--aire); flex: none; }
+    .ar-cfg .ico svg, .ar-share .ico svg { width: 30px; height: 30px; }
+    .ar-cfg h3 { margin: .3rem 0 0; font-size: 1.35rem; } .ar-cfg p { margin: 0; color: var(--suave); }
+    .ar-estrella { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--aire); font-size: 1.4rem; cursor: pointer; }
+    .ar-estrella.si { color: var(--oro); }
+    .ar-cfg-botones { display: flex; gap: .5rem; justify-content: center; margin-top: .5rem; }
+    .ar-insignia { text-align: center; display: grid; gap: .3rem; justify-items: center; color: #8f7f72; }
+    .ar-insignia svg { width: 96px; height: 108px; }
+    .ar-insignia.si { color: var(--principal); border-color: color-mix(in srgb, var(--principal) 50%, var(--borde)); }
+    .ar-insignia.si svg { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--principal) 55%, transparent)); }
+    .ar-insignia h3 { margin: .4rem 0 0; color: var(--texto); font-size: 1.3rem; } .ar-insignia p { margin: 0; color: var(--suave); }
+    .ar-share { border: 1.5px solid var(--principal); border-radius: 16px; overflow: hidden; background: #17120f; }
+    .ar-share-cab { padding: 1.4rem 1.6rem; background: linear-gradient(90deg, rgba(13, 11, 10, .95) 30%, rgba(13, 11, 10, .2)), url("img/banners/armeria-1.webp") right center / cover no-repeat; border-bottom: 1px solid color-mix(in srgb, var(--principal) 40%, transparent); }
+    .ar-share-cab h2 { margin: .3rem 0 .1rem; font-size: clamp(1.5rem, 3.5vw, 2.3rem); } .ar-share-cab p:last-child { margin: 0; }
+    .ar-share-ranuras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem 1.4rem; padding: 1.2rem 1.6rem; }
+    .ar-share-ranuras > div { display: flex; gap: .9rem; align-items: center; padding-top: .9rem; border-top: 1px solid var(--borde); }
+    .ar-share-ranuras b { display: block; } .ar-share-ranuras small { color: var(--suave); }
+    .ar-share-stats { display: flex; flex-wrap: wrap; gap: 1.4rem; padding: 0 1.6rem 1rem; } .ar-share-stats small { display: block; color: var(--suave); } .ar-share-stats b { color: var(--aire); font-size: 1.2rem; }
+    .ar-share-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: 1rem 1.6rem; border-top: 1px solid var(--borde); }
+    .ar-share-pie b { color: var(--principal); } .ar-share-pie span { color: var(--aire); font-weight: 700; }
+    @media (max-width: 900px) { .ar-dos { grid-template-columns: 1fr; } .ar-porcomprar { position: static; } }
+    @media (max-width: 760px) { .cabecera-pagina.con-banner::after { background-image: url("img/banners/armeria-movil.webp") !important; background-position: 70% center; } }
     @media (prefers-reduced-motion: reduce) { .ar-holo, .ar-holo .brillo { transition: none; } .ar-holo.vivo .escaneo { animation: none; } }
   </style>
 </head>
@@ -156,6 +203,14 @@
   </div>
   <main class="herramienta">
     <div class="contenido">
+      <div class="pestanas ar-tabs">
+        <button data-pestana="configurador">🔧 Configurador</button>
+        <button data-pestana="ruta">🗺️ Ruta de compras</button>
+        <button data-pestana="coleccion">🗂️ Colección</button>
+        <button data-pestana="insignias">🛡️ Insignias</button>
+        <button data-pestana="compartir">📸 Compartir</button>
+      </div>
+      <div data-panel="configurador">
       <div class="ar-elegir">
         <label>🔎 Busca un arma<input type="search" id="ar-q" placeholder="P6-LR, Karna, Arclight, FS-9…" autocomplete="off"></label>
         <label>🧩 Tipo<select id="ar-tipo"><option value="">Todos</option></select></label>
@@ -164,12 +219,17 @@
       <div class="ar-resultados" id="ar-resultados" aria-label="Armas"></div>
 
       <article class="ar-tarjeta" id="ar-tarjeta"><div class="vacio"><div class="emoji">🔫</div>Cargando la armería…</div></article>
+      </div>
+      <div data-panel="ruta" class="oculto"><div id="ar-tab-ruta"></div></div>
+      <div data-panel="coleccion" class="oculto"><div id="ar-tab-coleccion"></div></div>
+      <div data-panel="insignias" class="oculto"><div id="ar-tab-insignias"></div></div>
+      <div data-panel="compartir" class="oculto"><div id="ar-tab-compartir"></div></div>
 
       <p class="nota">Datos: <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a> (ranuras, compatibilidad y estadísticas del juego) con precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>. <span id="ar-version"></span> La compatibilidad es la del juego: tipo de ranura, tamaño y el tipo de arma (por ejemplo, un compensador balístico no entra en un arma de energía). Las imágenes de las armas, cuando las haya, serán fotos oficiales de RSI o capturas de la Orden. Tu configuración se guarda en este navegador.</p>
     </div>
   </main>
   <div class="ar-fondo oculto" id="ar-fondo"></div>
   <aside class="ar-panel oculto" id="ar-panel" role="dialog" aria-modal="true" aria-labelledby="ar-panel-titulo"></aside>
-  <script src="armeria.js?v=202612231400"></script>
+  <script src="armeria.js?v=202612231500"></script>
 </body>
 </html>
