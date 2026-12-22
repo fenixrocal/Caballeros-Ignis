@@ -209,6 +209,7 @@ const portada = document.getElementById('rejilla-bp');
 Ignis.cargando(portada, 'Cargando blueprints…');
 Ignis.datos('crafteo').then(async (d) => {
   D = indexar(d);
+  if (typeof instalarImportadorBP === 'function') instalarImportadorBP();
   try {
     const m = await Ignis.datos('miembros');
     for (const x of m?.miembros ?? []) for (const n of x.bps ?? []) ORDEN.set(n, [...(ORDEN.get(n) ?? []), x.nombre]);
