@@ -30,7 +30,11 @@
       ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'Armas y componentes de tu nave'],
       ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
     ]],
-    ['armeria.html', '🔫', 'Armería'],
+    ['🔫', 'Armería', [
+      ['armeria.html', '🔫', 'Armería Ignis', 'Accesorios, estadísticas y ruta de compras'],
+      ['ruta-capturas.html', '🗺️', 'Ruta de capturas', 'Qué fotografiar en cada tienda, sin repetir'],
+      ['guia-capturas.html', '📸', 'Guía de capturas', 'Cómo tomar las fotos en el juego'],
+    ]],
     ['academia.html', '🎓', 'Academia'],
     ['traduccion.html', '🌎', 'Traducción'],
   ];

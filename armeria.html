@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612231800">
-  <script src="ajustes.js?v=202612231800"></script>
-  <script src="comun.js?v=202612231800"></script>
-  <script src="aplicar.js?v=202612231800"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612231830">
+  <script src="ajustes.js?v=202612231830"></script>
+  <script src="comun.js?v=202612231830"></script>
+  <script src="aplicar.js?v=202612231830"></script>
   <style>
     .ar-titulo { display: flex; align-items: center; gap: .6rem; letter-spacing: .04em; text-transform: uppercase; }
     .ar-titulo i { color: var(--principal); font-style: normal; font-weight: 900; letter-spacing: -.15em; }
@@ -146,6 +146,8 @@
     #ar-ver-todas { border-style: dashed; color: var(--principal); }
     /* Pestañas nuevas: ruta, colección, insignias y compartir */
     .sep { color: var(--suave); margin: 0 .3rem; }
+    .ar-ayuda { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .7rem; margin-bottom: 1rem; padding: .8rem 1rem; border-color: color-mix(in srgb, var(--aire) 45%, var(--borde)); }
+    .ar-ayuda-botones { display: flex; flex-wrap: wrap; gap: .5rem; }
     .ar-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 1.2rem; align-items: start; }
     .ar-itinerario h2, .ar-porcomprar h2, .ar-cole-cab h2 { margin: 0 0 .2rem; font-size: 1.4rem; }
     .ar-parada { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: .9rem; padding: .9rem 0; border-top: 1px solid var(--borde); }
@@ -246,6 +248,8 @@
   </div>
   <main class="herramienta">
     <div class="contenido">
+      <div class="tarjeta ar-ayuda"><span>📸 <b>¿Nos ayudas con las fotos de las armas, armaduras y naves?</b> Tómalas en las tiendas del juego.</span>
+        <span class="ar-ayuda-botones"><a class="boton chico" href="ruta-capturas.html">🗺️ Ruta de capturas</a><a class="boton secundario chico" href="guia-capturas.html">📖 Guía</a></span></div>
       <div class="pestanas ar-tabs">
         <button data-pestana="configurador">🔧 Configurador</button>
         <button data-pestana="ruta">🗺️ Ruta de compras</button>
@@ -273,6 +277,6 @@
   </main>
   <div class="ar-fondo oculto" id="ar-fondo"></div>
   <aside class="ar-panel oculto" id="ar-panel" role="dialog" aria-modal="true" aria-labelledby="ar-panel-titulo"></aside>
-  <script src="armeria.js?v=202612231800"></script>
+  <script src="armeria.js?v=202612231830"></script>
 </body>
 </html>
