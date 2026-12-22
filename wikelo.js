@@ -119,7 +119,10 @@
         <div class="wk-pct">${a.pct} %</div>
       </div>
       ${barra(a.pct)}
-      ${a.pct >= 100 ? '<p class="wk-listo">🎉 ¡Ya tienes todo! Ve a una estación de Wikelo a entregarlo.</p>' : ''}
+      ${a.pct >= 100 ? `<p class="wk-listo">🎉 ¡Ya tienes todo! Ve a una estación de Wikelo a entregarlo.</p>
+      <p class="wk-listo">🎴 Cuando lo entregues, toma una captura y reclama tu carta en Discord (solo miembros de la Orden):
+        <button type="button" class="boton chico" data-reclamar="${esc(t.titulo)}">📋 Copiar /carta reclamar</button>
+        <a class="boton secundario chico" href="cartas.html">Ver las cartas</a></p>` : ''}
       <ul class="wk-lista wk-progreso">${filas}</ul>
       <button type="button" class="boton secundario wk-borrar" data-borrar="${esc(t.id)}">🗑️ Borrar proyecto</button>
     </article>`;
@@ -205,6 +208,12 @@
   }
 
   document.addEventListener('click', (e) => {
+    const rc = e.target.closest('[data-reclamar]');
+    if (rc) {
+      const texto = `/carta reclamar trato:${rc.dataset.reclamar}`;
+      navigator.clipboard?.writeText(texto).then(() => { rc.textContent = '✅ Copiado: pégalo en Discord y adjunta la captura'; }, () => prompt('Copia esto y pégalo en Discord:', texto));
+      return;
+    }
     const b = e.target.closest('[data-buscar]');
     if (b) { $('wk-q').value = b.dataset.buscar; elegir(''); window.scrollTo({ top: $('wk-q').getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); return; }
     const pest = e.target.closest('#wk-tipos button');
