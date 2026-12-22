@@ -10,7 +10,7 @@
     arma: { comun: 'Se vende en muchas tiendas.', 'poco-comun': 'Se vende en pocas tiendas o en un solo sistema.', rara: 'No se vende: sale como botín o de misiones.', epica: 'No se vende: se fabrica (crafteo).', legendaria: 'Muy difícil de conseguir.' },
     wikelo: { comun: 'Un trato sencillo de Wikelo.', 'poco-comun': 'Un trato de Wikelo con algo de trabajo.', rara: 'Un trato de Wikelo que pide bastante.', epica: 'Un trato de Wikelo difícil.', legendaria: 'De los tratos más difíciles de Wikelo.' },
   };
-  const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja', botiquin: 'taller' };
+  const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja', botiquin: 'botiquin' };
   const SILUETA = '<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 42h120l10-8h40v12h-36l-6 6H96l-8 20H70l6-20H10z"/><path d="M60 34h40v8H60z"/><circle cx="160" cy="40" r="3" fill="currentColor"/></svg>';
   const SILUETA_A = '<svg viewBox="0 0 80 160" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><circle cx="40" cy="18" r="12"/><path d="M26 34h28l8 40-8 4-4-22v34l6 58H44l-4-44-4 44H24l6-58V56l-4 22-8-4z"/></svg>';
   const SILUETA_C = '<svg viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="20" y="22" width="90" height="16" rx="8"/><path d="M110 26h18v8h-18M128 30h20M48 22v16M44 30h12"/></svg>';
