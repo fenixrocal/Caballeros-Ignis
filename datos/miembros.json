@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-22T03:39:45.498Z",
+ "actualizado": "2026-12-22T04:12:45.808Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -22,6 +22,7 @@
    ],
    "rsi": null,
    "flota": 0,
+   "bps": [],
    "desde": "2026-08"
   },
   {
@@ -38,6 +39,7 @@
    "profesiones": [],
    "rsi": null,
    "flota": 0,
+   "bps": [],
    "desde": "2026-08"
   }
  ]
