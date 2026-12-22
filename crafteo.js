@@ -34,6 +34,9 @@ const CLAVE_TENGO = 'ignis-bp-tengo';
 const TENGO = new Set((() => { try { return JSON.parse(localStorage.getItem(CLAVE_TENGO) || '[]'); } catch { return []; } })());
 const guardarTengo = () => { try { localStorage.setItem(CLAVE_TENGO, JSON.stringify([...TENGO])); } catch {} };
 const lo = (b) => TENGO.has(b.nombre);
+// 👥 Quién de la Orden lo tiene (lo anotan con /misbp en Discord; solo salen quienes eligieron aparecer en la web)
+let ORDEN = new Map(); // nombre del blueprint → [nombres de miembros]
+const deOrden = (b) => ORDEN.get(b.nombre) ?? [];
 function cambiarTengo(b) { if (lo(b)) TENGO.delete(b.nombre); else TENGO.add(b.nombre); guardarTengo(); }
 function resumenTengo() {
   const total = D.blueprints.length, tengo = D.blueprints.filter(lo).length;
@@ -122,6 +125,7 @@ function verBlueprint(b) {
       <div class="tarjeta"><h3>🧪 Receta: qué necesitas</h3><ul class="lista-limpia">${b.ingredientes.map((i) => `<li>${i.opciones.map(material).join(' <b>o</b> ')}</li>`).join('') || '<li>—</li>'}</ul></div>
       ${conEfectos.length ? `<div class="tarjeta"><h3>📈 Calidad de tus materiales</h3><p class="nota" style="margin-top:0">Mueve la barra a la calidad que tienes (se ve al escanear). ×1 = normal · 🟢 mejora · 🔴 empeora.</p><div id="calidades">${pintarCalidad()}</div></div>` : ''}
     </div>
+    <div class="tarjeta"><h3>👥 Quién de la Orden lo tiene (${deOrden(b).length})</h3>${deOrden(b).length ? `<p>${deOrden(b).map(esc).join(' · ')}</p><p class="nota">Pídele en el Discord que te lo fabrique.</p>` : '<p class="nota">Nadie lo ha anotado todavía. Si lo tienes, anótalo en Discord con <b>/misbp tengo</b>.</p>'}</div>
     <div class="tarjeta"><h3>🎯 Qué misiones lo dan (${b.misiones.length})</h3><div id="lista-m">${misiones()}</div></div>`;
   salida.querySelectorAll('input[type=range]').forEach((r) => r.addEventListener('input', () => {
     const n = Number(r.dataset.n);
@@ -161,7 +165,7 @@ function tarjetaBp(b) {
   return `<button type="button" class="cf-bp${lo(b) ? ' tengo' : ''}" data-bp="${esc(b.id)}">
     <span class="cf-icono" aria-hidden="true">${emoji(b)}</span>
     <span><h3>${esc(b.nombre)}</h3><p>${esc(tipoTexto(b).replace(/^\S+\s/, ''))}${b.fabricante ? ` · ${esc(b.fabricante)}` : ''}</p>
-      <span class="chips">${lo(b) ? '<span class="chip bien">✅ Lo tengo</span>' : ''}<span class="chip">⏱️ ${duracion(b.segundos)}</span>${b.misiones.length ? `<span class="chip bien">🎯 ${b.misiones.length}</span>` : ''}${mats.slice(0, 2).map((m) => `<span class="chip">⛏️ ${esc(m)}</span>`).join('')}</span></span>
+      <span class="chips">${lo(b) ? '<span class="chip bien">✅ Lo tengo</span>' : ''}${deOrden(b).length ? `<span class="chip">👥 ${deOrden(b).length}</span>` : ''}<span class="chip">⏱️ ${duracion(b.segundos)}</span>${b.misiones.length ? `<span class="chip bien">🎯 ${b.misiones.length}</span>` : ''}${mats.slice(0, 2).map((m) => `<span class="chip">⛏️ ${esc(m)}</span>`).join('')}</span></span>
   </button>`;
 }
 const POR_PAGINA = 48;
@@ -173,7 +177,7 @@ function pintarBps() {
   const conMision = document.getElementById('mis-bp').checked;
   const orden = document.getElementById('orden-bp').value;
   const estado = document.getElementById('estado-bp').value;
-  let lista = D.blueprints.filter((b) => (!tipo || (b.tipo ?? `gear:${b.gear}`) === tipo) && (!fab || b.fabricante === fab) && (!conMision || b.misiones.length) && (!q || b._q.includes(q)) && (estado !== 'faltan' || !lo(b)) && (estado !== 'tengo' || lo(b)));
+  let lista = D.blueprints.filter((b) => (!tipo || (b.tipo ?? `gear:${b.gear}`) === tipo) && (!fab || b.fabricante === fab) && (!conMision || b.misiones.length) && (!q || b._q.includes(q)) && (estado !== 'faltan' || !lo(b)) && (estado !== 'tengo' || lo(b)) && (estado !== 'nadie' || !deOrden(b).length) && (estado !== 'orden' || deOrden(b).length));
   if (orden === 'misiones') lista = lista.slice().sort((a, b) => b.misiones.length - a.misiones.length || a.nombre.localeCompare(b.nombre));
   else if (orden === 'rapido') lista = lista.slice().sort((a, b) => (a.segundos || 1e9) - (b.segundos || 1e9) || a.nombre.localeCompare(b.nombre));
   document.getElementById('cuenta-bp').textContent = `${num(lista.length)} de ${num(D.blueprints.length)} blueprints`;
@@ -203,8 +207,12 @@ const ir = Ignis.pestanas((id) => {
 });
 const portada = document.getElementById('rejilla-bp');
 Ignis.cargando(portada, 'Cargando blueprints…');
-Ignis.datos('crafteo').then((d) => {
+Ignis.datos('crafteo').then(async (d) => {
   D = indexar(d);
+  try {
+    const m = await Ignis.datos('miembros');
+    for (const x of m?.miembros ?? []) for (const n of x.bps ?? []) ORDEN.set(n, [...(ORDEN.get(n) ?? []), x.nombre]);
+  } catch {}
   for (const b of D.blueprints) b._q = normalizar([b.nombre, b.fabricante, tipoTexto(b), ...recursos(b)].join(' '));
   document.getElementById('version').textContent = `Parche ${String(d.version).split('-')[0]}`;
   const tipos = new Map();
