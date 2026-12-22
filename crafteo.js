@@ -60,8 +60,20 @@ function pintarOrden() {
   const q = normalizar(document.getElementById('q-orden').value);
   const vista = document.getElementById('vista-orden').value;
   const porNombre = new Map(D.blueprints.map((b) => [b.nombre, b]));
-  const enlace = (n) => { const b = porNombre.get(n); return b ? `<a href="?bp=${encodeURIComponent(n)}#blueprints" data-bp="${esc(b.id)}">${esc(n)}</a>` : esc(n); };
-  const chip = (t) => `<span class="chip">${esc(t)}</span>`;
+  const foto = (m, clase = 'or-av') => `<img class="${clase}" src="${esc(m?.avatar || 'img/favicon-orden.png')}" alt="" title="${esc(m?.nombre ?? '')}" loading="lazy" onerror="this.src='img/favicon-orden.png'">`;
+  const porMiembro = new Map(INTEGRANTES.map((m) => [m.nombre, m]));
+  const categoria = (n) => { const b = porNombre.get(n); return b ? tipoTexto(b) : '🧩 Otros'; };
+  /** Agrupa nombres por categoría (Armadura, Arma…), de la más grande a la más chica */
+  const agrupar = (nombres) => {
+    const g = new Map();
+    for (const n of nombres) { const c = categoria(n); g.set(c, [...(g.get(c) ?? []), n]); }
+    return [...g].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  };
+  const ficha = (n, extra = '') => {
+    const b = porNombre.get(n);
+    const sub = b ? [tipoTexto(b).replace(/^\S+\s/, ''), b.fabricante].filter(Boolean).join(' · ') : '';
+    return `<a class="or-bp" ${b ? `href="?bp=${encodeURIComponent(n)}#blueprints" data-bp="${esc(b.id)}"` : ''}><span class="or-ico">${b ? emoji(b) : '📐'}</span><span class="or-txt"><b>${esc(n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${extra}</span></a>`;
+  };
   if (!INTEGRANTES.some((m) => m.bps?.length)) {
     caja.innerHTML = '<div class="vacio"><div class="emoji">👥</div>Todavía nadie de la Orden ha anotado blueprints.<br>Sé el primero: en Discord usa <b>/misbp tengo</b> o <b>/misbp importar</b>.</div>';
     document.getElementById('cuenta-orden').textContent = '';
@@ -72,15 +84,24 @@ function pintarOrden() {
       .map((m) => ({ ...m, bps: !q || normalizar(m.nombre).includes(q) ? m.bps : m.bps.filter((n) => normalizar(n).includes(q)) }))
       .filter((m) => m.bps.length)
       .sort((a, b) => b.bps.length - a.bps.length || a.nombre.localeCompare(b.nombre));
-    document.getElementById('cuenta-orden').textContent = `${num(lista.length)} integrante${lista.length === 1 ? '' : 's'}`;
-    caja.innerHTML = lista.map((m) => `<div class="tarjeta or-miembro"><h3>👤 ${esc(m.nombre)} · ${num(m.bps.length)} blueprint${m.bps.length === 1 ? '' : 's'}</h3><div class="or-gente">${m.bps.slice().sort().map((n) => `<span class="chip">${enlace(n)}</span>`).join('')}</div></div>`).join('') || '<div class="vacio">Nada con esa búsqueda.</div>';
+    document.getElementById('cuenta-orden').textContent = `${num(lista.length)} integrante${lista.length === 1 ? '' : 's'} con blueprints`;
+    caja.innerHTML = lista.map((m, k) => {
+      const grupos = agrupar(m.bps);
+      return `<details class="or-miembro" ${lista.length === 1 || (q && k < 3) ? 'open' : ''}>
+        <summary>${foto(m, 'or-av grande')}<span class="or-quien"><b>${esc(m.nombre)}</b><small>${[m.rango, m.nivel ? `Nivel ${m.nivel}` : ''].filter(Boolean).map(esc).join(' · ')}</small>
+          <span class="or-resumen">${grupos.map(([c, l]) => `<span class="chip" title="${esc(c.replace(/^\S+\s/, ''))}">${esc(c.split(' ')[0])} ${l.length}</span>`).join('')}</span></span>
+          <span class="or-total"><b>${num(m.bps.length)}</b><small>blueprint${m.bps.length === 1 ? '' : 's'}</small></span></summary>
+        ${grupos.map(([c, l]) => `<h4 class="or-cat">${esc(c)} <small>(${l.length})</small></h4><div class="or-rejilla">${l.slice().sort().map((n) => ficha(n)).join('')}</div>`).join('')}
+      </details>`;
+    }).join('') || '<div class="vacio">Nada con esa búsqueda.</div>';
     return;
   }
-  const lista = [...ORDEN.entries()]
-    .filter(([n, gente]) => !q || normalizar(n).includes(q) || gente.some((g) => normalizar(g).includes(q)))
-    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const lista = [...ORDEN.entries()].filter(([n, gente]) => !q || normalizar(n).includes(q) || gente.some((g) => normalizar(g).includes(q)));
   document.getElementById('cuenta-orden').textContent = `${num(lista.length)} blueprints en la Orden de ${num(D.blueprints.length)} · faltan ${num(D.blueprints.length - ORDEN.size)}`;
-  caja.innerHTML = `<div class="or-lista">${lista.map(([n, gente]) => `<div class="or-fila">📐 ${enlace(n)} <span class="or-gente">${gente.map(chip).join('')}</span></div>`).join('')}</div>` || '<div class="vacio">Nada con esa búsqueda.</div>';
+  const grupos = agrupar(lista.map(([n]) => n));
+  const gente = new Map(lista);
+  caja.innerHTML = grupos.map(([c, l], k) => `<details class="or-grupo" ${k === 0 || q ? 'open' : ''}><summary><span>${esc(c)}</span><span class="chip">${l.length}</span></summary>
+      <div class="or-rejilla">${l.sort((a, b) => gente.get(b).length - gente.get(a).length || a.localeCompare(b)).map((n) => ficha(n, `<span class="or-dueños">${gente.get(n).map((x) => `<span class="or-dueño">${foto(porMiembro.get(x))}${esc(x)}</span>`).join('')}</span>`)).join('')}</div></details>`).join('') || '<div class="vacio">Nada con esa búsqueda.</div>';
 }
 function cambiarTengo(b) { if (lo(b)) TENGO.delete(b.nombre); else TENGO.add(b.nombre); guardarTengo(); }
 function resumenTengo() {
