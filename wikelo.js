@@ -16,6 +16,24 @@
   let tipo = '';
   let D = null;
 
+  // 🧪 Recetas de Crafteo (mismos datos de SCMDB): para lo que Wikelo pide y se fabrica
+  let RECETAS = new Map();
+  const num = (n, dec = 0) => Ignis.num(n, dec);
+  const receta = (n) => RECETAS.get(norm(n));
+  const linea = (o, veces) => {
+    const total = o.cantidad * veces;
+    const cuanto = o.recurso ? `<b>${num(total, 2)} SCU</b> de ⛏️ ${esc(o.nombre)}` : `<b>×${num(total)}</b> 📦 ${esc(o.nombre)}`;
+    return `${cuanto}${o.calidad > 1 ? ` <span class="chip mal" title="La receta pide este material con calidad ${o.calidad} o más (de 1000). La calidad se ve al escanearlo.">⭐ calidad ≥ ${num(o.calidad)}</span>` : ''}`;
+  };
+  function bloqueReceta(n, veces = 1, abierto = false) {
+    const b = receta(n);
+    if (!b) return '';
+    const min = b.segundos ? Math.max(1, Math.round((b.segundos * veces) / 60)) : null;
+    return `<details class="wk-receta"${abierto ? ' open' : ''}><summary>🧪 Qué pide para fabricarlo${veces > 1 ? ` (para ${veces})` : ''}</summary>
+      <ul>${b.ingredientes.map((i) => `<li>${i.opciones.map((o) => linea(o, veces)).join(' <b>o</b> ')}</li>`).join('')}</ul>
+      <p class="nota">${min ? `⏱️ ~${min} min de fabricación · ` : ''}<a href="crafteo.html?bp=${encodeURIComponent(b.nombre)}#blueprints">Ver la receta en Crafteo</a></p></details>`;
+  }
+
   const tratoDe = (p) => D.tratos.find((t) => t.id === p.trato);
   const proyectoDe = (t) => proyectos.find((p) => p.trato === t.id);
   const donde = (n) => (D.materiales[n] && D.materiales[n].donde) || [];
@@ -43,6 +61,7 @@
       t.nivel ? `<span class="chip mal">🔒 Necesitas ser: ${esc(t.nivel)} (${t.nivelRep})</span>` : '',
       t.unaVez ? '<span class="chip">1️⃣ Solo una vez</span>' : '',
       t.planos.length ? '<span class="chip bien">📐 Da un plano</span>' : '',
+      t.pide.some((x) => receta(x.n)) ? '<span class="chip">🧪 Algo se fabrica</span>' : '',
     ].join('');
     const da = t.da.map((x) => `<li><span>${esc(x.n)}</span><b>${x.c > 1 ? '×' + x.c : ''}</b></li>`).join('') +
       (t.azar ? `<li><span>🎲 Un premio al azar entre ${t.azar.n} (${esc(t.azar.ejemplos.slice(0, 3).join(', '))}…)</span></li>` : '');
@@ -53,7 +72,7 @@
       <ul class="wk-lista wk-da">${da}</ul>
       ${t.planos.length ? `<h4>📐 Al aceptar te da el plano de</h4><ul class="wk-lista wk-da">${t.planos.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul>` : ''}
       <h4>📦 Le llevas</h4>
-      <ul class="wk-lista wk-pide">${t.pide.map((x) => `<li><div class="wk-fila"><button type="button" data-buscar="${esc(x.n)}">${esc(x.n)}</button><b>${cant(x)}</b></div>${bloqueDonde(x.n, t)}</li>`).join('')}</ul>
+      <ul class="wk-lista wk-pide">${t.pide.map((x) => `<li><div class="wk-fila"><button type="button" data-buscar="${esc(x.n)}">${esc(x.n)}</button><b>${cant(x)}</b></div>${bloqueReceta(x.n, x.c || 1)}${bloqueDonde(x.n, t)}</li>`).join('')}</ul>
       ${p
         ? `<button type="button" class="boton secundario wk-accion" data-abrir="${esc(t.id)}">🛠️ Ver mi proyecto (${avance(t, p).pct} %)</button>`
         : `<button type="button" class="boton wk-accion" data-crear="${esc(t.id)}">➕ Crear proyecto</button>`}
@@ -77,7 +96,7 @@
             <b>/ ${cant(x).replace('×', '')}</b>
           </span></div>
         ${barra(meta(x) ? (llevo / meta(x)) * 100 : 100)}
-        ${listo ? '' : bloqueDonde(x.n, t)}
+        ${listo ? '' : bloqueReceta(x.n, Math.max(1, (x.c || 1) - llevo)) + bloqueDonde(x.n, t)}
       </li>`;
     }).join('');
     return `<article class="tarjeta wk-proyecto${a.pct >= 100 ? ' completo' : ''}" id="proy-${esc(t.id)}">
@@ -108,9 +127,26 @@
         falta.set(x.n, v);
       }
     }
-    caja.innerHTML = falta.size
-      ? `<article class="tarjeta"><h3>🧾 Lo que te falta en total (${proyectos.length} proyecto${proyectos.length > 1 ? 's' : ''})</h3><ul class="wk-lista">${[...falta].sort((a, b) => a[0].localeCompare(b[0])).map(([n, v]) => `<li><button type="button" data-buscar="${esc(n)}">${esc(n)}</button><b>${[v.c ? '×' + v.c : '', v.scu ? v.scu + ' SCU' : ''].filter(Boolean).join(' + ')}</b></li>`).join('')}</ul></article>`
+    // Materiales para fabricar lo que falta (se suman; de calidad se pide la más alta)
+    const mats = new Map();
+    for (const [n, v] of falta) {
+      const b = receta(n);
+      if (!b || !v.c) continue;
+      for (const i of b.ingredientes) {
+        const o = i.opciones[0];
+        if (!o) continue;
+        const k = o.nombre + (i.opciones.length > 1 ? ` (o ${i.opciones.slice(1).map((x) => x.nombre).join(', ')})` : '');
+        const m = mats.get(k) || { recurso: o.recurso, cantidad: 0, calidad: 0 };
+        m.cantidad += o.cantidad * v.c; m.calidad = Math.max(m.calidad, o.calidad || 0);
+        mats.set(k, m);
+      }
+    }
+    const bloqueMats = mats.size
+      ? `<article class="tarjeta"><h3>🧪 Para fabricar lo que te falta necesitas</h3><ul class="wk-lista">${[...mats].sort((a, b) => a[0].localeCompare(b[0])).map(([n, m]) => `<li><span>${linea({ ...m, nombre: n }, 1)}</span></li>`).join('')}</ul><p class="nota">Las cantidades ya están sumadas para todo lo que falta. ⭐ es la calidad mínima que pide la receta (de 1000): la ves al escanear el mineral.</p></article>`
       : '';
+    caja.innerHTML = (falta.size
+      ? `<article class="tarjeta"><h3>🧾 Lo que te falta en total (${proyectos.length} proyecto${proyectos.length > 1 ? 's' : ''})</h3><ul class="wk-lista">${[...falta].sort((a, b) => a[0].localeCompare(b[0])).map(([n, v]) => `<li><button type="button" data-buscar="${esc(n)}">${esc(n)}</button><b>${[v.c ? '×' + v.c : '', v.scu ? v.scu + ' SCU' : ''].filter(Boolean).join(' + ')}</b></li>`).join('')}</ul></article>`
+      : '') + bloqueMats;
   }
 
   function vistaProyectos() {
@@ -205,7 +241,10 @@
   }
 
   Ignis.cargando($('wk-tratos'), 'Cargando los tratos de Wikelo…');
-  Ignis.datos('wikelo').then((d) => {
+  const recetas = Ignis.datos('crafteo').then((c) => {
+    for (const b of c.blueprints || []) if (b.ingredientes?.length && !RECETAS.has(norm(b.nombre))) RECETAS.set(norm(b.nombre), b);
+  }).catch(() => {});
+  Promise.all([Ignis.datos('wikelo'), recetas]).then(([d]) => {
     D = d;
     // La lista vieja ("Lo quiero hacer") pasa a proyectos
     try {
