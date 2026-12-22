@@ -461,19 +461,25 @@
   }
 
   // ---------- Insignias (se ganan de verdad, con lo que guardas en este navegador) ----------
-  const ESCUDO = (dentro) => `<svg viewBox="0 0 64 72" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M32 3 58 13v22c0 17-11 28-26 34C17 63 6 52 6 35V13z"/><path d="M32 10 51 17v18c0 13-8 22-19 27-11-5-19-14-19-27V17z" stroke-width="1.4" opacity=".7"/>${dentro}</svg>`;
+  // Diseño del dueño (insignias-ignis.zip): dos PNG superpuestos, gris (bloqueada) y oro (desbloqueada)
+  const ESCUDO = (archivo, nueva) => `<div class="ins-escudo${nueva ? ' desbloqueo' : ''}"><img class="gris" src="img/insignias/${archivo}-bloqueada.webp" alt="" width="128" height="128" loading="lazy"><img class="oro" src="img/insignias/${archivo}.webp" alt="" width="128" height="128" loading="lazy">${nueva ? '<span class="chispas">' + '<i></i>'.repeat(6) + '</span>' : ''}</div>`;
+  const INS_VISTAS = 'armeria-insignias-vistas';
   const INSIGNIAS = [
-    ['Primer arsenal', 'Guarda tu primera configuración.', () => [Math.min(coleccion.length, 1), 1, 'guardada'], '<path d="M32 50c-7 0-11-5-10-11 1-5 5-7 6-12 3 3 3 6 2 9 3-1 5-4 5-8 5 4 8 9 7 14-1 5-5 8-10 8z"/>'],
-    ['Arma completa', 'Llena todas las ranuras de un arma.', () => [coleccion.some((c) => { const a = D.armas.find((x) => x.id === c.arma); return a && ocupadas(a, c.puesto) === total(a) && total(a) >= 3; }) ? 1 : 0, 1, ''], '<circle cx="32" cy="36" r="9"/><path d="M32 22v6M32 44v6M18 36h6M40 36h6"/>'],
-    ['Explorador', 'Completa tres rutas de compras.', () => [Math.min(rutasHechas.length, 3), 3, 'rutas'], '<path d="m38 28-4 10-10 4 4-10z"/><circle cx="32" cy="36" r="13" stroke-width="1.4"/>'],
-    ['Coleccionista', 'Guarda diez configuraciones.', () => [Math.min(coleccion.length, 10), 10, 'guardadas'], '<path d="m32 24 12 6-12 6-12-6z"/><path d="m20 36 12 6 12-6M20 42l12 6 12-6"/>'],
+    ['Primer arsenal', 'Guarda tu primera configuración.', () => [Math.min(coleccion.length, 1), 1, 'guardada'], 'primer-arsenal'],
+    ['Arma completa', 'Llena todas las ranuras de un arma.', () => [coleccion.some((c) => { const a = D.armas.find((x) => x.id === c.arma); return a && ocupadas(a, c.puesto) === total(a) && total(a) >= 3; }) ? 1 : 0, 1, ''], 'arma-completa'],
+    ['Explorador', 'Completa tres rutas de compras.', () => [Math.min(rutasHechas.length, 3), 3, 'rutas'], 'explorador'],
+    ['Coleccionista', 'Guarda diez configuraciones.', () => [Math.min(coleccion.length, 10), 10, 'guardadas'], 'coleccionista'],
   ];
   function pintarInsignias() {
     const caja = $('ar-tab-insignias');
     if (!caja) return;
-    const datos = INSIGNIAS.map(([n, d, f, dibujo]) => { const [hecho, meta, unidad] = f(); return { n, d, hecho, meta, unidad, dibujo, ok: hecho >= meta }; });
+    const vistas = new Set(leer(INS_VISTAS, []));
+    const datos = INSIGNIAS.map(([n, d, f, archivo]) => { const [hecho, meta, unidad] = f(); return { n, d, hecho, meta, unidad, archivo, ok: hecho >= meta }; });
+    // La animación de desbloqueo sale una sola vez: la primera vez que ves la insignia ganada
+    const nuevas = datos.filter((x) => x.ok && !vistas.has(x.archivo));
+    if (nuevas.length) { nuevas.forEach((x) => vistas.add(x.archivo)); escribir(INS_VISTAS, [...vistas]); }
     caja.innerHTML = `<div class="ar-cole-cab"><h2>Progreso de la Orden</h2><span class="ar-cuenta">${datos.filter((x) => x.ok).length} de ${datos.length} desbloqueadas</span></div>
-      <div class="ar-cole">${datos.map((x) => `<article class="tarjeta ar-insignia${x.ok ? ' si' : ''}">${ESCUDO(x.dibujo)}<h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
+      <div class="ar-cole">${datos.map((x) => `<article class="tarjeta ar-insignia${x.ok ? ' si' : ''}">${ESCUDO(x.archivo, nuevas.includes(x))}<h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>
         <p class="ar-cuenta">${x.ok ? '✅ Desbloqueada' : `${x.hecho} de ${x.meta}${x.unidad ? ` ${x.unidad}` : ''}`}</p></article>`).join('')}</div>
       <p class="nota">Tu progreso se guarda en este navegador.</p>`;
   }

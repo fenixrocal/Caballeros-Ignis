@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612240000">
-  <script src="ajustes.js?v=202612240000"></script>
-  <script src="comun.js?v=202612240000"></script>
-  <script src="aplicar.js?v=202612240000"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612240030">
+  <script src="ajustes.js?v=202612240030"></script>
+  <script src="comun.js?v=202612240030"></script>
+  <script src="aplicar.js?v=202612240030"></script>
   <style>
     .ar-titulo { display: flex; align-items: center; gap: .6rem; letter-spacing: .04em; text-transform: uppercase; }
     .ar-titulo i { color: var(--principal); font-style: normal; font-weight: 900; letter-spacing: -.15em; }
@@ -178,9 +178,25 @@
     .ar-estrella.si { color: var(--oro); }
     .ar-cfg-botones { display: flex; gap: .5rem; justify-content: center; margin-top: .5rem; }
     .ar-insignia { text-align: center; display: grid; gap: .3rem; justify-items: center; color: #8f7f72; }
-    .ar-insignia svg { width: 96px; height: 108px; }
     .ar-insignia.si { color: var(--principal); border-color: color-mix(in srgb, var(--principal) 50%, var(--borde)); }
-    .ar-insignia.si svg { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--principal) 55%, transparent)); }
+    /* Insignias del dueño: gris debajo, oro encima. Al ganarla, el oro sube desde la punta (900 ms, una vez) */
+    .ins-escudo { position: relative; width: 128px; height: 128px; }
+    .ins-escudo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .ar-insignia:not(.si) .oro, .ar-insignia.si .gris { opacity: 0; }
+    .ar-insignia.si .oro { filter: drop-shadow(0 0 10px rgba(230, 126, 34, .45)); }
+    .ins-escudo.desbloqueo .gris { opacity: 1; animation: ins-gris .2s linear .45s forwards; }
+    .ins-escudo.desbloqueo .oro { -webkit-mask-image: linear-gradient(to top, #000 45%, transparent 55%); mask-image: linear-gradient(to top, #000 45%, transparent 55%); -webkit-mask-size: 100% 220%; mask-size: 100% 220%; -webkit-mask-position: 0 0; mask-position: 0 0; animation: ins-fundir .33s ease-out .15s forwards, ins-pulso .42s ease-out .48s; }
+    .ins-escudo.desbloqueo::after { content: ''; position: absolute; left: 50%; bottom: 8%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #e67e22; box-shadow: 0 0 14px 6px rgba(230, 126, 34, .8); opacity: 0; animation: ins-luz .45s ease-out forwards; }
+    .ins-escudo .chispas i { position: absolute; left: 50%; top: 45%; width: 5px; height: 5px; border-radius: 50%; background: #f1c40f; box-shadow: 0 0 8px 2px rgba(241, 196, 15, .8); opacity: 0; animation: ins-chispa .5s ease-out .48s forwards; }
+    .ins-escudo .chispas i:nth-child(1) { --x: -34px; } .ins-escudo .chispas i:nth-child(2) { --x: -20px; animation-delay: .52s; } .ins-escudo .chispas i:nth-child(3) { --x: -6px; animation-delay: .5s; }
+    .ins-escudo .chispas i:nth-child(4) { --x: 8px; animation-delay: .55s; } .ins-escudo .chispas i:nth-child(5) { --x: 22px; animation-delay: .5s; } .ins-escudo .chispas i:nth-child(6) { --x: 36px; animation-delay: .53s; }
+    @keyframes ins-fundir { to { -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
+    @keyframes ins-gris { to { opacity: 0; } }
+    @keyframes ins-pulso { 50% { filter: drop-shadow(0 0 22px rgba(241, 196, 15, .95)) brightness(1.25); } }
+    @keyframes ins-luz { 0% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40px) scale(.6); } }
+    @keyframes ins-chispa { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--x), -60px) scale(.4); } }
+    @media (prefers-reduced-motion: reduce) { .ins-escudo.desbloqueo .oro { -webkit-mask-image: none; mask-image: none; animation: ins-aparecer .15s linear; } .ins-escudo.desbloqueo .gris { animation: ins-gris .15s linear forwards; } .ins-escudo.desbloqueo::after, .ins-escudo .chispas { display: none; } }
+    @keyframes ins-aparecer { from { opacity: 0; } }
     .ar-insignia h3 { margin: .4rem 0 0; color: var(--texto); font-size: 1.3rem; } .ar-insignia p { margin: 0; color: var(--suave); }
     .ar-share { border: 1.5px solid var(--principal); border-radius: 16px; overflow: hidden; background: #17120f; }
     .ar-share-cab { padding: 1.4rem 1.6rem; background: linear-gradient(90deg, rgba(13, 11, 10, .95) 30%, rgba(13, 11, 10, .2)), url("img/banners/armeria-1.webp") right center / cover no-repeat; border-bottom: 1px solid color-mix(in srgb, var(--principal) 40%, transparent); }
@@ -277,6 +293,6 @@
   </main>
   <div class="ar-fondo oculto" id="ar-fondo"></div>
   <aside class="ar-panel oculto" id="ar-panel" role="dialog" aria-modal="true" aria-labelledby="ar-panel-titulo"></aside>
-  <script src="armeria.js?v=202612240000"></script>
+  <script src="armeria.js?v=202612240030"></script>
 </body>
 </html>
