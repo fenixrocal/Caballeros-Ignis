@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612220200">
-  <script src="ajustes.js?v=202612220300"></script>
-  <script src="comun.js?v=202612220400"></script>
-  <script src="aplicar.js?v=202612220200"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612220500">
+  <script src="ajustes.js?v=202612220500"></script>
+  <script src="comun.js?v=202612220500"></script>
+  <script src="aplicar.js?v=202612220500"></script>
   <style>
     .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; margin-bottom: .8rem; }
     .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .85rem; }
@@ -83,6 +83,7 @@
     .cf-mat small { color: var(--suave); white-space: nowrap; }
     .cf-mat-grupo { margin: 1.2rem 0 .5rem; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
   </style>
+  <style>.cf-bp.tengo{outline:2px solid #3fb950;outline-offset:-2px;opacity:.85}button.enlace{background:none;border:0;padding:0;color:var(--acento,#e8731c);cursor:pointer;font:inherit;text-decoration:underline}</style>
 </head>
 <body>
   <div class="cabecera-pagina">
@@ -105,10 +106,12 @@
             <label>🔎 Busca un blueprint<input type="search" id="q-bp" placeholder="Arclight, FR-66, Pembroke, Glacier…" autocomplete="off"></label>
             <label>🧩 Tipo<select id="tipo-bp"><option value="">Todos</option></select></label>
             <label>🏭 Fabricante<select id="fab-bp"><option value="">Todos</option></select></label>
+            <label>✅ Mis blueprints<select id="estado-bp"><option value="">Todos</option><option value="faltan">❌ Los que me faltan</option><option value="tengo">✅ Los que ya tengo</option></select></label>
             <label>↕️ Ordenar<select id="orden-bp"><option value="nombre">🔤 Nombre</option><option value="misiones">🎯 Más misiones</option><option value="rapido">⏱️ Más rápido</option></select></label>
           </div>
           <div class="ms-marcas"><label><input type="checkbox" id="mis-bp"> 🎯 Solo los que da una misión</label></div>
-          <div class="cf-barra"><span id="cuenta-bp"></span></div>
+          <div class="cf-barra"><span id="cuenta-bp"></span> · <span id="tengo-bp"></span></div>
+          <p class="nota">💡 Entra a un blueprint y pulsa <b>➕ Marcar como que ya lo tengo</b>. Luego filtra por <b>❌ Los que me faltan</b> para no sacar repetidos. Tu lista se guarda en este navegador; para pasarla al celular usa <button type="button" class="enlace" id="copiar-bp">📋 Copiar mi lista</button> y <button type="button" class="enlace" id="pegar-bp">📥 Pegar mi lista</button>.</p>
           <div id="rejilla-bp" class="cf-rejilla"></div>
           <div class="ms-mas"><button type="button" class="boton secundario oculto" id="mas-bp">Ver más</button></div>
         </div>
@@ -176,7 +179,7 @@
       <p class="nota" id="nota-bp">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Los nombres van en inglés, como salen en el juego. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
     </div>
   </main>
-  <script src="crafteo.js?v=202612220200"></script>
-  <script src="misiones.js?v=202612220200"></script>
+  <script src="crafteo.js?v=202612220500"></script>
+  <script src="misiones.js?v=202612220500"></script>
 </body>
 </html>

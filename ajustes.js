@@ -39,7 +39,7 @@ window.AJUSTES = {
     "tierra": "<b>Otros juegos</b>: lo que estemos jugando en el momento, con salas de voz propias."
   },
   "unete": "Entra al Discord, elige tu Senda y preséntate. Somos una comunidad pequeña y en crecimiento: aquí nadie vuela solo.",
-  "traduccion": "Ya salió la beta 1 para la versión 5.0. Todavía faltan cosas (descripciones de objetos y diálogos), pero lo principal para jugar ya está casi al 100 %: menús, HUD, mobiGlas y misiones.",
+  "traduccion": "¡Ya está completa la versión 3.0 para el parche 5.0! Menús, HUD, mobiGlas, misiones, descripciones de objetos y naves, y todos los diálogos en español.",
   "rangos": [
     [
       1,

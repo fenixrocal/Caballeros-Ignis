@@ -29,6 +29,17 @@ const duracion = (s) => {
 const porciento = (p) => `~${num(p * 100, 1)} %`;
 
 let D = null;
+// ✅ Mis blueprints: se guardan en este navegador (localStorage) por nombre, para que sirvan entre parches
+const CLAVE_TENGO = 'ignis-bp-tengo';
+const TENGO = new Set((() => { try { return JSON.parse(localStorage.getItem(CLAVE_TENGO) || '[]'); } catch { return []; } })());
+const guardarTengo = () => { try { localStorage.setItem(CLAVE_TENGO, JSON.stringify([...TENGO])); } catch {} };
+const lo = (b) => TENGO.has(b.nombre);
+function cambiarTengo(b) { if (lo(b)) TENGO.delete(b.nombre); else TENGO.add(b.nombre); guardarTengo(); }
+function resumenTengo() {
+  const total = D.blueprints.length, tengo = D.blueprints.filter(lo).length;
+  const el = document.getElementById('tengo-bp');
+  if (el) el.innerHTML = `✅ Tienes <b>${num(tengo)}</b> de ${num(total)} · te faltan <b>${num(total - tengo)}</b>`;
+}
 function indexar(d) {
   // Blueprints repetidos con el mismo nombre: se deja uno y se le juntan las misiones
   const porNombre = new Map();
@@ -105,6 +116,7 @@ function verBlueprint(b) {
   salida.innerHTML = `
     <button type="button" class="boton secundario cf-volver" data-volver="bp">⬅️ Volver a todos los blueprints</button>
     <h2>📐 ${esc(b.nombre)}</h2>
+    <p><button type="button" class="boton${lo(b) ? ' secundario' : ''}" id="tengo-este">${lo(b) ? '✅ Ya lo tengo (pulsa para quitar)' : '➕ Marcar como que ya lo tengo'}</button></p>
     <div class="chips"><span class="chip"><b>${tipoTexto(b)}</b></span>${b.fabricante ? `<span class="chip">🏭 ${esc(b.fabricante)}</span>` : ''}<span class="chip">⏱️ Crafteo: <b>${duracion(b.segundos)}</b></span></div>
     <div class="dos-columnas">
       <div class="tarjeta"><h3>🧪 Receta: qué necesitas</h3><ul class="lista-limpia">${b.ingredientes.map((i) => `<li>${i.opciones.map(material).join(' <b>o</b> ')}</li>`).join('') || '<li>—</li>'}</ul></div>
@@ -117,6 +129,12 @@ function verBlueprint(b) {
     document.getElementById(`v${n}`).textContent = num(calidades[n]);
     document.getElementById(`e${n}`).innerHTML = efectos(conEfectos[n], calidades[n]);
   }));
+  document.getElementById('tengo-este').addEventListener('click', (e) => {
+    cambiarTengo(b);
+    e.currentTarget.textContent = lo(b) ? '✅ Ya lo tengo (pulsa para quitar)' : '➕ Marcar como que ya lo tengo';
+    e.currentTarget.classList.toggle('secundario', lo(b));
+    pintarBps();
+  });
   const masMisiones = () => document.getElementById('mas-m')?.addEventListener('click', () => { mostradas += 10; document.getElementById('lista-m').innerHTML = misiones(); masMisiones(); });
   masMisiones();
   salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -140,10 +158,10 @@ const emoji = (b) => tipoTexto(b).split(' ')[0];
 const recursos = (b) => [...new Set(b.ingredientes.flatMap((i) => i.opciones.filter((o) => o.recurso).map((o) => o.nombre)))];
 function tarjetaBp(b) {
   const mats = recursos(b);
-  return `<button type="button" class="cf-bp" data-bp="${esc(b.id)}">
+  return `<button type="button" class="cf-bp${lo(b) ? ' tengo' : ''}" data-bp="${esc(b.id)}">
     <span class="cf-icono" aria-hidden="true">${emoji(b)}</span>
     <span><h3>${esc(b.nombre)}</h3><p>${esc(tipoTexto(b).replace(/^\S+\s/, ''))}${b.fabricante ? ` · ${esc(b.fabricante)}` : ''}</p>
-      <span class="chips"><span class="chip">⏱️ ${duracion(b.segundos)}</span>${b.misiones.length ? `<span class="chip bien">🎯 ${b.misiones.length}</span>` : ''}${mats.slice(0, 2).map((m) => `<span class="chip">⛏️ ${esc(m)}</span>`).join('')}</span></span>
+      <span class="chips">${lo(b) ? '<span class="chip bien">✅ Lo tengo</span>' : ''}<span class="chip">⏱️ ${duracion(b.segundos)}</span>${b.misiones.length ? `<span class="chip bien">🎯 ${b.misiones.length}</span>` : ''}${mats.slice(0, 2).map((m) => `<span class="chip">⛏️ ${esc(m)}</span>`).join('')}</span></span>
   </button>`;
 }
 const POR_PAGINA = 48;
@@ -154,10 +172,12 @@ function pintarBps() {
   const fab = document.getElementById('fab-bp').value;
   const conMision = document.getElementById('mis-bp').checked;
   const orden = document.getElementById('orden-bp').value;
-  let lista = D.blueprints.filter((b) => (!tipo || (b.tipo ?? `gear:${b.gear}`) === tipo) && (!fab || b.fabricante === fab) && (!conMision || b.misiones.length) && (!q || b._q.includes(q)));
+  const estado = document.getElementById('estado-bp').value;
+  let lista = D.blueprints.filter((b) => (!tipo || (b.tipo ?? `gear:${b.gear}`) === tipo) && (!fab || b.fabricante === fab) && (!conMision || b.misiones.length) && (!q || b._q.includes(q)) && (estado !== 'faltan' || !lo(b)) && (estado !== 'tengo' || lo(b)));
   if (orden === 'misiones') lista = lista.slice().sort((a, b) => b.misiones.length - a.misiones.length || a.nombre.localeCompare(b.nombre));
   else if (orden === 'rapido') lista = lista.slice().sort((a, b) => (a.segundos || 1e9) - (b.segundos || 1e9) || a.nombre.localeCompare(b.nombre));
   document.getElementById('cuenta-bp').textContent = `${num(lista.length)} de ${num(D.blueprints.length)} blueprints`;
+  resumenTengo();
   document.getElementById('rejilla-bp').innerHTML = lista.slice(0, mostrarBp).map(tarjetaBp).join('') || '<div class="vacio" style="grid-column:1/-1"><div class="emoji">📐</div>No hay blueprints con esos filtros.</div>';
   const mas = document.getElementById('mas-bp');
   mas.classList.toggle('oculto', lista.length <= mostrarBp);
@@ -194,7 +214,22 @@ Ignis.datos('crafteo').then((d) => {
   document.getElementById('fab-bp').innerHTML += fabs.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
   const cambio = () => { mostrarBp = POR_PAGINA; pintarBps(); };
   document.getElementById('q-bp').addEventListener('input', cambio);
-  for (const id of ['tipo-bp', 'fab-bp', 'orden-bp', 'mis-bp']) document.getElementById(id).addEventListener('change', cambio);
+  for (const id of ['tipo-bp', 'fab-bp', 'orden-bp', 'mis-bp', 'estado-bp']) document.getElementById(id).addEventListener('change', cambio);
+  // Copiar y pegar la lista (para pasarla a otro navegador o al celular)
+  document.getElementById('copiar-bp').addEventListener('click', async () => {
+    const texto = [...TENGO].sort().join('\n');
+    try { await navigator.clipboard.writeText(texto); alert(`📋 Copié tu lista (${TENGO.size} blueprints). Pégala en el otro navegador con "📥 Pegar mi lista".`); }
+    catch { prompt('Copia tu lista:', texto); }
+  });
+  document.getElementById('pegar-bp').addEventListener('click', () => {
+    const texto = prompt('Pega tu lista de blueprints (uno por línea). Se suma a la que ya tienes:');
+    if (!texto) return;
+    const nombres = new Set(D.blueprints.map((b) => b.nombre));
+    let n = 0;
+    for (const l of texto.split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) if (nombres.has(l) && !TENGO.has(l)) { TENGO.add(l); n++; }
+    guardarTengo(); pintarBps();
+    alert(`📥 Agregué ${n} blueprint${n === 1 ? '' : 's'} a tu lista.`);
+  });
   document.getElementById('mas-bp').addEventListener('click', () => { mostrarBp += POR_PAGINA; pintarBps(); });
   document.getElementById('q-material').addEventListener('input', pintarMateriales);
   pintarBps();
