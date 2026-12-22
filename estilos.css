@@ -524,3 +524,5 @@ body.dps-completo { overflow: hidden; }
   main .wk-pide button, main #wk-resumen .wk-lista button { display: inline-flex; align-items: center; min-height: 44px; }
   main .tm-controles button.chip { min-height: 44px; padding-left: .9rem; padding-right: .9rem; }
 }
+/* Filtros en teléfonos chicos: uno por fila, para que no se corte el texto de los menús */
+@media (max-width: 480px) { main .cf-filtros { grid-template-columns: 1fr !important; } }

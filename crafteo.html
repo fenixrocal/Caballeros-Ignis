@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612221500">
-  <script src="ajustes.js?v=202612221500"></script>
-  <script src="comun.js?v=202612221500"></script>
-  <script src="aplicar.js?v=202612221500"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612230910">
+  <script src="ajustes.js?v=202612230910"></script>
+  <script src="comun.js?v=202612230910"></script>
+  <script src="aplicar.js?v=202612230910"></script>
   <style>
     .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .8rem; }
     .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
@@ -110,6 +110,7 @@
   .or-dueño{display:inline-flex;align-items:center;gap:.25rem;font-size:.82rem;padding:.1rem .45rem .1rem .1rem;border-radius:999px;background:rgba(255,255,255,.06)}
   @media (max-width:600px){.or-resumen{display:none}.or-rejilla{grid-template-columns:1fr}}
   </style>
+  <style>.or-buscar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:0 1.1rem .8rem}.or-buscar input{flex:1 1 240px;max-width:460px}.or-q-cuenta{color:var(--tierra);font-weight:700}.or-nada{margin:0 1.1rem 1rem}</style>
 </head>
 <body>
   <div class="cabecera-pagina">
@@ -200,6 +201,7 @@
         <p class="nota">Los blueprints que tiene cada integrante de la Orden. Se anotan en Discord con <b>/misbp tengo</b> o <b>/misbp importar</b> (puedes sacar tu lista del Game.log en la pestaña 📐 Blueprints). Solo salen quienes eligieron aparecer en la web con <b>/perfil mostrar-en-web:Sí</b>. Pulsa un blueprint para ver su receta y sus misiones.</p>
         <div class="cf-filtros">
           <label>🔎 Busca un blueprint o un integrante<input type="search" id="q-orden" placeholder="FS-9, Badami, Fenix…" autocomplete="off"></label>
+          <label>🧩 Tipo<select id="tipo-orden"><option value="">Todos</option><option value="arma">🔫 Armas</option><option value="arma-nave">💥 Armas de nave</option><option value="armadura">🛡️ Armaduras</option><option value="componente">⚙️ Componentes de nave</option><option value="mineria">⛏️ Minería y utilidades de nave</option><option value="accesorio">🔋 Munición y accesorios</option><option value="mision">📜 Objetos de misión</option></select></label>
           <label>👁️ Ver<select id="vista-orden"><option value="miembro">👤 Por integrante</option><option value="bp">📐 Por blueprint</option></select></label>
         </div>
         <div id="aviso-orden" class="tarjeta oculto" style="border:1px solid var(--principal)"></div>
@@ -216,8 +218,8 @@
       <p class="nota" id="nota-bp">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Los nombres van en inglés, como salen en el juego. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
     </div>
   </main>
-  <script src="importar-bp.js?v=202612221500"></script>
-  <script src="crafteo.js?v=202612221500"></script>
-  <script src="misiones.js?v=202612221500"></script>
+  <script src="importar-bp.js?v=202612230910"></script>
+  <script src="crafteo.js?v=202612230910"></script>
+  <script src="misiones.js?v=202612230910"></script>
 </body>
 </html>

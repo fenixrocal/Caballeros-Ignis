@@ -37,6 +37,17 @@ const lo = (b) => TENGO.has(b.nombre);
 // 👥 Quién de la Orden lo tiene (lo anotan con /misbp en Discord; solo salen quienes eligieron aparecer en la web)
 let ORDEN = new Map(); // nombre del blueprint → [nombres de miembros]
 const deOrden = (b) => ORDEN.get(b.nombre) ?? [];
+// Tipos para la pestaña "BP de la Orden": separa arma de mano y arma de nave, y junta componentes y minería
+const CAT_ORDEN = [
+  ['arma', '🔫 Armas', (b) => b.tipo === 'weapons' && b.gear !== 'vehiclegear'],
+  ['arma-nave', '💥 Armas de nave', (b) => b.tipo === 'weapons' && b.gear === 'vehiclegear'],
+  ['armadura', '🛡️ Armaduras', (b) => b.tipo === 'armour'],
+  ['componente', '⚙️ Componentes de nave', (b) => ['powerplant', 'cooler', 'shield', 'radar', 'quantumdrive'].includes(b.tipo)],
+  ['mineria', '⛏️ Minería y utilidades de nave', (b) => ['mininglaser', 'miningmodule', 'orepod', 'salvage', 'tractorbeam', 'refuelling'].includes(b.tipo)],
+  ['accesorio', '🔋 Munición y accesorios', (b) => ['ammo', 'attachments', 'utility'].includes(b.tipo)],
+  ['mision', '📜 Objetos de misión', (b) => b.gear === 'missionitems'],
+];
+const catOrden = (b) => (b && CAT_ORDEN.find(([, , f]) => f(b))) || ['otro', '🧩 Otros'];
 let INTEGRANTES = []; // [{ nombre, bps: [] }] de datos/miembros.json
 function pintarOrden() {
   const caja = document.getElementById('lista-orden');
@@ -62,7 +73,9 @@ function pintarOrden() {
   const porNombre = new Map(D.blueprints.map((b) => [b.nombre, b]));
   const foto = (m, clase = 'or-av') => `<img class="${clase}" src="${esc(m?.avatar || 'img/favicon-orden.png')}" alt="" title="${esc(m?.nombre ?? '')}" loading="lazy" onerror="this.src='img/favicon-orden.png'">`;
   const porMiembro = new Map(INTEGRANTES.map((m) => [m.nombre, m]));
-  const categoria = (n) => { const b = porNombre.get(n); return b ? tipoTexto(b) : '🧩 Otros'; };
+  const categoria = (n) => catOrden(porNombre.get(n))[1];
+  const tipoSel = document.getElementById('tipo-orden').value;
+  const deTipo = (n) => !tipoSel || catOrden(porNombre.get(n))[0] === tipoSel;
   /** Agrupa nombres por categoría (Armadura, Arma…), de la más grande a la más chica */
   const agrupar = (nombres) => {
     const g = new Map();
@@ -72,7 +85,7 @@ function pintarOrden() {
   const ficha = (n, extra = '') => {
     const b = porNombre.get(n);
     const sub = b ? [tipoTexto(b).replace(/^\S+\s/, ''), b.fabricante].filter(Boolean).join(' · ') : '';
-    return `<a class="or-bp" ${b ? `href="?bp=${encodeURIComponent(n)}#blueprints" data-bp="${esc(b.id)}"` : ''}><span class="or-ico">${b ? emoji(b) : '📐'}</span><span class="or-txt"><b>${esc(n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${extra}</span></a>`;
+    return `<a class="or-bp" data-n="${esc(normalizar(n))}" ${b ? `href="?bp=${encodeURIComponent(n)}#blueprints" data-bp="${esc(b.id)}"` : ''}><span class="or-ico">${b ? emoji(b) : '📐'}</span><span class="or-txt"><b>${esc(n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${extra}</span></a>`;
   };
   if (!INTEGRANTES.some((m) => m.bps?.length)) {
     caja.innerHTML = '<div class="vacio"><div class="emoji">👥</div>Todavía nadie de la Orden ha anotado blueprints.<br>Sé el primero: en Discord usa <b>/misbp tengo</b> o <b>/misbp importar</b>.</div>';
@@ -81,7 +94,7 @@ function pintarOrden() {
   }
   if (vista === 'miembro') {
     const lista = INTEGRANTES.filter((m) => m.bps?.length)
-      .map((m) => ({ ...m, bps: !q || normalizar(m.nombre).includes(q) ? m.bps : m.bps.filter((n) => normalizar(n).includes(q)) }))
+      .map((m) => ({ ...m, bps: (!q || normalizar(m.nombre).includes(q) ? m.bps : m.bps.filter((n) => normalizar(n).includes(q))).filter(deTipo) }))
       .filter((m) => m.bps.length)
       .sort((a, b) => b.bps.length - a.bps.length || a.nombre.localeCompare(b.nombre));
     document.getElementById('cuenta-orden').textContent = `${num(lista.length)} integrante${lista.length === 1 ? '' : 's'} con blueprints`;
@@ -91,13 +104,17 @@ function pintarOrden() {
         <summary>${foto(m, 'or-av grande')}<span class="or-quien"><b>${esc(m.nombre)}</b><small>${[m.rango, m.nivel ? `Nivel ${m.nivel}` : ''].filter(Boolean).map(esc).join(' · ')}</small>
           <span class="or-resumen">${grupos.map(([c, l]) => `<span class="chip" title="${esc(c.replace(/^\S+\s/, ''))}">${esc(c.split(' ')[0])} ${l.length}</span>`).join('')}</span></span>
           <span class="or-total"><b>${num(m.bps.length)}</b><small>blueprint${m.bps.length === 1 ? '' : 's'}</small></span></summary>
-        ${grupos.map(([c, l]) => `<h4 class="or-cat">${esc(c)} <small>(${l.length})</small></h4><div class="or-rejilla">${l.slice().sort().map((n) => ficha(n)).join('')}</div>`).join('')}
+        <div class="or-buscar"><input type="search" class="or-q" placeholder="🔎 ¿${esc(m.nombre)} tiene…? Escribe un blueprint" aria-label="Buscar en los blueprints de ${esc(m.nombre)}" autocomplete="off"><span class="or-q-cuenta"></span></div>
+        ${grupos.map(([c, l]) => `<div class="or-bloque"><h4 class="or-cat">${esc(c)} <small>(${l.length})</small></h4><div class="or-rejilla">${l.slice().sort().map((n) => ficha(n)).join('')}</div></div>`).join('')}
+        <p class="or-nada nota oculto">❌ ${esc(m.nombre)} no tiene ese blueprint anotado.</p>
       </details>`;
     }).join('') || '<div class="vacio">Nada con esa búsqueda.</div>';
     return;
   }
-  const lista = [...ORDEN.entries()].filter(([n, gente]) => !q || normalizar(n).includes(q) || gente.some((g) => normalizar(g).includes(q)));
-  document.getElementById('cuenta-orden').textContent = `${num(lista.length)} blueprints en la Orden de ${num(D.blueprints.length)} · faltan ${num(D.blueprints.length - ORDEN.size)}`;
+  const lista = [...ORDEN.entries()].filter(([n, gente]) => deTipo(n) && (!q || normalizar(n).includes(q) || gente.some((g) => normalizar(g).includes(q))));
+  const delTipo = D.blueprints.filter((b) => !tipoSel || catOrden(b)[0] === tipoSel).length;
+  const enOrden = [...ORDEN.keys()].filter(deTipo).length;
+  document.getElementById('cuenta-orden').textContent = `${num(lista.length)} blueprints en la Orden de ${num(delTipo)}${tipoSel ? ` ${catOrden(D.blueprints.find((b) => catOrden(b)[0] === tipoSel))[1].replace(/^\S+\s/, '').toLowerCase()}` : ''} · faltan ${num(delTipo - enOrden)}`;
   const grupos = agrupar(lista.map(([n]) => n));
   const gente = new Map(lista);
   caja.innerHTML = grupos.map(([c, l], k) => `<details class="or-grupo" ${k === 0 || q ? 'open' : ''}><summary><span>${esc(c)}</span><span class="chip">${l.length}</span></summary>
@@ -283,6 +300,22 @@ Ignis.datos('crafteo').then(async (d) => {
   } catch {}
   document.getElementById('q-orden').addEventListener('input', pintarOrden);
   document.getElementById('vista-orden').addEventListener('change', pintarOrden);
+  document.getElementById('tipo-orden').addEventListener('change', pintarOrden);
+  document.getElementById('lista-orden').addEventListener('input', (e) => {
+    const input = e.target.closest('.or-q');
+    if (!input) return;
+    const caja = input.closest('.or-miembro');
+    const t = normalizar(input.value);
+    let vistos = 0;
+    caja.querySelectorAll('.or-bloque').forEach((bl) => {
+      let aqui = 0;
+      bl.querySelectorAll('.or-bp').forEach((x) => { const si = !t || x.dataset.n.includes(t); x.classList.toggle('oculto', !si); if (si) aqui++; });
+      bl.classList.toggle('oculto', !aqui);
+      vistos += aqui;
+    });
+    caja.querySelector('.or-nada').classList.toggle('oculto', vistos > 0);
+    caja.querySelector('.or-q-cuenta').textContent = t ? (vistos ? `✅ ${vistos} encontrado${vistos === 1 ? '' : 's'}` : '') : '';
+  });
   pintarOrden();
   for (const b of D.blueprints) b._q = normalizar([b.nombre, b.fabricante, tipoTexto(b), ...recursos(b)].join(' '));
   document.getElementById('version').textContent = `Parche ${String(d.version).split('-')[0]}`;
