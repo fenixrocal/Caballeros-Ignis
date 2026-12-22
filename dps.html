@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612221300">
-  <script src="ajustes.js?v=202612221300"></script>
-  <script src="comun.js?v=202612221300"></script>
-  <script src="aplicar.js?v=202612221300"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612221500">
+  <script src="ajustes.js?v=202612221500"></script>
+  <script src="comun.js?v=202612221500"></script>
+  <script src="aplicar.js?v=202612221500"></script>
 </head>
 <body>
 
@@ -27,16 +27,38 @@
       <h2>🛠️ Taller de naves · ProteoDPS</h2>
       <p class="intro">La calculadora de DPS de <b>Braisro28</b>, aliado de la Orden, en español y <b>ya con la 5.0</b>: armas, torretas, misiles, componentes, tiempo para destruir una nave, hangar y comparador.</p>
       <div class="botones" style="justify-content:flex-start">
-        <a class="boton" href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">↗️ Abrir en pantalla completa</a>
+        <button type="button" class="boton" id="dps-completa">⛶ Pantalla completa</button>
+        <a class="boton secundario" href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">↗️ Abrir en otra pestaña</a>
         <a class="boton secundario" href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">📲 Instalar (Android, iPhone, PC)</a>
       </div>
     </div>
   </section>
 
   <div class="contenido" style="padding:0 1.2rem 3rem">
-    <iframe class="marco-dps" src="https://braisswc-stack.github.io/ProteoDPS-/" title="ProteoDPS" loading="lazy"></iframe>
-    <p class="nota">¿No se ve? Usa el botón <b>Abrir en pantalla completa</b>. Para instalarla en el celular, ábrela en pantalla completa y toca <b>Instalar</b> arriba a la derecha.</p>
+    <div class="dps-caja" id="dps-caja">
+      <iframe class="marco-dps" src="https://braisswc-stack.github.io/ProteoDPS-/" title="ProteoDPS" loading="lazy" allowfullscreen></iframe>
+      <button type="button" class="boton dps-salir" id="dps-salir">✕ Salir de pantalla completa</button>
+    </div>
+    <p class="nota">¿No cabe bien en tu pantalla? Usa <b>⛶ Pantalla completa</b> (en el celular, mejor en horizontal). Si no se ve, usa <b>Abrir en otra pestaña</b>. Para instalarla en el celular, ábrela en otra pestaña y toca <b>Instalar</b> arriba a la derecha.</p>
   </div>
+  <script>
+    // ⛶ Pantalla completa del taller: usa la del navegador si existe; si no (iPhone), la hace la propia página
+    (() => {
+      const caja = document.getElementById('dps-caja');
+      const entrar = async () => {
+        const pedir = caja.requestFullscreen || caja.webkitRequestFullscreen;
+        if (pedir) { try { await pedir.call(caja); return; } catch {} }
+        caja.classList.add('pantalla-completa'); document.body.classList.add('dps-completo');
+      };
+      const salir = () => {
+        if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        caja.classList.remove('pantalla-completa'); document.body.classList.remove('dps-completo');
+      };
+      document.getElementById('dps-completa').onclick = entrar;
+      document.getElementById('dps-salir').onclick = salir;
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') salir(); });
+    })();
+  </script>
 
 </body>
 </html>

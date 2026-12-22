@@ -15,12 +15,12 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612221300">
-  <script src="ajustes.js?v=202612221300"></script>
-  <script src="comun.js?v=202612221300"></script>
-  <script src="aplicar.js?v=202612221300"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612221500">
+  <script src="ajustes.js?v=202612221500"></script>
+  <script src="comun.js?v=202612221500"></script>
+  <script src="aplicar.js?v=202612221500"></script>
   <style>
-    .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; margin-bottom: .8rem; }
+    .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .8rem; }
     .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
     .ms-filtros .ms-q { grid-column: 1 / -1; }
     .ms-marcas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
@@ -58,12 +58,12 @@
     .ms-ayuda { margin-bottom: 1rem; }
     .ms-ayuda summary { cursor: pointer; color: var(--suave); font-weight: 700; margin-bottom: .8rem; width: fit-content; }
     .ms-ayuda summary:hover { color: var(--principal); }
-    .ms-info { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 1.2rem; }
+    .ms-info { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-bottom: 1.2rem; }
     .ms-info .tarjeta h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
     .ms-info ul { margin: 0; padding-left: 1.1rem; color: var(--suave); font-size: .93rem; }
   </style>
   <style>
-    .cf-filtros { display: grid; gap: .7rem; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(170px, 1fr)); align-items: end; margin-bottom: .8rem; }
+    .cf-filtros { display: grid; gap: .7rem; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .8rem; }
     .cf-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
     @media (max-width: 760px) { .cf-filtros { grid-template-columns: 1fr 1fr; } .cf-filtros label:first-child { grid-column: 1 / -1; } }
     .cf-barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; margin: .4rem 0 .9rem; color: var(--suave); }
@@ -101,7 +101,7 @@
   .or-total b{font-size:1.6rem;color:var(--principal)}.or-total small{color:var(--suave)}
   .or-miembro>summary .or-total+*{margin-left:0}
   .or-cat{margin:.4rem 1.1rem .5rem;font-size:.95rem}.or-cat small{color:var(--suave)}
-  .or-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;padding:0 1.1rem 1rem}
+  .or-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%, 230px),1fr));gap:.5rem;padding:0 1.1rem 1rem}
   .or-bp{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
   .or-bp:hover{border-color:var(--principal);transform:translateY(-1px)}
   .or-ico{font-size:1.4rem;line-height:1;flex:none;width:2rem;height:2rem;display:grid;place-items:center;border-radius:8px;background:rgba(232,115,28,.12)}
@@ -216,8 +216,8 @@
       <p class="nota" id="nota-bp">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Los nombres van en inglés, como salen en el juego. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
     </div>
   </main>
-  <script src="importar-bp.js?v=202612221300"></script>
-  <script src="crafteo.js?v=202612221300"></script>
-  <script src="misiones.js?v=202612221300"></script>
+  <script src="importar-bp.js?v=202612221500"></script>
+  <script src="crafteo.js?v=202612221500"></script>
+  <script src="misiones.js?v=202612221500"></script>
 </body>
 </html>

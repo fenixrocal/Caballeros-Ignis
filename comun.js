@@ -59,11 +59,26 @@
         <a class="menu-discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Discord</a>
       </nav>`;
     const b = h.querySelector('.hamburguesa');
-    b.onclick = () => {
-      const abierto = h.classList.toggle('abierto');
-      b.setAttribute('aria-expanded', abierto);
-      b.textContent = abierto ? '✕' : '☰';
+    // Alto del menú abierto: lo que queda de pantalla debajo de él (también con el teclado abierto o en horizontal)
+    const nav = h.querySelector('nav.menu');
+    const ajustarMenu = () => {
+      if (!h.classList.contains('abierto')) return nav.style.removeProperty('max-height');
+      const alto = window.visualViewport ? visualViewport.height : innerHeight;
+      nav.style.maxHeight = `${Math.max(160, Math.floor(alto - nav.getBoundingClientRect().top - 10))}px`;
     };
+    window.addEventListener('resize', ajustarMenu);
+    window.visualViewport?.addEventListener('resize', ajustarMenu);
+    const abrirMenu = (abierto) => {
+      if (abierto) medirBarra();
+      h.classList.toggle('abierto', abierto);
+      document.body.classList.toggle('menu-abierto', abierto);
+      b.setAttribute('aria-expanded', abierto);
+      b.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
+      b.textContent = abierto ? '✕' : '☰';
+      ajustarMenu();
+    };
+    b.onclick = () => abrirMenu(!h.classList.contains('abierto'));
+    window.addEventListener('resize', () => { if (innerWidth > 1340 && h.classList.contains('abierto')) abrirMenu(false); });
     const cerrarGrupos = (menos) => h.querySelectorAll('.menu-grupo.abierto').forEach((g) => { if (g !== menos) { g.classList.remove('abierto'); g.querySelector('.menu-boton').setAttribute('aria-expanded', 'false'); } });
     h.querySelectorAll('.menu-boton').forEach((bt) => bt.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -71,6 +86,8 @@
       cerrarGrupos(g);
       const abierto = g.classList.toggle('abierto');
       bt.setAttribute('aria-expanded', abierto);
+      // En celular, que el submenú que se abre quede a la vista dentro del menú
+      if (abierto && h.classList.contains('abierto')) requestAnimationFrame(() => g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
     }));
     document.addEventListener('click', (ev) => { if (!ev.target.closest('.menu-grupo')) cerrarGrupos(); });
     // Marca la página (y la pestaña) en la que estás
@@ -83,8 +100,8 @@
     };
     marcar();
     window.addEventListener('hashchange', marcar);
-    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrarGrupos(); });
-    h.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => { h.classList.remove('abierto'); b.textContent = '☰'; cerrarGrupos(); }));
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { cerrarGrupos(); if (h.classList.contains('abierto')) { abrirMenu(false); b.focus(); } } });
+    h.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => { abrirMenu(false); cerrarGrupos(); }));
     return h;
   }
 
@@ -123,7 +140,7 @@
   // Alto del menú fijo, para que al saltar a una sección no tape el título (ver scroll-padding-top en estilos.css)
   function medirBarra() {
     const b = document.querySelector('header.barra');
-    if (b) document.documentElement.style.setProperty('--alto-barra', `${Math.round(b.getBoundingClientRect().height)}px`);
+    if (b && !b.classList.contains('abierto')) document.documentElement.style.setProperty('--alto-barra', `${Math.round(b.getBoundingClientRect().height)}px`);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
