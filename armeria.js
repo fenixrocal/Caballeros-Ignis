@@ -28,6 +28,11 @@
   const CLASE = { Ballistic: 'Balística', 'Energy (Laser)': 'Energía (láser)', 'Energy (Plasma)': 'Energía (plasma)', 'Energy (Electron)': 'Energía (electrones)', Electron: 'Electrones', Energy: 'Energía' };
   const TAM = { Small: 'Chica', Medium: 'Mediana', Large: 'Grande' };
   const tipoDe = (a) => TIPO[a.tipo] || a.tipo || 'Otra';
+  // "Quell Suppressor2" → "Quell Suppressor 2" (solo al mostrar; el nombre del juego queda igual para buscar)
+  const bonito = (n) => String(n ?? '').replace(/([a-z])(\d+)$/, '$1 $2');
+  /** Nombre del archivo de foto: "P6-LR Sniper Rifle" → "p6-lr-sniper-rifle" (en img/armeria/) */
+  const archivoFoto = (a) => norm(a.n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const esInterno = (n) => /^[a-z0-9_]+$/.test(n);
 
   let D = null;
   let arma = null;
@@ -136,12 +141,13 @@
   // ---------- Ruta de compras ----------
   function rutaDe(a) {
     const cosas = [];
-    if (comprarArma) cosas.push({ n: a.n, tienda: barato(a), craft: a.craft });
+    if (comprarArma) cosas.push({ n: a.n, x: a, tienda: barato(a), craft: a.craft });
     for (const [r] of RANURAS) {
       const x = ACC.get(puesto[r]);
       if (!x || deFabrica(a, r)?.id === x.id) continue; // lo de fábrica ya viene con el arma
-      cosas.push({ n: x.n, tienda: barato(x), craft: x.craft });
+      cosas.push({ n: bonito(x.n), x, tienda: barato(x), craft: x.craft });
     }
+    if (modoRuta() === 'viajes') elegirMenosViajes(cosas);
     const porLugar = new Map();
     const sin = [];
     for (const c of cosas) {
@@ -156,12 +162,30 @@
     const pendiente = conTienda.filter((c) => !ya.has(c.n));
     return { cosas, pasos, sin, ya, total: conTienda.reduce((t, c) => t + c.tienda.p, 0), falta: pendiente.reduce((t, c) => t + c.tienda.p, 0), pendientes: pendiente.length, clave: `${a.id}|${Object.values(puesto).sort().join(',')}` };
   }
+  const modoRuta = () => leer('armeria-modo-ruta', 'barato');
+  const lugarDe = (t) => `${t.l}|${t.s}`;
+  /** Elige la tienda de cada cosa para visitar los menos lugares posibles (y, si empatan, gastar menos) */
+  function elegirMenosViajes(cosas) {
+    const con = cosas.filter((c) => c.tienda && c.x?.tiendas?.length);
+    if (!con.length) return;
+    let mejor = null;
+    const prueba = (i, elegidas) => {
+      if (i === con.length) {
+        const lugares = new Set(elegidas.map(lugarDe)).size, precio = elegidas.reduce((t, x) => t + x.p, 0);
+        if (!mejor || lugares < mejor.lugares || (lugares === mejor.lugares && precio < mejor.precio)) mejor = { lugares, precio, elegidas: [...elegidas] };
+        return;
+      }
+      for (const t of con[i].x.tiendas) { elegidas.push(t); prueba(i + 1, elegidas); elegidas.pop(); }
+    };
+    prueba(0, []);
+    con.forEach((c, i) => { c.tienda = mejor.elegidas[i]; });
+  }
   function resumenRuta(a) {
     const r = rutaDe(a);
     return `<section class="ar-ruta"><h3>🗺️ Ruta de compras</h3>
       ${r.cosas.length ? `<p><b>${r.pasos.length}</b> parada${r.pasos.length === 1 ? '' : 's'} · <span class="ar-precio">${num(r.falta)} aUEC</span> por comprar${r.sin.length ? ` · ${r.sin.length} no se vende${r.sin.length === 1 ? '' : 'n'} en tiendas` : ''}</p>`
         : '<p class="ar-aviso">Lo que trae de fábrica no se compra aparte. Pon un accesorio nuevo y aquí sale dónde comprarlo.</p>'}
-      <label class="ar-aviso" style="display:inline-flex;gap:.4rem;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" id="ar-con-arma" ${comprarArma ? 'checked' : ''}> También comprar el arma</label>
+      <label class="ar-aviso" style="display:inline-flex;gap:.4rem;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" data-con-arma ${comprarArma ? 'checked' : ''}> También comprar el arma</label>
       <p><button type="button" class="boton secundario chico" data-ir="ruta">Ver la ruta completa →</button></p></section>`;
   }
   function pintarTabRuta() {
@@ -175,12 +199,16 @@
         ${r.pasos.length ? r.pasos.map((g, i) => `<div class="ar-parada"><span class="num">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(g.l || 'Tienda')}${g.s ? ` · ${esc(g.s)}` : ''}</h3>${g.cosas.map(fila).join('')}</div></div>`).join('')
           : '<p class="ar-aviso">No hay nada que comprar: pon accesorios en el Configurador (lo de fábrica ya viene con el arma).</p>'}
         ${r.sin.map((c) => `<div class="ar-parada sin"><span class="num">?</span><div><h3>${esc(c.n)}</h3><p class="ar-aviso">No se vende en tiendas según UEX${c.craft ? ' · 📐 se craftea: búscalo en <a href="crafteo.html#blueprints">Crafteo</a>' : ': puede salir de misiones, botín o eventos'}.</p></div></div>`).join('')}
-        <p class="ar-aviso">Es la tienda más barata de cada cosa según los precios de UEX (pueden cambiar en el juego). Marca lo que vayas comprando.</p>
+        <p class="ar-aviso">${modoRuta() === 'viajes' ? 'Junta las compras en los menos lugares posibles' : 'Es la tienda más barata de cada cosa'}, según los precios de UEX (pueden cambiar en el juego). Marca lo que vayas comprando.</p>
       </section>
       <aside class="tarjeta ar-porcomprar"><p class="ar-mini">Por comprar</p><p class="ar-grande">${num(r.falta)} aUEC</p>
         <p>${r.pendientes} cosa${r.pendientes === 1 ? '' : 's'} pendiente${r.pendientes === 1 ? '' : 's'}${r.total !== r.falta ? ` · de ${num(r.total)} aUEC` : ''}</p>
+        <div class="ar-modo" role="radiogroup" aria-label="Cómo armar la ruta">
+          <label><input type="radio" name="ar-modo" value="barato" ${modoRuta() === 'barato' ? 'checked' : ''}> 💰 Más barato</label>
+          <label><input type="radio" name="ar-modo" value="viajes" ${modoRuta() === 'viajes' ? 'checked' : ''}> 🚀 Menos viajes</label>
+        </div>
         <label class="ar-marca"><input type="checkbox" id="ar-ocultar" ${ocultar ? 'checked' : ''}> Ocultar comprados</label>
-        <label class="ar-marca"><input type="checkbox" id="ar-con-arma" ${comprarArma ? 'checked' : ''}> También comprar el arma</label>
+        <label class="ar-marca"><input type="checkbox" data-con-arma ${comprarArma ? 'checked' : ''}> También comprar el arma</label>
         <button type="button" class="boton" id="ar-copiar-ruta" ${r.cosas.length ? '' : 'disabled'}>📋 Copiar ruta</button>
         <span class="ar-aviso" id="ar-copiado"></span>
         ${r.cosas.length && !r.pendientes && r.pasos.length ? '<p class="ar-listo">🎉 ¡Ruta completa!</p>' : ''}
@@ -211,7 +239,7 @@
     const fab = x && deFabrica(a, r)?.id === x.id;
     if (!p) return `<div class="ar-ranura vacia-sin">${ICONO[r]}<span><b>${nombre}</b><small>Esta arma no tiene</small></span></div>`;
     return `<button type="button" class="ar-ranura${x ? ' puesta' : ''}${ranuraAbierta === r ? ' elegida' : ''}" data-ranura="${r}" aria-haspopup="dialog">${ICONO[r]}
-      <span><b>${nombre} <span class="tam">${etiquetaRanura(a, r)}</span></b><small>${x ? `${esc(x.n)}${fab ? ' · de fábrica' : ''}` : 'Vacía · toca para elegir'}</small></span></button>`;
+      <span><b>${nombre} <span class="tam">${etiquetaRanura(a, r)}</span></b><small>${x ? `${esc(bonito(x.n))}${fab ? ' · de fábrica' : ''}` : 'Vacía · toca para elegir'}</small></span></button>`;
   }
   function pintar() {
     const a = arma;
@@ -223,7 +251,8 @@
         <div class="ar-lado ar-izq">${RANURAS.filter((x) => x[2] === 'izq').map((x) => botonRanura(a, x)).join('')}</div>
         <div class="ar-escena">
           <div class="ar-holo${holoVivo() ? ' vivo' : ''}" id="ar-holo">
-            <div class="silueta">${SILUETA}<b>${esc(a.n)}</b><small>Foto oficial próximamente</small></div>
+            <img class="ar-foto" src="img/armeria/${archivoFoto(a)}.webp" alt="${esc(a.n)}" hidden onload="this.hidden=false;this.nextElementSibling.hidden=true" onerror="this.remove()">
+            <div class="silueta">${SILUETA}<b>${esc(a.n)}</b><small>Foto próximamente</small></div>
             <div class="escaneo"></div><div class="brillo"></div>
             <span class="credito">Made By The Community · © Cloud Imperium / RSI</span>
           </div>
@@ -271,7 +300,7 @@
             md.balas ? `<span class="chip">🔋 ${md.balas} balas</span>` : '', fab?.id === x.id ? '<span class="chip bien">De fábrica</span>' : '', x.craft ? '<span class="chip">📐 Se craftea</span>' : ''].join('');
           const yaPuesto = puesto[r] === x.id;
           return `<div class="ar-acc${yaPuesto ? ' puesto' : ''}"><div class="ico">${ICONO[r]}</div>
-            <div><b>${esc(x.n)}</b><div class="chips">${chips}</div>
+            <div><b>${esc(bonito(x.n))}</b><div class="chips">${chips}</div>
               <small>${t ? `<span class="ar-precio">${num(t.p)} aUEC</span> · ${esc(dondeTienda(t))}` : '❓ No se vende en tiendas (según UEX)'}</small></div>
             <button type="button" data-equipar="${esc(x.id)}" ${yaPuesto ? 'disabled' : ''}>${yaPuesto ? 'Puesto' : 'Equipar'}</button></div>`;
         }).join('') || '<div class="vacio">Nada con esa búsqueda.</div>');
@@ -417,8 +446,8 @@
     const a = arma, r = rutaDe(a), cfg = cfgActual();
     const { st } = conAccesorios(a);
     return {
-      titulo: cfg ? cfg.nombre : a.n, arma: a.n, piloto: opcion('ar-c-piloto', true) ? ($('ar-piloto')?.value.trim() || '') : '',
-      ranuras: RANURAS.filter(([k]) => a.ranuras[k]).map(([k, n]) => [k, `${n} · ${etiquetaRanura(a, k)}`, ACC.get(puesto[k])?.n || 'Vacante']),
+      titulo: cfg ? cfg.nombre : a.n, arma: cfg ? a.n : `${tipoDe(a)} · ${a.fab}`, piloto: opcion('ar-c-piloto', true) ? ($('ar-piloto')?.value.trim() || '') : '',
+      ranuras: RANURAS.filter(([k]) => a.ranuras[k]).map(([k, n]) => [k, `${n} · ${etiquetaRanura(a, k)}`, ACC.get(puesto[k]) ? bonito(ACC.get(puesto[k]).n) : 'Vacante']),
       costo: opcion('ar-c-costo', true) ? `${num(r.total)} aUEC` : '', paradas: r.pasos.length,
       stats: opcion('ar-c-stats', false) ? [['Daño', num(st.dano, 1)], ['Cadencia', `${num(st.rpm)} /min`], ['Alcance', `${num(st.alcance)} m`], ['Cargador', num(st.cargador)]] : [],
     };
@@ -523,9 +552,10 @@
   });
   document.addEventListener('change', (e) => {
     if (e.target.id === 'ar-vivo') { localStorage.setItem('armeria-holo', e.target.checked ? '1' : '0'); enderezar(); pintar(); }
-    if (e.target.id === 'ar-con-arma') { comprarArma = e.target.checked; pintar(); pintarTabRuta(); }
+    if (e.target.dataset?.conArma !== undefined) { comprarArma = e.target.checked; pintar(); pintarTabRuta(); }
     if (e.target.dataset?.comprado !== undefined) { marcarComprado(e.target.dataset.comprado, e.target.checked); pintarTabRuta(); pintar(); }
     if (e.target.id === 'ar-ocultar') { escribir('armeria-ocultar', e.target.checked); pintarTabRuta(); }
+    if (e.target.name === 'ar-modo') { escribir('armeria-modo-ruta', e.target.value); pintarTabRuta(); pintar(); }
     if (['ar-c-piloto', 'ar-c-costo', 'ar-c-stats'].includes(e.target.id)) pintarCompartir();
   });
   document.addEventListener('input', (e) => {
@@ -541,6 +571,7 @@
 
   Ignis.datos('armeria').then((d) => {
     D = d;
+    d.accesorios = d.accesorios.filter((x) => !esInterno(x.n)); // textos de prueba de CIG
     for (const x of d.accesorios) ACC.set(x.id, x);
     calcularMax();
     $('ar-version').textContent = d.version ? `Versión de los datos: ${d.version.split('-')[0]}.` : '';

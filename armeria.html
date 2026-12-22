@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612231500">
-  <script src="ajustes.js?v=202612231500"></script>
-  <script src="comun.js?v=202612231500"></script>
-  <script src="aplicar.js?v=202612231500"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612231610">
+  <script src="ajustes.js?v=202612231610"></script>
+  <script src="comun.js?v=202612231610"></script>
+  <script src="aplicar.js?v=202612231610"></script>
   <style>
     .ar-titulo { display: flex; align-items: center; gap: .6rem; letter-spacing: .04em; text-transform: uppercase; }
     .ar-titulo i { color: var(--principal); font-style: normal; font-weight: 900; letter-spacing: -.15em; }
@@ -190,7 +190,19 @@
     .ar-share-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: 1rem 1.6rem; border-top: 1px solid var(--borde); }
     .ar-share-pie b { color: var(--principal); } .ar-share-pie span { color: var(--aire); font-weight: 700; }
     @media (max-width: 900px) { .ar-dos { grid-template-columns: 1fr; } .ar-porcomprar { position: static; } }
-    @media (max-width: 760px) { .cabecera-pagina.con-banner::after { background-image: url("img/banners/armeria-movil.webp") !important; background-position: 70% center; } }
+    @media (max-width: 760px) { .cabecera-pagina.con-banner::after { background-image: url("img/banners/armeria-movil.webp") !important; background-position: 85% center; } }
+    .ar-modo { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+    .ar-modo label { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; border: 1px solid var(--borde-campo); border-radius: 10px; cursor: pointer; font-weight: 700; font-size: .92rem; }
+    .ar-modo label:has(input:checked) { border-color: var(--principal); background: color-mix(in srgb, var(--principal) 18%, transparent); }
+    .ar-modo input { accent-color: var(--principal); }
+    .ar-holo .ar-foto { position: relative; z-index: 1; max-width: 92%; max-height: 88%; }
+    .ar-holo .silueta[hidden] { display: none; }
+    /* Banner: el fénix completo, con más de sus alas */
+    @media (min-width: 761px) {
+      .cabecera-pagina.con-banner::after { left: 0; aspect-ratio: auto; max-width: none; background-size: cover; background-position: right center; -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 55%); mask-image: linear-gradient(90deg, transparent 20%, #000 55%); }
+      .cabecera-pagina.con-banner::before { background: linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 28%, color-mix(in srgb, var(--fondo) 40%, transparent) 50%, transparent 62%), linear-gradient(0deg, var(--fondo) 0%, transparent 25%); }
+      .cabecera-pagina.con-banner.compacto { min-height: clamp(220px, 19vw, 300px); }
+    }
     @media (prefers-reduced-motion: reduce) { .ar-holo, .ar-holo .brillo { transition: none; } .ar-holo.vivo .escaneo { animation: none; } }
   </style>
 </head>
@@ -230,6 +242,6 @@
   </main>
   <div class="ar-fondo oculto" id="ar-fondo"></div>
   <aside class="ar-panel oculto" id="ar-panel" role="dialog" aria-modal="true" aria-labelledby="ar-panel-titulo"></aside>
-  <script src="armeria.js?v=202612231500"></script>
+  <script src="armeria.js?v=202612231610"></script>
 </body>
 </html>
