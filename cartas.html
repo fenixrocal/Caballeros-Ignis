@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartas de la Orden · Caballeros Ignis</title>
+  <meta name="description" content="Las cartas coleccionables holográficas de Caballeros Ignis: armas, accesorios y tratos de Wikelo de Star Citizen, con rarezas sacadas del juego.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Cartas de la Orden · Caballeros Ignis">
+  <meta property="og:description" content="Cartas coleccionables holográficas de la Orden, con rarezas del juego.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/cartas.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612231900">
+  <link rel="stylesheet" href="cartas.css?v=202612231900">
+  <script src="ajustes.js?v=202612231900"></script>
+  <script src="comun.js?v=202612231900"></script>
+  <script src="aplicar.js?v=202612231900"></script>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🎴 Cartas de la Orden <span class="chip" style="font-size:.8rem">🧪 Prototipo</span></h1>
+      <p>Cartas coleccionables holográficas de Caballeros Ignis. La <b>rareza sale del juego</b>: dónde se consigue cada cosa y, en los tratos de Wikelo, lo difícil que es el trato.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="tarjeta cr-aviso">🔒 <b>Las cartas se ganan en el Discord de la Orden</b> con <code>/carta</code>, solo los miembros con el rol de la Orden: subiendo de nivel, en eventos, aportando capturas y completando tratos de Wikelo. Nunca se compran ni se venden. Aquí está el catálogo completo.</div>
+      <div class="cr-leyenda" id="cr-leyenda"></div>
+      <div class="cr-filtros">
+        <label>🔎 Busca una carta<input type="search" id="cr-q" placeholder="P6-LR, Polaris, Quell…" autocomplete="off"></label>
+        <label>🗂️ Colección<select id="cr-col"><option value="">Todas</option></select></label>
+        <label>💎 Rareza<select id="cr-r"><option value="">Todas</option></select></label>
+      </div>
+      <p class="cr-cuenta" id="cr-cuenta"></p>
+      <div class="cr-rejilla" id="cr-rejilla"><p class="nota">⏳ Cargando las cartas…</p></div>
+      <div class="ms-mas"><button type="button" class="boton secundario oculto" id="cr-mas">Ver más</button></div>
+      <p class="nota">Las imágenes de las cartas son capturas del juego tomadas por la Orden (<a href="ruta-capturas.html">ruta de capturas</a>); mientras no hay foto sale una silueta. Datos: Star Citizen Wiki, UEX y SCMDB. Diseño de las cartas: Caballeros Ignis. Made By The Community · © Cloud Imperium / RSI.</p>
+    </div>
+  </main>
+  <div class="cr-fondo oculto" id="cr-fondo"></div>
+  <div class="cr-detalle oculto" id="cr-detalle" role="dialog" aria-modal="true" aria-label="Carta"></div>
+  <script src="cartas.js?v=202612231900"></script>
+</body>
+</html>

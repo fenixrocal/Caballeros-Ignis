@@ -1,0 +1,134 @@
+// 🎴 Cartas de la Orden: catálogo de datos/cartas.json (tools/exportar-cartas.js en el bot), armado con el kit de cartas
+// del dueño (img/cartas/). Cada carta se dibuja a 750 × 1050 y se escala; las fotos son las de la Armería si existen.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => Ignis.esc(String(s ?? ''));
+  const norm = (s) => Ignis.normalizar(String(s ?? ''));
+  const RAREZA = { comun: 'Común', 'poco-comun': 'Poco común', rara: 'Rara', epica: 'Épica', legendaria: 'Legendaria' };
+  const ORDEN_R = Object.keys(RAREZA);
+  const POR_QUE = {
+    arma: { comun: 'Se vende en muchas tiendas.', 'poco-comun': 'Se vende en pocas tiendas o en un solo sistema.', rara: 'No se vende: sale como botín o de misiones.', epica: 'No se vende: se fabrica (crafteo).', legendaria: 'Muy difícil de conseguir.' },
+    wikelo: { comun: 'Un trato sencillo de Wikelo.', 'poco-comun': 'Un trato de Wikelo con algo de trabajo.', rara: 'Un trato de Wikelo que pide bastante.', epica: 'Un trato de Wikelo difícil.', legendaria: 'De los tratos más difíciles de Wikelo.' },
+  };
+  const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja' };
+  const SILUETA = '<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 42h120l10-8h40v12h-36l-6 6H96l-8 20H70l6-20H10z"/><path d="M60 34h40v8H60z"/><circle cx="160" cy="40" r="3" fill="currentColor"/></svg>';
+  const SILUETA_W = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M8 25L22 11L43 32L22 53L8 39L15 32ZM56 25L42 11L21 32L42 53L56 39L49 32Z"/></svg>';
+  let D = null, FOTOS = {}, mostrar = 36;
+
+  const foto = (c) => {
+    const f = c.foto && FOTOS[c.foto];
+    return f?.vistas?.length ? `img/armeria/${c.foto}/${f.vistas[0]}${f.movil ? '-movil' : ''}.webp` : null;
+  };
+  const barra = (n) => `<span class="tramos">${Array.from({ length: 12 }, (_, i) => `<i class="${i < n ? 'si' : ''}"></i>`).join('')}</span>`;
+  const valor = (v) => esc(v).replace(/ (disp\/min|m|rep\.)$/, ' <small>$1</small>');
+
+  /** Una carta en HTML. variante: normal | holo | ignis | fotografo */
+  function carta(c, variante = 'normal', fotografo = '') {
+    const arm = c.cat === 'armadura';
+    const marco = variante === 'ignis' ? `marco${arm ? '-armadura' : ''}-edicion-ignis` : `marco${arm ? '-armadura' : ''}-${c.r}`;
+    const img = foto(c);
+    const datos = arm
+      ? c.datos.map(([e, v, b], i) => `<p class="dato" style="left:491px;top:${224 + i * 206}px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('')
+      : c.datos.map(([e, v, b], i) => `<p class="dato" style="left:${[74, 290, 506][i]}px;top:682px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('');
+    return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}"><div class="cv">
+      <div class="ventana">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : SILUETA}<b>${esc(c.te && c.te !== '—' ? c.te : c.n)}</b></div>`}</div>
+      <img class="marco" src="img/cartas/${marco}.webp" alt="" loading="lazy" decoding="async">
+      ${variante === 'holo' ? `<img class="capa holo" src="img/cartas/holo${arm ? '-armadura' : ''}.webp" alt="" loading="lazy">` : ''}
+      <p class="nombre${c.n.length > 17 ? ' largo' : ''}">${esc(c.n)}</p>
+      <img class="ico-cat" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
+      <p class="sub">${esc(c.sub)}</p>
+      <img class="gema" src="img/cartas/gema-${c.r}.webp" alt="">
+      <p class="rareza">${RAREZA[c.r]}</p>
+      ${datos}
+      <p class="como">◈ Cómo se consigue</p><p class="proc">${esc(c.proc)}</p>
+      ${variante === 'ignis' ? '<p class="ignis-et">EDICIÓN IGNIS</p><p class="ignis-logro">Logro de la Orden</p>' : ''}
+      ${variante === 'fotografo' ? `<img class="banda" src="img/cartas/banda-fotografo.webp" alt=""><p class="fotografo">Captura de: ${esc(fotografo || 'tu nombre')}</p>` : ''}
+      <img class="simbolo" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
+      <p class="coleccion">${esc(D.colecciones[c.col] || c.col)}</p>
+      <p class="numero">${String(c.num).padStart(3, '0')} / ${c.de}</p>
+      <p class="credito">Made By The Community · © Cloud Imperium / RSI</p>
+      ${variante === 'ignis' ? '<img class="escudo" src="img/escudo-orden.webp" alt="">' : '<img class="fenix" src="img/cartas/fenix-naranja.webp" alt="">'}
+    </div></div>`;
+  }
+
+  // La escala de cada carta según el ancho que tiene en pantalla
+  const escalar = (raiz) => raiz.querySelectorAll('.carta').forEach((el) => el.style.setProperty('--k', (el.clientWidth / 750).toFixed(4)));
+  const ro = new ResizeObserver((e) => e.forEach((x) => escalar(x.target)));
+
+  function filtrar() {
+    const q = norm($('cr-q').value), col = $('cr-col').value, r = $('cr-r').value;
+    return D.cartas.filter((c) => (!col || c.col === col) && (!r || c.r === r) && (!q || norm(`${c.n} ${c.sub} ${c.te || ''}`).includes(q)))
+      .sort((a, b) => ORDEN_R.indexOf(b.r) - ORDEN_R.indexOf(a.r) || a.col.localeCompare(b.col) || a.num - b.num);
+  }
+  function pintar() {
+    const lista = filtrar();
+    $('cr-cuenta').textContent = `${lista.length} carta${lista.length === 1 ? '' : 's'} de ${D.cartas.length}`;
+    $('cr-rejilla').innerHTML = lista.slice(0, mostrar).map((c) => `<button type="button" class="cr-item" data-carta="${esc(c.id)}" aria-label="${esc(c.n)} · ${RAREZA[c.r]}">${carta(c)}</button>`).join('') || '<div class="vacio">Ninguna carta con esos filtros.</div>';
+    $('cr-mas').classList.toggle('oculto', lista.length <= mostrar);
+    $('cr-mas').textContent = `Ver más (${lista.length - mostrar})`;
+    escalar($('cr-rejilla'));
+  }
+
+  // Detalle con inclinación 3D y variantes
+  let abierta = null, variante = 'normal';
+  function abrir(c) {
+    abierta = c; variante = 'normal';
+    $('cr-fondo').classList.remove('oculto'); $('cr-detalle').classList.remove('oculto');
+    pintarDetalle();
+    document.body.classList.add('menu-abierto');
+    history.replaceState(null, '', `?carta=${encodeURIComponent(c.id)}`);
+  }
+  function pintarDetalle() {
+    const c = abierta;
+    const tipo = c.cat === 'wikelo' ? 'wikelo' : 'arma';
+    $('cr-detalle').innerHTML = `<button type="button" class="cr-cerrar" id="cr-cerrar" aria-label="Cerrar">✕</button>
+      <div class="cr-grande" id="cr-grande">${carta(c, variante)}</div>
+      <div class="cr-info"><h2>${esc(c.n)}</h2><p class="nota" style="margin-top:0">${esc(c.sub)}</p>
+        <p><img src="img/cartas/gema-${c.r}.webp" alt="" width="26" height="26" style="vertical-align:middle"> <b>${RAREZA[c.r]}</b> · ${esc(POR_QUE[tipo][c.r])}</p>
+        ${c.te ? `<p>🎁 Wikelo te da: <b>${esc(c.te)}</b></p>` : ''}
+        <p>📍 ${esc(c.proc)}</p>
+        <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo']].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
+        <p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
+        ${c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`}
+      </div>`;
+    escalar($('cr-grande'));
+    requestAnimationFrame(() => escalar($('cr-grande')));
+  }
+  function cerrar() {
+    abierta = null;
+    $('cr-fondo').classList.add('oculto'); $('cr-detalle').classList.add('oculto');
+    document.body.classList.remove('menu-abierto');
+    history.replaceState(null, '', location.pathname);
+  }
+  const inclinar = (e) => {
+    const g = document.querySelector('#cr-grande .carta');
+    if (!g || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = g.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    g.style.transform = Math.abs(x) > 0.7 || Math.abs(y) > 0.7 ? '' : `rotateY(${x * 16}deg) rotateX(${-y * 12}deg)`;
+  };
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-carta]');
+    if (b) return abrir(D.cartas.find((c) => c.id === b.dataset.carta));
+    const v = e.target.closest('[data-variante]');
+    if (v) { variante = v.dataset.variante; return pintarDetalle(); }
+    if (e.target.id === 'cr-cerrar' || e.target.id === 'cr-fondo' || e.target.id === 'cr-detalle') return cerrar();
+    if (e.target.id === 'cr-mas') { mostrar += 36; pintar(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierta) cerrar(); });
+  window.addEventListener('resize', () => { if (abierta) escalar($('cr-grande')); });
+  document.addEventListener('pointermove', (e) => { if (abierta && e.pointerType === 'mouse') inclinar(e); });
+  document.addEventListener('touchmove', (e) => { if (abierta && e.target.closest?.('#cr-grande')) inclinar(e.touches[0]); }, { passive: true });
+
+  Promise.all([Ignis.datos('cartas'), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, fotos]) => {
+    D = d; FOTOS = fotos || {};
+    $('cr-col').innerHTML += Object.entries(d.colecciones).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
+    $('cr-r').innerHTML += ORDEN_R.map((r) => `<option value="${r}">${RAREZA[r]}</option>`).join('');
+    $('cr-leyenda').innerHTML = ORDEN_R.map((r) => `<span class="chip"><img src="img/cartas/gema-${r}.webp" alt="">${RAREZA[r]} · ${d.cartas.filter((c) => c.r === r).length}</span>`).join('');
+    for (const id of ['cr-q', 'cr-col', 'cr-r']) $(id).addEventListener(id === 'cr-q' ? 'input' : 'change', () => { mostrar = 36; pintar(); });
+    pintar();
+    ro.observe($('cr-rejilla'));
+    const pedida = new URLSearchParams(location.search).get('carta');
+    if (pedida) { const c = d.cartas.find((x) => x.id === pedida); if (c) abrir(c); }
+  }).catch((e) => Ignis.error($('cr-rejilla'), e));
+})();
