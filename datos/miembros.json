@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-22T04:12:45.808Z",
+ "actualizado": "2026-12-22T04:14:56.268Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -22,7 +22,9 @@
    ],
    "rsi": null,
    "flota": 0,
-   "bps": [],
+   "bps": [
+    "Skarnov \"Raider Camo\" Rifle"
+   ],
    "desde": "2026-08"
   },
   {
