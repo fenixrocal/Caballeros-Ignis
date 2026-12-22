@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academia · Caballeros Ignis</title>
+  <meta name="description" content="La Academia de Caballeros Ignis: guías de Star Citizen en español para empezar, comerciar, minar, craftear y combatir.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Academia · Caballeros Ignis">
+  <meta property="og:description" content="Guías de Star Citizen en español: primeros pasos, comercio, minería, crafteo, misiones y combate.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/academia.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612221300">
+  <script src="ajustes.js?v=202612221300"></script>
+  <script src="comun.js?v=202612221300"></script>
+  <script src="aplicar.js?v=202612221300"></script>
+  <style>
+    .ac-rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+    .ac-cat { scroll-margin-top: var(--margen-ancla, 120px); }
+    .ac-cat h2 { margin: 0 0 .3rem; font-size: 1.3rem; }
+    .ac-cat > p { margin: 0 0 .8rem; color: var(--suave); }
+    .ac-guias { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .5rem; }
+    .ac-guias a { display: block; padding: .6rem .8rem; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo2); color: var(--texto); text-decoration: none; }
+    .ac-guias a:hover { border-color: var(--principal); }
+    .ac-guias small { display: block; color: var(--suave); }
+    .ac-pronto { display: inline-flex; gap: .4rem; align-items: center; margin: 0 0 .8rem; padding: .35rem .8rem; border-radius: 999px; border: 1px dashed var(--borde); color: var(--suave); font-size: .9rem; }
+    .ac-herr { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .ac-herr a { text-decoration: none; }
+    .ac-indice { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.4rem; }
+    .ac-indice a { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🎓 Academia</h1>
+      <p>Guías de Star Citizen en español, escritas por la Orden: para empezar, comerciar, minar, craftear, subir de reputación y combatir. Las vamos publicando poco a poco.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <nav class="ac-indice" id="ac-indice" aria-label="Categorías de la Academia"></nav>
+      <div class="ac-rejilla" id="ac-lista"></div>
+      <p class="nota">¿Sabes mucho de algo y quieres escribir una guía para la Orden? Avísanos en el <a data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord</a>.</p>
+    </div>
+  </main>
+  <script src="academia.js?v=202612221300"></script>
+</body>
+</html>

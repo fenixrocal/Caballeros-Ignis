@@ -5,7 +5,8 @@
   --tarjeta: #1e1814;
   --borde: #3a2a20;
   --texto: #f3ece6;
-  --suave: #b9a99c;
+  --suave: #cdbfb2; /* antes #b9a99c: más claro para leer mejor, mismo tono */
+  --borde-campo: #6b5242; /* borde de buscadores y menús: se distingue del fondo */
   --principal: #e67e22;
   --secundario: #c0392b;
   --aire: #7fd1c7;
@@ -424,4 +425,31 @@ section.con-banner .intro, section.con-banner > .contenido > p { max-width: 560p
   .marca img { width: 40px; height: 40px; }
   .marca span { font-size: 1.15rem; letter-spacing: .12em; }
   .menu { justify-content: center; }
+}
+
+/* ================= Legibilidad, banners de herramientas y anclas (22 de diciembre de 2026) ================= */
+/* Anclas: el menú fijo de arriba ya no tapa los títulos al saltar a una sección. --alto-barra lo pone comun.js */
+html { scroll-padding-top: calc(var(--alto-barra, 100px) + 16px); }
+:target { scroll-margin-top: calc(var(--alto-barra, 100px) + 16px); }
+
+/* Campos: borde visible, texto de ayuda legible y etiquetas claras */
+input[type=text], input[type=number], input[type=search], input[type=password], select, textarea { border-color: var(--borde-campo); }
+input[type=text]:hover, input[type=number]:hover, input[type=search]:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--principal) 55%, var(--borde-campo)); }
+::placeholder { color: color-mix(in srgb, var(--suave) 78%, transparent); opacity: 1; }
+label { color: var(--texto); }
+.menu-sub a small { font-size: .84rem; }
+.chip { color: color-mix(in srgb, var(--texto) 30%, var(--suave)); }
+.pestanas button { color: color-mix(in srgb, var(--texto) 30%, var(--suave)); border-color: var(--borde-campo); }
+.nota { color: color-mix(in srgb, var(--texto) 20%, var(--suave)); }
+
+/* Banners más bajos en las herramientas (la portada del inicio no cambia): los controles quedan a la vista */
+.cabecera-pagina.con-banner.compacto { min-height: clamp(190px, 17vw, 250px); padding-top: 1.5rem; padding-bottom: 1.1rem; }
+.cabecera-pagina.compacto h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); }
+.cabecera-pagina.compacto p { font-size: 1rem; line-height: 1.5; }
+.con-banner.compacto::after { aspect-ratio: 21 / 9; background-position: center 30%; }
+.compacto + .herramienta, .compacto + main.herramienta { padding-top: .6rem; }
+@media (max-width: 760px) {
+  .cabecera-pagina.con-banner.compacto { min-height: 0; padding: 1.1rem 1rem .8rem; }
+  .cabecera-pagina.compacto h1 { font-size: 1.5rem; }
+  .cabecera-pagina.compacto p { font-size: .95rem; }
 }

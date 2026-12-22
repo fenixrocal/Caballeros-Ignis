@@ -15,13 +15,13 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612221200">
-  <script src="ajustes.js?v=202612221200"></script>
-  <script src="comun.js?v=202612221200"></script>
-  <script src="aplicar.js?v=202612221200"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612221300">
+  <script src="ajustes.js?v=202612221300"></script>
+  <script src="comun.js?v=202612221300"></script>
+  <script src="aplicar.js?v=202612221300"></script>
   <style>
     .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: end; margin-bottom: .8rem; }
-    .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .85rem; }
+    .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
     .ms-filtros .ms-q { grid-column: 1 / -1; }
     .ms-marcas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
     .ms-marcas label { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 999px; padding: .35rem .8rem; font-size: .9rem; color: var(--suave); user-select: none; }
@@ -64,7 +64,7 @@
   </style>
   <style>
     .cf-filtros { display: grid; gap: .7rem; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(170px, 1fr)); align-items: end; margin-bottom: .8rem; }
-    .cf-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .85rem; }
+    .cf-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
     @media (max-width: 760px) { .cf-filtros { grid-template-columns: 1fr 1fr; } .cf-filtros label:first-child { grid-column: 1 / -1; } }
     .cf-barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; margin: .4rem 0 .9rem; color: var(--suave); }
     .cf-rejilla { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
@@ -83,7 +83,7 @@
     .cf-mat small { color: var(--suave); white-space: nowrap; }
     .cf-mat-grupo { margin: 1.2rem 0 .5rem; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
   </style>
-  <style>.cf-bp.tengo{outline:2px solid #3fb950;outline-offset:-2px;opacity:.85}button.enlace{background:none;border:0;padding:0;color:var(--acento,#e8731c);cursor:pointer;font:inherit;text-decoration:underline}</style>
+  <style>.cf-bp.tengo{outline:2px solid #3fb950;outline-offset:-2px;opacity:.85}button.enlace{background:none;border:0;padding:0;color:var(--principal);cursor:pointer;font:inherit;text-decoration:underline}</style>
   <style>
   .or-miembro,.or-grupo{border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.03);margin-bottom:.8rem;overflow:hidden}
   .or-miembro>summary,.or-grupo>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.9rem;padding:.9rem 1.1rem}
@@ -93,21 +93,21 @@
   .or-miembro>summary:hover,.or-grupo>summary:hover{background:rgba(232,115,28,.08)}
   .or-grupo>summary{font-weight:700;font-size:1.05rem}
   .or-av{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle}
-  .or-av.grande{width:56px;height:56px;border:2px solid var(--acento,#e8731c);flex:none}
+  .or-av.grande{width:56px;height:56px;border:2px solid var(--principal);flex:none}
   .or-quien{display:flex;flex-direction:column;gap:.15rem;min-width:0}
-  .or-quien b{font-size:1.15rem}.or-quien small{opacity:.75}
+  .or-quien b{font-size:1.15rem}.or-quien small{color:var(--suave)}
   .or-resumen{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.25rem}
   .or-total{display:flex;flex-direction:column;align-items:center;margin-left:auto;padding:0 .4rem;line-height:1.1}
-  .or-total b{font-size:1.6rem;color:var(--acento,#e8731c)}.or-total small{opacity:.7}
+  .or-total b{font-size:1.6rem;color:var(--principal)}.or-total small{color:var(--suave)}
   .or-miembro>summary .or-total+*{margin-left:0}
-  .or-cat{margin:.4rem 1.1rem .5rem;font-size:.95rem;opacity:.9}.or-cat small{opacity:.6}
+  .or-cat{margin:.4rem 1.1rem .5rem;font-size:.95rem}.or-cat small{color:var(--suave)}
   .or-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;padding:0 1.1rem 1rem}
   .or-bp{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
-  .or-bp:hover{border-color:var(--acento,#e8731c);transform:translateY(-1px)}
+  .or-bp:hover{border-color:var(--principal);transform:translateY(-1px)}
   .or-ico{font-size:1.4rem;line-height:1;flex:none;width:2rem;height:2rem;display:grid;place-items:center;border-radius:8px;background:rgba(232,115,28,.12)}
-  .or-txt{display:flex;flex-direction:column;min-width:0}.or-txt b{font-size:.92rem;line-height:1.25}.or-txt small{opacity:.65;font-size:.78rem}
+  .or-txt{display:flex;flex-direction:column;min-width:0}.or-txt b{font-size:.92rem;line-height:1.25}.or-txt small{color:var(--suave);font-size:.82rem}
   .or-dueños{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem}
-  .or-dueño{display:inline-flex;align-items:center;gap:.25rem;font-size:.78rem;padding:.1rem .45rem .1rem .1rem;border-radius:999px;background:rgba(255,255,255,.06)}
+  .or-dueño{display:inline-flex;align-items:center;gap:.25rem;font-size:.82rem;padding:.1rem .45rem .1rem .1rem;border-radius:999px;background:rgba(255,255,255,.06)}
   @media (max-width:600px){.or-resumen{display:none}.or-rejilla{grid-template-columns:1fr}}
   </style>
 </head>
@@ -202,7 +202,7 @@
           <label>🔎 Busca un blueprint o un integrante<input type="search" id="q-orden" placeholder="FS-9, Badami, Fenix…" autocomplete="off"></label>
           <label>👁️ Ver<select id="vista-orden"><option value="miembro">👤 Por integrante</option><option value="bp">📐 Por blueprint</option></select></label>
         </div>
-        <div id="aviso-orden" class="tarjeta oculto" style="border:1px solid var(--acento,#e8731c)"></div>
+        <div id="aviso-orden" class="tarjeta oculto" style="border:1px solid var(--principal)"></div>
         <div class="cf-barra"><span id="cuenta-orden"></span></div>
         <div id="lista-orden"></div>
       </div>
@@ -216,8 +216,8 @@
       <p class="nota" id="nota-bp">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Los nombres van en inglés, como salen en el juego. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
     </div>
   </main>
-  <script src="importar-bp.js?v=202612221200"></script>
-  <script src="crafteo.js?v=202612221200"></script>
-  <script src="misiones.js?v=202612221200"></script>
+  <script src="importar-bp.js?v=202612221300"></script>
+  <script src="crafteo.js?v=202612221300"></script>
+  <script src="misiones.js?v=202612221300"></script>
 </body>
 </html>
