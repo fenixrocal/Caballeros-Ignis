@@ -128,8 +128,8 @@ async function leerBP(archivos,avance){
 function instalarImportadorBP(){
  const panel=document.createElement('details')
  panel.className='tarjeta'
- panel.innerHTML='<summary style="cursor:pointer">Importar planos desde Game.log</summary><p>Selecciona Game.log o varios .log de LIVE/logbackups. Se leen en este dispositivo. Solo se detectan avisos de recepción. El historial puede estar incompleto.</p><input type="file" multiple accept=".log" style="max-width:100%"><p role="status"></p><div style="max-height:18rem;overflow:auto"></div><button type="button" class="boton" hidden>Añadir seleccionados</button>'
- document.getElementById('pegar-bp').closest('p').after(panel)
+ panel.innerHTML='<summary style="cursor:pointer;font-weight:700;font-size:1.1rem">📜 Subir mis planos desde el Game.log del juego (pulsa aquí)</summary><p>Selecciona Game.log o varios .log de LIVE/logbackups. Se leen en este dispositivo. Solo se detectan avisos de recepción. El historial puede estar incompleto.</p><input type="file" multiple accept=".log" style="max-width:100%"><p role="status"></p><div style="max-height:18rem;overflow:auto"></div><button type="button" class="boton" hidden>Añadir seleccionados</button>'
+ panel.style.marginBottom='1rem';panel.style.border='1px solid var(--acento,#e8731c)';document.getElementById('cf-lista-bp').prepend(panel)
  const input=panel.querySelector('input'),estado=panel.querySelector('[role]'),lista=panel.querySelector('div'),ok=panel.querySelector('button')
  input.onchange=async()=>{
   const files=[...input.files]
