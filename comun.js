@@ -27,10 +27,10 @@
     ]],
     ['🚀', 'Naves', [
       ['naves.html', '🚀', 'Naves', 'Ficha y dónde comprarla con aUEC'],
-      ['armeria.html', '🔫', 'Armería', 'Accesorios de tus armas y dónde comprarlos'],
       ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'Armas y componentes de tu nave'],
       ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
     ]],
+    ['armeria.html', '🔫', 'Armería'],
     ['academia.html', '🎓', 'Academia'],
     ['traduccion.html', '🌎', 'Traducción'],
   ];
