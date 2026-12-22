@@ -198,7 +198,8 @@
 
   /** Datos de la web (crafteo, minería, firmas) */
   W.datos = async (nombre) => {
-    const r = await fetch(`datos/${nombre}.json`);
+    // no-cache: siempre pregunta si hay versión nueva (los miembros y sus blueprints cambian seguido)
+    const r = await fetch(`datos/${nombre}.json`, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`No se pudo leer ${nombre}`);
     return r.json();
   };
