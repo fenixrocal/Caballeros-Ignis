@@ -20,9 +20,22 @@
   let RECETAS = new Map();
   const num = (n, dec = 0) => Ignis.num(n, dec);
   const receta = (n) => RECETAS.get(norm(n));
+  // De dónde sale lo que no es mineral (lo de Wikelo, o lo que dice el diario del juego)
+  const EXTRA = {
+    pouchweed: { texto: '🌿 Es una planta: se recolecta a mano en las orillas del agua de Nyx I (lo dice la guía de recolectables del diario del juego).' },
+    'valakkar fang (apex)': { texto: '🐛 Colmillo del Valakkar Apex, el gusano gigante: se saca al cazarlo.', pista: true },
+  };
+  const deDonde = (n) => {
+    const w = D && D.materiales[n];
+    if (w && w.donde && w.donde.length) return { texto: w.donde[0], pista: w.pista };
+    return EXTRA[norm(n)] || null;
+  };
   const linea = (o, veces) => {
     const total = o.cantidad * veces;
-    const cuanto = o.recurso ? `<b>${num(total, 2)} SCU</b> de ⛏️ ${esc(o.nombre)}` : `<b>×${num(total)}</b> 📦 ${esc(o.nombre)}`;
+    const d = !o.recurso && deDonde(o.nombre);
+    const cuanto = o.recurso
+      ? `<b>${num(total, 2)} SCU</b> de ⛏️ <a href="mineria.html?mineral=${encodeURIComponent(o.nombre)}#minerales" title="Dónde se mina">${esc(o.nombre)}</a>`
+      : `<b>×${num(total)}</b> 📦 ${esc(o.nombre)}${d ? `<small class="wk-sale">${/^\p{L}/u.test(d.texto) ? '📍 ' : ''}${esc(d.texto)}${d.pista ? ' <em>(pista)</em>' : ''}</small>` : ''}`;
     return `${cuanto}${o.calidad > 1 ? ` <span class="chip mal" title="La receta pide este material con calidad ${o.calidad} o más (de 1000). La calidad se ve al escanearlo.">⭐ calidad ≥ ${num(o.calidad)}</span>` : ''}`;
   };
   function bloqueReceta(n, veces = 1, abierto = false) {
