@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruta de capturas: qué fotografiar en cada tienda · Caballeros Ignis</title>
+  <meta name="description" content="La lista de tiendas de Star Citizen para fotografiar naves, armas y armaduras para la Armería Ignis, sin repetir y con las menos paradas.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Ruta de capturas · Caballeros Ignis">
+  <meta property="og:description" content="Qué fotografiar en cada tienda del juego, sin repetir.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/ruta-capturas.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612231800">
+  <script src="ajustes.js?v=202612231800"></script>
+  <script src="comun.js?v=202612231800"></script>
+  <script src="aplicar.js?v=202612231800"></script>
+  <style>
+    .rc-resumen { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); margin-bottom: 1rem; }
+    .rc-resumen div { border: 1px solid var(--borde); border-radius: 12px; padding: .7rem .9rem; background: var(--tarjeta); }
+    .rc-resumen small { display: block; color: var(--suave); } .rc-resumen b { font-size: 1.4rem; }
+    .rc-barra { height: 10px; border-radius: 10px; background: #2a211b; overflow: hidden; margin: .3rem 0 1.2rem; } .rc-barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--principal), var(--aire)); }
+    .rc-filtros { display: grid; gap: .7rem; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .6rem; }
+    .rc-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
+    .rc-marcas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.2rem; }
+    .rc-marcas label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .2rem .9rem; border: 1px solid var(--borde-campo); border-radius: 999px; cursor: pointer; color: var(--suave); }
+    .rc-sistema { margin: 1.6rem 0 .6rem; font-size: 1.4rem; }
+    .rc-parada { border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); margin-bottom: .9rem; overflow: hidden; }
+    .rc-parada.lista { border-color: color-mix(in srgb, var(--tierra) 55%, var(--borde)); }
+    .rc-parada > summary { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .8rem 1rem; cursor: pointer; list-style: none; }
+    .rc-parada > summary::-webkit-details-marker { display: none; }
+    .rc-num { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--aire) 60%, transparent); color: var(--aire); font-weight: 800; font-size: 1.15rem; background: rgba(127, 209, 199, .08); }
+    .rc-parada h3 { margin: 0; font-size: 1.1rem; } .rc-parada summary small { color: var(--suave); }
+    .rc-cuenta { text-align: right; color: var(--suave); font-size: .9rem; white-space: nowrap; } .rc-cuenta b { display: block; color: var(--oro); font-size: 1.1rem; }
+    .rc-cuerpo { padding: 0 1rem 1rem; }
+    .rc-grupo h4 { margin: .8rem 0 .3rem; font-size: .95rem; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+    .rc-cosa { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: start; min-height: 44px; padding: .45rem 0; border-top: 1px solid var(--borde); cursor: pointer; }
+    .rc-cosa input { width: 1.2rem; height: 1.2rem; margin-top: .2rem; accent-color: var(--tierra); }
+    .rc-cosa small { display: block; color: var(--suave); font-size: .84rem; }
+    .rc-cosa.hecha b { text-decoration: line-through; color: var(--suave); }
+    @media (max-width: 480px) { .rc-filtros { grid-template-columns: 1fr; } }
+    .rc-acciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🗺️ Ruta de capturas</h1>
+      <p>Qué fotografiar en cada tienda del juego para la Armería y las naves, <b>sin repetir</b>: cada cosa está en una sola parada, la que más cosas junta. Ve marcando lo que ya capturaste. Cómo tomarlas: <a href="guia-capturas.html">guía de capturas</a>.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="rc-resumen" id="rc-resumen"></div>
+      <div class="rc-barra"><i id="rc-progreso" style="width:0"></i></div>
+      <div class="rc-filtros">
+        <label>🔎 Busca una nave, arma, armadura o tienda<input type="search" id="rc-q" placeholder="Gladius, Karna, Antium, Area 18…" autocomplete="off"></label>
+        <label>🧩 Qué<select id="rc-k"><option value="">Todo</option><option value="nave">🚀 Naves</option><option value="arma">🔫 Armas</option><option value="armadura">🛡️ Armaduras</option></select></label>
+        <label>🌌 Sistema<select id="rc-s"><option value="">Todos</option></select></label>
+      </div>
+      <div class="rc-marcas"><label><input type="checkbox" id="rc-ocultar"> Ocultar lo ya capturado</label></div>
+      <div id="rc-lista"><p class="nota">⏳ Cargando la ruta…</p></div>
+      <p class="nota">Dónde se vende cada cosa: <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (puede cambiar con cada parche). Las armas que ya tienen foto en la Armería salen marcadas solas. Lo que no se vende en ninguna tienda (botín, misiones, Wikelo) no está en esta lista. Tus marcas se guardan en este navegador.</p>
+    </div>
+  </main>
+  <script src="ruta-capturas.js?v=202612231800"></script>
+</body>
+</html>
