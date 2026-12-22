@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configurador minero · Caballeros Ignis</title>
+  <meta name="description" content="Configurador minero de Caballeros Ignis: elige nave, láseres, módulos y gadget de Star Citizen, mira cómo cambian potencia, resistencia, inestabilidad y ventana óptima, y si rompes la roca.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Configurador minero · Caballeros Ignis">
+  <meta property="og:description" content="Arma tu nave minera y mira si rompes la roca.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/minero.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612240130">
+  <script src="ajustes.js?v=202612240130"></script>
+  <script src="comun.js?v=202612240130"></script>
+  <script src="aplicar.js?v=202612240130"></script>
+  <style>
+    /* ⛏️ Configurador minero: diseño del dueño (minero-ignis.zip) */
+    .mn-titulo { display: flex; align-items: center; gap: .55rem; margin: 0 0 .7rem; font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; }
+    .mn-titulo::before { content: ''; width: 5px; height: 1.1em; background: var(--principal); transform: skewX(-18deg); }
+    .mn-naves { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); margin-bottom: 1rem; }
+    .mn-naves button { min-height: 64px; border-radius: 12px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--texto); font: inherit; font-weight: 800; cursor: pointer; display: grid; gap: .15rem; place-content: center; }
+    .mn-naves button small { color: var(--suave); font-weight: 600; }
+    .mn-naves button.activa { border-color: var(--principal); color: var(--principal); background: color-mix(in srgb, var(--principal) 12%, var(--tarjeta)); box-shadow: 0 0 0 1px var(--principal) inset; }
+    .mn-naves button.activa small { color: var(--principal); }
+    .mn-arriba { display: grid; gap: 1rem; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); margin-bottom: 1rem; }
+    .mn-abajo { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+    .mn-caja { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 1.1rem 1.2rem; }
+    /* Esquema holográfico */
+    .mn-esquema { position: relative; min-height: 420px; border: 1px solid #2f6f69; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, rgba(127, 209, 199, .14), transparent 65%), linear-gradient(160deg, #0d1a1b, #0a1112); }
+    .mn-esquema::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(127, 209, 199, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(127, 209, 199, .06) 1px, transparent 1px); background-size: 28px 28px; pointer-events: none; }
+    .mn-foto { position: absolute; inset: 12% 14%; width: 72%; height: 76%; object-fit: contain; opacity: .5; filter: saturate(.6) brightness(.85); mix-blend-mode: screen; pointer-events: none; }
+    .mn-sinfoto { position: absolute; inset: 0; display: grid; place-items: center; color: color-mix(in srgb, #7fd1c7 70%, white); letter-spacing: .14em; font-weight: 700; text-transform: uppercase; pointer-events: none; }
+    .mn-esquema svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mn-cab { position: absolute; top: .8rem; left: 1rem; right: 1rem; display: flex; justify-content: space-between; gap: 1rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #7fd1c7; font-size: .85rem; z-index: 2; pointer-events: none; }
+    .mn-cab span:last-child { color: var(--principal); letter-spacing: .02em; text-transform: none; }
+    .mn-credito { position: absolute; right: 1rem; bottom: .6rem; font-size: .78rem; color: var(--suave); z-index: 2; }
+    .mn-linea { stroke: #7fd1c7; stroke-width: 2; fill: none; opacity: .55; }
+    .mn-haz { stroke-width: 3; fill: none; opacity: .9; transition: stroke .3s; }
+    .mn-nodo { cursor: pointer; outline: none; }
+    .mn-nodo .aro { fill: #0c1617; stroke: #7fd1c7; stroke-width: 3; transition: stroke .2s; }
+    .mn-nodo .halo { fill: rgba(127, 209, 199, .14); }
+    .mn-nodo.sel .aro { stroke: var(--principal); }
+    .mn-nodo.sel .halo { fill: rgba(230, 126, 34, .22); }
+    .mn-nodo:focus-visible .aro { stroke-width: 5; }
+    .mn-nodo .ico, .mn-ranura .ico { color: #f3ece6; }
+    .mn-nodo.sel .ico { color: var(--principal); }
+    .mn-nodo .num { fill: var(--suave); font: 700 15px Roboto, system-ui, sans-serif; letter-spacing: .1em; }
+    .mn-ranura circle { fill: #0c1617; stroke: #7fd1c7; stroke-width: 2; }
+    .mn-ranura.llena circle { stroke: #7fd1c7; fill: #12302e; }
+    .mn-ranura .mas { stroke: #f3ece6; stroke-width: 2.5; stroke-linecap: round; }
+    .mn-nodo.cambio .nucleo { animation: mn-nucleo .4s ease-out; transform-box: fill-box; transform-origin: center; }
+    .mn-nodo.cambio .destello { animation: mn-destello .4s ease-out; }
+    .mn-ranura.encaja .ico { animation: mn-encaja .3s ease-out; transform-box: fill-box; transform-origin: center; }
+    .mn-ranura.encaja circle { animation: mn-halo .3s ease-out; }
+    @keyframes mn-nucleo { 25% { transform: scale(1.08); } 100% { transform: none; } }
+    @keyframes mn-destello { 0% { opacity: 0; } 30% { opacity: .9; } 100% { opacity: 0; } }
+    @keyframes mn-encaja { 0% { transform: translateY(-8px) scale(1.15); opacity: 0; } 45% { transform: translateY(0) scale(.95); opacity: 1; } 100% { transform: none; } }
+    @keyframes mn-halo { 45% { stroke-width: 2; } 70% { stroke-width: 8; stroke-opacity: .4; } 100% { stroke-width: 2; } }
+    /* Panel del cabezal */
+    .mn-panel h2 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase; }
+    .mn-panel h2 small { color: #7fd1c7; font-size: .85rem; letter-spacing: 0; text-transform: none; }
+    .mn-panel label { display: grid; gap: .35rem; margin-top: .8rem; color: var(--suave); font-weight: 600; }
+    .mn-panel select { width: 100%; }
+    .mn-mods { display: grid; gap: .45rem; margin-top: .35rem; max-height: 330px; overflow-y: auto; padding-right: .2rem; }
+    .mn-mod { display: grid; grid-template-columns: 30px 1fr auto; gap: .6rem; align-items: center; min-height: 54px; padding: .45rem .7rem; border-radius: 12px; border: 1px solid var(--borde-campo); background: var(--fondo2); color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+    .mn-mod.puesto { border-color: #2f6f69; background: #102a29; }
+    .mn-mod[disabled] { opacity: .45; cursor: not-allowed; }
+    .mn-mod b { display: block; }
+    .mn-mod small { display: block; font-size: .78rem; }
+    .mn-mod .marca { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #7fd1c7; color: #7fd1c7; font-weight: 900; }
+    .mn-mod.puesto .marca { background: #7fd1c7; color: #0c1617; }
+    .mn-sube { color: #2ecc71; } .mn-baja { color: #e57368; }
+    .mn-fila { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: .9rem; }
+    .mn-fila select { width: auto; min-width: 160px; }
+    .mn-ico { width: 22px; height: 22px; vertical-align: -5px; }
+    /* Estadísticas */
+    .mn-stat { margin-top: .85rem; }
+    .mn-stat .cab { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-weight: 700; }
+    .mn-stat .cab .d { font-size: .9rem; transition: transform .2s; }
+    .mn-stat .cab .d.pop { animation: mn-pop .5s ease-out; }
+    .mn-barra { position: relative; height: 9px; border-radius: 9px; background: #3a2f28; margin-top: .45rem; overflow: hidden; }
+    .mn-barra .lleno { position: absolute; left: 0; top: 0; bottom: 0; background: #7fd1c7; border-radius: 9px; transition: width .5s ease-out; }
+    .mn-barra .dif { position: absolute; top: 0; bottom: 0; transition: left .5s ease-out, width .5s ease-out; }
+    .mn-barra .base { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px; background: #fff; border-radius: 2px; }
+    .mn-stat .exp { margin: .25rem 0 0; font-size: .8rem; color: var(--suave); }
+    @keyframes mn-pop { 0% { opacity: 0; transform: translateY(4px); } 100% { opacity: 1; transform: none; } }
+    /* Ventana óptima */
+    .mn-arco { display: grid; justify-items: center; text-align: center; }
+    .mn-arco svg { width: min(100%, 300px); height: auto; }
+    .mn-arco .verde { transition: stroke-dasharray .5s ease-out, stroke-dashoffset .5s ease-out; }
+    .mn-arco b { font-size: 1.3rem; color: #2ecc71; }
+    /* Roca */
+    .mn-roca-campos { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+    .mn-roca-campos label { display: grid; gap: .3rem; color: var(--suave); font-weight: 600; }
+    .mn-roca { position: relative; width: 210px; height: 172px; margin: .8rem auto .4rem; }
+    .mn-roca img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .mn-roca .final { clip-path: inset(0 0 100% 0); }
+    .mn-roca.anima .final { animation: mn-grieta .45s ease-out .1s forwards; }
+    .mn-roca.listo .final { clip-path: inset(0 0 0 0); }
+    @keyframes mn-grieta { to { clip-path: inset(0 0 0 0); } }
+    .mn-veredicto { text-align: center; font-weight: 800; min-height: 1.4em; }
+    .mn-veredicto small { display: block; font-weight: 500; color: var(--suave); margin-top: .2rem; }
+    .mn-ok { color: #2ecc71; } .mn-justo { color: #f1c40f; } .mn-no { color: #e57368; }
+    .mn-pie { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+    .mn-pie .botones { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .mn-panel .mn-activos { display: flex; align-items: center; gap: .6rem; margin-top: .8rem; color: var(--suave); }
+    .mn-panel .mn-activos input { width: 22px; height: 22px; flex: none; }
+    .mn-sub { margin: .9rem 0 0; color: var(--suave); font-weight: 600; }
+    @media (max-width: 1000px) { .mn-arriba { grid-template-columns: 1fr; } .mn-esquema { min-height: 340px; } }
+    @media (max-width: 480px) { .mn-esquema { min-height: 290px; } .mn-naves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) {
+      .mn-nodo.cambio .nucleo, .mn-nodo.cambio .destello, .mn-ranura.encaja .ico, .mn-ranura.encaja circle, .mn-stat .cab .d.pop { animation: none; }
+      .mn-barra .lleno, .mn-barra .dif, .mn-arco .verde { transition: none; }
+      .mn-roca .final { transition: opacity .12s; clip-path: none; opacity: 0; } .mn-roca.anima .final, .mn-roca.listo .final { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>⚙️ Configurador minero <span class="chip" style="font-size:.8rem">🧪 Prototipo</span></h1>
+      <p>Ajusta tu equipo y evalúa la roca: elige nave, láser y módulos de cada cabezal, y mira cómo cambian la potencia, la resistencia, la inestabilidad y la ventana óptima.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="mn-naves" id="mn-naves" role="tablist" aria-label="Nave minera"><p class="nota">⏳ Cargando el equipo de minería…</p></div>
+      <div class="mn-arriba">
+        <div class="mn-esquema" id="mn-esquema"></div>
+        <aside class="mn-caja mn-panel" id="mn-panel" aria-live="polite"></aside>
+      </div>
+      <div class="mn-abajo">
+        <section class="mn-caja" aria-labelledby="mn-t-stats">
+          <h2 class="mn-titulo" id="mn-t-stats">Estadísticas <small style="margin-left:auto;color:#7fd1c7;text-transform:none;letter-spacing:0;font-size:.85rem">Con equipo vs. de fábrica</small></h2>
+          <div id="mn-stats"></div>
+        </section>
+        <section class="mn-caja" aria-labelledby="mn-t-ventana">
+          <h2 class="mn-titulo" id="mn-t-ventana">Ventana óptima</h2>
+          <div class="mn-arco" id="mn-arco"></div>
+        </section>
+        <section class="mn-caja" aria-labelledby="mn-t-roca">
+          <h2 class="mn-titulo" id="mn-t-roca">¿Rompo esta roca?</h2>
+          <div class="mn-roca-campos">
+            <label>Masa<input type="number" inputmode="numeric" id="mn-masa" min="0" placeholder="5 400"></label>
+            <label>Resistencia (%)<input type="number" inputmode="decimal" id="mn-res" min="0" max="100" placeholder="28"></label>
+          </div>
+          <div id="mn-roca"></div>
+        </section>
+      </div>
+      <div class="mn-pie">
+        <p class="nota" style="margin:0">Datos del juego: SCMDB (láseres, módulos y gadgets) · Imágenes oficiales de RSI · Made By The Community · © Cloud Imperium / RSI. Las barras comparan el equipo de fábrica con tu selección.</p>
+        <div class="botones"><button type="button" class="boton secundario" id="mn-reset">Restablecer</button><button type="button" class="boton" id="mn-guardar">💾 Guardar configuración</button></div>
+      </div>
+    </div>
+  </main>
+  <script src="minero.js?v=202612240130"></script>
+</body>
+</html>
