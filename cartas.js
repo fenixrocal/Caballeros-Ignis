@@ -10,8 +10,10 @@
     arma: { comun: 'Se vende en muchas tiendas.', 'poco-comun': 'Se vende en pocas tiendas o en un solo sistema.', rara: 'No se vende: sale como botín o de misiones.', epica: 'No se vende: se fabrica (crafteo).', legendaria: 'Muy difícil de conseguir.' },
     wikelo: { comun: 'Un trato sencillo de Wikelo.', 'poco-comun': 'Un trato de Wikelo con algo de trabajo.', rara: 'Un trato de Wikelo que pide bastante.', epica: 'Un trato de Wikelo difícil.', legendaria: 'De los tratos más difíciles de Wikelo.' },
   };
-  const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja' };
+  const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja', botiquin: 'taller' };
   const SILUETA = '<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 42h120l10-8h40v12h-36l-6 6H96l-8 20H70l6-20H10z"/><path d="M60 34h40v8H60z"/><circle cx="160" cy="40" r="3" fill="currentColor"/></svg>';
+  const SILUETA_A = '<svg viewBox="0 0 80 160" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><circle cx="40" cy="18" r="12"/><path d="M26 34h28l8 40-8 4-4-22v34l6 58H44l-4-44-4 44H24l6-58V56l-4 22-8-4z"/></svg>';
+  const SILUETA_C = '<svg viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="20" y="22" width="90" height="16" rx="8"/><path d="M110 26h18v8h-18M128 30h20M48 22v16M44 30h12"/></svg>';
   const SILUETA_W = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M8 25L22 11L43 32L22 53L8 39L15 32ZM56 25L42 11L21 32L42 53L56 39L49 32Z"/></svg>';
   let D = null, FOTOS = {}, mostrar = 36;
 
@@ -31,7 +33,7 @@
       ? c.datos.map(([e, v, b], i) => `<p class="dato" style="left:491px;top:${224 + i * 206}px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('')
       : c.datos.map(([e, v, b], i) => `<p class="dato" style="left:${[74, 290, 506][i]}px;top:682px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('');
     return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}"><div class="cv">
-      <div class="ventana">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
+      <div class="ventana">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : c.cat === 'armadura' ? SILUETA_A : c.cat === 'cura' ? SILUETA_C : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
       <img class="marco" src="img/cartas/${marco}.webp" alt="" loading="lazy" decoding="async">
       ${c.cat === 'wikelo' ? `<img class="sello" src="img/cartas/wikelo-sello-${c.r}.webp" alt="Trato de Wikelo"><p class="te-da">Wikelo te da: ${esc(c.te || '—')}</p>` : ''}
       ${c.cat === 'wikelo' && estampa ? '<img class="estampa" src="img/cartas/wikelo-estampa.webp" alt="Trato cumplido">' : ''}
@@ -103,7 +105,7 @@
         <p>📍 ${esc(c.proc)}</p>
         <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ...(c.cat === 'wikelo' ? [['reverso', '↩️ Reverso'], ['cumplido', '▶️ ¡Trato cumplido!']] : [])].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
         <p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
-        ${c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`}
+        ${c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : (c.cat === 'armadura' || c.cat === 'cura' ? `<p><a class="boton secundario chico" href="equipo.html">🛡️ Ver en Equipo</a></p>` : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`)}
       </div>`;
     escalar($('cr-grande'));
     requestAnimationFrame(() => escalar($('cr-grande')));

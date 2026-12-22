@@ -91,3 +91,5 @@
 @keyframes cr-chispa { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.4); } }
 @keyframes cr-estampa { from { opacity: 0; transform: scale(2.2); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cr-volteo, .cr-volteo.jugar { animation: none; transform: none; } .cr-volteo .dorso { display: none; } .cr-volteo .frente { position: relative; } .cr-volteo .estampa, .cr-volteo.jugar .estampa { animation: none; opacity: 1; } }
+/* Armaduras: la columna de datos es más angosta */
+.armadura .cv .dato .va { font-size: 27px; max-width: 214px; }
