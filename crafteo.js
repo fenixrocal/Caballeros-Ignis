@@ -41,6 +41,22 @@ let INTEGRANTES = []; // [{ nombre, bps: [] }] de datos/miembros.json
 function pintarOrden() {
   const caja = document.getElementById('lista-orden');
   if (!caja || !D) return;
+  // Lo que marcaste en este navegador y la Orden todavía no ve
+  const aviso = document.getElementById('aviso-orden');
+  const enDiscord = new Set(INTEGRANTES.flatMap((m) => m.bps ?? []));
+  const sinSubir = [...TENGO].filter((n) => !enDiscord.has(n));
+  aviso.classList.toggle('oculto', !sinSubir.length);
+  if (sinSubir.length) {
+    aviso.innerHTML = `<h3 style="margin-top:0">📤 Tienes ${num(sinSubir.length)} blueprint${sinSubir.length === 1 ? '' : 's'} marcados en este navegador que la Orden todavía no ve</h3>
+      <ol style="margin:.3rem 0 .6rem 1.2rem;padding:0"><li>Pulsa <b>📋 Copiar para Discord</b>.</li><li>En Discord escribe <b>/misbp importar</b>, pega con Ctrl + V y pulsa Enviar.</li><li>En unos 2 minutos sales aquí (con <b>/perfil mostrar-en-web:Sí</b>).</li></ol>
+      <button type="button" class="boton" id="copiar-discord">📋 Copiar para Discord</button> <span id="copiado-discord" class="nota"></span>`;
+    document.getElementById('copiar-discord').onclick = async () => {
+      const texto = sinSubir.sort().join('\n');
+      const nota = document.getElementById('copiado-discord');
+      try { await navigator.clipboard.writeText(texto); nota.textContent = `✅ Copiados ${sinSubir.length}. Ahora pégalos en /misbp importar.`; }
+      catch { prompt('Copia esta lista y pégala en /misbp importar:', texto); }
+    };
+  }
   const q = normalizar(document.getElementById('q-orden').value);
   const vista = document.getElementById('vista-orden').value;
   const porNombre = new Map(D.blueprints.map((b) => [b.nombre, b]));
