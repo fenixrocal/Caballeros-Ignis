@@ -169,6 +169,16 @@
   W.num = (n, dec = 0) => Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: dec });
   W.dinero = (n) => `${W.num(Math.round(n))} aUEC`;
   W.normalizar = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  /** 🛠️ Crafteo: multiplicadores de un plano (datos/calidad.json) con materiales de calidad q (0–1000).
+   *  Devuelve { weapon_damage: 1.12, … }; varias ranuras que tocan lo mismo se multiplican. */
+  W.multCalidad = (efectos, q) => {
+    const m = {};
+    for (const [k, q0, q1, m0, m1] of efectos || []) {
+      const t = Math.max(0, Math.min(1, (q - q0) / ((q1 - q0) || 1)));
+      m[k] = (m[k] || 1) * (m0 + (m1 - m0) * t);
+    }
+    return m;
+  };
   W.esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /** Lo que más se parece a lo escrito: primero exacto, luego empieza por, luego contiene. */
   W.buscar = (lista, texto, campo = (x) => x.nombre) => {

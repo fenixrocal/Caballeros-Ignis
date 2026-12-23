@@ -31,6 +31,7 @@
   let gente = Number(localStorage.getItem('minero-gente')) || 1;
   // Fotos de láseres y módulos (capturas de la Orden): datos/minero-fotos.json → { "helix-ii-mining-laser": true, … }
   let FOTOS_EQ = {};
+  let CAL = {}; // datos/calidad.json → planos de crafteo (láseres que se pueden fabricar)
   const slugEq = (n) => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const fotoEq = (n) => (FOTOS_EQ[slugEq(n)] ? `img/minero/fotos/${slugEq(n)}.webp` : null);
   const guardadas = () => { try { return JSON.parse(localStorage.getItem(GUARDA) || '{}'); } catch { return {}; } };
@@ -56,8 +57,10 @@
       if (!L) return null;
       const mods = h.mods.map(moduloDe).filter((m) => m && (!m.activo || activos));
       const todo = [L, ...mods, g];
+      // Láser crafteado: la calidad de los materiales cambia su potencia (Impact Force)
+      const mc = h.cal != null && CAL[h.laser] ? Ignis.multCalidad(CAL[h.laser], h.cal) : {};
       return {
-        pot: L.pot * mods.reduce((m, x) => m * (x.mult || 1), 1),
+        pot: L.pot * (mc.weapon_damage || 1) * mods.reduce((m, x) => m * (x.mult || 1), 1),
         ext: (L.ext || 0) * mods.reduce((m, x) => m * (x.ext || 1), 1),
         res: factor(todo, 'res'),
         inst: factor(todo, 'inst'),
@@ -171,6 +174,11 @@
     x.inst ? [x.inst < 0, `${x.inst > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.inst), 1)} % inestabilidad`] : null,
     x.ven ? [x.ven > 0, `${x.ven > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.ven), 1)} % ventana`] : null,
   ].filter(Boolean).map(([bien, t]) => `<span class="${bien ? 'mn-sube' : 'mn-baja'}">${t}</span>`).join(' · ') || '<span>Sin efectos de estadística</span>';
+  const calTexto = (h) => {
+    const mc = Ignis.multCalidad(CAL[h.laser], h.cal);
+    const p = (k) => (mc[k] ? `${mc[k] >= 1 ? '▲ +' : '▼ '}${num((mc[k] - 1) * 100, 1)} %` : '—');
+    return `Potencia ${p('weapon_damage')} · integridad ${p('health_maxhealth')} frente al de tienda. Con calidad 500 queda igual que el de tienda.`;
+  };
   function pintarPanel() {
     const h = cfg.cabezales[sel];
     const L = laserDe(h.laser);
@@ -183,6 +191,9 @@
         <select id="mn-laser" ${opciones.length < 2 ? 'disabled' : ''}>${opciones.map((l) => `<option value="${esc(l.n)}" ${l.n === h.laser ? 'selected' : ''}>${esc(sinLaser(l.n))} · ${num(l.pot)} de potencia · ${l.ranuras} ranura${l.ranuras === 1 ? '' : 's'}${vsBase(l) ? ` · ${vsBase(l) > 0 ? '▲ +' : '▼ '}${vsBase(l)} %` : ''}</option>`).join('')}</select></label>
       ${L && fotoEq(L.n) ? `<img class="mn-foto-laser" src="${fotoEq(L.n)}" alt="${esc(sinLaser(L.n))}" loading="lazy">` : ''}
       <p class="nota" style="margin:.4rem 0 0">${L ? `Extracción ${num(L.ext || 0)} · alcance ${num(L.alc || 0)} m · ${efectos(L, { pot: false, ext: false })}` : ''}</p>
+      ${CAL[h.laser] ? `<div class="mn-craft"><label><input type="checkbox" id="mn-craft" ${h.cal != null ? 'checked' : ''}> 🛠️ <b>Lo fabriqué (crafteado)</b></label>
+        ${h.cal != null ? `<label class="mn-cal"><span>Calidad de los materiales <b id="mn-cal-v">${num(h.cal)}</b> / 1000</span><input type="range" id="mn-cal" min="0" max="1000" step="10" value="${h.cal}"></label>
+        <p class="nota" id="mn-cal-txt">${calTexto(h)}</p>` : '<p class="nota">Si lo hiciste con el plano, marca la casilla: la calidad de los materiales sube o baja su potencia.</p>'}</div>` : ''}
       <p class="mn-sub">${ico('pasivo')} Módulos compatibles${ranuras ? '' : ' <small>(este láser no tiene ranuras)</small>'}</p>
       <div class="mn-mods" role="list">${D.equipo.modulos.map((m) => {
         const puestos = h.mods.filter((x) => x === m.n).length;
@@ -329,13 +340,23 @@
       h.mods = h.mods.slice(0, laserDe(h.laser)?.ranuras || 0);
       return pintar({ nodo: sel });
     }
+    if (e.target.id === 'mn-craft') { const h = cfg.cabezales[sel]; h.cal = e.target.checked ? 750 : null; if (h.cal == null) delete h.cal; return pintar(); }
     if (e.target.id === 'mn-gadget') { cfg.gadget = e.target.value || null; return pintar(); }
     if (e.target.id === 'mn-con-activos') { conActivos = e.target.checked; return pintar(); }
+  });
+  // El deslizador de calidad recalcula sin rehacer el panel (para no perder el arrastre)
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'mn-cal') return;
+    const h = cfg.cabezales[sel]; h.cal = Number(e.target.value);
+    $('mn-cal-v').textContent = num(h.cal); $('mn-cal-txt').innerHTML = calTexto(h);
+    const r = calcular(cfg), b = calcular(deFabrica(nave), { activos: false, gadget: null });
+    pintarStats(r, b); pintarArco(r); pintarRoca(r);
   });
   for (const id of ['mn-masa', 'mn-res']) $(id).addEventListener('input', () => { if (cfg) { pintarRoca(calcular(cfg)); pintarReco(); } });
   $('mn-mineral').addEventListener('change', () => cfg && pintarReco());
 
-  Promise.all([Ignis.datos('mineria'), Ignis.datos('minero-fotos').catch(() => ({}))]).then(([d, f]) => {
+  Promise.all([Ignis.datos('mineria'), Ignis.datos('minero-fotos').catch(() => ({})), Ignis.datos('calidad').catch(() => ({}))]).then(([d, f, cal]) => {
+    CAL = cal?.planos || {};
     D = d;
     FOTOS_EQ = f || {};
     if (!d.equipo?.laseres?.length) throw new Error('Sin datos de equipo de minería');

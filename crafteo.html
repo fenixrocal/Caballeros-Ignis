@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612241700">
-  <script src="ajustes.js?v=202612241700"></script>
-  <script src="comun.js?v=202612241700"></script>
-  <script src="aplicar.js?v=202612241700"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612241900">
+  <script src="ajustes.js?v=202612241900"></script>
+  <script src="comun.js?v=202612241900"></script>
+  <script src="aplicar.js?v=202612241900"></script>
   <style>
     .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .8rem; }
     .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
@@ -61,7 +61,12 @@
     .ms-info { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-bottom: 1.2rem; }
     .ms-info .tarjeta h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
     .ms-info ul { margin: 0; padding-left: 1.1rem; color: var(--suave); font-size: .93rem; }
-  </style>
+      .ms-subir { margin: .8rem 0; padding: .9rem 1.1rem; border: 1px solid #2c4a47; border-radius: 12px; background: #0e1b1b; }
+    .ms-subir h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+    .ms-subir p { margin: .3rem 0; }
+    .ms-avance { display: grid; gap: .3rem; max-width: 420px; color: var(--suave); } .ms-avance input { accent-color: #7fd1c7; min-height: 32px; }
+    .ms-subir-l { margin: .4rem 0; padding-left: 1.4rem; display: grid; gap: .3rem; } .ms-subir-l small { color: var(--suave); }
+</style>
   <style>
     .cf-filtros { display: grid; gap: .7rem; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .8rem; }
     .cf-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
@@ -191,6 +196,7 @@
         <label><input type="checkbox" id="ms-naves"> 🚀 Con combate</label>
       </div>
       <div id="ms-faccion-info"></div>
+      <div id="ms-subir"></div>
       <div class="ms-barra"><p id="ms-cuenta"></p><button type="button" class="boton secundario" id="ms-limpiar">🧹 Quitar filtros</button></div>
       <div id="ms-lista" class="ms-lista"></div>
       <div class="ms-mas"><button type="button" class="boton secundario oculto" id="ms-mas">Ver más</button></div>
@@ -218,8 +224,8 @@
       <p class="nota" id="nota-bp">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Los nombres van en inglés, como salen en el juego. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
     </div>
   </main>
-  <script src="importar-bp.js?v=202612241700"></script>
-  <script src="crafteo.js?v=202612241700"></script>
-  <script src="misiones.js?v=202612241700"></script>
+  <script src="importar-bp.js?v=202612241900"></script>
+  <script src="crafteo.js?v=202612241900"></script>
+  <script src="misiones.js?v=202612241900"></script>
 </body>
 </html>

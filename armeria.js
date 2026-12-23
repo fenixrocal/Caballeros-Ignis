@@ -140,8 +140,20 @@
     return MAX.get(clave);
   };
   function calcularMax() { MAX.clear(); }
-  function conAccesorios(a) {
+  // 🛠️ Arma crafteada: la calidad de los materiales (0–1000) cambia daño, cadencia y retroceso (datos/calidad.json)
+  let CAL = {}, calidad = null;
+  const planoDe = (a) => CAL[a.n] || null;
+  function conCalidad(a) {
     const st = { ...a.st };
+    if (calidad == null || !planoDe(a)) return { st, mc: {} };
+    const mc = Ignis.multCalidad(planoDe(a), calidad);
+    if (st.dano != null && mc.weapon_damage) st.dano *= mc.weapon_damage;
+    if (st.rpm != null && mc.weapon_firerate) st.rpm *= mc.weapon_firerate;
+    if (st.dps != null) st.dps *= (mc.weapon_damage || 1) * (mc.weapon_firerate || 1);
+    return { st, mc };
+  }
+  function conAccesorios(a) {
+    const { st, mc } = conCalidad(a);
     const m = { dano: 1, cadencia: 1, vel: 1, disp: 1 };
     const efectos = [];
     for (const [r] of RANURAS) {
@@ -164,6 +176,7 @@
     if (st.dps != null) st.dps = st.dps * m.dano * m.cadencia;
     if (st.vel != null) st.vel = st.vel * m.vel;
     if (st.disp != null) st.disp = st.disp * m.disp;
+    if (mc.weapon_recoil_kick) efectos.unshift(['🛠️', `Retroceso por la calidad ${pct(mc.weapon_recoil_kick)}`, mc.weapon_recoil_kick < 1 ? 1 : -1]);
     return { st, efectos };
   }
   const pct = (f) => `${f > 1 ? '+' : '−'}${num(Math.abs(f - 1) * 100, 0)} %`;
@@ -179,6 +192,7 @@
   ];
   function pintarStats(a) {
     const { st, efectos } = conAccesorios(a);
+    const cr = calidad != null && planoDe(a) ? conCalidad(a).st : null;
     const filas = STATS.map(([k, t, unidad, menos]) => {
       const b = a.st[k], e = st[k];
       if (b == null) return `<div class="ar-stat"><h4>${t}</h4><p class="ar-aviso">Sin dato</p></div>`;
@@ -187,11 +201,13 @@
       const cambio = Math.abs(dif) < 0.005 ? '' : `<span class="ar-cambio ${(dif < 0) === Boolean(menos) ? 'mejor' : 'peor'}">${dif > 0 ? '+' : '−'}${num(Math.abs(dif) * 100, 0)} %</span>`;
       const fmt = (v) => num(v, v < 10 ? 2 : v < 100 ? 1 : 0);
       return `<div class="ar-stat"><h4>${t} <small>${unidad}</small></h4>
-        <div class="ar-barra base" title="Base"><span><i style="width:${ancho(b)}%"></i></span>${fmt(b)}</div>
-        <div class="ar-barra eq" title="Con tus accesorios"><span><i style="width:${ancho(e)}%"></i></span>${fmt(e)} ${cambio}</div></div>`;
+        <div class="ar-barra base" title="Base (de tienda)"><span><i style="width:${ancho(b)}%"></i></span>${fmt(b)}</div>
+        ${cr && Math.abs(cr[k] - b) > 1e-9 ? `<div class="ar-barra craft" title="Crafteada, sin accesorios"><span><i style="width:${ancho(cr[k])}%"></i></span>${fmt(cr[k])}</div>` : ''}
+        <div class="ar-barra eq" title="Final: ${cr ? 'crafteada y ' : ''}con tus accesorios"><span><i style="width:${ancho(e)}%"></i></span>${fmt(e)} ${cambio}</div></div>`;
     }).join('');
     return `<section class="ar-stats" aria-label="Estadísticas">
-      <div class="ar-stats-cab"><h3>📊 Estadísticas <small class="ar-aviso" style="text-transform:none;letter-spacing:0">· las barras comparan con armas del mismo tipo</small></h3><div class="ar-leyenda"><span><i style="background:#d9c3ae"></i>Base</span><span><i style="background:var(--aire)"></i>Con tus accesorios</span></div></div>
+      <div class="ar-stats-cab"><h3>📊 Estadísticas <small class="ar-aviso" style="text-transform:none;letter-spacing:0">· las barras comparan con armas del mismo tipo</small></h3><div class="ar-leyenda"><span><i style="background:#d9c3ae"></i>Base</span>${calidad != null && planoDe(a) ? '<span><i style="background:#f08a3c"></i>Crafteada</span>' : ''}<span><i style="background:var(--aire)"></i>Final${calidad != null && planoDe(a) ? '' : ' (con tus accesorios)'}</span></div></div>
+      ${planoDe(a) ? `<div class="ar-craft"><label><input type="checkbox" id="ar-craft" ${calidad != null ? 'checked' : ''}> 🛠️ <b>La fabriqué (crafteada)</b></label>${calidad != null ? `<label class="ar-cal">Calidad de los materiales <b id="ar-cal-v">${num(calidad)}</b> / 1000 <input type="range" id="ar-cal" min="0" max="1000" step="10" value="${calidad}"></label><span class="ar-aviso">Con 500 queda igual que la de tienda; con 1000, lo máximo del plano.</span>` : '<span class="ar-aviso">Se puede fabricar con su plano: marca la casilla y mueve la calidad para ver cuánto mejora.</span>'}</div>` : ''}
       <div class="ar-rejilla">${filas}</div>
       ${efectos.length ? `<div class="ar-efectos">${efectos.map(([e, t, s]) => `<span class="chip ${s > 0 ? 'bien' : s < 0 ? 'mal' : ''}">${e} ${esc(t)}</span>`).join('')}</div>` : '<div class="ar-efectos"><span class="ar-aviso">Pon accesorios para ver qué cambian: aumento, retroceso, ruido, destello…</span></div>'}
     </section>`;
@@ -619,6 +635,8 @@
     }
   });
   document.addEventListener('change', (e) => {
+    if (e.target.id === 'ar-craft') { calidad = e.target.checked ? 750 : null; pintar(); return; }
+    if (e.target.id === 'ar-cal') { calidad = Number(e.target.value); pintar(); document.getElementById('ar-cal')?.focus(); return; }
     if (e.target.id === 'ar-vivo') { localStorage.setItem('armeria-holo', e.target.checked ? '1' : '0'); enderezar(); pintar(); }
     if (e.target.dataset?.conArma !== undefined) { comprarArma = e.target.checked; pintar(); pintarTabRuta(); }
     if (e.target.dataset?.comprado !== undefined) { marcarComprado(e.target.dataset.comprado, e.target.checked); pintarTabRuta(); pintar(); }
@@ -673,7 +691,10 @@
   document.addEventListener('touchmove', (e) => { if (e.target.closest?.('#ar-holo')) inclinar(e.touches[0]); }, { passive: true });
   document.addEventListener('touchend', enderezar);
 
-  Promise.all([Ignis.datos('armeria'), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, fotos]) => {
+  // Mientras arrastras la calidad solo se mueve el número; al soltar se recalcula todo
+  document.addEventListener('input', (e) => { if (e.target.id === 'ar-cal') { const v = document.getElementById('ar-cal-v'); if (v) v.textContent = num(Number(e.target.value)); } });
+  Promise.all([Ignis.datos('armeria'), Ignis.datos('armeria-fotos').catch(() => ({})), Ignis.datos('calidad').catch(() => ({}))]).then(([d, fotos, cal]) => {
+    CAL = cal?.planos || {};
     FOTOS = fotos || {};
     D = d;
     d.accesorios = d.accesorios.filter((x) => !esInterno(x.n)); // textos de prueba de CIG

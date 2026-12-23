@@ -118,6 +118,40 @@
     </div>`;
   }
 
+  // 📈 ¿Cuántas misiones me faltan para subir de rango? Con la facción y "Mi rango" elegidos.
+  // Los rangos salen de lo que piden las misiones (req) y el avance de la barra lo pone el jugador (el juego no muestra el número).
+  function subirRango() {
+    const caja = $('ms-subir');
+    const i = $('ms-faccion').value === '' ? null : Number($('ms-faccion').value);
+    const cur = $('ms-mi-rango').value === '' ? null : Number($('ms-mi-rango').value);
+    if (i == null || cur == null) { caja.innerHTML = ''; return; }
+    const rangos = new Map(); // n → { r, e }
+    for (const m of D.misiones) if (m.req && m.req.f === i && !rangos.has(m.req.n)) rangos.set(m.req.n, { r: m.req.r, e: m.req.e });
+    const orden = [...rangos].sort((a, b) => a[0] - b[0]);
+    const sig = orden.find(([n]) => n > cur);
+    const pctBarra = Number(document.getElementById('ms-avance')?.value || 0);
+    if (!sig) { caja.innerHTML = `<div class="ms-subir"><h3>📈 ¿Cuánto me falta?</h3><p>🏆 Ya tienes el rango más alto que piden las misiones de esta facción.</p></div>`; return; }
+    const [nSig, { r: rSig, e: esc0 }] = sig;
+    const actual = cur + (nSig - cur) * pctBarra / 100;
+    const faltan = Math.max(0, nSig - actual);
+    const nDe = (nombre) => orden.find(([, x]) => x.r === nombre)?.[0];
+    const opciones = D.misiones.map((m) => {
+      if (m.f !== i && !m.rep.some(([f]) => f === i)) return null;
+      if (m.req && m.req.f === i && m.req.n > cur) return null; // todavía no te la dan
+      if (m.tope && (nDe(m.tope) ?? Infinity) <= cur) return null; // ya no da reputación a tu rango
+      const gana = m.rep.filter(([f, e]) => f === i && e === esc0).reduce((t, x) => t + x[2], 0);
+      return gana > 0 ? { m, gana, veces: Math.ceil(faltan / gana) } : null;
+    }).filter(Boolean).sort((a, b) => a.veces - b.veces || b.m.paga - a.m.paga);
+    const vistas = new Set(), mejores = [];
+    for (const x of opciones) { if (vistas.has(x.m.t)) continue; vistas.add(x.m.t); mejores.push(x); if (mejores.length >= 5) break; }
+    const rActual = cur === 0 ? 'Recién empiezo' : rangos.get(cur)?.r || '';
+    caja.innerHTML = `<div class="ms-subir"><h3>📈 ¿Cuánto me falta para <b>${esc(rSig)}</b>?</h3>
+      <label class="ms-avance"><span>Tu barra de <b>${esc(rActual)}</b> en el juego va al <b id="ms-avance-v">${pctBarra}</b> %</span><input type="range" id="ms-avance" min="0" max="95" step="5" value="${pctBarra}"></label>
+      <p>Te faltan <b>${num(Math.round(faltan))}</b> de ${esc(esc0.toLowerCase())} (de ${num(cur)} a ${num(nSig)}).</p>
+      ${mejores.length ? `<ol class="ms-subir-l">${mejores.map((x) => `<li><b>${num(x.veces)} ×</b> ${esc(x.m.t)} <small>· +${num(x.gana)} c/u · ${num(x.m.paga)} aUEC${x.m.sis?.length ? ' · ' + esc(x.m.sis.join(', ')) : ''}</small></li>`).join('')}</ol>
+        <p class="nota">Las que menos veces hay que hacer primero. Cuenta solo la reputación de esta facción en "${esc(esc0)}"; algunas misiones también dan de otros gremios.</p>` : '<p class="nota">No encontré misiones de tu rango que den esta reputación.</p>'}</div>`;
+  }
+
   function rangosDe(i) {
     const sel = $('ms-mi-rango');
     const l = $('ms-mi-rango-l');
@@ -181,8 +215,10 @@
     infoFaccion(fi);
     pintar();
 
-    const cambio = () => { mostrar = POR_PAGINA; pintar(); };
-    $('ms-faccion').addEventListener('change', () => { const i = $('ms-faccion').value === '' ? null : Number($('ms-faccion').value); rangosDe(i); infoFaccion(i); });
+    const cambio = () => { mostrar = POR_PAGINA; pintar(); subirRango(); };
+    document.addEventListener('input', (e) => { if (e.target.id === 'ms-avance') { $('ms-avance-v').textContent = e.target.value; } });
+    document.addEventListener('change', (e) => { if (e.target.id === 'ms-avance') { subirRango(); document.getElementById('ms-avance')?.focus(); } });
+    $('ms-faccion').addEventListener('change', () => { const i = $('ms-faccion').value === '' ? null : Number($('ms-faccion').value); rangosDe(i); infoFaccion(i); subirRango(); });
     for (const c of campos) $('ms-' + c).addEventListener(c === 'q' ? 'input' : 'change', cambio);
     for (const c of marcas) $('ms-' + c).addEventListener('change', cambio);
     $('ms-mas').addEventListener('click', () => { mostrar += POR_PAGINA; pintar(); });
