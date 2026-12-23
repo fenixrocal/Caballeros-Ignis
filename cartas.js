@@ -8,6 +8,7 @@
   const ORDEN_R = Object.keys(RAREZA);
   const POR_QUE = {
     arma: { comun: 'Se vende en muchas tiendas.', 'poco-comun': 'Se vende en pocas tiendas o en un solo sistema.', rara: 'No se vende: sale como botín o de misiones.', epica: 'No se vende: se fabrica (crafteo).', legendaria: 'Muy difícil de conseguir.' },
+    nave: { comun: 'Se compra con aUEC en muchas tiendas.', 'poco-comun': 'Se compra con aUEC en 1 o 2 tiendas.', rara: 'No se compra con aUEC en el juego.', epica: 'Nave grande que se compra en el juego.', legendaria: 'Nave capital o grande que no se vende en el juego.' },
     wikelo: { comun: 'Un trato sencillo de Wikelo.', 'poco-comun': 'Un trato de Wikelo con algo de trabajo.', rara: 'Un trato de Wikelo que pide bastante.', epica: 'Un trato de Wikelo difícil.', legendaria: 'De los tratos más difíciles de Wikelo.' },
   };
   const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja', botiquin: 'botiquin' };
@@ -18,6 +19,8 @@
   let D = null, FOTOS = {}, mostrar = 36;
 
   const foto = (c) => {
+    // Naves: imagen oficial de RSI enlazada desde sus servidores (no se copia a esta web)
+    if (c.img && /^https:\/\/media\.robertsspaceindustries\.com\//.test(c.img)) return c.img;
     const f = c.foto && FOTOS[c.foto];
     return f?.vistas?.length ? `img/armeria/${c.foto}/${f.vistas[0]}${f.movil ? '-movil' : ''}.webp` : null;
   };
@@ -32,8 +35,8 @@
     const datos = arm
       ? c.datos.map(([e, v, b], i) => `<p class="dato" style="left:491px;top:${224 + i * 206}px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('')
       : c.datos.map(([e, v, b], i) => `<p class="dato" style="left:${[74, 290, 506][i]}px;top:682px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('');
-    return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}"><div class="cv">
-      <div class="ventana">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async">` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : c.cat === 'armadura' ? SILUETA_A : c.cat === 'cura' ? SILUETA_C : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
+    return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}${c.img ? ' nave' : ''}"><div class="cv">
+      <div class="ventana${c.img ? ' oficial' : ''}">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async"${c.img ? ' referrerpolicy="no-referrer"' : ''}>` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : c.cat === 'armadura' ? SILUETA_A : c.cat === 'cura' ? SILUETA_C : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
       <img class="marco" src="img/cartas/${marco}.webp" alt="" loading="lazy" decoding="async">
       ${c.cat === 'wikelo' ? `<img class="sello" src="img/cartas/wikelo-sello-${c.r}.webp" alt="Trato de Wikelo"><p class="te-da">Wikelo te da: ${esc(c.te || '—')}</p>` : ''}
       ${c.cat === 'wikelo' && estampa ? '<img class="estampa" src="img/cartas/wikelo-estampa.webp" alt="Trato cumplido">' : ''}
@@ -50,7 +53,7 @@
       <img class="simbolo" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
       <p class="coleccion">${esc(D.colecciones[c.col] || c.col)}</p>
       <p class="numero">${String(c.num).padStart(3, '0')} / ${c.de}</p>
-      <p class="credito">Made By The Community · © Cloud Imperium / RSI</p>
+      <p class="credito">${c.img ? 'Imagen oficial de RSI · ' : ''}Made By The Community · © Cloud Imperium / RSI</p>
       ${variante === 'ignis' ? '<img class="escudo" src="img/escudo-orden.webp" alt="">' : '<img class="fenix" src="img/cartas/fenix-naranja.webp" alt="">'}
     </div></div>`;
   }
@@ -96,7 +99,7 @@
   }
   function pintarDetalle() {
     const c = abierta;
-    const tipo = c.cat === 'wikelo' ? 'wikelo' : 'arma';
+    const tipo = c.cat === 'wikelo' ? 'wikelo' : c.cat === 'nave' ? 'nave' : 'arma';
     $('cr-detalle').innerHTML = `<button type="button" class="cr-cerrar" id="cr-cerrar" aria-label="Cerrar">✕</button>
       <div class="cr-grande" id="cr-grande">${variante === 'reverso' ? reverso() : carta(c, variante)}</div>
       <div class="cr-info"><h2>${esc(c.n)}</h2><p class="nota" style="margin-top:0">${esc(c.sub)}</p>
@@ -105,7 +108,7 @@
         <p>📍 ${esc(c.proc)}</p>
         <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ...(c.cat === 'wikelo' ? [['reverso', '↩️ Reverso'], ['cumplido', '▶️ ¡Trato cumplido!']] : [])].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
         <p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
-        ${c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : (c.cat === 'armadura' || c.cat === 'cura' ? `<p><a class="boton secundario chico" href="equipo.html">🛡️ Ver en Equipo</a></p>` : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`)}
+        ${c.cat === 'nave' ? `<p><a class="boton secundario chico" href="naves.html">🚀 Ver en Naves</a> ${/^https:\/\/robertsspaceindustries\.com\//.test(c.url || '') ? `<a class="boton secundario chico" href="${esc(c.url)}" target="_blank" rel="noopener">Ficha oficial en RSI ↗</a>` : ''}</p><p class="nota">Imagen oficial de Roberts Space Industries · © Cloud Imperium.</p>` : c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : (c.cat === 'armadura' || c.cat === 'cura' ? `<p><a class="boton secundario chico" href="equipo.html">🛡️ Ver en Equipo</a></p>` : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`)}
       </div>`;
     escalar($('cr-grande'));
     requestAnimationFrame(() => escalar($('cr-grande')));

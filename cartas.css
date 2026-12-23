@@ -101,3 +101,7 @@
 .cr-ins figure { margin: 0; text-align: center; }
 .cr-ins img { width: 96px; height: 96px; filter: drop-shadow(0 0 10px rgba(230, 126, 34, .35)); }
 .cr-ins figcaption span { color: var(--suave); font-size: .85rem; }
+
+/* 🚀 Naves: la imagen oficial de RSI llena toda la ventana */
+.cv .ventana.oficial img { width: 100%; height: 100%; object-fit: cover; }
+.carta.nave .cv .credito { font-size: 16px; max-width: 540px; overflow: hidden; text-overflow: ellipsis; }

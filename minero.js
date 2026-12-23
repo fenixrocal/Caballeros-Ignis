@@ -98,7 +98,7 @@
         <text class="num" x="${x}" y="${y + 92}" text-anchor="middle">${String(i + 1).padStart(2, '0')}</text>${slots}</g>`;
     }).join('');
     const foto = FOTOS[nave.n];
-    $('mn-esquema').innerHTML = `${foto ? `<img class="mn-foto" src="${RSI}${foto}/store_large.jpg" alt="${esc(nave.n)} (imagen oficial de RSI)" referrerpolicy="no-referrer" decoding="async">` : '<div class="mn-sinfoto">Imagen oficial de RSI</div>'}
+    $('mn-esquema').innerHTML = `${foto ? `<img class="mn-foto" src="${RSI}${foto}/channel_item_full.jpg" srcset="${RSI}${foto}/channel_item_full.jpg 1119w, ${RSI}${foto}/wallpaper_1920x1080.jpg 1920w" sizes="(min-width: 1400px) 1100px, 90vw" alt="${esc(nave.n)} (imagen oficial de RSI)" referrerpolicy="no-referrer" decoding="async">` : '<div class="mn-sinfoto">Imagen oficial de RSI</div>'}
       <div class="mn-cab"><span>${esc(corto(nave.n))} / ${String(n).padStart(2, '0')}</span><span>Cabezal ${String(sel + 1).padStart(2, '0')} seleccionado</span></div>
       <svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMid meet" aria-hidden="false">${lineas}${nodos}</svg>
       <span class="mn-credito">Made By The Community · © Cloud Imperium / RSI</span>`;
