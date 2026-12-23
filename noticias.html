@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612240400">
-  <script src="ajustes.js?v=202612240400"></script>
-  <script src="comun.js?v=202612240400"></script>
-  <script src="aplicar.js?v=202612240400"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612240430">
+  <script src="ajustes.js?v=202612240430"></script>
+  <script src="comun.js?v=202612240430"></script>
+  <script src="aplicar.js?v=202612240430"></script>
   <style>
     .nt-filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; align-items: center; }
     .nt-filtros button { min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--suave); font: inherit; cursor: pointer; }
@@ -33,6 +33,9 @@
     .nt-item p { margin: 0; color: var(--suave); font-size: .9rem; line-height: 1.45; }
     .nt-original { font-size: .78rem; color: var(--suave); font-style: italic; }
     .nt-leer { margin-top: auto; padding-top: .4rem; color: var(--principal); font-weight: 700; font-size: .9rem; }
+    .nt-arriba { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .nt-trad { margin-left: .8rem; color: #7fd1c7; cursor: pointer; }
+    .nt-trad:hover, .nt-trad:focus-visible { text-decoration: underline; }
     .nt-item.cig { border-left: 4px solid #7fd1c7; } .nt-item.estado { border-left: 4px solid #e57368; }
   </style>
 </head>
@@ -45,7 +48,8 @@
   </div>
   <main class="herramienta">
     <div class="contenido">
-      <p class="nota" id="nt-aviso"></p>
+      <div class="nt-arriba"><p class="nota" id="nt-aviso" style="margin:0"></p><button type="button" class="boton" id="nt-traducir">🌎 Traducir al español</button></div>
+      <p class="tarjeta nota" id="nt-trad-ayuda" hidden>Tu navegador no trae traductor integrado. Puedes traducir toda la página con el de tu navegador: en <b>Chrome</b> o <b>Edge</b>, clic derecho → <b>Traducir al español</b>; en el <b>iPhone (Safari)</b>, toca <b>aA</b> en la barra de dirección → <b>Traducir al español</b>. O usa <b>🌎 Leer traducido</b> en cada noticia.</p>
       <div class="nt-filtros" role="group" aria-label="Filtrar noticias">
         <button type="button" class="activa" data-f="">Todo</button>
         <button type="button" data-f="commlink">📰 Comm-Link</button>
@@ -58,6 +62,6 @@
       <p class="nota">Noticias de Roberts Space Industries / Cloud Imperium Games: solo título, un resumen corto y el enlace a la página oficial. Las traducciones son automáticas y no oficiales. Made By The Community · © Cloud Imperium / RSI.</p>
     </div>
   </main>
-  <script src="noticias.js?v=202612240400"></script>
+  <script src="noticias.js?v=202612240430"></script>
 </body>
 </html>
