@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-23T04:27:50.052Z",
+ "actualizado": "2026-12-23T07:00:08.838Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -137,6 +137,33 @@
     "TigerLilly",
     "Warden Backpack Purgatory Camo"
    ],
+   "album": {
+    "c": {
+     "wikelo-very-hungry": {
+      "normal": 1
+     },
+     "wikelo-wikelo-arrive-to-system": {
+      "normal": 1
+     },
+     "acc-prism-laser-shotgun-battery-20-cap": {
+      "normal": 1
+     },
+     "wikelo-noxy-mod": {
+      "normal": 1
+     }
+    },
+    "fichas": 10,
+    "ins": [
+     "primera-carta",
+     "trato-cumplido"
+    ],
+    "pj": [],
+    "barajas": [],
+    "duelo": {
+     "v": 0,
+     "campeon": 0
+    }
+   },
    "desde": "2026-08"
   },
   {
@@ -154,6 +181,7 @@
    "rsi": null,
    "flota": 0,
    "bps": [],
+   "album": null,
    "desde": "2026-08"
   },
   {
@@ -174,6 +202,7 @@
    "rsi": null,
    "flota": 0,
    "bps": [],
+   "album": null,
    "desde": "2026-08"
   }
  ]
