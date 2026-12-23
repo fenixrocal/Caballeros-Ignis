@@ -529,5 +529,20 @@ body.dps-completo { overflow: hidden; }
 
 /* 🖥️ PC grande: las herramientas usan más ancho (menos scroll); las páginas de lectura se quedan angostas */
 @media (min-width: 1400px) {
-  main.herramienta > .contenido, body:has(main.herramienta) .cabecera-pagina > .contenido { max-width: min(1640px, 92vw); width: 100%; }
+  .contenido, main.herramienta > .contenido, body:has(main.herramienta) .cabecera-pagina > .contenido { max-width: min(1640px, 92vw); width: 100%; }
+  /* Los textos largos no se estiran de lado a lado: se leen mejor */
+  .contenido > p, .linea p, .intro { max-width: 92ch; }
+  .historia-portada.con-banner > *, .historia-portada.con-banner p { margin-left: max(1.2rem, calc((100vw - min(1640px, 92vw)) / 2)); }
 }
+
+/* 📰 Noticias de RSI en el inicio */
+.ni-cab { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; }
+.ni-cab h2 { margin: 0; }
+.ni-rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin-top: 1rem; }
+.ni-item { display: flex; flex-direction: column; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; color: var(--texto); text-decoration: none; transition: transform .15s, border-color .15s; }
+.ni-item:hover, .ni-item:focus-visible { transform: translateY(-3px); border-color: var(--principal); }
+.ni-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #120e0b; }
+.ni-item .ni-sin { aspect-ratio: 16 / 9; display: grid; place-items: center; font-size: 2.4rem; background: radial-gradient(circle at 50% 40%, rgba(230, 126, 34, .18), transparent 70%), #120e0b; }
+.ni-item div.ni-cuerpo { padding: .8rem 1rem 1rem; display: grid; gap: .35rem; }
+.ni-item small { color: var(--principal); font-weight: 800; }
+.ni-item b { line-height: 1.3; }
