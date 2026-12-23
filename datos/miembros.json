@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-22T05:04:23.418Z",
+ "actualizado": "2026-12-23T04:27:50.052Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -151,6 +151,26 @@
     "tierra"
    ],
    "profesiones": [],
+   "rsi": null,
+   "flota": 0,
+   "bps": [],
+   "desde": "2026-08"
+  },
+  {
+   "nombre": "UnTioMuyChill",
+   "avatar": "img/miembros/9a8dd917c0a3aa029584.webp",
+   "nivel": 2,
+   "rango": "Aspirante a la orden",
+   "rangoN": 1,
+   "sendas": [
+    "fuego",
+    "aire",
+    "tierra"
+   ],
+   "profesiones": [
+    "Mercenario",
+    "Pirata"
+   ],
    "rsi": null,
    "flota": 0,
    "bps": [],
