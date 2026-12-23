@@ -155,6 +155,25 @@
     const b = e.target.closest('[data-borrar]');
     if (b) { const g = leer(GUARDA, []); g.splice(Number(b.dataset.borrar), 1); escribir(GUARDA, g); pintarGuardados(); }
   });
+  // Shift + rueda sobre una pieza (o su zona del cuerpo): la anterior o la siguiente de esa ranura, con el orden y filtro de la lista
+  let giro = 0;
+  document.addEventListener('wheel', (e) => {
+    if (!e.shiftKey || e.ctrlKey || e.metaKey) return;
+    const el = e.target.closest?.('[data-abrir], .tr-zona[data-slot]');
+    if (!el) return;
+    e.preventDefault();
+    const ahora = performance.now(); if (ahora - giro < 170) return; giro = ahora;
+    const s = el.dataset.abrir || el.dataset.slot;
+    const lista = P.filter((x) => x.slot === s).sort((a, b) => a.n.localeCompare(b.n));
+    if (!lista.length) return;
+    const d = (e.deltaY || e.deltaX) > 0 ? 1 : -1;
+    const i = lista.findIndex((x) => x.n === conjunto[s]);
+    conjunto[s] = lista[i < 0 ? (d > 0 ? 0 : lista.length - 1) : (i + d + lista.length) % lista.length].n;
+    if (!CAL[conjunto[s]]) delete calidad[s];
+    if (slotAbierto !== s) { slotAbierto = s; $('tr-elegir').dataset.slot = ''; }
+    pintar();
+    document.querySelector(`[data-abrir="${s}"]`)?.focus({ preventScroll: true });
+  }, { passive: false });
   document.addEventListener('input', (e) => {
     if (['tr-q'].includes(e.target.id)) pintarElegir();
     if (e.target.id === 'tr-cal') { $('tr-cal-v').textContent = num(e.target.value); }

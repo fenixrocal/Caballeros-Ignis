@@ -333,7 +333,7 @@
           </div>
           <div class="ar-base"></div>
           ${htmlVistas(a)}
-          <div class="ar-interruptor"><label><input type="checkbox" id="ar-vivo" ${holoVivo() ? 'checked' : ''}> 💠 Vista holográfica</label></div>
+          <div class="ar-interruptor"><label><input type="checkbox" id="ar-vivo" ${holoVivo() ? 'checked' : ''}> 💠 Vista holográfica</label><small class="ar-aviso ar-atajos">🖱️ Rueda sobre la foto: acercar · <kbd>Shift</kbd> + rueda sobre una ranura: cambiar de accesorio</small></div>
         </div>
         <div class="ar-lado ar-der">${RANURAS.filter((x) => x[2] === 'der').map((x) => botonRanura(a, x)).join('')}</div>
       </div>
@@ -661,8 +661,30 @@
     const r = l.getBoundingClientRect();
     zoomA(Z.escala > 1 ? 1 : 2.2, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
   });
+  // Rueda (idea de la revisión del dueño con ChatGPT):
+  // · Shift + rueda sobre una ranura (o sobre el holograma, con la última ranura usada) cambia al accesorio anterior/siguiente compatible.
+  // · Sobre la foto, la rueda acerca y aleja sin Ctrl; alejada del todo, hacia abajo deja bajar la página. Ctrl/Cmd quedan para el navegador.
+  let ultimaRanura = null, ultimoGiro = 0;
   document.addEventListener('wheel', (e) => {
-    const l = e.target.closest?.('#ar-lienzo'); if (!l || !(e.ctrlKey || Z.escala > 1)) return; // sin Ctrl la rueda baja la página
+    if (ranuraAbierta || e.metaKey || !e.deltaY && !e.deltaX) return;
+    const nodo = e.target.closest?.('[data-ranura]');
+    if (e.shiftKey && (nodo || e.target.closest?.('#ar-holo')) && arma) {
+      const r = nodo?.dataset.ranura || ultimaRanura || RANURAS.find(([x]) => arma.ranuras?.[x])?.[0];
+      if (!r || !arma.ranuras?.[r]) return;
+      const lista = compatibles(arma, r);
+      if (!lista.length) return;
+      e.preventDefault();
+      const ahora = performance.now(); if (ahora - ultimoGiro < 170) return; ultimoGiro = ahora;
+      ultimaRanura = r;
+      const d = (e.deltaY || e.deltaX) > 0 ? 1 : -1;
+      const i = lista.findIndex((x) => x.id === puesto[r]);
+      puesto[r] = lista[i < 0 ? (d > 0 ? 0 : lista.length - 1) : (i + d + lista.length) % lista.length].id;
+      pintar();
+      document.querySelector(`[data-ranura="${r}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const l = e.target.closest?.('#ar-lienzo'); if (!l || e.ctrlKey || e.shiftKey) return;
+    if (Z.escala === 1 && e.deltaY > 0) return; // alejada del todo: la rueda hacia abajo baja la página
     e.preventDefault();
     const r = l.getBoundingClientRect();
     zoomA(Z.escala * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
@@ -712,7 +734,8 @@
     if (Object.keys(guardado).length) { escribir(COLE, coleccion); localStorage.removeItem(GUARDA); }
     const q = new URLSearchParams(location.search);
     const pedido = q.get('arma');
-    const inicial = (pedido && d.armas.find((a) => norm(a.n) === norm(pedido))) || d.armas.find((a) => a.n === 'P6-LR Sniper Rifle') || d.armas.find((a) => a.base);
+    // Sin ?arma= abre una base con foto (P4-AR primero), para que se vea el holograma de verdad desde que entras
+    const inicial = (pedido && d.armas.find((a) => norm(a.n) === norm(pedido))) || d.armas.find((a) => a.n === 'P4-AR Rifle' && fotosDe(a)) || d.armas.find((a) => a.base && fotosDe(a)) || d.armas.find((a) => a.n === 'P6-LR Sniper Rifle') || d.armas.find((a) => a.base);
     // ?acc=id1,id2… viene de "Copiar enlace": abre esa misma configuración
     let cfg = null;
     if (q.get('acc') !== null) { cfg = Object.fromEntries(RANURAS.map(([r]) => [r, null])); for (const id of q.get('acc').split(',').filter(Boolean)) { const x = ACC.get(id); if (x) cfg[x.r] = id; } }
