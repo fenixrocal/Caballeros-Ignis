@@ -13,13 +13,13 @@
   const slug = (n) => norm(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   let D = null, conFoto = new Set(), abiertas = new Set();
   const clave = (c) => `${c.k}|${c.n}`;
-  const listo = (c) => hecho.has(clave(c)) || (c.k === 'arma' && conFoto.has(slug(c.n)));
+  const listo = (c) => c.k === 'nave' || hecho.has(clave(c)) || (c.k === 'arma' && conFoto.has(slug(c.n)));
 
   function pintar() {
     const q = norm($('rc-q').value), k = $('rc-k').value, s = $('rc-s').value, ocultar = $('rc-ocultar').checked;
     const todas = D.paradas.flatMap((p) => p.cosas);
     const total = todas.filter((c) => !k || c.k === k), hechas = total.filter(listo).length;
-    $('rc-resumen').innerHTML = ['nave', 'arma', 'armadura'].map((x) => { const l = todas.filter((c) => c.k === x); return `<div><small>${ICONO[x]} ${NOMBRE[x]}</small><b>${num(l.filter(listo).length)}</b> / ${num(l.length)}</div>`; }).join('') +
+    $('rc-resumen').innerHTML = '<div title="Usan la imagen oficial de RSI"><small>🚀 Naves</small><b>✅ Listas</b></div>' + ['arma', 'armadura'].map((x) => { const l = todas.filter((c) => c.k === x); return `<div><small>${ICONO[x]} ${NOMBRE[x]}</small><b>${num(l.filter(listo).length)}</b> / ${num(l.length)}</div>`; }).join('') +
       `<div><small>🏪 Paradas</small><b>${D.paradas.length}</b></div>`;
     $('rc-progreso').style.width = `${total.length ? (hechas / total.length) * 100 : 0}%`;
     let n = 0, sistema = '';

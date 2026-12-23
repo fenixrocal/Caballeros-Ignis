@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612240800">
-  <script src="ajustes.js?v=202612240800"></script>
-  <script src="comun.js?v=202612240800"></script>
-  <script src="aplicar.js?v=202612240800"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612240900">
+  <script src="ajustes.js?v=202612240900"></script>
+  <script src="comun.js?v=202612240900"></script>
+  <script src="aplicar.js?v=202612240900"></script>
   <style>
     .rc-resumen { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); margin-bottom: 1rem; }
     .rc-resumen div { border: 1px solid var(--borde); border-radius: 12px; padding: .7rem .9rem; background: var(--tarjeta); }
@@ -48,7 +48,7 @@
   <div class="cabecera-pagina">
     <div class="contenido">
       <h1>🗺️ Ruta de capturas</h1>
-      <p>Qué fotografiar en cada tienda del juego para la Armería y las naves, <b>sin repetir</b>: cada cosa está en una sola parada, la que más cosas junta. Ve marcando lo que ya capturaste. Cómo tomarlas: <a href="guia-capturas.html">guía de capturas</a>.</p>
+      <p>Qué fotografiar en cada tienda del juego para la Armería y las naves, <b>sin repetir</b>: cada cosa está en una sola parada, la que más cosas junta. Ve marcando lo que ya capturaste. <b>🚀 Las naves ya están listas</b>: las cartas y la página de Naves usan la imagen oficial de RSI en alta calidad, así que solo faltan <b>armas y armaduras</b>. Cómo tomarlas: <a href="guia-capturas.html">guía de capturas</a>.</p>
     </div>
   </div>
   <main class="herramienta">
@@ -56,8 +56,8 @@
       <div class="rc-resumen" id="rc-resumen"></div>
       <div class="rc-barra"><i id="rc-progreso" style="width:0"></i></div>
       <div class="rc-filtros">
-        <label>🔎 Busca una nave, arma, armadura o tienda<input type="search" id="rc-q" placeholder="Gladius, Karna, Antium, Area 18…" autocomplete="off"></label>
-        <label>🧩 Qué<select id="rc-k"><option value="">Todo</option><option value="nave">🚀 Naves</option><option value="arma">🔫 Armas</option><option value="armadura">🛡️ Armaduras</option></select></label>
+        <label>🔎 Busca un arma, armadura o tienda<input type="search" id="rc-q" placeholder="Karna, P6-LR, Antium, Area 18…" autocomplete="off"></label>
+        <label>🧩 Qué<select id="rc-k"><option value="">Todo</option><option value="arma">🔫 Armas</option><option value="armadura">🛡️ Armaduras</option></select></label>
         <label>🌌 Sistema<select id="rc-s"><option value="">Todos</option></select></label>
       </div>
       <div class="rc-marcas"><label><input type="checkbox" id="rc-ocultar"> Ocultar lo ya capturado</label></div>
@@ -65,6 +65,6 @@
       <p class="nota">Dónde se vende cada cosa: <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (puede cambiar con cada parche). Las armas que ya tienen foto en la Armería salen marcadas solas. Lo que no se vende en ninguna tienda (botín, misiones, Wikelo) no está en esta lista. Tus marcas se guardan en este navegador.</p>
     </div>
   </main>
-  <script src="ruta-capturas.js?v=202612240800"></script>
+  <script src="ruta-capturas.js?v=202612240900"></script>
 </body>
 </html>
