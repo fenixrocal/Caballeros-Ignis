@@ -70,10 +70,10 @@
     $(`mn-${lado}-info`).textContent = prod ? `Instancia js${p.js} · ${prod}` : `Instancia js${p.js}`;
     const T = TIPOS[tipo()];
     $(`mn-${lado}-t`).textContent = T[lado];
-    $(`mn-${lado}-dib`).innerHTML = T.dib ? dibujo(lado) : '';
-    const mapa = mapaDe(lado), hechos = PUNTOS.filter((x) => mapa[x[0]]).length;
+    $(`mn-${lado}-dib`).innerHTML = T.dib ? `<div class="mn-vistas" role="group" aria-label="Vista"><button type="button" data-vista="frente" data-lado="${lado}" aria-pressed="${vista(lado) === 'frente'}">Frente</button><button type="button" data-vista="atras" data-lado="${lado}" aria-pressed="${vista(lado) === 'atras'}">Atrás · gatillos</button></div>` + dibujo(lado) : '';
+    const mapa = mapaDe(lado), hechos = TODOS.filter((x) => mapa[x[0]]).length;
     const lst = entradas(lado), puestos = lst.filter((x) => accionDe(x.k)).length;
-    $(`mn-${lado}-av`).innerHTML = (T.dib ? `📍 Botones reconocidos en el dibujo: <b>${hechos} de ${PUNTOS.length}</b> · ` : '') + `Con acción: <b>${puestos}</b><i><b style="width:${T.dib ? Math.round(hechos / PUNTOS.length * 100) : Math.round(puestos / lst.length * 100)}%"></b></i>`;
+    $(`mn-${lado}-av`).innerHTML = (T.dib ? `📍 Botones reconocidos en el dibujo: <b>${hechos} de ${TODOS.length}</b> · ` : '') + `Con acción: <b>${puestos}</b><i><b style="width:${T.dib ? Math.round(hechos / TODOS.length * 100) : Math.round(puestos / lst.length * 100)}%"></b></i>`;
     $(`mn-${lado}`).innerHTML = entradas(lado).map((x) => {
       const a = porId.get(accionDe(x.k));
       return `<button type="button" class="mn-in${a ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}"><small>${esc(x.n)}</small><b>${a ? esc(a.n) : '—'}</b></button>`;
@@ -85,18 +85,26 @@
   const PUNTOS = [ // id, x, y sobre img/mandos/palanca-izq.webp (576 × 864); palanca-der.webp es su espejo (x = 576 − x)
     ['hi', 241, 142, 'h', 'Seta de arriba, lado de afuera'], ['hd', 363, 140, 'h', 'Seta de arriba, lado de adentro'],
     ['hc', 302, 127, 'h', 'Mini palanca del centro'], ['bi', 259, 187, 'b', 'Botón naranja de afuera'], ['bd', 345, 187, 'b', 'Botón naranja de adentro'],
-    ['bc', 303, 222, 'b', 'Ruedita del pulgar'], ['ga', 372, 282, 'b', 'Gatillo'],
+    ['bc', 303, 222, 'b', 'Ruedita del pulgar'],
     ['b1', 112, 567, 'b', 'Base de afuera: interruptor 1'], ['b2', 167, 567, 'b', 'Base de afuera: interruptor 2'],
     ['b3', 110, 601, 'b', 'Base de afuera: botón 3'], ['b4', 166, 601, 'b', 'Base de afuera: botón 4'], ['b5', 108, 629, 'b', 'Base de afuera: botón 5'], ['b6', 166, 629, 'b', 'Base de afuera: botón 6'],
     ['b7', 440, 567, 'b', 'Base de adentro: interruptor 1'], ['b8', 495, 567, 'b', 'Base de adentro: interruptor 2'],
     ['b9', 441, 601, 'b', 'Base de adentro: botón 3'], ['b10', 498, 601, 'b', 'Base de adentro: botón 4'], ['b11', 442, 629, 'b', 'Base de adentro: botón 5'], ['b12', 500, 629, 'b', 'Base de adentro: botón 6'],
     ['ru', 132, 651, 'r', 'Perilla de afuera'], ['pa', 474, 651, 'r', 'Perilla de adentro'],
   ];
+  // Vista de atrás (palanca-*-atras.webp, misma medida; las dos palancas van igual, sin espejo)
+  const ATRAS = [
+    ['ga1', 302, 258, 'b', 'Gatillo naranja: primera etapa'], ['ga2', 302, 292, 'b', 'Gatillo naranja: hasta el fondo'],
+    ['pnu', 366, 280, 'p', 'Palanca negra hacia arriba'], ['pnd', 366, 304, 'p', 'Palanca negra hacia abajo'],
+    ['ab', 360, 160, 'b', 'Botón de atrás de la cabeza'],
+  ];
+  const TODOS = [...PUNTOS, ...ATRAS];
+  const vista = (lado) => (est.vista ??= {})[lado] === 'atras' ? 'atras' : 'frente';
   let ensenar = null; // { lado, id } esperando que aprietes el botón
   const mapaDe = (lado) => (est.palancas[lado].mapa ??= {});
   function dibujo(lado) {
-    const js = `js${est.palancas[lado].js}`, mapa = mapaDe(lado), espejo = lado === 'izq';
-    const X = (x) => espejo ? x : 576 - x;
+    const js = `js${est.palancas[lado].js}`, mapa = mapaDe(lado), espejo = lado === 'izq', atras = vista(lado) === 'atras';
+    const X = (x) => atras ? (espejo ? x : x - 34) : espejo ? x : 576 - x; // en la foto de atrás, la derecha está 34 px más a la izquierda
     const punto = ([id, x0, y, f, pista]) => {
       const x = X(x0);
       const e = mapa[id]; // 'button35' | 'hat1'
@@ -104,17 +112,19 @@
       const a = k && porId.get(accionDe(k));
       const esp = ensenar && ensenar.lado === lado && ensenar.id === id;
       const cls = `z${esp ? ' esperando' : ''}${k && sel && sel.startsWith(`${js}_${e}`) ? ' elegido' : ''}${a ? ' puesto' : ''}`;
-      const r = f === 'h' ? 22 : f === 'r' || f === 'l' ? 20 : 13;
+      const r = f === 'h' ? 22 : f === 'r' || f === 'l' ? 20 : f === 'p' ? 10 : 13;
       const num = e ? e.replace('button', '').replace('hat', 'S') : '?';
       return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title><circle cx="${x}" cy="${y}" r="${r}"/>${e ? `<text x="${x}" y="${y + 6}" text-anchor="middle">${esc(num)}</text>` : ''}</g>`;
     };
     return `<svg class="mn-dibujo" viewBox="0 0 576 864"><title>Palanca (ilustración de la Orden)</title>
-      <image href="img/mandos/palanca-${espejo ? 'izq' : 'der'}.webp" width="576" height="864"/>
+      <image href="img/mandos/palanca-${espejo ? 'izq' : 'der'}${atras ? '-atras' : ''}.webp" width="576" height="864"/>
+      ${atras ? '' : `
       ${z(js, 'x', '<path d="M20 400 H110 M20 400 l16 -12 M20 400 l16 12 M556 400 H466 M556 400 l-16 -12 M556 400 l-16 12" class="flecha"/>', 'X', 50, 380)}
       ${z(js, 'y', '<path d="M288 14 V60 M288 14 l-12 16 M288 14 l12 16" class="flecha"/>', 'Y', 314, 40)}
       ${z(js, 'rotz', `<ellipse cx="${X(302)}" cy="548" rx="78" ry="22" class="flecha" stroke-dasharray="10 8"/>`, 'Giro Z', X(302), 520)}
       ${z(js, 'slider1', `<rect x="${X(302) - 34}" y="640" width="68" height="50" rx="8" class="flecha"/>`, 'Palanca', X(302), 712)}
-      ${PUNTOS.map(punto).join('')}
+`}
+      ${(atras ? ATRAS : PUNTOS).map(punto).join('')}
     </svg>`;
   }
   const z = (js, k, forma, txt, tx, ty) => `<g class="z eje${sel === `${js}_${k}` ? ' elegido' : ''}" data-in="${js}_${k}" role="button" aria-label="${esc(txt || k)}">${forma}${txt ? `<text x="${tx}" y="${ty}" text-anchor="middle">${esc(txt)}</text>` : ''}</g>`;
@@ -122,7 +132,7 @@
     const e = mapaDe(lado)[id];
     if (modoEnsenar || !e) {
       ensenar = { lado, id };
-      $('mn-ultimo').textContent = `📍 Ahora aprieta en tu palanca ${lado === 'izq' ? 'izquierda' : 'derecha'}: «${PUNTOS.find((p) => p[0] === id)[4]}».`;
+      $('mn-ultimo').textContent = `📍 Ahora aprieta en tu palanca ${lado === 'izq' ? 'izquierda' : 'derecha'}: «${TODOS.find((p) => p[0] === id)[4]}».`;
       pintar(); return;
     }
     sel = `js${est.palancas[lado].js}_${e.startsWith('hat') ? e + '_up' : e}`; $('mn-panel').dataset.sel = ''; pintar();
@@ -207,7 +217,7 @@
     } else h += '<p>No subiste tu <code>actionmaps.xml</code>: el perfil solo lleva lo de las palancas (teclado y ratón quedan como los tenga el juego).</p>';
     const faltan = IMPORTANTES.filter((id) => !est.asig[id]).map((id) => esc(nom(id)));
     h += `<h3>⚠️ Sin botón en las palancas</h3>${faltan.length ? li(faltan) + '<p class="nota">Puede que las tengas en el teclado; si no, asígnalas.</p>' : '<p class="nota">✅ Lo básico está asignado.</p>'}`;
-    if (TIPOS[tipo()].dib) { const sin = ['izq', 'der'].reduce((n, l) => n + PUNTOS.filter((x) => !mapaDe(l)[x[0]]).length, 0); if (sin) h += `<p class="nota">📍 Quedan ${sin} puntos del dibujo sin reconocer (no afecta al perfil; solo al dibujo).</p>`; }
+    if (TIPOS[tipo()].dib) { const sin = ['izq', 'der'].reduce((n, l) => n + TODOS.filter((x) => !mapaDe(l)[x[0]]).length, 0); if (sin) h += `<p class="nota">📍 Quedan ${sin} puntos del dibujo sin reconocer (no afecta al perfil; solo al dibujo).</p>`; }
     h += '<p class="nota">💾 Tu archivo del juego no se toca: el perfil se baja como archivo nuevo. Si algo sale mal, en el juego vuelves a elegir tu perfil de antes.</p>';
     $('mn-rev-c').innerHTML = h;
     $('mn-rev-copia').hidden = !textoOriginal;
@@ -272,9 +282,11 @@
   }
 
   document.addEventListener('click', (e) => {
+    const vb = e.target.closest('[data-vista]');
+    if (vb) { (est.vista ??= {})[vb.dataset.lado] = vb.dataset.vista; pintar(); return; }
     const pt = e.target.closest('[data-punto]');
     if (pt) { enPunto(pt.dataset.lado, pt.dataset.punto); return; }
-    if (e.target.id === 'mn-ensenar') { modoEnsenar = !modoEnsenar; e.target.textContent = modoEnsenar ? '✅ Terminar de enseñar' : '📍 Enseñar los botones'; ensenar = modoEnsenar ? { lado: 'izq', id: PUNTOS[0][0] } : null; $('mn-ultimo').textContent = modoEnsenar ? `📍 Aprieta en tu palanca izquierda: «${PUNTOS[0][4]}». Si un punto no existe en tu palanca, toca otro. Para la derecha, toca un punto de su dibujo.` : ''; pintar(); return; }
+    if (e.target.id === 'mn-ensenar') { modoEnsenar = !modoEnsenar; e.target.textContent = modoEnsenar ? '✅ Terminar de enseñar' : '📍 Enseñar los botones'; ensenar = modoEnsenar ? { lado: 'izq', id: PUNTOS[0][0] } : null; if (modoEnsenar) (est.vista ??= {}).izq = 'frente'; $('mn-ultimo').textContent = modoEnsenar ? `📍 Aprieta en tu palanca izquierda: «${PUNTOS[0][4]}». Si un punto no existe en tu palanca, toca otro. Para la derecha, toca un punto de su dibujo.` : ''; pintar(); return; }
     if (e.target.id === 'mn-copiar-mapa') { navigator.clipboard?.writeText('IGNIS-MAPA|' + JSON.stringify({ izq: mapaDe('izq'), der: mapaDe('der') })).then(() => { $('mn-ultimo').textContent = '📋 Copiado: mándaselo a Nyme para que sea el mapa de todos los SOL-R 2 de la Orden.'; }); return; }
     const i = e.target.closest('[data-in]');
     if (i) { sel = i.dataset.in; $('mn-panel').dataset.sel = ''; pintar(); if (innerWidth < 1000) $('mn-panel').scrollIntoView({ behavior: 'smooth' }); return; }
@@ -328,8 +340,9 @@
       const mapa = mapaDe(lado);
       for (const [k, v] of Object.entries(mapa)) if (v === base) delete mapa[k]; // un botón, un punto
       mapa[ensenar.id] = base;
-      const sig = modoEnsenar && PUNTOS[PUNTOS.findIndex((p) => p[0] === ensenar.id) + 1];
-      $('mn-ultimo').textContent = `✅ Guardado: «${PUNTOS.find((p) => p[0] === ensenar.id)[4]}» es ${base.replace('button', 'el botón ').replace('hat', 'la seta ')}.` + (sig ? ` Sigue: «${sig[4]}».` : '');
+      const sig = modoEnsenar && TODOS[TODOS.findIndex((p) => p[0] === ensenar.id) + 1];
+      if (sig) est.vista[lado] = ATRAS.includes(sig) ? 'atras' : 'frente';
+      $('mn-ultimo').textContent = `✅ Guardado: «${TODOS.find((p) => p[0] === ensenar.id)[4]}» es ${base.replace('button', 'el botón ').replace('hat', 'la seta ')}.` + (sig ? ` Sigue: «${sig[4]}».` : '');
       ensenar = sig ? { lado, id: sig[0] } : null;
       pintar(); return;
     }
@@ -340,6 +353,7 @@
     const b = document.querySelector(`.mn-in[data-in="${k}"]`);
     const base = e.startsWith('hat') ? e.replace(/_(up|down|left|right)$/, '') : e;
     const pid = Object.entries(mapaDe(lado)).find(([, v]) => v === base)?.[0];
+    if (pid && !ensenar) { const v = ATRAS.some((x) => x[0] === pid) ? 'atras' : 'frente'; if (vista(lado) !== v) { est.vista[lado] = v; pintar(); } }
     const g = pid && document.querySelector(`[data-punto="${pid}"][data-lado="${lado}"]`);
     if (g) { g.classList.add('brilla'); setTimeout(() => g.classList.remove('brilla'), 1600); }
     if (b) { b.classList.add('brilla'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => b.classList.remove('brilla'), 1600); }
