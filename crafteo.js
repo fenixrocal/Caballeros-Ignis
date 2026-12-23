@@ -363,6 +363,30 @@ Ignis.datos('crafteo').then(async (d) => {
     else if (a.dataset.mision) { ir('misiones'); window.IgnisMisiones?.buscar(a.dataset.mision); }
     else { ir('materiales'); verMaterial(a.dataset.material); }
   });
+  // 📐 Desde Ignis Overlay ("Marcarlos en la web"): crafteo.html#importar=<lista en base64> → quedan como "Lo tengo" en este navegador
+  if (location.hash.startsWith('#importar=')) {
+    try {
+      const b = location.hash.slice(10).replace(/-/g, '+').replace(/_/g, '/');
+      const lista = JSON.parse(decodeURIComponent(escape(atob(b + '='.repeat((4 - (b.length % 4)) % 4)))));
+      const validos = new Set(D.blueprints.map((x) => x.nombre));
+      const alias = typeof aliasIgnis === 'object' ? aliasIgnis : {};
+      let nuevos = 0, raros = 0;
+      for (const n of Array.isArray(lista) ? lista.slice(0, 2000) : []) {
+        const nombre = validos.has(n) ? n : alias[n];
+        if (!validos.has(nombre)) { raros++; continue; }
+        if (!TENGO.has(nombre)) { TENGO.add(nombre); nuevos++; }
+      }
+      guardarTengo();
+      history.replaceState(null, '', location.pathname + '#blueprints');
+      ir('blueprints');
+      const aviso = document.createElement('div');
+      aviso.className = 'tarjeta';
+      aviso.style.cssText = 'border:1px solid #5fd68a;margin-bottom:1rem';
+      aviso.innerHTML = `✅ <b>Ignis Overlay:</b> marqué <b>${nuevos}</b> blueprint${nuevos === 1 ? '' : 's'} nuevo${nuevos === 1 ? '' : 's'} como «Lo tengo»${raros ? ` (${raros} no los reconocí en este parche)` : ''}. Para que la Orden los vea, en Discord usa <code>/misbp importar</code> y pega la lista que copió el programa.`;
+      document.getElementById('cf-lista-bp')?.prepend(aviso);
+      pintarBps();
+    } catch { /* enlace dañado: no pasa nada */ }
+  }
   // Abrir directo: crafteo.html?bp=Arclight o ?material=Taranite
   const p = new URLSearchParams(location.search);
   if (p.get('material')) { ir('materiales'); verMaterial(Ignis.buscar(D.listaMateriales, p.get('material'))[0]?.nombre ?? p.get('material')); }
