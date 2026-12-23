@@ -11,6 +11,15 @@
     nave: { comun: 'Se compra con aUEC en muchas tiendas.', 'poco-comun': 'Se compra con aUEC en 1 o 2 tiendas.', rara: 'No se compra con aUEC en el juego.', epica: 'Nave grande que se compra en el juego.', legendaria: 'Nave capital o grande que no se vende en el juego.' },
     wikelo: { comun: 'Un trato sencillo de Wikelo.', 'poco-comun': 'Un trato de Wikelo con algo de trabajo.', rara: 'Un trato de Wikelo que pide bastante.', epica: 'Un trato de Wikelo difícil.', legendaria: 'De los tratos más difíciles de Wikelo.' },
   };
+  // Por qué tiene esa rareza. En naves depende del tamaño: las capitales son legendarias aunque se vendan
+  const porQue = (c, tipo) => {
+    if (tipo === 'nave') {
+      const tam = (c.datos || []).find((d) => d[0] === 'Tamaño')?.[1];
+      if (c.r === 'legendaria') return tam === 'Capital' ? `Nave capital: de las más grandes del juego${/No se vende/.test(c.proc || '') ? ', y no se vende' : ''}.` : 'Nave grande que no se vende en el juego.';
+      if (c.r === 'epica') return 'Nave grande que se compra con aUEC en el juego.';
+    }
+    return POR_QUE[tipo][c.r];
+  };
   const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja', botiquin: 'botiquin' };
   const SILUETA = '<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 42h120l10-8h40v12h-36l-6 6H96l-8 20H70l6-20H10z"/><path d="M60 34h40v8H60z"/><circle cx="160" cy="40" r="3" fill="currentColor"/></svg>';
   const SILUETA_A = '<svg viewBox="0 0 80 160" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><circle cx="40" cy="18" r="12"/><path d="M26 34h28l8 40-8 4-4-22v34l6 58H44l-4-44-4 44H24l6-58V56l-4 22-8-4z"/></svg>';
@@ -116,7 +125,7 @@
     $('cr-detalle').innerHTML = `<button type="button" class="cr-cerrar" id="cr-cerrar" aria-label="Cerrar">✕</button>
       <div class="cr-grande" id="cr-grande">${variante === 'reverso' ? reverso(true, c) : carta(c, variante)}</div>
       <div class="cr-info"><h2>${esc(c.n)}</h2><p class="nota" style="margin-top:0">${esc(c.sub)}</p>
-        <p><img src="img/cartas/gema-${c.r}.webp" alt="" width="26" height="26" style="vertical-align:middle"> <b>${RAREZA[c.r]}</b> · ${esc(POR_QUE[tipo][c.r])}</p>
+        <p><img src="img/cartas/gema-${c.r}.webp" alt="" width="26" height="26" style="vertical-align:middle"> <b>${RAREZA[c.r]}</b> · ${esc(porQue(c, tipo))}</p>
         ${c.te ? `<p>🎁 Wikelo te da: <b>${esc(c.te)}</b></p>` : ''}
         <p>📍 ${esc(c.proc)}</p>
         <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ['reverso', '↩️ Reverso'], c.cat === 'wikelo' ? ['cumplido', '▶️ ¡Trato cumplido!'] : ['nueva', '▶️ ¡La conseguiste!']].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
