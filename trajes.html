@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Armería de trajes · Caballeros Ignis</title>
+  <meta name="description" content="Arma tu traje de Star Citizen pieza por pieza: casco, torso, brazos, piernas, mochila y traje interior. Protección por zona, temperatura, capacidad, peso, crafteo por calidad y dónde comprarlo con aUEC.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Armería de trajes · Caballeros Ignis">
+  <meta property="og:description" content="Arma tu traje pieza por pieza y mira dónde comprarlo.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/trajes.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612242000">
+  <script src="ajustes.js?v=202612242000"></script>
+  <script src="comun.js?v=202612242000"></script>
+  <script src="aplicar.js?v=202612242000"></script>
+  <style>
+    .tr-arriba { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 1.2rem; align-items: start; }
+    .tr-banco { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1.2rem; border: 1px solid #2c4a47; border-radius: 16px;
+      background: radial-gradient(ellipse at 50% 60%, #0d2a2c, #0b1214 70%); position: relative; overflow: hidden; }
+    .tr-banco::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(127, 209, 199, .05) 0 1px, transparent 1px 4px); }
+    .tr-lado { display: grid; gap: .6rem; z-index: 1; }
+    .tr-slot { display: grid; grid-template-columns: 2.4rem 1fr; gap: .6rem; align-items: center; text-align: left; padding: .6rem .7rem; min-height: 64px; border-radius: 12px; border: 1px solid #2c4a47; background: #0b1a1b; color: inherit; cursor: pointer; }
+    .tr-slot { min-width: 0; overflow: hidden; } .tr-slot > span:last-child { min-width: 0; } .tr-lado { min-width: 0; }
+    .tr-slot small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tr-slot .ico { font-size: 1.5rem; text-align: center; }
+    .tr-slot b { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tr-slot small { display: block; color: var(--suave); font-size: .75rem; }
+    .tr-slot.puesto { border-color: #4c8c84; }
+    .tr-slot.abierto, .tr-slot:hover { border-color: #f08a3c; box-shadow: 0 0 0 1px #f08a3c inset; }
+    .tr-figura { z-index: 1; }
+    .tr-fig { width: 100%; height: auto; filter: drop-shadow(0 0 12px rgba(95, 245, 255, .35)); }
+    .tr-zona { cursor: pointer; stroke: #7fd1c7; stroke-width: 1.5; opacity: .9; transition: opacity .2s, filter .2s; }
+    .tr-zona:hover, .tr-zona.activa { filter: brightness(1.35); stroke: #f08a3c; stroke-width: 2.5; }
+    .tr-leyenda { z-index: 1; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; color: var(--suave); font-size: .8rem; }
+    .tr-leyenda i { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; vertical-align: -1px; margin-right: .3rem; }
+    .tr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: 1rem; }
+    .tr-st { padding: .7rem .9rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--tarjeta); display: grid; gap: .2rem; }
+    .tr-st small { color: var(--suave); } .tr-st b { font-size: 1.15rem; } .tr-st span { color: var(--suave); font-size: .78rem; }
+    .tr-st i { display: block; height: .4rem; border-radius: 99px; background: linear-gradient(90deg, #7fd1c7 var(--v), #2a2420 var(--v)); }
+    .tr-st.total { grid-column: 1 / -1; border-color: #6b5242; }
+    .tr-climas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .tr-panel { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: 1rem; position: sticky; top: calc(var(--alto-barra, 70px) + .8rem); max-height: calc(100vh - var(--alto-barra, 70px) - 1.6rem); display: flex; flex-direction: column; }
+    .tr-el-cab { display: flex; justify-content: space-between; align-items: center; gap: .5rem; } .tr-el-cab h3 { margin: 0; }
+    .tr-filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0; } .tr-filtros input { flex: 1 1 180px; } .tr-filtros input, .tr-filtros select { min-height: 44px; font-size: 16px; }
+    .tr-craft { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .55rem .7rem; margin-bottom: .6rem; border: 1px dashed #6b5242; border-radius: 10px; background: #1a1410; }
+    .tr-craft input[type=range] { flex: 1 1 140px; accent-color: #f08a3c; } .tr-craft small { color: var(--suave); }
+    .tr-lista { overflow: auto; display: grid; gap: .45rem; padding-right: .2rem; min-height: 200px; }
+    .tr-op { display: grid; grid-template-columns: 1fr auto; gap: .1rem .6rem; text-align: left; padding: .6rem .75rem; border-radius: 10px; border: 1px solid var(--borde); background: #1a1512; color: inherit; cursor: pointer; }
+    .tr-op b { grid-column: 1; } .tr-op small { grid-column: 1; color: var(--suave); font-size: .78rem; } .tr-op span { grid-column: 1; font-size: .82rem; }
+    .tr-op .p { grid-column: 2; grid-row: 1 / span 3; align-self: center; text-align: right; color: #ffb37a; font-weight: 700; }
+    .tr-op:hover { border-color: #f08a3c; } .tr-op.elegida { border-color: #5fd68a; background: #122016; }
+    .tr-abajo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 1.2rem; margin-top: 1.2rem; }
+    .tr-caja { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: 1rem 1.1rem; }
+    .tr-caja h3 { margin: 0 0 .7rem; }
+    .tr-parada { display: grid; grid-template-columns: 2rem 1fr; gap: .6rem; margin-bottom: .7rem; }
+    .tr-parada .n { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: #2a1c12; color: #ffb37a; font-weight: 800; }
+    .tr-parada ul { margin: .3rem 0 0; padding-left: 1rem; } .tr-parada small { color: var(--suave); }
+    .tr-guardado { display: flex; gap: .5rem; align-items: center; padding: .35rem 0; border-bottom: 1px solid var(--borde); } .tr-guardado small { color: var(--suave); margin-left: auto; }
+    .tr-botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+    .enlace { background: none; border: 0; color: var(--principal); cursor: pointer; font: inherit; text-align: left; min-height: 44px; }
+    @media (max-width: 1000px) {
+      .tr-arriba, .tr-abajo { grid-template-columns: minmax(0, 1fr); }
+      .tr-panel { position: static; max-height: none; } .tr-lista { max-height: 60vh; }
+    }
+    @media (max-width: 620px) {
+      .tr-banco { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tr-figura { grid-column: 1 / -1; grid-row: 1; max-width: 170px; margin: 0 auto; }
+      .tr-stats { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🛡️ Armería de trajes <span class="chip" style="font-size:.8rem">🧪 Prototipo</span></h1>
+      <p>Arma tu traje pieza por pieza: casco, torso, brazos, piernas, mochila y traje interior. Mira cuánto te protege cada zona, qué temperatura aguanta, cuánto cargas, si te hace lento y dónde comprar todo con aUEC.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="tr-arriba">
+        <div>
+          <div class="tr-banco">
+            <div class="tr-lado" id="tr-izq"></div>
+            <div class="tr-figura" id="tr-figura"></div>
+            <div class="tr-lado" id="tr-der"></div>
+            <div class="tr-leyenda"><span><i style="background:#5fd68a"></i>Pesada (35 %+)</span><span><i style="background:#f0c24d"></i>Mediana</span><span><i style="background:#ff9d4d"></i>Ligera</span><span><i style="background:#2a2420;border:1px solid #555"></i>Sin pieza</span></div>
+          </div>
+          <div class="tr-stats" id="tr-stats" aria-live="polite"><p class="nota">⏳ Cargando las armaduras…</p></div>
+        </div>
+        <aside class="tr-panel" id="tr-elegir" aria-live="polite"></aside>
+      </div>
+      <div class="tr-abajo">
+        <section class="tr-caja" id="tr-ruta"></section>
+        <section class="tr-caja">
+          <h3>💾 Mis conjuntos</h3>
+          <div class="tr-botones"><button type="button" class="boton" id="tr-guardar">💾 Guardar este traje</button><button type="button" class="boton secundario" id="tr-copiar">🔗 Copiar enlace</button><button type="button" class="boton secundario" id="tr-vaciar">🧹 Vaciar</button></div>
+          <div id="tr-guardados"></div>
+        </section>
+      </div>
+      <p class="nota" style="margin-top:1.2rem">Datos: <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a> (protección, temperatura y capacidad de cada pieza) con precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> y planos de crafteo de SCMDB. <span id="tr-version"></span> La protección es el promedio por zona del cuerpo (torso 30 %, piernas 25 %, casco y brazos 20 %, traje interior 5 %); la temperatura es lo que aguantan todas las piezas a la vez. Para armas, la <a href="armeria.html">Armería Ignis</a>. Tus trajes se guardan en este navegador. Made By The Community · © Cloud Imperium / RSI.</p>
+    </div>
+  </main>
+  <script src="trajes.js?v=202612242000"></script>
+</body>
+</html>
