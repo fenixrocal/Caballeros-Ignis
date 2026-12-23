@@ -93,3 +93,11 @@
 @media (prefers-reduced-motion: reduce) { .cr-volteo, .cr-volteo.jugar { animation: none; transform: none; } .cr-volteo .dorso { display: none; } .cr-volteo .frente { position: relative; } .cr-volteo .estampa, .cr-volteo.jugar .estampa { animation: none; opacity: 1; } }
 /* Armaduras: la columna de datos es más angosta */
 .armadura .cv .dato .va { font-size: 27px; max-width: 214px; }
+
+/* 🏅 Insignias de la Arena */
+.cr-insignias { margin-bottom: 1rem; }
+.cr-insignias summary { cursor: pointer; font-weight: 800; min-height: 44px; display: flex; align-items: center; }
+.cr-ins { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); margin-top: .6rem; }
+.cr-ins figure { margin: 0; text-align: center; }
+.cr-ins img { width: 96px; height: 96px; filter: drop-shadow(0 0 10px rgba(230, 126, 34, .35)); }
+.cr-ins figcaption span { color: var(--suave); font-size: .85rem; }
