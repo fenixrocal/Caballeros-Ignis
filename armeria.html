@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612240200">
-  <script src="ajustes.js?v=202612240200"></script>
-  <script src="comun.js?v=202612240200"></script>
-  <script src="aplicar.js?v=202612240200"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612240330">
+  <script src="ajustes.js?v=202612240330"></script>
+  <script src="comun.js?v=202612240330"></script>
+  <script src="aplicar.js?v=202612240330"></script>
   <style>
     .ar-titulo { display: flex; align-items: center; gap: .6rem; letter-spacing: .04em; text-transform: uppercase; }
     .ar-titulo i { color: var(--principal); font-style: normal; font-weight: 900; letter-spacing: -.15em; }
@@ -252,6 +252,14 @@
       .cabecera-pagina.con-banner::before { background: linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 28%, color-mix(in srgb, var(--fondo) 40%, transparent) 50%, transparent 62%), linear-gradient(0deg, var(--fondo) 0%, transparent 25%); }
       .cabecera-pagina.con-banner.compacto { min-height: clamp(220px, 19vw, 300px); }
     }
+    /* 🖥️ PC grande: arma y ranuras a la izquierda, estadísticas y ruta a la derecha (menos scroll) */
+    @media (min-width: 1400px) {
+      #ar-tarjeta { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(420px, 1fr); grid-template-areas: 'cab cab' 'banco stats' 'pie stats'; align-items: start; }
+      #ar-tarjeta > .ar-cab { grid-area: cab; } #ar-tarjeta > .ar-banco { grid-area: banco; } #ar-tarjeta > .ar-stats { grid-area: stats; margin: 1.2rem 1.3rem .8rem 0; } #ar-tarjeta > .ar-pie { grid-area: pie; }
+      #ar-tarjeta > .ar-stats .ar-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #ar-tarjeta { grid-template-columns: minmax(0, 1.4fr) minmax(500px, 1fr); }
+      #ar-tarjeta .ar-holo .silueta b { font-size: 1rem; }
+    }
     @media (prefers-reduced-motion: reduce) { .ar-holo, .ar-holo .brillo, .ar-holo .ar-foto { transition: none; } .ar-holo.vivo .escaneo { animation: none; } .ar-holo.vivo .particulas { display: none; } }
   </style>
 </head>
@@ -293,6 +301,6 @@
   </main>
   <div class="ar-fondo oculto" id="ar-fondo"></div>
   <aside class="ar-panel oculto" id="ar-panel" role="dialog" aria-modal="true" aria-labelledby="ar-panel-titulo"></aside>
-  <script src="armeria.js?v=202612240200"></script>
+  <script src="armeria.js?v=202612240330"></script>
 </body>
 </html>

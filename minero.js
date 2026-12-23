@@ -28,6 +28,10 @@
   const colorDe = (n) => COLORES[[...String(n)].reduce((s, c) => s + c.charCodeAt(0), 0) % COLORES.length];
 
   let D = null, naves = [], nave = null, cfg = null, sel = 0, conActivos = false, anterior = null;
+  // Fotos de láseres y módulos (capturas de la Orden): datos/minero-fotos.json → { "helix-ii-mining-laser": true, … }
+  let FOTOS_EQ = {};
+  const slugEq = (n) => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const fotoEq = (n) => (FOTOS_EQ[slugEq(n)] ? `img/minero/fotos/${slugEq(n)}.webp` : null);
   const guardadas = () => { try { return JSON.parse(localStorage.getItem(GUARDA) || '{}'); } catch { return {}; } };
 
   // ---------- Datos ----------
@@ -116,12 +120,13 @@
     $('mn-panel').innerHTML = `<h2>Cabezal ${String(sel + 1).padStart(2, '0')} <small>${h.mods.length} / ${ranuras} módulos</small></h2>
       <label><span>${ico('laser')} Láser${fijo(nave) ? ' <small>(de fábrica, no se cambia)</small>' : ''}</span>
         <select id="mn-laser" ${opciones.length < 2 ? 'disabled' : ''}>${opciones.map((l) => `<option value="${esc(l.n)}" ${l.n === h.laser ? 'selected' : ''}>${esc(sinLaser(l.n))} · ${num(l.pot)} de potencia · ${l.ranuras} ranura${l.ranuras === 1 ? '' : 's'}${vsBase(l) ? ` · ${vsBase(l) > 0 ? '▲ +' : '▼ '}${vsBase(l)} %` : ''}</option>`).join('')}</select></label>
+      ${L && fotoEq(L.n) ? `<img class="mn-foto-laser" src="${fotoEq(L.n)}" alt="${esc(sinLaser(L.n))}" loading="lazy">` : ''}
       <p class="nota" style="margin:.4rem 0 0">${L ? `Extracción ${num(L.ext || 0)} · alcance ${num(L.alc || 0)} m · ${efectos(L, { pot: false, ext: false })}` : ''}</p>
       <p class="mn-sub">${ico('pasivo')} Módulos compatibles${ranuras ? '' : ' <small>(este láser no tiene ranuras)</small>'}</p>
       <div class="mn-mods" role="list">${D.equipo.modulos.map((m) => {
         const puestos = h.mods.filter((x) => x === m.n).length;
         const lleno = h.mods.length >= ranuras;
-        return `<button type="button" role="listitem" class="mn-mod${puestos ? ' puesto' : ''}" data-modulo="${esc(m.n)}" ${!puestos && lleno ? 'disabled' : ''} aria-pressed="${Boolean(puestos)}">${ico(m.activo ? 'activo' : 'pasivo')}<span><b>${esc(sinLaser(m.n))}${puestos > 1 ? ` ×${puestos}` : ''}</b><small>${m.activo ? `⚡ Activo · ${m.cargas} usos${m.dur ? ` de ${num(m.dur)} s` : ''} · ` : ''}${efectos(m)}</small></span><span class="marca">${puestos ? '✓' : '+'}</span></button>`;
+        return `<button type="button" role="listitem" class="mn-mod${puestos ? ' puesto' : ''}" data-modulo="${esc(m.n)}" ${!puestos && lleno ? 'disabled' : ''} aria-pressed="${Boolean(puestos)}">${fotoEq(m.n) ? `<img class="mn-foto-mod" src="${fotoEq(m.n)}" alt="" loading="lazy">` : ico(m.activo ? 'activo' : 'pasivo')}<span><b>${esc(sinLaser(m.n))}${puestos > 1 ? ` ×${puestos}` : ''}</b><small>${m.activo ? `⚡ Activo · ${m.cargas} usos${m.dur ? ` de ${num(m.dur)} s` : ''} · ` : ''}${efectos(m)}</small></span><span class="marca">${puestos ? '✓' : '+'}</span></button>`;
       }).join('')}</div>
       <label class="mn-activos"><input type="checkbox" id="mn-con-activos" ${conActivos ? 'checked' : ''}> ⚡ Contar los módulos activos encendidos</label>
       <div class="mn-fila"><span>${ico('gadget')} <b>Gadget</b> <small class="nota">(para toda la roca)</small></span>
@@ -257,8 +262,9 @@
   });
   for (const id of ['mn-masa', 'mn-res']) $(id).addEventListener('input', () => cfg && pintarRoca(calcular(cfg)));
 
-  Ignis.datos('mineria').then((d) => {
+  Promise.all([Ignis.datos('mineria'), Ignis.datos('minero-fotos').catch(() => ({}))]).then(([d, f]) => {
     D = d;
+    FOTOS_EQ = f || {};
     if (!d.equipo?.laseres?.length) throw new Error('Sin datos de equipo de minería');
     naves = (d.mineras || []).filter((m) => m.tipo !== 'traje' && m.laseres?.length);
     const orden = ['MISC Prospector', 'Argo MOLE', 'Drake Golem', 'Greycat ROC', 'Greycat ROC-DS', 'Gatac Hyun'];

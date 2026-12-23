@@ -526,3 +526,8 @@ body.dps-completo { overflow: hidden; }
 }
 /* Filtros en teléfonos chicos: uno por fila, para que no se corte el texto de los menús */
 @media (max-width: 480px) { main .cf-filtros { grid-template-columns: 1fr !important; } }
+
+/* 🖥️ PC grande: las herramientas usan más ancho (menos scroll); las páginas de lectura se quedan angostas */
+@media (min-width: 1400px) {
+  main.herramienta > .contenido, body:has(main.herramienta) .cabecera-pagina > .contenido { max-width: min(1640px, 92vw); width: 100%; }
+}
