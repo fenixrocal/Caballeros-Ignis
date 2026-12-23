@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programas de la Orden · Caballeros Ignis</title>
+  <meta name="description" content="Ignis Deck, Ignis Glass e Ignis Overlay: programas gratis de Caballeros Ignis para Star Citizen que usan la telemetría oficial del juego. Botonera, paneles en el celular y herramientas sobre el juego.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Programas de la Orden · Caballeros Ignis">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/programas.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612250200">
+  <script src="ajustes.js?v=202612250200"></script>
+  <script src="comun.js?v=202612250200"></script>
+  <script src="aplicar.js?v=202612250200"></script>
+  <style>
+    .pg-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+    .pg { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: 1.1rem 1.2rem; display: grid; gap: .6rem; align-content: start; }
+    .pg h2 { margin: 0; font-size: 1.35rem; } .pg .para { color: #9fe0d8; font-weight: 600; margin: 0; }
+    .pg ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .25rem; }
+    .pg .boton { justify-self: start; }
+    .pg small { color: var(--suave); }
+    .pg-ok { border: 1px solid #2c4a47; background: #0e1b1b; border-radius: 14px; padding: 1rem 1.2rem; }
+    .pg-ok li { margin: .25rem 0; }
+    .pg-aviso { border: 1px solid #6b5242; background: #1a1410; border-radius: 14px; padding: 1rem 1.2rem; }
+    .pg-pasos { counter-reset: p; list-style: none; padding: 0; display: grid; gap: .6rem; }
+    .pg-pasos li { counter-increment: p; display: grid; grid-template-columns: 2.2rem 1fr; gap: .6rem; align-items: start; }
+    .pg-pasos li::before { content: counter(p); width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: #2a1c12; color: #ffb37a; font-weight: 800; }
+    code.sha { font-size: .72rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🧰 Programas de la Orden <span class="chip" style="font-size:.8rem">🧪 Beta</span></h1>
+      <p>Tres programas gratis para Windows hechos por la Orden: una botonera física, paneles de tu nave en el celular y nuestras herramientas encima del juego. Usan la <b>telemetría oficial</b> que Star Citizen publica para programas de terceros.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="pg-tres">
+        <section class="pg">
+          <h2>🎛️ Ignis Deck</h2>
+          <p class="para">Para la botonera ActionRing / Stream Dock N1</p>
+          <ul><li>Cada tecla con una acción corta y otra larga.</li><li>Datos en vivo en las teclas: criminalidad, misiles, escudos…</li><li>Sincroniza tus teclas de Star Citizen solo.</li><li>270 iconos en español incluidos.</li></ul>
+          <a class="boton" href="descargas/programas/IgnisDeck.zip" download>⬇️ Descargar Ignis Deck</a>
+          <small>12 MB · Windows 10/11 de 64 bits</small>
+        </section>
+        <section class="pg">
+          <h2>📱 Ignis Glass</h2>
+          <p class="para">Los paneles de tu nave en el celular o la tableta</p>
+          <ul><li>Vuelo, combate, energía, minería y piloto.</li><li>15 teclas por página que tocas en la pantalla.</li><li>Android, iPhone y iPad: en el celular no se instala nada (va en el navegador).</li><li>Emparejas con un código QR.</li></ul>
+          <a class="boton" href="descargas/programas/IgnisGlass.zip" download>⬇️ Descargar Ignis Glass</a>
+          <small>8 MB · el programa va en el PC, el celular en el mismo Wi-Fi</small>
+        </section>
+        <section class="pg">
+          <h2>🪟 Ignis Overlay</h2>
+          <p class="para">Datos, avisos de voz y nuestras herramientas sobre el juego</p>
+          <ul><li>Datos de tu nave encima del juego (los clics lo atraviesan).</li><li>Avisos en voz alta en español: misil, impacto, criminalidad.</li><li>Con una tecla abre Minería, Comercio, Wikelo, Armería, Trajes… de esta web.</li><li>¿Qué mineral es? Escribe el número del ping.</li></ul>
+          <a class="boton" href="descargas/programas/IgnisOverlay.zip" download>⬇️ Descargar Ignis Overlay</a>
+          <small>8 MB · el juego en «ventana sin bordes»</small>
+        </section>
+      </div>
+
+      <h2 style="margin-top:2rem">✅ Cumplen las reglas de CIG</h2>
+      <div class="pg-ok">
+        <p style="margin-top:0">CIG publica una <b>telemetría oficial</b> para que programas como estos muestren datos del juego y reciban acciones. Sus reglas para desarrolladores (la licencia de su propio plugin de Stream Deck) dicen que <b>el jugador controla cada acción</b> y que <b>una pantalla puede actualizarse sola, pero eso nunca debe disparar una acción del juego</b>. Revisamos el código línea por línea:</p>
+        <ul>
+          <li>🧠 <b>No leen ni tocan la memoria del juego</b>, no inyectan nada y no modifican archivos del juego (solo agregan las dos líneas oficiales al <code>user.cfg</code> cuando tú lo pides, con copia del original).</li>
+          <li>👆 <b>Cada tecla hace una sola acción</b> y solo cuando tú la pulsas. Nada de macros: se quitaron «Escribir texto» y las combinaciones automáticas.</li>
+          <li>👀 <b>No miran tu pantalla solos.</b> El Ping lee el número que escribes, o una captura que tú eliges.</li>
+          <li>🔒 <b>Tus datos no salen de tu PC</b> (a tu celular solo si lo activas, y solo en tu Wi-Fi). Sin cuentas, sin anuncios, gratis.</li>
+          <li>📖 <b>El código está abierto:</b> <a href="descargas/programas/Ignis-codigo-fuente.zip" download>⬇️ código fuente</a> (Go). Los programas se armaron desde ese mismo código.</li>
+        </ul>
+        <p style="margin-bottom:0" class="nota">Proyecto de fans no oficial e independiente: no está respaldado ni recibe soporte de Roberts Space Industries ni de Cloud Imperium Games. <span lang="en">This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.</span> CIG puede cambiar o retirar la telemetría en cualquier parche.</p>
+      </div>
+
+      <h2 style="margin-top:2rem">🚀 Cómo empezar</h2>
+      <ol class="pg-pasos">
+        <li><span>Descarga el ZIP del programa, haz clic derecho → <b>Extraer todo</b>, y copia la carpeta a un lugar fijo (por ejemplo <b>Documentos</b>).</span></li>
+        <li><span>Abre el <code>.exe</code>. Windows puede decir <b>«editor desconocido»</b> porque no está firmado: <b>Más información → Ejecutar de todas formas</b>.</span></li>
+        <li><span>Con Star Citizen <b>cerrado</b>, pulsa <b>«Activar en el juego»</b>: agrega las dos líneas oficiales de la telemetría a tu <code>user.cfg</code> y guarda una copia del original.</span></li>
+        <li><span>Abre Star Citizen. La clave de la telemetría se busca sola; si no, cópiala del juego en <b>Opciones → Comms</b> y pégala en el programa.</span></li>
+        <li><span>Cada ZIP trae su <b>LEEME.txt</b> con todo lo demás (emparejar el celular, la tecla de las herramientas, los avisos de voz…).</span></li>
+      </ol>
+
+      <div class="pg-aviso" style="margin-top:1.5rem">
+        <h3 style="margin-top:0">⚠️ Para estar tranquilo</h3>
+        <ul>
+          <li>Descárgalos <b>solo desde esta página</b>. Si alguien te pasa un <code>.exe</code> por otro lado, no lo abras.</li>
+          <li>Puedes comprobar que el archivo es el original con su huella (en PowerShell: <code>Get-FileHash IgnisDeck.exe</code>):<br>
+            <small>IgnisDeck.exe</small> <code class="sha">e7f02173fdb9c9589c53b15a4fd76a994ce12853cd6db4fcd07cf04bcc5745ce</code><br>
+            <small>IgnisGlass.exe</small> <code class="sha">c13b872af67fb92a48bba04e9ae42b7a90d0a3eb353491285b762fc38c2a8b58</code><br>
+            <small>IgnisOverlay.exe</small> <code class="sha">a7be4a74b9d4e2748fadf0ffd885af80d27a3c7a493ed13805cf6e7b786e037a</code></li>
+          <li>La conexión con el celular no va cifrada: úsala solo en el Wi-Fi de tu casa.</li>
+          <li>¿Algo falla? Pregunta en el Discord de la Orden.</li>
+        </ul>
+      </div>
+      <p class="nota" style="margin-top:1.2rem">Iconos SCK3 © 2024 KVT KORP / Hyper Ultra (licencia MIT); fuentes con licencia OFL. Todas las licencias van en el LICENCIAS.txt de cada ZIP. Programas de Caballeros Ignis, hechos por FenixRocal.</p>
+    </div>
+  </main>
+</body>
+</html>
