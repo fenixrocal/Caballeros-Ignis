@@ -13,10 +13,10 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612242000">
-  <script src="ajustes.js?v=202612242000"></script>
-  <script src="comun.js?v=202612242000"></script>
-  <script src="aplicar.js?v=202612242000"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612241600">
+  <script src="ajustes.js?v=202612241600"></script>
+  <script src="comun.js?v=202612241600"></script>
+  <script src="aplicar.js?v=202612241600"></script>
   <style>
     :root { --cr-letra: 1.18rem; }
     .cr-barra { position: fixed; left: 0; top: var(--alto-barra, 0); height: 3px; width: 0; z-index: 50; background: linear-gradient(90deg, var(--principal), #ffd27a); box-shadow: 0 0 10px var(--principal); }
@@ -56,6 +56,30 @@
     .cr-pie { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid #3a2a20; padding-top: 1.4rem; margin-top: 2rem; }
     .cr-fin { text-align: center; color: var(--suave); font-style: italic; margin-top: 3rem; }
     .cr-nota { font: .85rem/1.5 system-ui, sans-serif; color: var(--suave); max-width: 720px; margin: 0 auto 3rem; padding: 0 1.2rem; text-align: center; }
+    .cr-ilus { cursor: zoom-in; position: relative; } .cr-ilus img { aspect-ratio: auto; }
+    .cr-ilus.cuadrada img { max-width: 560px; margin: 0 auto; }
+    .cr-ilus.cuadrada { background: radial-gradient(ellipse at 50% 40%, #2a1a10, #0d0b0a 70%); }
+    .cr-oir { margin-left: auto; font: 600 .85rem system-ui, sans-serif; padding: .45rem .8rem; min-height: 40px; border-radius: 99px; border: 1px solid #2e5a55; background: #0e1b1b; color: #9fe0d8; cursor: pointer; }
+    .cr-oir:hover, .cr-cap.sonando .cr-oir { border-color: #f08a3c; color: #ffba6c; }
+    .cr-cap.sonando h2 .cr-num::after { content: ' 🔊'; }
+    .cr-reproductor { position: fixed; left: 50%; bottom: max(.8rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; width: min(920px, calc(100% - 1.2rem));
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .4rem .8rem; align-items: center; padding: .55rem .8rem; border-radius: 16px;
+      background: rgba(18, 14, 12, .94); border: 1px solid #795033; box-shadow: 0 12px 40px rgba(0,0,0,.6); backdrop-filter: blur(8px); font: .9rem system-ui, sans-serif; }
+    .cr-reproductor button { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid #3a2a20; background: #1e1814; color: #f1e7d8; cursor: pointer; font-size: 1rem; }
+    .cr-reproductor button:hover, .cr-reproductor button[aria-pressed=true] { border-color: #f08a3c; color: #ffba6c; }
+    .cr-rep-ctl, .cr-rep-extra { display: flex; gap: .35rem; align-items: center; }
+    .cr-rep-pista { min-width: 0; display: grid; gap: .15rem; }
+    .cr-rep-pista b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffba6c; font-weight: 600; }
+    .cr-rep-pista div { display: flex; gap: .5rem; align-items: center; } .cr-rep-pista input { flex: 1; accent-color: #f08a3c; min-width: 0; }
+    .cr-rep-pista time { color: var(--suave); font-variant-numeric: tabular-nums; font-size: .8rem; white-space: nowrap; }
+    #cr-vol { width: 80px; accent-color: #7fd1c7; }
+    body.con-audio { padding-bottom: 6.5rem; }
+    .cr-zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+    .cr-zoom::backdrop { background: rgba(5, 3, 3, .92); }
+    .cr-zoom img { max-width: 96vw; max-height: 86vh; display: block; border-radius: 10px; }
+    .cr-zoom p { color: #e6d6c2; text-align: center; font: italic 1rem Georgia, serif; }
+    .cr-escuchar { margin-top: 1rem; }
+    @media (max-width: 640px) { .cr-reproductor { grid-template-columns: 1fr auto; } .cr-rep-pista { grid-column: 1 / -1; grid-row: 1; } #cr-vol { display: none; } }
     @media (max-width: 1000px) {
       .cr-libro { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
       .cr-indice { position: static; max-height: none; }
@@ -72,6 +96,7 @@
     <p class="sub">Leyenda de la Orden · Primera edición</p>
     <div class="cr-acciones">
       <a class="boton" href="#cap-1" id="cr-seguir">📖 Empezar a leer</a>
+      <button type="button" class="boton secundario" id="cr-narrar">🔊 Escuchar narrada</button>
       <button type="button" class="boton secundario" id="cr-menos" aria-label="Letra más chica">A−</button>
       <button type="button" class="boton secundario" id="cr-mas" aria-label="Letra más grande">A+</button>
     </div>
@@ -125,7 +150,13 @@
       <div class="cr-pie"><a class="boton secundario" href="historia.html">📜 El origen de la Orden</a><a class="boton" href="#cap-1">↑ Volver al primer capítulo</a></div>
     </article>
   </main>
-  <p class="cr-nota">Leyenda de Caballeros Ignis, basada en <i>Crónicas de Fénix</i>, la novela de FenixRocal. Es una tradición de la Orden: no forma parte de la historia oficial de Star Citizen.</p>
+  <p class="cr-nota">Leyenda de Caballeros Ignis, basada en <i>Crónicas de Fénix</i>, la novela de FenixRocal. Es una tradición de la Orden: no forma parte de la historia oficial de Star Citizen. Ilustraciones, música y narración (voz sintética en español latino neutro) hechas con IA para esta edición; el escudo es de la Orden. La nave del capítulo X es la imagen oficial de RSI de la Argo RAFT (© Cloud Imperium). La narración puede no seguir palabra por palabra el texto.</p>
+  <div class="cr-reproductor" id="cr-rep" hidden>
+    <div class="cr-rep-ctl"><button type="button" id="cr-ant" aria-label="Capítulo anterior">⏮</button><button type="button" id="cr-play" aria-label="Narrar">▶</button><button type="button" id="cr-sig" aria-label="Capítulo siguiente">⏭</button></div>
+    <div class="cr-rep-pista"><b id="cr-pista">Prólogo</b><div><input type="range" id="cr-pos" min="0" max="100" step=".1" value="0" aria-label="Posición de la narración"><time id="cr-tiempo">0:00</time></div></div>
+    <div class="cr-rep-extra"><button type="button" id="cr-vel" aria-label="Velocidad">1×</button><button type="button" id="cr-musica" aria-pressed="false" aria-label="Música de fondo">♫</button><input type="range" id="cr-vol" min="0" max="1" step=".02" value=".16" aria-label="Volumen de la música"><button type="button" id="cr-cerrar" aria-label="Cerrar reproductor">✕</button></div>
+  </div>
+  <audio id="cr-voz" preload="none"></audio><audio id="cr-tema" preload="none" src="audio/cronica-1/tema.mp3" loop></audio>
   <script>
   (() => {
     const caps = [...document.querySelectorAll('.cr-cap')];
@@ -165,13 +196,57 @@
     enlaces.forEach((a) => a.addEventListener('click', () => { if (innerWidth <= 1000) a.closest('details').open = false; }));
     if (innerWidth <= 1000) document.querySelector('.cr-indice details').open = false;
     // Ilustraciones: datos/cronica-ilustraciones.json → { "1": { "img": "img/cronica/cap-01.webp", "pie": "…" } }
+    const okImg = (u) => /^img\/cronica\/[\w.-]+$/.test(u || '') || /^https:\/\/media\.robertsspaceindustries\.com\/[\w/.-]+$/.test(u || '');
+    const figura = (f, x) => {
+      f.innerHTML = `<img src="${Ignis.esc(x.img)}" alt="${Ignis.esc(x.pie || '')}" loading="lazy" decoding="async"${x.rsi ? ' referrerpolicy="no-referrer"' : ''}>${x.pie ? `<figcaption>${Ignis.esc(x.pie)}</figcaption>` : ''}`;
+      f.classList.toggle('cuadrada', !x.rsi);
+      f.hidden = false;
+      f.onclick = () => {
+        const d = document.createElement('dialog'); d.className = 'cr-zoom';
+        d.innerHTML = `<img src="${Ignis.esc(okImg(x.grande) ? x.grande : x.img)}" alt="${Ignis.esc(x.pie || '')}"${x.rsi ? ' referrerpolicy="no-referrer"' : ''}><p>${Ignis.esc(x.pie || '')}</p>`;
+        document.body.append(d); d.onclick = () => d.close(); d.onclose = () => d.remove(); d.showModal();
+      };
+    };
     Ignis.datos('cronica-ilustraciones').then((il) => {
-      for (const f of document.querySelectorAll('[data-ilus]')) {
-        const x = il[f.dataset.ilus]; if (!x?.img || !/^img\/cronica\/[\w.-]+$/.test(x.img)) continue;
-        f.innerHTML = `<img src="${Ignis.esc(x.img)}" alt="${Ignis.esc(x.pie || '')}" loading="lazy" decoding="async">${x.pie ? `<figcaption>${Ignis.esc(x.pie)}</figcaption>` : ''}`;
-        f.hidden = false;
-      }
+      for (const f of document.querySelectorAll('[data-ilus]')) { const x = il[f.dataset.ilus]; if (okImg(x?.img)) figura(f, x); }
+      if (okImg(il.fin?.img)) { const f = document.createElement('figure'); f.className = 'cr-ilus'; document.querySelector('.cr-fin').before(f); figura(f, il.fin); }
     }).catch(() => {});
+
+    // 🔊 Narración por capítulo (audio/cronica-1/N.mp3; 0 = prólogo) y música de fondo aparte. Solo baja el capítulo que suena.
+    const voz = document.getElementById('cr-voz'), tema = document.getElementById('cr-tema'), rep = document.getElementById('cr-rep');
+    const titulos = ['Prólogo', ...caps.map((c) => { const n = c.querySelector('.cr-num').textContent; return `${n} · ${c.querySelector('h2').textContent.replace(n, '').trim()}`; })];
+    let pista = -1, vel = 1;
+    const reloj = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    function cargar(i, sonar = true, t = 0) {
+      if (i < 0 || i > caps.length) return;
+      pista = i; rep.hidden = false; document.body.classList.add('con-audio');
+      voz.src = `audio/cronica-1/${i}.mp3`; voz.playbackRate = vel;
+      if (t) voz.addEventListener('loadedmetadata', () => { voz.currentTime = t; }, { once: true });
+      document.getElementById('cr-pista').textContent = titulos[i];
+      caps.forEach((c, j) => c.classList.toggle('sonando', j === i - 1));
+      document.getElementById('cr-ant').disabled = i === 0; document.getElementById('cr-sig').disabled = i === caps.length;
+      if (sonar) voz.play().catch(() => {});
+      estado.audio = { i, t }; guardar();
+    }
+    const irA = (i) => (i ? caps[i - 1] : document.querySelector('.cr-intro')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('cr-narrar').onclick = () => { const a = estado.audio; cargar(a ? a.i : 0, true, a?.t || 0); irA(a ? a.i : 0); };
+    caps.forEach((c, j) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cr-oir'; b.textContent = '🔊 Escuchar'; b.onclick = () => cargar(j + 1); c.querySelector('h2').append(b); });
+    document.getElementById('cr-play').onclick = () => { if (pista < 0) return cargar(0); voz.paused ? voz.play().catch(() => {}) : voz.pause(); };
+    document.getElementById('cr-ant').onclick = () => { cargar(pista - 1); irA(pista); };
+    document.getElementById('cr-sig').onclick = () => { cargar(pista + 1); irA(pista); };
+    document.getElementById('cr-vel').onclick = (e) => { vel = { 1: 1.15, 1.15: 1.3, 1.3: 0.9, 0.9: 1 }[vel]; voz.playbackRate = vel; e.target.textContent = `${vel}×`; };
+    document.getElementById('cr-cerrar').onclick = () => { voz.pause(); tema.pause(); rep.hidden = true; document.body.classList.remove('con-audio'); caps.forEach((c) => c.classList.remove('sonando')); };
+    tema.volume = 0.16;
+    document.getElementById('cr-vol').oninput = (e) => { tema.volume = Number(e.target.value); };
+    document.getElementById('cr-musica').onclick = () => (tema.paused ? tema.play().catch(() => {}) : tema.pause());
+    tema.onplay = tema.onpause = () => document.getElementById('cr-musica').setAttribute('aria-pressed', String(!tema.paused));
+    voz.onplay = () => { document.getElementById('cr-play').textContent = '⏸'; };
+    voz.onpause = () => { document.getElementById('cr-play').textContent = '▶'; if (pista >= 0) { estado.audio = { i: pista, t: voz.currentTime }; guardar(); } };
+    voz.ontimeupdate = voz.onloadedmetadata = () => { const d = voz.duration || 0; const p = document.getElementById('cr-pos'); p.max = d || 100; p.value = voz.currentTime; document.getElementById('cr-tiempo').textContent = `${reloj(voz.currentTime)}${d ? ` / ${reloj(d)}` : ''}`; };
+    document.getElementById('cr-pos').oninput = (e) => { if (voz.duration) voz.currentTime = Number(e.target.value); };
+    // Al terminar un capítulo sigue el próximo y la página lo acompaña
+    voz.onended = () => { if (pista < caps.length) { cargar(pista + 1); irA(pista); } else { tema.pause(); estado.audio = null; guardar(); } };
+    document.addEventListener('keydown', (e) => { if (e.target.matches('input, textarea') || rep.hidden || document.querySelector('dialog[open]')) return; if (e.key === ' ' && e.target === document.body) { e.preventDefault(); document.getElementById('cr-play').click(); } });
   })();
   </script>
 </body>

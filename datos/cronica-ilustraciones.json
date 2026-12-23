@@ -1,1 +1,13 @@
-{}
+{
+ "1": { "img": "img/cronica/cap-01.webp", "pie": "La octava losa del Pyraeus" },
+ "2": { "img": "img/cronica/cap-02.webp", "pie": "Mara y la hebilla del capitán" },
+ "3": { "img": "img/cronica/cap-03.webp", "pie": "El rostro que la madre de Mara dejó de reconocer" },
+ "4": { "img": "img/cronica/cap-04.webp", "pie": "La cuerda sobre la fundición" },
+ "5": { "img": "img/cronica/cap-05.webp", "pie": "Silo y el viajero de la armadura negra" },
+ "6": { "img": "img/cronica/cap-06.webp", "pie": "Las espadas del capitán y la guardia" },
+ "7": { "img": "img/cronica/cap-07.webp", "pie": "Cinco caminos hacia el farol" },
+ "8": { "img": "img/cronica/cap-08.webp", "pie": "El juramento de la cuerda" },
+ "9": { "img": "img/cronica/cap-09.webp", "pie": "La devolución de los archivos" },
+ "10": { "img": "https://media.robertsspaceindustries.com/x4b15hx3vui08/channel_item_full.jpg", "grande": "https://media.robertsspaceindustries.com/x4b15hx3vui08/wallpaper_1920x1080.jpg", "pie": "La Argo RAFT · imagen oficial de RSI · © Cloud Imperium", "rsi": true },
+ "fin": { "img": "img/cronica/cap-11.webp", "pie": "La llave de Inés" }
+}
