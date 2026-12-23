@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/mandos.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612250600">
-  <script src="ajustes.js?v=202612250600"></script>
-  <script src="comun.js?v=202612250600"></script>
-  <script src="aplicar.js?v=202612250600"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612250700">
+  <script src="ajustes.js?v=202612250700"></script>
+  <script src="comun.js?v=202612250700"></script>
+  <script src="aplicar.js?v=202612250700"></script>
   <style>
     .mn-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; margin-bottom: 1rem; }
     .mn-paso { border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); padding: .8rem 1rem; }
@@ -53,9 +53,18 @@
     .mn-pad { border: 1px solid var(--borde); border-radius: 10px; padding: .4rem .6rem; font-size: .85rem; background: #141010; display: grid; gap: .3rem; min-width: 0; }
     .mn-pad select { min-height: 40px; }
     #mn-ultimo { font-weight: 700; color: #7fd1c7; }
-    .mn-dibujo { display: block; width: 100%; max-width: 230px; margin: 0 auto .6rem; }
-    .mn-dibujo .z { cursor: pointer; } .mn-dibujo .z:hover > *, .mn-dibujo .z.elegido > * { stroke: #f08a3c; stroke-width: 3; }
-    .mn-dibujo text { font: 700 11px system-ui, sans-serif; fill: #e6d6c2; pointer-events: none; }
+    .mn-dibujo { display: block; width: 100%; max-width: 320px; margin: 0 auto .6rem; }
+    .mn-dibujo .base { fill: #141a1c; stroke: #4c8c84; stroke-width: 2; } .mn-dibujo .anillo { fill: none; stroke: #2fb5c8; stroke-width: 3; opacity: .7; }
+    .mn-dibujo .pantalla { fill: #070b0c; stroke: #2c4a47; } .mn-dibujo .mango { fill: #d9dde0; stroke: #7a8288; stroke-width: 1.5; }
+    .mn-dibujo .cabeza { fill: #1b2024; stroke: #4c8c84; stroke-width: 2; } .mn-dibujo .flecha { fill: none; stroke: #7fd1c7; stroke-width: 2; }
+    .mn-dibujo .z { cursor: pointer; outline: none; } .mn-dibujo .z circle, .mn-dibujo .z rect { fill: #0b1a1b; stroke: #7fd1c7; stroke-width: 1.5; }
+    .mn-dibujo .z .cruz { stroke: #7fd1c7; stroke-width: 1; opacity: .5; }
+    .mn-dibujo .z.puesto circle, .mn-dibujo .z.puesto rect { fill: #10403f; }
+    .mn-dibujo .z:hover circle, .mn-dibujo .z:hover rect, .mn-dibujo .z:focus-visible circle, .mn-dibujo .z.elegido circle, .mn-dibujo .z.elegido rect, .mn-dibujo .z.eje:hover path, .mn-dibujo .z.eje.elegido path { stroke: #f08a3c; stroke-width: 3; }
+    .mn-dibujo .z.esperando circle, .mn-dibujo .z.esperando rect { stroke: #ffd36a; stroke-width: 3; animation: mnLate 1s infinite; }
+    .mn-dibujo .z.brilla circle, .mn-dibujo .z.brilla rect { fill: #f08a3c; }
+    @keyframes mnLate { 50% { stroke-opacity: .3; } }
+    .mn-dibujo text { font: 700 10px system-ui, sans-serif; fill: #e6d6c2; pointer-events: none; }
     @keyframes mnBrilla { 0%, 100% { box-shadow: 0 0 0 1px #f08a3c inset; } 50% { box-shadow: 0 0 0 3px #ffb37a inset, 0 0 18px #f08a3c; } }
     .mn-in.brilla { animation: mnBrilla .5s ease 3; }
   </style>
@@ -76,8 +85,9 @@
       </div>
       <div class="mn-vivo">
         <h3>🎮 ¿Cuál es ese botón? Apriétalo en tu palanca</h3>
-        <p>Con tus palancas conectadas al PC y esta página abierta en <b>Chrome o Edge</b>, aprieta cualquier botón o seta: se ilumina aquí abajo y se abre para elegir qué hace. Así no tienes que adivinar qué es «botón 7». (En celular o iPad no funciona: los mandos van al PC.)</p>
+        <p>Con tus palancas conectadas al PC y esta página abierta en <b>Chrome o Edge</b>, aprieta cualquier botón o seta: se ilumina aquí abajo y se abre para elegir qué hace. Así no tienes que adivinar qué es «botón 7». Con <b>📍 Enseñar los botones</b>, cada punto del dibujo se ilumina y aprietas ese botón en tu palanca: el dibujo queda con tus números y luego basta tocarlo. (En celular o iPad no funciona: los mandos van al PC.)</p>
         <div class="mn-pads" id="mn-pads"><span class="nota">Esperando… aprieta un botón de tu palanca para que el navegador la vea.</span></div>
+        <div class="mn-abajo" style="margin:0"><button type="button" class="boton secundario chico" id="mn-ensenar">📍 Enseñar los botones</button><button type="button" class="boton secundario chico" id="mn-copiar-mapa">📋 Copiar mi mapa</button></div>
         <p id="mn-ultimo" aria-live="polite"></p>
       </div>
       <div class="mn-arriba">
@@ -102,6 +112,6 @@
       <p class="nota" style="margin-top:1rem">¿Cuál es js1 y cuál js2? En el juego, <b>Opciones → Asignación de teclas → Opciones avanzadas</b> muestra el orden de tus mandos; si subes tu archivo, se acomoda solo. Los nombres en español son los de la traducción de la Orden; los grupos de algunas acciones todavía se están confirmando. Se guarda en este navegador. Made By The Community · © Cloud Imperium / RSI.</p>
     </div>
   </main>
-  <script src="mandos.js?v=202612250600"></script>
+  <script src="mandos.js?v=202612250700"></script>
 </body>
 </html>

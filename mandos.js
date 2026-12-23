@@ -64,23 +64,65 @@
     const p = est.palancas[lado];
     const prod = productos[p.js];
     $(`mn-${lado}-info`).textContent = prod ? `Instancia js${p.js} · ${prod}` : `Instancia js${p.js}`;
-    const js = `js${p.js}`, z = (k, forma, txt, tx, ty) => `<g class="z${sel === `${js}_${k}` ? ' elegido' : ''}" data-in="${js}_${k}" role="button" aria-label="${esc(txt)}">${forma}${txt ? `<text x="${tx}" y="${ty}" text-anchor="middle">${esc(txt)}</text>` : ''}</g>`;
-    const dib = `<svg class="mn-dibujo" viewBox="0 0 220 260" aria-hidden="false"><title>Esquema de la palanca (dibujo de la Orden)</title>
-      <rect x="40" y="215" width="140" height="34" rx="12" fill="#10282a" stroke="#4c8c84"/>
-      <path d="M85 215 C80 160 70 120 78 70 C84 35 136 35 142 70 C150 120 140 160 135 215 Z" fill="#0b1a1b" stroke="#4c8c84" stroke-width="2"/>
-      ${z('hat1_up', '<circle cx="96" cy="62" r="13" fill="#1a1512" stroke="#7fd1c7"/>', 'S1', 96, 66)}
-      ${z('hat2_up', '<circle cx="126" cy="62" r="13" fill="#1a1512" stroke="#7fd1c7"/>', 'S2', 126, 66)}
-      ${z('rotz', '<path d="M62 100 A50 18 0 0 0 158 100" fill="none" stroke="#7fd1c7" stroke-width="2" stroke-dasharray="5 4"/>', 'Giro Z', 110, 128)}
-      ${z('x', '<path d="M20 150 H60 M20 150 l8 -6 M20 150 l8 6 M200 150 H160 M200 150 l-8 -6 M200 150 l-8 6" stroke="#7fd1c7" stroke-width="2" fill="none"/>', 'X', 30, 140)}
-      ${z('y', '<path d="M110 10 V30 M110 10 l-6 8 M110 10 l6 8" stroke="#7fd1c7" stroke-width="2" fill="none"/>', 'Y', 124, 22)}
-      ${z('slider1', '<rect x="150" y="222" width="22" height="20" rx="5" fill="#1a1512" stroke="#7fd1c7"/>', 'Rueda', 161, 211)}
-      <text x="92" y="236" text-anchor="middle">Botones: apriétalos ↑</text></svg>`;
+    const dib = dibujo(lado);
     $(`mn-${lado}`).innerHTML = dib + entradas(lado).map((x) => {
       const a = porId.get(accionDe(x.k));
       return `<button type="button" class="mn-in${a ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}"><small>${esc(x.n)}</small><b>${a ? esc(a.n) : '—'}</b></button>`;
     }).join('');
     $(`mn-${lado}`).querySelector('.mn-dibujo').style.gridColumn = '1 / -1';
+    $(`mn-${lado}`).querySelector('.mn-dibujo').addEventListener('keydown', (ev) => { const g = ev.target.closest('[data-punto]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); enPunto(g.dataset.lado, g.dataset.punto); } });
   }
+  // ---------- 🖼️ Dibujo propio con la forma de la SOL-R 2 (no es la foto del fabricante) ----------
+  // Cada punto se "enseña": tocas el punto y aprietas ese botón en la palanca → queda guardado (est.palancas[lado].mapa).
+  const PUNTOS = [ // id, x, y, forma (b = botón, h = seta, r = rueda, l = palanca), pista
+    ['hi', 98, 58, 'h', 'Seta de arriba a la izquierda (30)'], ['hd', 202, 58, 'h', 'Seta de arriba a la derecha (40)'],
+    ['hc', 150, 52, 'h', 'Seta del centro'], ['bi', 104, 98, 'b', 'Botón naranja izquierdo (35)'], ['bd', 196, 98, 'b', 'Botón naranja derecho (39)'],
+    ['bc', 150, 104, 'b', 'Palanquita del centro'], ['ga', 196, 176, 'b', 'Gatillo'], ['me', 112, 196, 'b', 'Botón del meñique / lateral'],
+    ['b1', 50, 262, 'b', 'Base izquierda, arriba 1'], ['b2', 80, 262, 'b', 'Base izquierda, arriba 2'],
+    ['b3', 50, 288, 'b', 'Base izquierda 3'], ['b4', 80, 288, 'b', 'Base izquierda 4'], ['b5', 50, 312, 'b', 'Base izquierda 5'], ['b6', 80, 312, 'b', 'Base izquierda 6'],
+    ['b7', 220, 262, 'b', 'Base derecha, arriba 1'], ['b8', 250, 262, 'b', 'Base derecha, arriba 2'],
+    ['b9', 220, 288, 'b', 'Base derecha 3'], ['b10', 250, 288, 'b', 'Base derecha 4'], ['b11', 220, 312, 'b', 'Base derecha 5'], ['b12', 250, 312, 'b', 'Base derecha 6'],
+    ['ru', 66, 344, 'r', 'Ruedita de la base (10 / 11)'], ['pa', 234, 344, 'l', 'Palanquita de la base (20–23)'],
+  ];
+  let ensenar = null; // { lado, id } esperando que aprietes el botón
+  const mapaDe = (lado) => (est.palancas[lado].mapa ??= {});
+  function dibujo(lado) {
+    const js = `js${est.palancas[lado].js}`, mapa = mapaDe(lado);
+    const punto = ([id, x, y, f, pista]) => {
+      const e = mapa[id]; // 'button35' | 'hat1'
+      const k = e ? `${js}_${e.startsWith('hat') ? e + '_up' : e}` : '';
+      const a = k && porId.get(accionDe(k));
+      const esp = ensenar && ensenar.lado === lado && ensenar.id === id;
+      const cls = `z${esp ? ' esperando' : ''}${k && sel && sel.startsWith(`${js}_${e}`) ? ' elegido' : ''}${a ? ' puesto' : ''}`;
+      const r = f === 'h' ? 13 : f === 'b' ? 10 : 12;
+      const forma = f === 'h' ? `<circle cx="${x}" cy="${y}" r="${r}"/><path d="M${x} ${y - 7}v14M${x - 7} ${y}h14" class="cruz"/>` : f === 'l' ? `<rect x="${x - 9}" y="${y - 12}" width="18" height="24" rx="4"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+      const num = e ? e.replace('button', '').replace('hat', 'S') : '?';
+      return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title>${forma}<text x="${x}" y="${y + 4}" text-anchor="middle">${esc(num)}</text></g>`;
+    };
+    return `<svg class="mn-dibujo" viewBox="0 0 300 370"><title>Palanca (dibujo de la Orden con la forma de la SOL-R 2)</title>
+      <path d="M20 250 Q20 228 44 226 H256 Q280 228 280 250 V352 Q280 366 264 366 H36 Q20 366 20 352 Z" class="base"/>
+      <ellipse cx="150" cy="240" rx="46" ry="14" class="anillo"/>
+      <rect x="120" y="318" width="60" height="38" rx="6" class="pantalla"/>
+      <path d="M128 238 C124 200 118 170 124 132 H176 C182 170 176 200 172 238 Z" class="mango"/>
+      <path d="M176 160 Q206 164 206 186 Q200 196 184 194 Z" class="mango"/>
+      <path d="M150 18 C104 18 74 40 74 74 C74 108 108 132 150 132 C192 132 226 108 226 74 C226 40 196 18 150 18 Z" class="cabeza"/>
+      ${z(js, 'x', '<path d="M8 150 H52 M8 150 l8 -6 M8 150 l8 6 M292 150 H248 M292 150 l-8 -6 M292 150 l-8 6" class="flecha"/>', 'X', 22, 142)}
+      ${z(js, 'y', '<path d="M150 0 V12" class="flecha"/>', '', 0, 0)}
+      ${z(js, 'rotz', '<path d="M108 214 A46 12 0 0 0 192 214" class="flecha" stroke-dasharray="5 4"/>', 'Giro Z', 62, 222)}
+      ${PUNTOS.map(punto).join('')}
+    </svg>`;
+  }
+  const z = (js, k, forma, txt, tx, ty) => `<g class="z eje${sel === `${js}_${k}` ? ' elegido' : ''}" data-in="${js}_${k}" role="button" aria-label="${esc(txt || k)}">${forma}${txt ? `<text x="${tx}" y="${ty}" text-anchor="middle">${esc(txt)}</text>` : ''}</g>`;
+  function enPunto(lado, id) {
+    const e = mapaDe(lado)[id];
+    if (modoEnsenar || !e) {
+      ensenar = { lado, id };
+      $('mn-ultimo').textContent = `📍 Ahora aprieta en tu palanca ${lado === 'izq' ? 'izquierda' : 'derecha'}: «${PUNTOS.find((p) => p[0] === id)[4]}».`;
+      pintar(); return;
+    }
+    sel = `js${est.palancas[lado].js}_${e.startsWith('hat') ? e + '_up' : e}`; $('mn-panel').dataset.sel = ''; pintar();
+  }
+  let modoEnsenar = false;
   function pintarLista() {
     if (!sel) { $('mn-panel').innerHTML = '<p class="nota" style="text-align:center;margin:2rem 0">👈 Toca un botón, una seta o un eje de tus palancas para elegir qué hace.</p>'; return; }
     const eje = /_(x|y|rotz|slider\d)$/.test(sel);
@@ -198,6 +240,10 @@
   }
 
   document.addEventListener('click', (e) => {
+    const pt = e.target.closest('[data-punto]');
+    if (pt) { enPunto(pt.dataset.lado, pt.dataset.punto); return; }
+    if (e.target.id === 'mn-ensenar') { modoEnsenar = !modoEnsenar; e.target.textContent = modoEnsenar ? '✅ Terminar de enseñar' : '📍 Enseñar los botones'; ensenar = modoEnsenar ? { lado: 'izq', id: PUNTOS[0][0] } : null; $('mn-ultimo').textContent = modoEnsenar ? `📍 Aprieta en tu palanca izquierda: «${PUNTOS[0][4]}». Si un punto no existe en tu palanca, toca otro. Para la derecha, toca un punto de su dibujo.` : ''; pintar(); return; }
+    if (e.target.id === 'mn-copiar-mapa') { navigator.clipboard?.writeText('IGNIS-MAPA|' + JSON.stringify({ izq: mapaDe('izq'), der: mapaDe('der') })).then(() => { $('mn-ultimo').textContent = '📋 Copiado: mándaselo a Nyme para que sea el mapa de todos los SOL-R 2 de la Orden.'; }); return; }
     const i = e.target.closest('[data-in]');
     if (i) { sel = i.dataset.in; $('mn-panel').dataset.sel = ''; pintar(); if (innerWidth < 1000) $('mn-panel').scrollIntoView({ behavior: 'smooth' }); return; }
     const a = e.target.closest('[data-acc]');
@@ -238,11 +284,28 @@
     }).join('');
   }
   function marcar(lado, e) {
+    const mb = /^button(\d+)$/.exec(e), mh = /^hat(\d+)_/.exec(e);
+    if (mb && Number(mb[1]) > est.palancas[lado].botones) { est.palancas[lado].botones = Number(mb[1]); pintarOpciones(); }
+    if (mh && Number(mh[1]) > est.palancas[lado].setas) { est.palancas[lado].setas = Number(mh[1]); pintarOpciones(); }
+    if (ensenar && ensenar.lado === lado) {
+      const base = e.startsWith('hat') ? e.replace(/_(up|down|left|right)$/, '') : e;
+      const mapa = mapaDe(lado);
+      for (const [k, v] of Object.entries(mapa)) if (v === base) delete mapa[k]; // un botón, un punto
+      mapa[ensenar.id] = base;
+      const sig = modoEnsenar && PUNTOS[PUNTOS.findIndex((p) => p[0] === ensenar.id) + 1];
+      $('mn-ultimo').textContent = `✅ Guardado: «${PUNTOS.find((p) => p[0] === ensenar.id)[4]}» es ${base.replace('button', 'el botón ').replace('hat', 'la seta ')}.` + (sig ? ` Sigue: «${sig[4]}».` : '');
+      ensenar = sig ? { lado, id: sig[0] } : null;
+      pintar(); return;
+    }
     const k = `js${est.palancas[lado].js}_${e}`;
     const m = /^button(\d+)$/.exec(e);
     if (m && Number(m[1]) > est.palancas[lado].botones) { est.palancas[lado].botones = Number(m[1]); pintarOpciones(); }
     sel = k; $('mn-panel').dataset.sel = ''; pintar();
     const b = document.querySelector(`.mn-in[data-in="${k}"]`);
+    const base = e.startsWith('hat') ? e.replace(/_(up|down|left|right)$/, '') : e;
+    const pid = Object.entries(mapaDe(lado)).find(([, v]) => v === base)?.[0];
+    const g = pid && document.querySelector(`[data-punto="${pid}"][data-lado="${lado}"]`);
+    if (g) { g.classList.add('brilla'); setTimeout(() => g.classList.remove('brilla'), 1600); }
     if (b) { b.classList.add('brilla'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => b.classList.remove('brilla'), 1600); }
     const a = porId.get(accionDe(k));
     $('mn-ultimo').textContent = `👉 Apretaste: ${nombreEntrada(k)} ${a ? `(ahora hace «${a.n}»)` : '(libre)'}. Elige su acción a la derecha.`;
