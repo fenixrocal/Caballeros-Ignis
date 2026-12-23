@@ -82,41 +82,37 @@
   }
   // ---------- 🖼️ Dibujo propio con la forma de la SOL-R 2 (no es la foto del fabricante) ----------
   // Cada punto se "enseña": tocas el punto y aprietas ese botón en la palanca → queda guardado (est.palancas[lado].mapa).
-  const PUNTOS = [ // id, x, y, forma (b = botón, h = seta, r = rueda, l = palanca), pista
-    ['hi', 98, 58, 'h', 'Seta de arriba a la izquierda (30)'], ['hd', 202, 58, 'h', 'Seta de arriba a la derecha (40)'],
-    ['hc', 150, 52, 'h', 'Seta del centro'], ['bi', 104, 98, 'b', 'Botón naranja izquierdo (35)'], ['bd', 196, 98, 'b', 'Botón naranja derecho (39)'],
-    ['bc', 150, 104, 'b', 'Palanquita del centro'], ['ga', 196, 176, 'b', 'Gatillo'], ['me', 112, 196, 'b', 'Botón del meñique / lateral'],
-    ['b1', 50, 262, 'b', 'Base izquierda, arriba 1'], ['b2', 80, 262, 'b', 'Base izquierda, arriba 2'],
-    ['b3', 50, 288, 'b', 'Base izquierda 3'], ['b4', 80, 288, 'b', 'Base izquierda 4'], ['b5', 50, 312, 'b', 'Base izquierda 5'], ['b6', 80, 312, 'b', 'Base izquierda 6'],
-    ['b7', 220, 262, 'b', 'Base derecha, arriba 1'], ['b8', 250, 262, 'b', 'Base derecha, arriba 2'],
-    ['b9', 220, 288, 'b', 'Base derecha 3'], ['b10', 250, 288, 'b', 'Base derecha 4'], ['b11', 220, 312, 'b', 'Base derecha 5'], ['b12', 250, 312, 'b', 'Base derecha 6'],
-    ['ru', 66, 344, 'r', 'Ruedita de la base (10 / 11)'], ['pa', 234, 344, 'l', 'Palanquita de la base (20–23)'],
+  const PUNTOS = [ // id, x, y (sobre img/mandos/palanca.webp, 818 × 1024; la izquierda va en espejo), forma, pista
+    ['hi', 296, 150, 'h', 'Seta de arriba a la izquierda'], ['hd', 512, 150, 'h', 'Seta de arriba a la derecha'],
+    ['hc', 408, 146, 'h', 'Mini palanca del centro'], ['bi', 346, 208, 'b', 'Botón naranja izquierdo'], ['bd', 471, 208, 'b', 'Botón naranja derecho'],
+    ['bc', 408, 232, 'b', 'Interruptor del centro'], ['ga', 512, 312, 'b', 'Gatillo'], ['me', 492, 378, 'b', 'Botón lateral'],
+    ['b1', 188, 707, 'b', 'Base izquierda, arriba (1)'], ['b2', 240, 697, 'b', 'Base izquierda, arriba (2)'],
+    ['b3', 182, 742, 'b', 'Base izquierda, al medio (3)'], ['b4', 234, 733, 'b', 'Base izquierda, al medio (4)'], ['b5', 177, 777, 'b', 'Base izquierda, abajo (5)'], ['b6', 231, 767, 'b', 'Base izquierda, abajo (6)'],
+    ['b7', 577, 697, 'b', 'Base derecha, arriba (1)'], ['b8', 629, 707, 'b', 'Base derecha, arriba (2)'],
+    ['b9', 583, 733, 'b', 'Base derecha, al medio (3)'], ['b10', 636, 742, 'b', 'Base derecha, al medio (4)'], ['b11', 589, 767, 'b', 'Base derecha, abajo (5)'], ['b12', 642, 777, 'b', 'Base derecha, abajo (6)'],
+    ['ru', 240, 842, 'r', 'Ruedita de la base'], ['pa', 572, 845, 'l', 'Palanquita de la base'],
   ];
   let ensenar = null; // { lado, id } esperando que aprietes el botón
   const mapaDe = (lado) => (est.palancas[lado].mapa ??= {});
   function dibujo(lado) {
-    const js = `js${est.palancas[lado].js}`, mapa = mapaDe(lado);
-    const punto = ([id, x, y, f, pista]) => {
+    const js = `js${est.palancas[lado].js}`, mapa = mapaDe(lado), espejo = lado === 'izq';
+    const X = (x) => espejo ? 818 - x : x;
+    const punto = ([id, x0, y, f, pista]) => {
+      const x = X(x0);
       const e = mapa[id]; // 'button35' | 'hat1'
       const k = e ? `${js}_${e.startsWith('hat') ? e + '_up' : e}` : '';
       const a = k && porId.get(accionDe(k));
       const esp = ensenar && ensenar.lado === lado && ensenar.id === id;
       const cls = `z${esp ? ' esperando' : ''}${k && sel && sel.startsWith(`${js}_${e}`) ? ' elegido' : ''}${a ? ' puesto' : ''}`;
-      const r = f === 'h' ? 13 : f === 'b' ? 10 : 12;
-      const forma = f === 'h' ? `<circle cx="${x}" cy="${y}" r="${r}"/><path d="M${x} ${y - 7}v14M${x - 7} ${y}h14" class="cruz"/>` : f === 'l' ? `<rect x="${x - 9}" y="${y - 12}" width="18" height="24" rx="4"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+      const r = f === 'h' ? 30 : f === 'r' || f === 'l' ? 30 : 17;
       const num = e ? e.replace('button', '').replace('hat', 'S') : '?';
-      return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title>${forma}<text x="${x}" y="${y + 4}" text-anchor="middle">${esc(num)}</text></g>`;
+      return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title><circle cx="${x}" cy="${y}" r="${r}"/>${e ? `<text x="${x}" y="${y + 8}" text-anchor="middle">${esc(num)}</text>` : ''}</g>`;
     };
-    return `<svg class="mn-dibujo" viewBox="0 0 300 370"><title>Palanca (dibujo de la Orden con la forma de la SOL-R 2)</title>
-      <path d="M20 250 Q20 228 44 226 H256 Q280 228 280 250 V352 Q280 366 264 366 H36 Q20 366 20 352 Z" class="base"/>
-      <ellipse cx="150" cy="240" rx="46" ry="14" class="anillo"/>
-      <rect x="120" y="318" width="60" height="38" rx="6" class="pantalla"/>
-      <path d="M128 238 C124 200 118 170 124 132 H176 C182 170 176 200 172 238 Z" class="mango"/>
-      <path d="M176 160 Q206 164 206 186 Q200 196 184 194 Z" class="mango"/>
-      <path d="M150 18 C104 18 74 40 74 74 C74 108 108 132 150 132 C192 132 226 108 226 74 C226 40 196 18 150 18 Z" class="cabeza"/>
-      ${z(js, 'x', '<path d="M8 150 H52 M8 150 l8 -6 M8 150 l8 6 M292 150 H248 M292 150 l-8 -6 M292 150 l-8 6" class="flecha"/>', 'X', 22, 142)}
-      ${z(js, 'y', '<path d="M150 0 V12" class="flecha"/>', '', 0, 0)}
-      ${z(js, 'rotz', '<path d="M108 214 A46 12 0 0 0 192 214" class="flecha" stroke-dasharray="5 4"/>', 'Giro Z', 62, 222)}
+    return `<svg class="mn-dibujo" viewBox="0 0 818 1024"><title>Palanca (ilustración de la Orden)</title>
+      <image href="img/mandos/palanca.webp" width="818" height="1024" ${espejo ? 'transform="translate(818 0) scale(-1 1)"' : ''}/>
+      ${z(js, 'x', '<path d="M30 470 H170 M30 470 l22 -16 M30 470 l22 16 M788 470 H648 M788 470 l-22 -16 M788 470 l-22 16" class="flecha"/>', 'X', 80, 445)}
+      ${z(js, 'y', '<path d="M409 20 V70 M409 20 l-16 22 M409 20 l16 22" class="flecha"/>', 'Y', 450, 50)}
+      ${z(js, 'rotz', '<ellipse cx="409" cy="722" rx="125" ry="48" class="flecha" stroke-dasharray="14 10"/>', 'Giro Z', 409, 800)}
       ${PUNTOS.map(punto).join('')}
     </svg>`;
   }
