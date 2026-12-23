@@ -11,6 +11,7 @@
   const EJES = [['x', 'Eje X (izq./der.)'], ['y', 'Eje Y (adelante/atrás)'], ['rotz', 'Giro de la palanca (Z)'], ['slider1', 'Rueda / acelerador']];
   const HAT = [['up', '⬆️'], ['down', '⬇️'], ['left', '⬅️'], ['right', '➡️']];
   let A = [], porId = new Map(), aprendido = {}; // aprendido: acción → actionmap del archivo del jugador
+  let original = null, textoOriginal = '';
   let doc = null, productos = {}; // XML del jugador y nombres de sus palancas por instancia
   const nuevo = !leer();
   let est = leer() || { palancas: { izq: { js: 1, botones: 30, setas: 2 }, der: { js: 2, botones: 30, setas: 2 } }, asig: {}, nombre: 'Ignis SOL-R 2' };
@@ -42,6 +43,9 @@
     }
     pintar();
   }
+  const TIPOS = { hosas: { izq: '🕹️ Palanca izquierda', der: '🕹️ Palanca derecha', dib: true },
+    hotas: { izq: '🎚️ Acelerador', der: '🕹️ Palanca', dib: false }, otro: { izq: '🎮 Mando 1', der: '🎮 Mando 2', dib: false } };
+  const tipo = () => TIPOS[est.tipo] ? est.tipo : 'hosas';
   let sel = null; // entrada elegida: "js1_button3"
   function leer() { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } }
   const guardar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(est)); } catch {} };
@@ -64,13 +68,17 @@
     const p = est.palancas[lado];
     const prod = productos[p.js];
     $(`mn-${lado}-info`).textContent = prod ? `Instancia js${p.js} · ${prod}` : `Instancia js${p.js}`;
-    const dib = dibujo(lado);
-    $(`mn-${lado}`).innerHTML = dib + entradas(lado).map((x) => {
+    const T = TIPOS[tipo()];
+    $(`mn-${lado}-t`).textContent = T[lado];
+    $(`mn-${lado}-dib`).innerHTML = T.dib ? dibujo(lado) : '';
+    const mapa = mapaDe(lado), hechos = PUNTOS.filter((x) => mapa[x[0]]).length;
+    const lst = entradas(lado), puestos = lst.filter((x) => accionDe(x.k)).length;
+    $(`mn-${lado}-av`).innerHTML = (T.dib ? `📍 Botones reconocidos en el dibujo: <b>${hechos} de ${PUNTOS.length}</b> · ` : '') + `Con acción: <b>${puestos}</b><i><b style="width:${T.dib ? Math.round(hechos / PUNTOS.length * 100) : Math.round(puestos / lst.length * 100)}%"></b></i>`;
+    $(`mn-${lado}`).innerHTML = entradas(lado).map((x) => {
       const a = porId.get(accionDe(x.k));
       return `<button type="button" class="mn-in${a ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}"><small>${esc(x.n)}</small><b>${a ? esc(a.n) : '—'}</b></button>`;
     }).join('');
-    $(`mn-${lado}`).querySelector('.mn-dibujo').style.gridColumn = '1 / -1';
-    $(`mn-${lado}`).querySelector('.mn-dibujo').addEventListener('keydown', (ev) => { const g = ev.target.closest('[data-punto]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); enPunto(g.dataset.lado, g.dataset.punto); } });
+    $(`mn-${lado}-dib`).querySelector('.mn-dibujo')?.addEventListener('keydown', (ev) => { const g = ev.target.closest('[data-punto]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); enPunto(g.dataset.lado, g.dataset.punto); } });
   }
   // ---------- 🖼️ Dibujo propio con la forma de la SOL-R 2 (no es la foto del fabricante) ----------
   // Cada punto se "enseña": tocas el punto y aprietas ese botón en la palanca → queda guardado (est.palancas[lado].mapa).
@@ -154,7 +162,7 @@
   function cargarXML(texto) {
     const d = new DOMParser().parseFromString(texto, 'application/xml');
     if (d.querySelector('parsererror') || !d.querySelector('ActionMaps, ActionProfiles, actionmap')) throw new Error('Ese archivo no parece un actionmaps.xml de Star Citizen.');
-    doc = d; productos = {};
+    doc = d; productos = {}; original = null;
     for (const o of d.querySelectorAll('options[type="joystick"]')) productos[o.getAttribute('instance')] = (o.getAttribute('Product') || '').replace(/\s*\{[^}]*\}\s*$/, '').trim();
     let n = 0, maxB = {}, maxH = {};
     est.asig = {}; // manda lo que ya tienes en el juego; «Rellenar lo que falta» completa el resto
@@ -171,6 +179,7 @@
         if (!porId.has(id)) { const a = { id, n: id, cat: 'otras', map: am.getAttribute('name'), tipo: /_(x|y|z|rot[xyz]|slider\d)$/.test(k) ? 'eje' : 'boton' }; A.push(a); porId.set(id, a); }
       }
     }
+    original = { ...est.asig }; textoOriginal = texto;
     CAT.otras = '📁 De tu archivo';
     // Si el archivo dice cuál es cuál (Left/Right en el nombre), se acomodan solas
     const inst = Object.keys(productos).map(Number);
@@ -187,6 +196,31 @@
     pintar();
   }
 
+  // ---------- 🔎 Revisión antes de descargar ----------
+  const IMPORTANTES = ['v_attack1_group1', 'v_toggle_landing_system', 'v_master_mode_cycle_long', 'v_toggle_qdrive_engagement', 'v_weapon_countermeasure_decoy_launch', 'v_flightready', 'v_pitch', 'v_yaw', 'v_roll', 'v_strafe_longitudinal'];
+  function revisarAntes() {
+    const nom = (id) => porId.get(id)?.n || id;
+    const li = (l) => l.length ? `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>` : '<p class="nota">Nada.</p>';
+    let h = '';
+    if (original) {
+      const cambios = [], nuevas = [], quitadas = [];
+      for (const [id, k] of Object.entries(est.asig)) { if (!original[id]) nuevas.push(`${esc(nom(id))} → ${esc(nombreEntrada(k))}`); else if (original[id] !== k) cambios.push(`${esc(nom(id))}: ${esc(nombreEntrada(original[id]))} → <b>${esc(nombreEntrada(k))}</b>`); }
+      for (const [id, k] of Object.entries(original)) if (!est.asig[id]) quitadas.push(`${esc(nom(id))} (estaba en ${esc(nombreEntrada(k))})`);
+      h += `<h3>✏️ Cambiaste ${cambios.length}</h3>${li(cambios)}<h3>➕ Agregaste ${nuevas.length}</h3>${li(nuevas)}<h3>➖ Quitaste ${quitadas.length}</h3>${li(quitadas)}`;
+    } else h += '<p>No subiste tu <code>actionmaps.xml</code>: el perfil solo lleva lo de las palancas (teclado y ratón quedan como los tenga el juego).</p>';
+    const faltan = IMPORTANTES.filter((id) => !est.asig[id]).map((id) => esc(nom(id)));
+    h += `<h3>⚠️ Sin botón en las palancas</h3>${faltan.length ? li(faltan) + '<p class="nota">Puede que las tengas en el teclado; si no, asígnalas.</p>' : '<p class="nota">✅ Lo básico está asignado.</p>'}`;
+    if (TIPOS[tipo()].dib) { const sin = ['izq', 'der'].reduce((n, l) => n + PUNTOS.filter((x) => !mapaDe(l)[x[0]]).length, 0); if (sin) h += `<p class="nota">📍 Quedan ${sin} puntos del dibujo sin reconocer (no afecta al perfil; solo al dibujo).</p>`; }
+    h += '<p class="nota">💾 Tu archivo del juego no se toca: el perfil se baja como archivo nuevo. Si algo sale mal, en el juego vuelves a elegir tu perfil de antes.</p>';
+    $('mn-rev-c').innerHTML = h;
+    $('mn-rev-copia').hidden = !textoOriginal;
+    $('mn-rev').showModal();
+  }
+  function bajar(texto, nombre) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: 'application/xml' }));
+    a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
   // ---------- Descargar el perfil ----------
   function exportar() {
     const nombre = (est.nombre || 'Ignis').replace(/[<>&"]/g, '').slice(0, 40);
@@ -237,6 +271,7 @@
       $(`mn-${lado}-js`).value = p.js; $(`mn-${lado}-b`).value = p.botones; $(`mn-${lado}-s`).value = p.setas;
     }
     $('mn-nombre').value = est.nombre;
+    for (const r of document.querySelectorAll('[name=mn-hw]')) r.checked = r.value === tipo();
   }
 
   document.addEventListener('click', (e) => {
@@ -255,7 +290,10 @@
     if (e.target.closest('[data-quitar]') && sel) { for (const [k, v] of Object.entries(est.asig)) if (v === sel) delete est.asig[k]; $('mn-panel').dataset.sel = ''; pintar(); return; }
     if (e.target.id === 'mn-orden') { if (!Object.keys(est.asig).length || confirm('¿Cargar el perfil de la Orden? Cambia lo que tengas en esos botones. (Si quieres conservar lo tuyo, usa «Rellenar lo que falta».)')) perfilOrden(false); }
     if (e.target.id === 'mn-rellenar') perfilOrden(true);
-    if (e.target.id === 'mn-bajar') exportar();
+    if (e.target.id === 'mn-bajar') revisarAntes();
+    if (e.target.id === 'mn-rev-ok') { $('mn-rev').close(); exportar(); }
+    if (e.target.id === 'mn-rev-no') $('mn-rev').close();
+    if (e.target.id === 'mn-rev-copia') bajar(textoOriginal, 'actionmaps-copia-original.xml');
     if (e.target.id === 'mn-imprimir') window.print();
     if (e.target.id === 'mn-vaciar' && confirm('¿Quitar todo lo asignado a las dos palancas?')) { est.asig = {}; pintar(); }
     if (e.target.id === 'mn-cambiar') { const p = est.palancas; [p.izq.js, p.der.js] = [p.der.js, p.izq.js]; pintarOpciones(); pintar(); }
@@ -263,6 +301,7 @@
   document.addEventListener('input', (e) => { if (e.target.id === 'mn-q') pintarLista(); if (e.target.id === 'mn-nombre') { est.nombre = e.target.value; pintarHoja(); guardar(); } });
   document.addEventListener('change', (e) => {
     const m = /^mn-(izq|der)-(js|b|s)$/.exec(e.target.id);
+    if (e.target.name === 'mn-hw') { est.tipo = e.target.value; pintar(); return; }
     if (m) { const v = Math.max(1, Math.min(m[2] === 'js' ? 8 : m[2] === 'b' ? 128 : 4, Number(e.target.value) || 1)); est.palancas[m[1]][{ js: 'js', b: 'botones', s: 'setas' }[m[2]]] = v; pintar(); }
     if (e.target.id === 'mn-archivo') { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(cargarXML).catch((err) => { $('mn-cargado').textContent = '❌ ' + err.message; }); }
   });

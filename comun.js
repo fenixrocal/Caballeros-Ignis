@@ -8,8 +8,6 @@
       ['cronica.html', '📖', 'Crónica: El último del turno', 'La leyenda completa, ilustrada y narrada'],
       ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
       ['noticias.html', '📰', 'Noticias de RSI', 'Todo lo que publica RSI, al día'],
-      ['programas.html', '🧰', 'Programas de la Orden', 'Botonera, celular y overlay para Star Citizen'],
-      ['mandos.html', '🕹️', 'Configurador de mandos', 'Tus dos palancas (HOSAS) en español'],
       ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
       ['fondos.html', '🎁', 'Regalos', 'Fondos para PC y celular, escudo y más'],
     ]],
@@ -34,6 +32,13 @@
       ['naves.html', '🚀', 'Naves', 'Ficha y dónde comprarla con aUEC'],
       ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'Armas y componentes de tu nave'],
       ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
+    ]],
+    ['🛩️', 'Cabina Ignis', [
+      ['programas.html#deck', '🎛️', 'Ignis Deck', 'Tu botonera ActionRing / Stream Dock'],
+      ['programas.html#glass', '📱', 'Ignis Glass', 'Los paneles de tu nave en el celular'],
+      ['programas.html#overlay', '🪟', 'Ignis Overlay', 'Datos, avisos de voz y herramientas sobre el juego'],
+      ['mandos.html', '🕹️', 'Configurador de mandos', 'Tus palancas en español y su perfil para el juego'],
+      ['programas.html', '🧰', 'Todos los programas', 'Descargas, verificador y reglas de CIG'],
     ]],
     ['🔫', 'Armería', [
       ['armeria.html', '🔫', 'Armería Ignis', 'Accesorios, estadísticas y ruta de compras'],

@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/mandos.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612250700">
-  <script src="ajustes.js?v=202612250700"></script>
-  <script src="comun.js?v=202612250700"></script>
-  <script src="aplicar.js?v=202612250700"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612250800">
+  <script src="ajustes.js?v=202612250800"></script>
+  <script src="comun.js?v=202612250800"></script>
+  <script src="aplicar.js?v=202612250800"></script>
   <style>
     .mn-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; margin-bottom: 1rem; }
     .mn-paso { border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); padding: .8rem 1rem; }
@@ -67,6 +67,17 @@
     .mn-dibujo text { font: 700 10px system-ui, sans-serif; fill: #e6d6c2; pointer-events: none; }
     @keyframes mnBrilla { 0%, 100% { box-shadow: 0 0 0 1px #f08a3c inset; } 50% { box-shadow: 0 0 0 3px #ffb37a inset, 0 0 18px #f08a3c; } }
     .mn-in.brilla { animation: mnBrilla .5s ease 3; }
+    .mn-tipo { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: 1rem; }
+    .mn-tipo label { display: flex; align-items: center; gap: .35rem; border: 1px solid var(--borde); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; min-height: 44px; }
+    .mn-tipo label:has(input:checked) { border-color: #f08a3c; background: #2a1a10; }
+    .mn-avance { margin: .1rem 0 .4rem; font-size: .82rem; color: #7fd1c7; }
+    .mn-avance i { display: block; height: 6px; border-radius: 3px; background: #1d3634; margin-top: .25rem; overflow: hidden; } .mn-avance i b { display: block; height: 100%; background: linear-gradient(90deg, #4c8c84, #f08a3c); }
+    .mn-lista summary { cursor: pointer; font-weight: 700; margin: .4rem 0; min-height: 44px; display: flex; align-items: center; }
+    .mn-ins { max-height: none !important; overflow: visible !important; }
+    .mn-fija { position: sticky; bottom: 0; z-index: 5; background: rgba(14, 10, 9, .94); backdrop-filter: blur(6px); border-top: 1px solid var(--borde); padding: .6rem; border-radius: 12px; }
+    .mn-rev { max-width: min(720px, 94vw); border: 1px solid var(--borde); border-radius: 16px; background: #15100e; color: inherit; padding: 1.2rem; }
+    .mn-rev::backdrop { background: rgba(5, 3, 3, .8); }
+    .mn-rev ul { margin: .3rem 0 .8rem; padding-left: 1.2rem; max-height: 30vh; overflow: auto; } .mn-rev h3 { margin: .8rem 0 .2rem; font-size: 1rem; }
   </style>
 </head>
 <body>
@@ -90,16 +101,20 @@
         <div class="mn-abajo" style="margin:0"><button type="button" class="boton secundario chico" id="mn-ensenar">📍 Enseñar los botones</button><button type="button" class="boton secundario chico" id="mn-copiar-mapa">📋 Copiar mi mapa</button></div>
         <p id="mn-ultimo" aria-live="polite"></p>
       </div>
+      <div class="mn-tipo" role="radiogroup" aria-label="¿Con qué juegas?"><b>¿Con qué juegas?</b>
+        <label><input type="radio" name="mn-hw" value="hosas"> 🕹️🕹️ Dos palancas (HOSAS) · SOL-R 2</label>
+        <label><input type="radio" name="mn-hw" value="hotas"> 🎚️🕹️ Acelerador + palanca (HOTAS)</label>
+        <label><input type="radio" name="mn-hw" value="otro"> 🎮 Otro mando</label></div>
       <div class="mn-arriba">
-        <section class="mn-col"><h2>🕹️ Palanca izquierda</h2><p class="nota" id="mn-izq-info"></p>
+        <section class="mn-col"><h2 id="mn-izq-t">🕹️ Palanca izquierda</h2><p class="mn-avance" id="mn-izq-av"></p><p class="nota" id="mn-izq-info"></p>
           <div class="mn-op"><label>Instancia js<input type="number" id="mn-izq-js" min="1" max="8"></label><label>Botones<input type="number" id="mn-izq-b" min="1" max="128"></label><label>Setas<input type="number" id="mn-izq-s" min="0" max="4"></label></div>
-          <div class="mn-ins" id="mn-izq"></div></section>
-        <section class="mn-col"><h2>🕹️ Palanca derecha</h2><p class="nota" id="mn-der-info"></p>
+          <div id="mn-izq-dib"></div><details class="mn-lista" open><summary>📋 Todo en lista</summary><div class="mn-ins" id="mn-izq"></div></details></section>
+        <section class="mn-col"><h2 id="mn-der-t">🕹️ Palanca derecha</h2><p class="mn-avance" id="mn-der-av"></p><p class="nota" id="mn-der-info"></p>
           <div class="mn-op"><label>Instancia js<input type="number" id="mn-der-js" min="1" max="8"></label><label>Botones<input type="number" id="mn-der-b" min="1" max="128"></label><label>Setas<input type="number" id="mn-der-s" min="0" max="4"></label></div>
-          <div class="mn-ins" id="mn-der"></div></section>
+          <div id="mn-der-dib"></div><details class="mn-lista" open><summary>📋 Todo en lista</summary><div class="mn-ins" id="mn-der"></div></details></section>
         <aside class="mn-panel" id="mn-panel" aria-live="polite"></aside>
       </div>
-      <div class="mn-abajo">
+      <div class="mn-abajo mn-fija">
         <label>Nombre del perfil <input type="text" id="mn-nombre" maxlength="40"></label>
         <button type="button" class="boton secundario" id="mn-orden">⭐ Perfil de la Orden</button>
         <button type="button" class="boton secundario" id="mn-rellenar">🧩 Rellenar lo que falta</button>
@@ -108,10 +123,12 @@
         <button type="button" class="boton secundario" id="mn-cambiar">🔁 Cambiar izquierda ↔ derecha</button>
         <button type="button" class="boton secundario" id="mn-vaciar">🧹 Vaciar</button>
       </div>
+      <dialog class="mn-rev" id="mn-rev"><h2>🔎 Antes de descargar</h2><div id="mn-rev-c"></div>
+        <div class="mn-abajo"><button type="button" class="boton" id="mn-rev-ok">⬇️ Descargar el perfil</button><button type="button" class="boton secundario" id="mn-rev-copia" hidden>💾 Bajar copia de mi archivo original</button><button type="button" class="boton secundario" id="mn-rev-no">Volver</button></div></dialog>
       <section id="mn-hoja"></section>
       <p class="nota" style="margin-top:1rem">¿Cuál es js1 y cuál js2? En el juego, <b>Opciones → Asignación de teclas → Opciones avanzadas</b> muestra el orden de tus mandos; si subes tu archivo, se acomoda solo. Los nombres en español son los de la traducción de la Orden; los grupos de algunas acciones todavía se están confirmando. Se guarda en este navegador. Made By The Community · © Cloud Imperium / RSI.</p>
     </div>
   </main>
-  <script src="mandos.js?v=202612250700"></script>
+  <script src="mandos.js?v=202612250800"></script>
 </body>
 </html>

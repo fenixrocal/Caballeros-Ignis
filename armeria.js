@@ -722,7 +722,12 @@
     d.accesorios = d.accesorios.filter((x) => !esInterno(x.n)); // textos de prueba de CIG
     for (const x of d.accesorios) ACC.set(x.id, x);
     calcularMax();
-    $('ar-version').textContent = d.version ? `Versión de los datos: ${d.version.split('-')[0]}.` : '';
+    const ver = d.version ? d.version.split('-')[0] : '';
+    const viejo = ver && !ver.startsWith('5');
+    const tv = ver ? `Versión de los datos: ${ver}${viejo ? ' (la Star Citizen Wiki todavía no publica los del parche 5.0; se actualizan en cuanto los tenga)' : ''}.` : '';
+    $('ar-version').textContent = tv;
+    const cab = document.querySelector('.cabecera-pagina .contenido');
+    if (cab && ver && !document.getElementById('ar-ver-chip')) cab.insertAdjacentHTML('beforeend', `<p id="ar-ver-chip" style="margin:.4rem 0 0"><span class="chip" title="${Ignis.esc(tv)}">📦 Datos ${Ignis.esc(ver)}${viejo ? ' · la Wiki aún no tiene el 5.0' : ''}</span></p>`);
     const tipos = [...new Set(d.armas.filter((a) => a.base).map((a) => a.tipo).filter(Boolean))].sort((a, b) => (TIPO[a] || a).localeCompare(TIPO[b] || b));
     $('ar-tipo').innerHTML += tipos.map((t) => `<option value="${esc(t)}">${esc(TIPO[t] || t)}</option>`).join('');
     for (const id of ['ar-q', 'ar-tipo', 'ar-var']) $(id).addEventListener(id === 'ar-q' ? 'input' : 'change', pintarResultados);
