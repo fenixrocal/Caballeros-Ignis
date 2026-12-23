@@ -38,7 +38,23 @@ h2{margin:.2rem 0 1rem;font-size:clamp(1.5rem,3.5vw,2rem)}
 .marcas small{color:#cdbfb2}
 .herr{flex-wrap:wrap;margin:1rem 0}.herr input{flex:1 1 200px}
 output{color:var(--t);margin-left:auto}
-.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:1rem}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:1.1rem}
+@media (max-width:560px){.rejilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}}
+/* 🎴 Cada nave en el marco de su carta (img/cartas/marco-<rareza>.webp, 750 × 1050) */
+.nave.marco{all:unset;box-sizing:border-box;position:relative;display:block;aspect-ratio:750/1050;cursor:pointer;container-type:inline-size;border-radius:4.5cqw;transition:transform .25s,filter .25s}
+.nave.marco:hover,.nave.marco:focus-visible{transform:translateY(-4px);filter:drop-shadow(0 8px 18px #ff9d4d40)}
+.nave.marco:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.nave.marco .fondo{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.nave.marco figure{position:absolute;left:6.7%;top:16.6%;width:86.7%;height:43.8%;aspect-ratio:auto;z-index:1;border-radius:2cqw}
+.nave.marco figure .mbtc{width:11cqw;height:11cqw;bottom:2cqw;right:2cqw}
+.nave.marco .nm{position:absolute;left:8%;top:4.2%;width:62%;margin:0;z-index:3;font:800 6.6cqw/1.1 system-ui,sans-serif;color:#f3ece6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nave.marco .rol{position:absolute;left:8%;top:11.2%;width:62%;margin:0;z-index:3;font:500 4.2cqw/1.1 system-ui,sans-serif;color:#cdbfb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nave.marco .gema{top:4.6%;left:auto;right:6.5%;font-size:3.6cqw;padding:1.2cqw 2cqw}
+.nave.marco .dts{position:absolute;left:6.7%;width:86.6%;top:63.6%;height:11.4%;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center}
+.nave.marco .dts span{display:grid;gap:.6cqw;font:800 5.2cqw/1 system-ui,sans-serif;color:#f3ece6;margin:0}
+.nave.marco .dts small{font:700 3cqw/1 system-ui,sans-serif;letter-spacing:.12em;color:#cdbfb2;text-transform:uppercase}
+.nave.marco .fab{position:absolute;left:8%;right:8%;top:87%;margin:0;z-index:3;text-align:center;font:700 3.8cqw/1.1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e8d9c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nave.marco .proc{position:absolute;left:8%;right:8%;top:78.5%;margin:0;z-index:3;text-align:center;font:500 3.8cqw/1.1 system-ui,sans-serif;color:#cdbfb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nave{position:relative;text-align:left;overflow:hidden;padding:0 0 .8rem;width:100%;display:flex;flex-direction:column}
 .nave b,.nave .sub{display:block;margin:.6rem .9rem 0}.nave .sub{font-size:.85rem;color:#cdbfb2;margin-top:.15rem}
 .gema{position:absolute;top:.5rem;left:.5rem;z-index:3;font:700 .7rem/1 system-ui;padding:.3rem .5rem;border-radius:99px;background:#0b0907d9;border:1px solid currentColor}
@@ -155,13 +171,15 @@ dialog h2{margin:0}dialog figure{border-radius:10px;margin:.8rem 0}dialog p{marg
   function siguientes() {
     for (const c of lista.slice(i0, i0 + 18)) {
       const b = document.createElement('button');
-      b.className = 'nave';
-      b.setAttribute('aria-label', `${c.n}, ${c.sub}`);
+      b.className = 'nave marco';
+      b.setAttribute('aria-label', `${c.n}, ${c.sub}`); b.title = c.n;
       const [rt, rc] = RAREZA[c.r] || ['', '#ccc'];
-      const g = document.createElement('span'); g.className = 'gema'; g.style.color = rc; g.textContent = `◆ ${rt}`;
-      const nb = document.createElement('b'); nb.textContent = c.n;
-      const sb = document.createElement('span'); sb.className = 'sub'; sb.textContent = [c.sub, tam(c)].filter(Boolean).join(' · ');
-      b.append(g, foto(c), nb, sb);
+      const g = document.createElement('span'); g.className = 'gema'; g.style.color = rc; g.textContent = rt;
+      const el = (tag, cls, txt) => { const x = document.createElement(tag); x.className = cls; if (txt != null) x.textContent = txt; return x; };
+      const [rol, fab] = [c.sub.split(' · ')[0], marca(c)];
+      const dts = el('div', 'dts');
+      for (const [k, v] of (c.datos || []).slice(0, 3)) { const sp = el('span', ''); sp.append(el('small', '', k), document.createTextNode(v)); dts.append(sp); }
+      b.append(foto(c), img(`img/cartas/marco-${RAREZA[c.r] ? c.r : 'comun'}.webp`, '', 'fondo'), g, el('p', 'nm', c.n), el('p', 'rol', rol), dts, el('p', 'proc', c.proc || ''), el('p', 'fab', NOMBRE[fab] || fab));
       b.onclick = () => abrir(c);
       rejilla.append(b);
       i0++;
