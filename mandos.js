@@ -54,15 +54,32 @@
     for (let b = 1; b <= p.botones; b++) l.push({ k: `${js}_button${b}`, n: `Botón ${b}`, tipo: 'boton' });
     return l;
   }
+  function nombreEntrada(k) {
+    const lado = ['izq', 'der'].find((l) => k.startsWith(`js${est.palancas[l].js}_`));
+    const e = lado && entradas(lado).find((x) => x.k === k);
+    return `${lado === 'izq' ? '🕹️ Izquierda' : lado === 'der' ? '🕹️ Derecha' : k.split('_')[0]} · ${e ? e.n : k}`;
+  }
   const accionDe = (k) => Object.entries(est.asig).find(([, v]) => v === k)?.[0];
   function pintarPalanca(lado) {
     const p = est.palancas[lado];
     const prod = productos[p.js];
     $(`mn-${lado}-info`).textContent = prod ? `Instancia js${p.js} · ${prod}` : `Instancia js${p.js}`;
-    $(`mn-${lado}`).innerHTML = entradas(lado).map((x) => {
+    const js = `js${p.js}`, z = (k, forma, txt, tx, ty) => `<g class="z${sel === `${js}_${k}` ? ' elegido' : ''}" data-in="${js}_${k}" role="button" aria-label="${esc(txt)}">${forma}${txt ? `<text x="${tx}" y="${ty}" text-anchor="middle">${esc(txt)}</text>` : ''}</g>`;
+    const dib = `<svg class="mn-dibujo" viewBox="0 0 220 260" aria-hidden="false"><title>Esquema de la palanca (dibujo de la Orden)</title>
+      <rect x="40" y="215" width="140" height="34" rx="12" fill="#10282a" stroke="#4c8c84"/>
+      <path d="M85 215 C80 160 70 120 78 70 C84 35 136 35 142 70 C150 120 140 160 135 215 Z" fill="#0b1a1b" stroke="#4c8c84" stroke-width="2"/>
+      ${z('hat1_up', '<circle cx="96" cy="62" r="13" fill="#1a1512" stroke="#7fd1c7"/>', 'S1', 96, 66)}
+      ${z('hat2_up', '<circle cx="126" cy="62" r="13" fill="#1a1512" stroke="#7fd1c7"/>', 'S2', 126, 66)}
+      ${z('rotz', '<path d="M62 100 A50 18 0 0 0 158 100" fill="none" stroke="#7fd1c7" stroke-width="2" stroke-dasharray="5 4"/>', 'Giro Z', 110, 128)}
+      ${z('x', '<path d="M20 150 H60 M20 150 l8 -6 M20 150 l8 6 M200 150 H160 M200 150 l-8 -6 M200 150 l-8 6" stroke="#7fd1c7" stroke-width="2" fill="none"/>', 'X', 30, 140)}
+      ${z('y', '<path d="M110 10 V30 M110 10 l-6 8 M110 10 l6 8" stroke="#7fd1c7" stroke-width="2" fill="none"/>', 'Y', 124, 22)}
+      ${z('slider1', '<rect x="150" y="222" width="22" height="20" rx="5" fill="#1a1512" stroke="#7fd1c7"/>', 'Rueda', 161, 211)}
+      <text x="92" y="236" text-anchor="middle">Botones: apriétalos ↑</text></svg>`;
+    $(`mn-${lado}`).innerHTML = dib + entradas(lado).map((x) => {
       const a = porId.get(accionDe(x.k));
       return `<button type="button" class="mn-in${a ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}"><small>${esc(x.n)}</small><b>${a ? esc(a.n) : '—'}</b></button>`;
     }).join('');
+    $(`mn-${lado}`).querySelector('.mn-dibujo').style.gridColumn = '1 / -1';
   }
   function pintarLista() {
     if (!sel) { $('mn-panel').innerHTML = '<p class="nota" style="text-align:center;margin:2rem 0">👈 Toca un botón, una seta o un eje de tus palancas para elegir qué hace.</p>'; return; }
@@ -74,13 +91,13 @@
     for (const a of lista) (grupos[a.cat] ??= []).push(a);
     const cab = $('mn-panel').dataset.sel === sel && $('mn-q');
     if (!cab) {
-      $('mn-panel').innerHTML = `<div class="mn-pcab"><h3>${esc(sel.replace(/^js(\d)_/, 'js$1 · ').replace('button', 'botón ').replace('hat', 'seta '))}</h3>${actual ? '<button type="button" class="boton secundario chico" data-quitar>Quitar</button>' : ''}</div>
+      $('mn-panel').innerHTML = `<div class="mn-pcab"><h3>${esc(nombreEntrada(sel))}</h3>${actual ? '<button type="button" class="boton secundario chico" data-quitar>Quitar</button>' : ''}</div>
         <input type="search" id="mn-q" placeholder="Busca: tren, quantum, minería, misil…" aria-label="Buscar acción"><div id="mn-acc"></div>`;
       $('mn-panel').dataset.sel = sel;
     }
     $('mn-acc').innerHTML = Object.entries(grupos).map(([c, l]) => `<h4>${CAT[c] || c}</h4>${l.map((a) => {
       const en = est.asig[a.id];
-      return `<button type="button" class="mn-acc${a.id === actual ? ' elegida' : ''}" data-acc="${esc(a.id)}"><b>${esc(a.n)}</b>${en && en !== sel ? `<small>ya en ${esc(en)}</small>` : ''}</button>`;
+      return `<button type="button" class="mn-acc${a.id === actual ? ' elegida' : ''}" data-acc="${esc(a.id)}"><b>${esc(a.n)}</b>${en && en !== sel ? `<small>ya en ${esc(nombreEntrada(en))}</small>` : ''}</button>`;
     }).join('')}`).join('') || '<p class="nota">No encontré esa acción.</p>';
   }
   function pintar() { pintarPalanca('izq'); pintarPalanca('der'); pintarLista(); pintarHoja(); guardar(); }
@@ -203,6 +220,53 @@
     if (m) { const v = Math.max(1, Math.min(m[2] === 'js' ? 8 : m[2] === 'b' ? 128 : 4, Number(e.target.value) || 1)); est.palancas[m[1]][{ js: 'js', b: 'botones', s: 'setas' }[m[2]]] = v; pintar(); }
     if (e.target.id === 'mn-archivo') { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(cargarXML).catch((err) => { $('mn-cargado').textContent = '❌ ' + err.message; }); }
   });
+
+  // ---------- 🎮 Apriétalo en tu palanca (Gamepad API del navegador; solo lee botones, no manda nada) ----------
+  const PADS = {}; // índice del mando → 'izq' | 'der' | ''
+  const antes = {};
+  function hatDe(v) { // Chrome da la seta como un eje: −1 arriba … 1 arriba-izquierda; >1 suelto
+    if (v == null || v > 1.05) return null;
+    const i = Math.round((v + 1) * 3.5);
+    return ['up', 'right', 'right', 'down', 'down', 'left', 'left', 'up'][Math.max(0, Math.min(7, i))];
+  }
+  function pintarPads() {
+    const l = [...(navigator.getGamepads?.() || [])].filter(Boolean);
+    if (!l.length) return;
+    $('mn-pads').innerHTML = l.map((g) => {
+      if (!(g.index in PADS)) PADS[g.index] = /left|izq/i.test(g.id) ? 'izq' : /right|der/i.test(g.id) ? 'der' : (Object.values(PADS).includes('izq') ? 'der' : 'izq');
+      return `<label class="mn-pad"><span>🎮 ${esc(g.id.replace(/\s*\(.*\)\s*$/, '').slice(0, 40) || 'Mando ' + (g.index + 1))}</span><select data-pad="${g.index}"><option value="izq"${PADS[g.index] === 'izq' ? ' selected' : ''}>Es la palanca izquierda</option><option value="der"${PADS[g.index] === 'der' ? ' selected' : ''}>Es la palanca derecha</option><option value=""${PADS[g.index] === '' ? ' selected' : ''}>No usar</option></select></label>`;
+    }).join('');
+  }
+  function marcar(lado, e) {
+    const k = `js${est.palancas[lado].js}_${e}`;
+    const m = /^button(\d+)$/.exec(e);
+    if (m && Number(m[1]) > est.palancas[lado].botones) { est.palancas[lado].botones = Number(m[1]); pintarOpciones(); }
+    sel = k; $('mn-panel').dataset.sel = ''; pintar();
+    const b = document.querySelector(`.mn-in[data-in="${k}"]`);
+    if (b) { b.classList.add('brilla'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => b.classList.remove('brilla'), 1600); }
+    const a = porId.get(accionDe(k));
+    $('mn-ultimo').textContent = `👉 Apretaste: ${nombreEntrada(k)} ${a ? `(ahora hace «${a.n}»)` : '(libre)'}. Elige su acción a la derecha.`;
+  }
+  function leerPads() {
+    for (const g of navigator.getGamepads?.() || []) {
+      if (!g) continue;
+      const lado = PADS[g.index];
+      const prev = antes[g.index] || { b: [], h: null };
+      const ahora = { b: g.buttons.map((x) => x.pressed), h: hatDe(g.axes[9]) };
+      if (lado) {
+        ahora.b.forEach((p, i) => { if (p && !prev.b[i]) marcar(lado, `button${i + 1}`); });
+        if (ahora.h && ahora.h !== prev.h) marcar(lado, `hat1_${ahora.h}`);
+      }
+      antes[g.index] = ahora;
+    }
+    requestAnimationFrame(leerPads);
+  }
+  if ('getGamepads' in navigator) {
+    addEventListener('gamepadconnected', pintarPads);
+    addEventListener('gamepaddisconnected', pintarPads);
+    requestAnimationFrame(leerPads);
+  } else $('mn-pads').innerHTML = '<span class="nota">Este navegador no lee mandos. Abre la página en Chrome o Edge en tu PC.</span>';
+  document.addEventListener('change', (e) => { const s = e.target.closest('[data-pad]'); if (s) PADS[s.dataset.pad] = s.value; });
 
   Ignis.datos('mandos-acciones').then((d) => {
     A = d.acciones || []; porId = new Map(A.map((a) => [a.id, a]));
