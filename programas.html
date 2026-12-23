@@ -58,7 +58,7 @@
         <section class="pg">
           <h2>🪟 Ignis Overlay</h2>
           <p class="para">Datos, avisos de voz y nuestras herramientas sobre el juego</p>
-          <ul><li>Datos de tu nave encima del juego (los clics lo atraviesan).</li><li>Avisos en voz alta en español: misil, impacto, criminalidad.</li><li>Con una tecla abre Minería, Comercio, Wikelo, Armería, Trajes… de esta web.</li><li>¿Qué mineral es? Escribe el número del ping.</li></ul>
+          <ul><li>Datos de tu nave encima del juego (los clics lo atraviesan).</li><li>Avisos en voz alta en español: misil, impacto, criminalidad.</li><li>Con una tecla abre Minería, Comercio, Wikelo, Armería, Trajes… de esta web.</li><li>¿Qué mineral es? Lee el número del ping en la zona de la pantalla que tú eliges (como gstool o arka.sc), o lo escribes.</li></ul>
           <a class="boton" href="descargas/programas/IgnisOverlay.zip" download>⬇️ Descargar Ignis Overlay</a>
           <small>8 MB · el juego en «ventana sin bordes»</small>
         </section>
@@ -69,8 +69,8 @@
         <p style="margin-top:0">CIG publica una <b>telemetría oficial</b> para que programas como estos muestren datos del juego y reciban acciones. Sus reglas para desarrolladores (la licencia de su propio plugin de Stream Deck) dicen que <b>el jugador controla cada acción</b> y que <b>una pantalla puede actualizarse sola, pero eso nunca debe disparar una acción del juego</b>. Revisamos el código línea por línea:</p>
         <ul>
           <li>🧠 <b>No leen ni tocan la memoria del juego</b>, no inyectan nada y no modifican archivos del juego (solo agregan las dos líneas oficiales al <code>user.cfg</code> cuando tú lo pides, con copia del original).</li>
-          <li>👆 <b>Cada tecla hace una sola acción</b> y solo cuando tú la pulsas. Nada de macros: se quitaron «Escribir texto» y las combinaciones automáticas.</li>
-          <li>👀 <b>No miran tu pantalla solos.</b> El Ping lee el número que escribes, o una captura que tú eliges.</li>
+          <li>👆 <b>Cada tecla hace una sola acción</b> y solo cuando tú la pulsas. Nada de macros: se quitó «Escribir texto».</li>
+          <li>👀 <b>El lector del ping viene apagado.</b> Si lo activas, solo mira la zona que tú eliges (donde sale el número del ping) mientras el juego está delante, como hacen gstool o arka.sc: no guarda ni envía imágenes, no toca el juego y no pulsa nada. CIG no aprueba oficialmente programas de terceros: tú decides.</li>
           <li>🔒 <b>Tus datos no salen de tu PC</b> (a tu celular solo si lo activas, y solo en tu Wi-Fi). Sin cuentas, sin anuncios, gratis.</li>
           <li>📖 <b>El código está abierto:</b> <a href="descargas/programas/Ignis-codigo-fuente.zip" download>⬇️ código fuente</a> (Go). Los programas se armaron desde ese mismo código.</li>
         </ul>
@@ -91,9 +91,9 @@
         <ul>
           <li>Descárgalos <b>solo desde esta página</b>. Si alguien te pasa un <code>.exe</code> por otro lado, no lo abras.</li>
           <li>Puedes comprobar que el archivo es el original con su huella (en PowerShell: <code>Get-FileHash IgnisDeck.exe</code>):<br>
-            <small>IgnisDeck.exe</small> <code class="sha">e7f02173fdb9c9589c53b15a4fd76a994ce12853cd6db4fcd07cf04bcc5745ce</code><br>
-            <small>IgnisGlass.exe</small> <code class="sha">c13b872af67fb92a48bba04e9ae42b7a90d0a3eb353491285b762fc38c2a8b58</code><br>
-            <small>IgnisOverlay.exe</small> <code class="sha">a7be4a74b9d4e2748fadf0ffd885af80d27a3c7a493ed13805cf6e7b786e037a</code></li>
+            <small>IgnisDeck.exe</small> <code class="sha">c62be3800ae1ce5df3d3461bf028f2e4d13e41dcebe26b6f1053f0a0c17455f8</code><br>
+            <small>IgnisGlass.exe</small> <code class="sha">4ec49217fdb29a8436c845ba8205a6c7d3af5309178dd39dc57387dec9c34d5a</code><br>
+            <small>IgnisOverlay.exe</small> <code class="sha">296a0501d230eff08c63aae410a7f33c7a6c1fbc69b1c08cb89a4db011f8f93a</code></li>
           <li>La conexión con el celular no va cifrada: úsala solo en el Wi-Fi de tu casa.</li>
           <li>¿Algo falla? Pregunta en el Discord de la Orden.</li>
         </ul>
