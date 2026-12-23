@@ -1,1 +1,162 @@
-{}
+{
+ "boremax": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:BoreMax_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "brandt-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Brandt.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fltr-l-module": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:FLTR-L_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fltr-module": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:FLTR_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fltr-xl-module": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:FLTR-XL_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "forel-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Forel.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "helix-i-mining-laser": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Helix_I_-_Terminal_Display_-_3.10.2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "hofstede-s2-mining-laser": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Hofstede-S2_-_Terminal_Display_-_3.10.2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "klein-s1-mining-laser": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Klein-S1_-_Terminal_Display_-_3.10.2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lancet-mh1-mining-laser": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Lancet_MH1_-_Terminal_Display_-_3.10.2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lifeline-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Lifeline.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "okunis": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Okunis_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "optimax": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Optimax_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "optimum-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Optimum.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "rime-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Rime.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "sabir": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Sabir_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stalwart": {
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Stalwart_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stampede-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Stampede.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "surge-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Surge.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "torpid-module": {
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MiningConsumable-MISC-Torpid.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ }
+}

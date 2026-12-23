@@ -13,7 +13,10 @@
   const slug = (n) => norm(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   let D = null, conFoto = new Set(), abiertas = new Set();
   const clave = (c) => `${c.k}|${c.n}`;
-  const listo = (c) => c.k === 'nave' || hecho.has(clave(c)) || (c.k === 'arma' && conFoto.has(slug(c.n)));
+  // Armaduras: la familia ("Antium") cuenta como lista si alguna de sus piezas ya tiene foto (antium-helmet, antium-core…)
+  const familiaConFoto = (n) => [...conFoto].some((k) => k.startsWith(slug(n) + '-'));
+  const conFotoYa = (c) => (c.k === 'arma' && conFoto.has(slug(c.n))) || (c.k === 'armadura' && familiaConFoto(c.n));
+  const listo = (c) => c.k === 'nave' || hecho.has(clave(c)) || conFotoYa(c);
 
   function pintar() {
     const q = norm($('rc-q').value), k = $('rc-k').value, s = $('rc-s').value, ocultar = $('rc-ocultar').checked;
@@ -37,8 +40,8 @@
       html.push(`<details class="rc-parada${faltan ? '' : ' lista'}" data-parada="${i}" ${abiertas.has(i) || q ? 'open' : ''}>
         <summary><span class="rc-num">${faltan ? String(n).padStart(2, '0') : '✅'}</span><span><h3>${esc(p.t)}</h3><small>${esc([p.lugar, p.cuerpo !== p.lugar ? p.cuerpo : '', p.sistema].filter(Boolean).join(' · '))}</small></span>
           <span class="rc-cuenta"><b>${faltan}</b>por capturar</span></summary>
-        <div class="rc-cuerpo">${grupos.map(([x, l]) => `<div class="rc-grupo"><h4>${ICONO[x]} ${NOMBRE[x]} (${l.length})</h4>${l.map((c) => `<label class="rc-cosa${listo(c) ? ' hecha' : ''}"><input type="checkbox" data-cosa="${esc(clave(c))}" ${listo(c) ? 'checked' : ''} ${c.k === 'arma' && conFoto.has(slug(c.n)) ? 'disabled' : ''}>
-            <span><b>${esc(c.n)}</b>${c.k === 'arma' && conFoto.has(slug(c.n)) ? '<small>✅ Ya tiene foto en la Armería</small>' : ''}${c.v?.length ? `<small>${c.k === 'armadura' ? 'Conjuntos aquí' : 'Variantes aquí'}: ${esc(c.v.join(' · '))}</small>` : ''}${c.otras ? `<small>También se vende en ${c.otras} tienda${c.otras === 1 ? '' : 's'} más</small>` : ''}</span></label>`).join('')}</div>`).join('')}
+        <div class="rc-cuerpo">${grupos.map(([x, l]) => `<div class="rc-grupo"><h4>${ICONO[x]} ${NOMBRE[x]} (${l.length})</h4>${l.map((c) => `<label class="rc-cosa${listo(c) ? ' hecha' : ''}"><input type="checkbox" data-cosa="${esc(clave(c))}" ${listo(c) ? 'checked' : ''} ${conFotoYa(c) ? 'disabled' : ''}>
+            <span><b>${esc(c.n)}</b>${conFotoYa(c) ? '<small>✅ Ya tiene foto (de la Wiki o de la Orden)</small>' : ''}${c.v?.length ? `<small>${c.k === 'armadura' ? 'Conjuntos aquí' : 'Variantes aquí'}: ${esc(c.v.join(' · '))}</small>` : ''}${c.otras ? `<small>También se vende en ${c.otras} tienda${c.otras === 1 ? '' : 's'} más</small>` : ''}</span></label>`).join('')}</div>`).join('')}
           <div class="rc-acciones"><button type="button" class="boton secundario chico" data-copiar="${i}">📋 Copiar esta parada</button><span class="nota" data-copiado="${i}"></span></div></div></details>`);
     });
     $('rc-lista').innerHTML = html.join('') || '<div class="vacio"><div class="emoji">🎉</div>Nada pendiente con esos filtros.</div>';

@@ -59,6 +59,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "a03-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:A03_Canuto_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "a03-sniper-rifle-magazine-15-cap": {
   "vistas": [
    "principal"
@@ -80,6 +92,138 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AA03_Wildwood_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ace-interceptor-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Ace_interceptor_helmet.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "adp-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ADP_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "adp-mk4-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ADP-mk4_Core_Woodland_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "adp-mk4-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ADP-mk4_Helmet_Woodland_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "advocacy-interceptor-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Skyk",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File:Advocacy_Interceptor_Helmet.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "animus-missile-launcher": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Animus_quite_useful_missile_launcher.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "animus-missile-launcher-magazine-3-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Animus_Missile_Launcher_Magazine_400x200.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "antium-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Antium_arms_base.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "antium-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Antium_core_base.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "antium-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Antium_helmet_base.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "antium-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Antium_legs_base.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -167,6 +311,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "arclight-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Arclight_Glimmer_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "arclight-pistol-battery-30-cap": {
   "vistas": [
    "principal"
@@ -203,6 +359,78 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "arden-sl-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Arden-SL_Core_Archangel_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arden-sl-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Arden-SL_Helmet_Archangel_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "argus-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Argus_Helmet_Aqua_Black_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aril-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aril_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aril-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aril_Helmet_Black_Cherry_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aril-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AssociateProfQuecus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aril_legs_modified_(Nine_Tails).png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "arlington-gamekeeper-rifle": {
   "vistas": [
    "principal"
@@ -212,6 +440,18 @@
    "autor": "AngusTheNerd",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AHedeby_Arlington_Gamekeeper.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arlington-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "TheDoughnuteer",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File:Arlington_Rifle_in_rifle_mode_with_Myers_(4x_Telescopic),_side.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -311,6 +551,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "arrowhead-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Arrowhead_-_Boneyard_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "arrowhead-sniper-rifle-battery-16-cap": {
   "vistas": [
    "principal"
@@ -344,6 +596,30 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AArrowhead_-_Warhawk_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "artimex-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Artimex_Core_Canuto_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "artimex-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Artimex_Helmet_Canuto_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -383,6 +659,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "atzkav-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Atzkav_-_Deadeye_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "atzkav-sniper-rifle-battery-8-cap": {
   "vistas": [
    "principal"
@@ -407,6 +695,162 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "aves-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aves_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aves-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aves_Shrike_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aves-shrike-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aves_Shrike_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aves-shrike-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aves_Shrike_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aves-talon-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aves_Talon_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aves-talon-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aves_Talon_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aztalan-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aztalan_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aztalan-galena-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aztalan_Galena_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aztalan-galena-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aztalan_Galena_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aztalan-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aztalan_Galena_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aztalan-tamarack-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aztalan_Tamarack_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aztalan-tamarack-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Aztalan_Tamarack_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "balor-hch-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Balor_HCH_Helmet_Aqua_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "black-prism-8x-telescopic": {
   "vistas": [
    "principal"
@@ -416,6 +860,54 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ABlack_Prism_%288x%29_Telescopic_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "bokto-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Bokto_Arms_2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "bokto-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Bokto_Core.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "bokto-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Bokto_Helmet.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "bokto-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Bokto_Legs.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -503,6 +995,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "c54-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:C54_Luminalia_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "c54-smg-magazine-50-cap": {
   "vistas": [
    "principal"
@@ -512,6 +1016,42 @@
    "autor": "Marneus",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AC54_smg_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "calico-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Calico_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "calico-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Calico_Helmet_Tactical_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "calva-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Calva_Helmet_-_Orange_backlight_-_Dark_BG-min.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -539,6 +1079,114 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "carnifex-armor-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Carnifex_armor_legs.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "cataby-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Cataby_Backpack_MPUV-1C_Edition_-_SCT_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "caudillo-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Caudillo_Helmet_Cobalt_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "cbh-3-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:CBH-3_Helmet_Aqua_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "chiron-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Chiron_Backpack_Epoque_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "citadel-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Citadel_armor_set_-_Arms_close_up.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "citadel-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Citadel_Core_Modified_Nine_Tails_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "citadel-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Citadel_armor_set_-_Legs_close_up.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "clash-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Clash_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "coda-ascension-pistol": {
   "vistas": [
    "principal"
@@ -563,6 +1211,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "coda-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Coda_Nighthawk_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "coda-pistol-magazine-6-cap": {
   "vistas": [
    "principal"
@@ -572,6 +1232,18 @@
    "autor": "Marneus",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ACoda_pistol_clip_side_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "coda-pistol-modified": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Coda_Nighthawk_-_InGame_Cutout_-_Mesh_BG.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -599,6 +1271,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "cq7-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AngusTheNerd",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File:Behring_CQ7_Blacklist.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "cq7-snowfire-rifle": {
   "vistas": [
    "principal"
@@ -608,6 +1292,42 @@
    "autor": "AngusTheNerd",
    "licencia": "CC0",
    "url": "https://starcitizen.tools/File%3ABehring_CQ7_Snowfire.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "csp-68h-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:CSP-68H_Backpack.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "csp-68l-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:CSP-68L_Backpack.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "csp-68m-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:CSP-68M_Backpack.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -719,6 +1439,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "custodian-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Custodian_-_Boneyard_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "custodian-smg-magazine-60-cap": {
   "vistas": [
    "principal"
@@ -740,6 +1472,66 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ACustodian_-_Warhawk_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "death-s-head-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Death%27s_Head_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "deep-space-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Deep-space_undersuit.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "defiance-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Defiance_Core_Tactical_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "defiance-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Defiance_Helmet_Tactical_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "defiance-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AssociateProfQuecus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Defiance_legs_modified_(Nine_Tails).png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -776,6 +1568,18 @@
    "autor": "Elto",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ADelta_scorched_x1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "demeco-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Demeco_Red_Alert_-_InGame_Cutout_-_Mesh_BG.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -899,6 +1703,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "devastator-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Devastator_-_Boneyard_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "devastator-shotgun-battery-12-cap": {
   "vistas": [
    "principal"
@@ -944,6 +1760,42 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ADevastator_Whirlwind_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "dust-devil-armor-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Dust_devil_armor_arms.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "dust-devil-armor-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Dust_devil_armor_legs.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "dustup-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:DustUp_Core_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1055,6 +1907,30 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "f55-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:F55_Alpine_Sunset_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "f55-lmg-magazine-150-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:F55_LMG_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "f55-mark-i-lmg": {
   "vistas": [
    "principal"
@@ -1079,6 +1955,42 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "fbl-8a-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:FBL-8a_Core_Arctic_Digital_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fbl-8u-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Undersuit-CDS-FBL-8u-ArcticDigital.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "field-recon-suit-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Field_Recon_Suit_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "fieldlite-flashlight": {
   "vistas": [
    "principal"
@@ -1100,6 +2012,18 @@
    "autor": "Elto",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AScorched_flashlight.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fieldsbury-dark-bear-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Fieldsbury_Dark_Bear_Helmet_Blueberry_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1139,6 +2063,30 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "forceflex-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Aethereal7",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ForceFlex_Undersuit_-_Black_and_Gold.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fortifier-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Fortifier_Helmet_-_Base.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "fresnel-deepwater-energy-lmg": {
   "vistas": [
    "principal"
@@ -1148,6 +2096,18 @@
    "autor": "Braxton2409",
    "licencia": "CC0",
    "url": "https://starcitizen.tools/File%3AHeavy_Volt_Zapper.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fresnel-energy-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "RE1VAX",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:FresnelRockfall.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1199,6 +2159,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "fs-9-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:FS-9_Finish_Line_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "fs-9-magazine-75-cap": {
   "vistas": [
    "principal"
@@ -1220,6 +2192,18 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AFS9_Stoneface_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "g-2-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:G-2_Helmet_Aqua_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1304,6 +2288,18 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AGallant_Red_Alert_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Gallant_-_Boneyard_-_InGame_Cutout_-_Mesh_BG.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1439,6 +2435,42 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "geist-armor-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Geist_Armor_Arms_SnowCamo.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "geist-armor-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Geist_Armor_Helmet_Epoque_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "geist-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Geist_Armor_Backpack_SnowCamo.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "gp-33-mod-ashfall-grenade-launcher": {
   "vistas": [
    "principal"
@@ -1499,6 +2531,54 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "horizon-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Horizon_Helmet_Aqua_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "inquisitor-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Inquisitor_Core_Black_Steel_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "inquisitor-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AssociateProfQuecus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Inquisitor_legs_modified_(Nine_Tails).png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "j-5-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:J-5_Helmet_Pyrotechnic_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "karna-ascension-rifle": {
   "vistas": [
    "principal"
@@ -1523,6 +2603,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "karna-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Karna_Fate_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "karna-rifle-battery-35-cap": {
   "vistas": [
    "principal"
@@ -1544,6 +2636,42 @@
    "autor": "Silent870",
    "licencia": "CC0",
    "url": "https://starcitizen.tools/File%3AKarna_%22Scorched%22_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lamont-arroyo-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Lamont_Arroyo_Undersuit_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lamont-corvus-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Lamont_Corvus_Undersuit_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lamont-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Lamont_Undersuit_-_SCT_Mesh_BG.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1607,6 +2735,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "lh86-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:LH86_-_Boneyard_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "lh86-pistol-magazine-25-cap": {
   "vistas": [
    "principal"
@@ -1655,6 +2795,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "lifeguard-refill": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Kaxime",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:LifeGuard_Refill.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "lumin-v-secondwind-smg": {
   "vistas": [
    "principal"
@@ -1664,6 +2816,18 @@
    "autor": "User:Atmotaye",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ALumin_V_%22SecondWind%22_SMG_-_infobox.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lumin-v-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Jonrellim",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Lumin-V-equipped-01.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1691,6 +2855,270 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "lynx-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Lynx_Core_Base_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "macflex-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MacFlex_Backpack_-_Granite_Red.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "macflex-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:MacFlex_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "mandible-firestrike-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Mandible_Firestrike_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "mandible-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Mandible_Snowfly_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "mandible-sandcrawler-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Mandible_Sandcrawler_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "mandible-snowfly-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Mandible_Snowfly_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "manticore-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Manticore_helmet.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "microid-battle-suit-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Microid_Battle_Suit_Core_Lowland_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "microid-battle-suit-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Microid_Battle_Suit_Helmet_-_Base.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "monolith-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Monolith_Backpack_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "monolith-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Monolith_Helmet_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "morningstar-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Morningstar_Helmet_Black_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "morozov-sh-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Morozov-SH_Core_Aftershock_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "morozov-sh-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Morozov-SH_Helmet_Aftershock_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "neoni-jami-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Neoni_Jami_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "neoni-tengubi-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Neoni_Tengubi_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "neoni-yuki-onna-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Neoni_Yuki_Onna_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "novikov-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Novikov_Backpack.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "novikov-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Novikov_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "odyssey-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Odyssey_II_Helmet_Aqua_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "odyssey-ii-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Captain Jerry",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Odyssey_II_Undersuit_microTech_Edition.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "omarof-16x-telescopic": {
   "vistas": [
    "principal"
@@ -1700,6 +3128,54 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AOmarof_%2816x%29_Telescopic_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "oracle-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Oracle_Helmet_Black_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "orc-mkx-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ORC-mkX_Core_Woodland_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "orc-mkx-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ORC-mkX_Helmet_Woodland_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "orc-mkx-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AssociateProfQuecus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ORC-mkX_legs_modified_(Nine_Tails).png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1748,6 +3224,30 @@
    "autor": "Elto",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AOt8-rf_scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "overlord-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Overlord_Core_Supernova_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "overlord-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Overlord_Helmet_Supernova_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -1955,6 +3455,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "p8-sc-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:P8-SC_-_Standard_skin_-_Shop_display.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "p8-sc-smg-magazine-45-cap": {
   "vistas": [
    "principal"
@@ -1979,6 +3491,78 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "pab-1-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:PAB-1_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pab-1-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AssociateProfQuecus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:PAB-1_legs_modified_(ninetails).png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "paladin-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Paladin_Helmet_Black_Silver_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "palatino-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "CitizenMarc",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Palatino_Base_Backpack.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "palatino-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Palatino_Core_Raider_Camo_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "palatino-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Palatino_Helmet_Raider_Camo_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "parallax-downburst-camo-energy-assault-rifle": {
   "vistas": [
    "principal"
@@ -1988,6 +3572,18 @@
    "autor": "Gardorn",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AParallax_Downburst_Camo.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "parallax-energy-assault-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Silent870",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File:Parallax_%22Shock_Trooper%22_Assault_Rifle.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2099,6 +3695,54 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "parasite-replica-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Parasite_Replica_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "parasite-v-dark-birth-replica-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Parasite_V_Dark_Birth_Replica_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pembroke-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "PurpleGalaxy",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File:Pembroke_Backpack_RSI_Edition_(Modified).jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pembroke-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Pembroke_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "prism-bonedust-laser-shotgun": {
   "vistas": [
    "principal"
@@ -2156,6 +3800,18 @@
    "autor": "Braxton2409",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AMake_VOLT_shotgun_angrier.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "prism-laser-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Volt_prism_shotgun_bonedust.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2243,6 +3899,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "pulse-laser-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Volt_pulse_pistol_arccorp.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "pulse-microtech-laser-pistol": {
   "vistas": [
    "principal"
@@ -2276,6 +3944,18 @@
    "autor": "VixTheFae",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ABlood_pulverizer.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pulverizer-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "VixTheFae",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Blood_pulverizer.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2411,6 +4091,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "r97-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:R97_Kismet_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "r97-shotgun-magazine-18-cap": {
   "vistas": [
    "principal"
@@ -2459,6 +4151,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "ravager-212-twin-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Ravager_212_Twin_Bright_Star_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "ravager-212-twin-shotgun-magazine-16-cap": {
   "vistas": [
    "principal"
@@ -2471,6 +4175,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "renegade-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Renegade_Helmet_Tactical_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "rf1-1x-reflex": {
   "vistas": [
    "principal"
@@ -2480,6 +4196,18 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ARF1_1x_Reflex_-_Cutout_SCT_Stripe_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ripper-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Teizan",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Ripper_SMG_%22Sunblock%22.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2579,6 +4307,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "s71-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:S71_Ascension_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "s71-rifle-magazine-30-cap": {
   "vistas": [
    "principal"
@@ -2600,6 +4340,18 @@
    "autor": "Basch",
    "licencia": "CC0",
    "url": "https://starcitizen.tools/File%3AS71_Scorched_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "sabine-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Jonrellim",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Sabine-flight-suit-Calva-helmet-02.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2639,6 +4391,30 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "sangar-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Sangar_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "scaleweave-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Scaleweave_undersuit_base.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "scalpel-permafrost-sniper-rifle": {
   "vistas": [
    "principal"
@@ -2648,6 +4424,18 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AScalpel_Permafrost_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "scalpel-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Scalpel_Permafrost_-_InGame_Cutout_-_Mesh_BG.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2675,6 +4463,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "scourge-railgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Scourge_Desert_Shadow_-_InGame_Cutout_-_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "scourge-railgun-magazine-5-cap": {
   "vistas": [
    "principal"
@@ -2684,6 +4484,42 @@
    "autor": "Marneus",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AScourge_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "second-life-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Second_Life_suit_with_Why_Not_helmet.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "siebe-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Siebe_helmet_base.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "sinkhole-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Sinkhole_Backpack.png",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2711,6 +4547,174 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "star-kitten-damon-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Star_Kitten_Damon_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "star-kitten-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Star_Kitten_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "star-kitten-sally-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Star_Kitten_Sally_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stirling-exploration-suit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Stirling_Exploration_Suit_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stirling-hazard-suit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Karinoir",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Stirling_Hazard_Suit_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stitcher-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Stitcher_arms.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stitcher-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Stitcher_core_front.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stitcher-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Stitcher_legs.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "stoneskin-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Stoneskin_Helmet_Tactical_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "strata-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Heatwave_Strata_Arms_2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "strata-backpack": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Heatwave_Strata_Backpack.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "strata-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Heatwave_Strata_Core.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "strata-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Heatwave_Strata_Helmet.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "strata-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AantJack",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:SC_Armor_Heatwave_Strata_Legs.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "tacit-suppressor1": {
   "vistas": [
    "principal"
@@ -2735,6 +4739,30 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "tailwind-flight-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Tailwind_Flight_Helmet.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "tailwind-flight-suit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Tailwind_Flight_Suit.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "tau-plus-4x-telescopic": {
   "vistas": [
    "principal"
@@ -2756,6 +4784,102 @@
    "autor": "Basch",
    "licencia": "CC0",
    "url": "https://starcitizen.tools/File%3ATau_Plus_Scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "tcs-4-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Jyxiaa",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File:Tcs-4_undersuit_black.grey.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "testudo-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Testudo_arms_clanguard.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "testudo-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Aldonnawee",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Testudo_Core.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "testudo-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Testudo_helmet_clanguard.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "testudo-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Testudo_legs_clanguard.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "the-butcher-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:The_Butcher_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "the-hill-horror-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:The_Hill_Horror_Reborn_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "the-hill-horror-reborn-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:The_Hill_Horror_Reborn_Helmet_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2792,6 +4916,30 @@
    "autor": "Weehamster",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3ATouchstone_%288x%29_Monitor_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "truedef-pro-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:TrueDef-Pro_Core_Base_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "truedef-pro-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:TrueDef-Pro_Legs_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2840,6 +4988,90 @@
    "autor": "User:VixTheFae",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AVendetta_HMG_-_infobox.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "venture-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Venture_Core_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "venture-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Venture_Helmet_Aqua_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "venture-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Venture_Legs_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "venture-undersuit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Venture_Undersuit_Infrared_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "voidripper-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Voidripper_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "voidripper-sea-shiver-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Voidripper_Sea_Shiver_Helmet_-_In-game_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "voidripper-sunbeam-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Voidripper_Sunbeam_Helmet_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
   }
  },
@@ -2927,6 +5159,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "yubarev-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Yubarev_-_Deadeye_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "yubarev-pistol-battery-10-cap": {
   "vistas": [
    "principal"
@@ -2975,6 +5219,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "zenith-laser-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "X3NON",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:ZenithDarkwave.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
  "zenith-snow-camo-laser-sniper-rifle": {
   "vistas": [
    "principal"
@@ -2996,6 +5252,18 @@
    "autor": "X3NON",
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AZenithThunderstrike.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "zeus-exploration-suit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:LordMcKay",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File:Zeus_Exploration_Suit_Echo_-_infobox.png",
    "fuente": "Star Citizen Wiki"
   }
  }
