@@ -82,7 +82,7 @@
   }
   // ---------- 🖼️ Dibujo propio con la forma de la SOL-R 2 (no es la foto del fabricante) ----------
   // Cada punto se "enseña": tocas el punto y aprietas ese botón en la palanca → queda guardado (est.palancas[lado].mapa).
-  const PUNTOS = [ // id, x, y (sobre img/mandos/palanca.webp, 818 × 1024; la izquierda va en espejo), forma, pista
+  const PUNTOS = [ // id, x, y (sobre img/mandos/palanca-der.webp, 818 × 1024; palanca-izq.webp es su espejo, así que ahí x = 818 − x), forma, pista
     ['hi', 296, 150, 'h', 'Seta de arriba a la izquierda'], ['hd', 512, 150, 'h', 'Seta de arriba a la derecha'],
     ['hc', 408, 146, 'h', 'Mini palanca del centro'], ['bi', 346, 208, 'b', 'Botón naranja izquierdo'], ['bd', 471, 208, 'b', 'Botón naranja derecho'],
     ['bc', 408, 232, 'b', 'Interruptor del centro'], ['ga', 512, 312, 'b', 'Gatillo'], ['me', 492, 378, 'b', 'Botón lateral'],
@@ -109,7 +109,7 @@
       return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title><circle cx="${x}" cy="${y}" r="${r}"/>${e ? `<text x="${x}" y="${y + 8}" text-anchor="middle">${esc(num)}</text>` : ''}</g>`;
     };
     return `<svg class="mn-dibujo" viewBox="0 0 818 1024"><title>Palanca (ilustración de la Orden)</title>
-      <image href="img/mandos/palanca.webp" width="818" height="1024" ${espejo ? 'transform="translate(818 0) scale(-1 1)"' : ''}/>
+      <image href="img/mandos/palanca-${espejo ? 'izq' : 'der'}.webp" width="818" height="1024"/>
       ${z(js, 'x', '<path d="M30 470 H170 M30 470 l22 -16 M30 470 l22 16 M788 470 H648 M788 470 l-22 -16 M788 470 l-22 16" class="flecha"/>', 'X', 80, 445)}
       ${z(js, 'y', '<path d="M409 20 V70 M409 20 l-16 22 M409 20 l16 22" class="flecha"/>', 'Y', 450, 50)}
       ${z(js, 'rotz', '<ellipse cx="409" cy="722" rx="125" ry="48" class="flecha" stroke-dasharray="14 10"/>', 'Giro Z', 409, 800)}
