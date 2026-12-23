@@ -59,7 +59,20 @@
   }
 
   /** Reverso de Wikelo: con el lacre, o sin él para la animación */
-  const reverso = (conLacre = true) => `<div class="carta"><div class="cv"><img class="capa" src="img/cartas/wikelo-reverso${conLacre ? '' : '-sin-lacre'}.webp" alt="Reverso de Tratos de Wikelo"></div></div>`;
+  // Reverso: los tratos de Wikelo tienen el suyo (con lacre); las demás, el de Cartas de la Orden
+  const reverso = (conLacre = true, c = abierta) => (c?.cat === 'wikelo'
+    ? `<div class="carta"><div class="cv"><img class="capa" src="img/cartas/wikelo-reverso${conLacre ? '' : '-sin-lacre'}.webp" alt="Reverso de Tratos de Wikelo"></div></div>`
+    : '<div class="carta"><div class="cv"><img class="capa" src="img/cartas/reverso.webp" alt="Reverso de Cartas de la Orden"></div></div>');
+  /** ▶️ ¡Carta nueva!: el reverso brilla con el color de su rareza, tiembla, estalla en chispas y gira. Más fuerte cuanto más rara. */
+  function animarNueva(c) {
+    const g = $('cr-grande');
+    const nivel = ORDEN_R.indexOf(c.r); // 0 común … 4 legendaria
+    const n = 10 + nivel * 6;
+    const chispas = Array.from({ length: n }, (_, i) => `<i style="--a:${(i * 360) / n}deg;--d:${110 + (i % 4) * 45 + nivel * 25}px"></i>`).join('');
+    g.innerHTML = `<div class="cr-volteo nueva n${nivel}" style="--rc:${COLOR_R[c.r]}"><div class="cara dorso">${reverso(false, c)}<div class="carta lacre-capa"><div class="cv"><div class="aura"></div><div class="chispas">${chispas}</div></div></div></div><div class="cara frente">${carta(c, 'normal')}<p class="cr-nueva-et">${nivel >= 3 ? '¡' + RAREZA[c.r].toUpperCase() + '!' : '¡CARTA NUEVA!'}</p></div></div>`;
+    escalar(g);
+    requestAnimationFrame(() => g.querySelector('.cr-volteo').classList.add('jugar'));
+  }
   const COLOR_R = { comun: '#a1a7ab', 'poco-comun': '#2ecc71', rara: '#7fd1c7', epica: '#e67e22', legendaria: '#f1c40f' };
   /** ¡Trato cumplido!: llega boca abajo, cae el lacre, se rompe en chispas, gira al frente y cae la estampa */
   function animarTrato(c) {
@@ -101,12 +114,12 @@
     const c = abierta;
     const tipo = c.cat === 'wikelo' ? 'wikelo' : c.cat === 'nave' ? 'nave' : 'arma';
     $('cr-detalle').innerHTML = `<button type="button" class="cr-cerrar" id="cr-cerrar" aria-label="Cerrar">✕</button>
-      <div class="cr-grande" id="cr-grande">${variante === 'reverso' ? reverso() : carta(c, variante)}</div>
+      <div class="cr-grande" id="cr-grande">${variante === 'reverso' ? reverso(true, c) : carta(c, variante)}</div>
       <div class="cr-info"><h2>${esc(c.n)}</h2><p class="nota" style="margin-top:0">${esc(c.sub)}</p>
         <p><img src="img/cartas/gema-${c.r}.webp" alt="" width="26" height="26" style="vertical-align:middle"> <b>${RAREZA[c.r]}</b> · ${esc(POR_QUE[tipo][c.r])}</p>
         ${c.te ? `<p>🎁 Wikelo te da: <b>${esc(c.te)}</b></p>` : ''}
         <p>📍 ${esc(c.proc)}</p>
-        <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ...(c.cat === 'wikelo' ? [['reverso', '↩️ Reverso'], ['cumplido', '▶️ ¡Trato cumplido!']] : [])].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
+        <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ['reverso', '↩️ Reverso'], c.cat === 'wikelo' ? ['cumplido', '▶️ ¡Trato cumplido!'] : ['nueva', '▶️ ¡La conseguiste!']].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
         <p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
         ${c.cat === 'nave' ? `<p><a class="boton secundario chico" href="naves.html">🚀 Ver en Naves</a> ${/^https:\/\/robertsspaceindustries\.com\//.test(c.url || '') ? `<a class="boton secundario chico" href="${esc(c.url)}" target="_blank" rel="noopener">Ficha oficial en RSI ↗</a>` : ''}</p><p class="nota">Imagen oficial de Roberts Space Industries · © Cloud Imperium.</p>` : c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : (c.cat === 'armadura' || c.cat === 'cura' ? `<p><a class="boton secundario chico" href="equipo.html">🛡️ Ver en Equipo</a></p>` : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`)}
       </div>`;
@@ -132,6 +145,7 @@
     const v = e.target.closest('[data-variante]');
     if (v) {
       if (v.dataset.variante === 'cumplido') return animarTrato(abierta);
+      if (v.dataset.variante === 'nueva') return animarNueva(abierta);
       variante = v.dataset.variante; return pintarDetalle();
     }
     if (e.target.id === 'cr-cerrar' || e.target.id === 'cr-fondo' || e.target.id === 'cr-detalle') return cerrar();
