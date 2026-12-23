@@ -119,6 +119,19 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "adp-mk4-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CDS-ADP-Mk4-Red-Alert-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Red Alert» en la tienda de RSI"
+  }
+ },
  "adp-mk4-core": {
   "vistas": [
    "principal"
@@ -141,6 +154,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:ADP-mk4_Helmet_Woodland_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "adp-mk4-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CDS-ADP-Mk4-Red-Alert-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Red Alert» en la tienda de RSI"
   }
  },
  "advocacy-interceptor-helmet": {
@@ -359,6 +385,19 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "arden-sl-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/RRS-Arden-SL-Red-Alert-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Red Alert» en la tienda de RSI"
+  }
+ },
  "arden-sl-core": {
   "vistas": [
    "principal"
@@ -383,6 +422,19 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "arden-sl-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/RRS-Arden-SL-Red-Alert-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Red Alert» en la tienda de RSI"
+  }
+ },
  "argus-helmet": {
   "vistas": [
    "principal"
@@ -393,6 +445,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:Argus_Helmet_Aqua_Black_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aril-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Greycat-Aril-Red-Alert-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Red Alert» en la tienda de RSI"
   }
  },
  "aril-core": {
@@ -599,6 +664,19 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "artimex-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Quirinus-Tech-Artimex-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
+  }
+ },
  "artimex-core": {
   "vistas": [
    "principal"
@@ -621,6 +699,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:Artimex_Helmet_Canuto_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "artimex-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Quirinus-Tech-Artimex-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
   }
  },
  "atzkav-deadeye-sniper-rifle": {
@@ -695,6 +786,19 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "aves-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CCC-Aves-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
+  }
+ },
  "aves-core": {
   "vistas": [
    "principal"
@@ -717,6 +821,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:Aves_Shrike_Helmet_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aves-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CCC-Aves-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
   }
  },
  "aves-shrike-core": {
@@ -743,6 +860,71 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "aves-starchaser-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CCC-Aves-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
+  }
+ },
+ "aves-starchaser-core": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CCC-Aves-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
+  }
+ },
+ "aves-starchaser-helmet": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CCC-Aves-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
+  }
+ },
+ "aves-starchaser-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/CCC-Aves-Starchaser-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Starchaser» en la tienda de RSI"
+  }
+ },
+ "aves-talon-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Aves-Talon-Shrike-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto en la tienda de RSI"
+  }
+ },
  "aves-talon-core": {
   "vistas": [
    "principal"
@@ -765,6 +947,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:Aves_Talon_Helmet_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "aves-talon-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Aves-Talon-Shrike-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto en la tienda de RSI"
   }
  },
  "aztalan-core": {
@@ -1017,6 +1212,18 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AC54_smg_magazine_800x400.png",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "c54-starchaser-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Gemini-C54-Starchaser-SMG",
+   "fuente": "Tienda de RSI"
   }
  },
  "calico-core": {
@@ -1727,6 +1934,18 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "devastator-starchaser-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Kastak-Arms-Devastator-Starchaser-Shotgun",
+   "fuente": "Tienda de RSI"
+  }
+ },
  "devastator-voyager-shotgun": {
   "vistas": [
    "principal"
@@ -1953,6 +2172,18 @@
    "licencia": "CC0",
    "url": "https://starcitizen.tools/File%3AF55_Scorched_LMG.png",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "f55-starchaser-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Gemini-F55-Starchaser-LMG",
+   "fuente": "Tienda de RSI"
   }
  },
  "fbl-8a-core": {
@@ -3011,6 +3242,19 @@
    "fuente": "Star Citizen Wiki"
   }
  },
+ "morozov-sh-arms": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/RRS-Morozov-SH-Red-Alert-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Red Alert» en la tienda de RSI"
+  }
+ },
  "morozov-sh-core": {
   "vistas": [
    "principal"
@@ -3033,6 +3277,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:Morozov-SH_Helmet_Aftershock_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "morozov-sh-legs": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/RRS-Morozov-SH-Red-Alert-Armor",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto «Red Alert» en la tienda de RSI"
   }
  },
  "neoni-jami-helmet": {
@@ -3069,6 +3326,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:Neoni_Yuki_Onna_Helmet_-_In-game_SCT_logo.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "novikov-ascension-exploration-suit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Novikov-Ascension-Exploration-Suit",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto en la tienda de RSI"
   }
  },
  "novikov-backpack": {
@@ -3177,6 +3447,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File:ORC-mkX_legs_modified_(Nine_Tails).png",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "origin-350r-racing-flight-suit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Origin-350r-Racing-Suit",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto en la tienda de RSI"
   }
  },
  "ot4-rf-4x-telescopic": {
@@ -5121,6 +5404,19 @@
    "licencia": "CC BY-SA 4.0",
    "url": "https://starcitizen.tools/File%3AWowblast_Desperado_Red_-_InGame_Cutout_-_Mesh_BG.jpg",
    "fuente": "Star Citizen Wiki"
+  }
+ },
+ "xanthule-ascension-flight-suit": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Roberts Space Industries",
+   "licencia": "Imagen oficial de RSI",
+   "url": "https://robertsspaceindustries.com/pledge/Gear/Xanthule-Ascension-Suit",
+   "fuente": "Tienda de RSI",
+   "nota": "Foto del conjunto en la tienda de RSI"
   }
  },
  "yubarev-deadeye-pistol": {

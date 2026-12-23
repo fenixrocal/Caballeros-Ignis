@@ -16,7 +16,7 @@
   // Fotos de la Star Citizen Wiki con licencia libre (tools/buscar-fotos-wiki.py) o de la Orden: datos/armeria-fotos.json
   const clave = (n) => Ignis.normalizar(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const foto = (x) => (x && FOTOS[clave(x.n)]?.vistas?.length ? `img/armeria/${clave(x.n)}/${FOTOS[clave(x.n)].vistas[0]}-movil.webp` : null);
-  const credito = (x) => { const c = x && FOTOS[clave(x.n)]?.credito; return c ? `📷 ${esc(c.autor)} · ${esc(c.licencia)}` : ''; };
+  const credito = (x) => { const c = x && FOTOS[clave(x.n)]?.credito; return c ? `📷 ${esc(c.autor)} · ${esc(c.licencia)}${c.nota ? ` (${esc(c.nota)})` : ''}` : ''; };
   const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
   const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const pieza = (s) => P.find((x) => x.slot === s && x.n === conjunto[s]) || null;
@@ -88,7 +88,7 @@
     pintarRuta();
     pintarElegir();
     const creds = SLOTS.map(([s]) => pieza(s)).filter((x) => credito(x)).map((x) => `${esc(x.n)}: ${credito(x)}`);
-    $('tr-creditos').innerHTML = creds.length ? `Fotos de las piezas: ${creds.join(' · ')} (<a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a>, adaptadas).` : '';
+    $('tr-creditos').innerHTML = creds.length ? `Fotos de las piezas: ${creds.join(' · ')} (Star Citizen Wiki con licencia libre, adaptadas, o imágenes oficiales de la tienda de RSI).` : '';
     escribir(ACTUAL, { conjunto, calidad });
   }
   function pintarRuta() {
