@@ -28,6 +28,7 @@
   const colorDe = (n) => COLORES[[...String(n)].reduce((s, c) => s + c.charCodeAt(0), 0) % COLORES.length];
 
   let D = null, naves = [], nave = null, cfg = null, sel = 0, conActivos = false, anterior = null;
+  let gente = Number(localStorage.getItem('minero-gente')) || 1;
   // Fotos de láseres y módulos (capturas de la Orden): datos/minero-fotos.json → { "helix-ii-mining-laser": true, … }
   let FOTOS_EQ = {};
   const slugEq = (n) => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -62,12 +63,72 @@
         inst: factor(todo, 'inst'),
         ven: factor(todo, 'ven'),
       };
-    }).filter(Boolean);
+    }).filter(Boolean).slice(0, Math.max(1, gente));
     const prom = (k) => cabs.reduce((s, x) => s + x[k], 0) / Math.max(1, cabs.length);
     return { cabs, pot: cabs.reduce((s, x) => s + x.pot, 0), ext: cabs.reduce((s, x) => s + x.ext, 0), res: prom('res'), inst: prom('inst'), ven: prom('ven') };
   }
   /** Masa máxima que rompen todos los cabezales juntos en una roca con esa resistencia (0–1) */
   const alcance = (r, res) => r.cabs.reduce((s, x) => s + Math.max(0, x.pot * (1 - res * x.res)), 0) / DECAE_POR_MASA;
+
+  // ---------- ¿Cómo vas a minar? (lo mismo que recomienda /mineral en Discord) ----------
+  // Cuantos menos láseres sobre la roca, más tiene que bajar la resistencia y abrir la ventana cada uno
+  const pesos = (r = {}, activos = 1) => {
+    const k = Math.sqrt(3 / Math.max(1, activos));
+    return { pot: 1, res: (0.5 + Math.max(-0.4, r.res ?? 0)) * k, inst: 0.05 + (r.inst ?? 0) / 1000, ven: (0.05 + Math.max(0, r.fino ?? 0) / 3) * k };
+  };
+  const puntos = (p, x, potencia) => p.pot * potencia - p.res * ((x.res || 0) / 100) - p.inst * ((x.inst || 0) / 100) + p.ven * ((x.ven || 0) / 100);
+  const mejores = (lista, p, potencia) => [...lista].map((x) => ({ x, v: puntos(p, x, potencia(x)) })).sort((a, b) => b.v - a.v).map((y) => y.x);
+  function rocaElegida() {
+    const m = D.minerales.find((x) => x.clave === $('mn-mineral').value);
+    const r = { ...(m?.roca || { res: 0.3, inst: 150, fino: 0.5 }) };
+    if ($('mn-res').value !== '') r.res = Math.max(0, Math.min(1, Number($('mn-res').value) / 100));
+    return { m, r };
+  }
+  /** Configuración recomendada para una nave con esa gente: láser y módulos en los cabezales que se usan */
+  function recomendar(nv, r) {
+    const usados = Math.min(gente, nv.laseres.length);
+    const p = pesos(r, usados);
+    const lista = compatibles(nv, 0);
+    const maxPot = Math.max(...lista.map((l) => l.pot), 1);
+    const laser = mejores(lista, p, (l) => l.pot / maxPot)[0];
+    const pasivos = mejores(D.equipo.modulos.filter((m) => !m.activo), p, (m) => ((m.mult || 1) - 1) * 2);
+    const activo = mejores(D.equipo.modulos.filter((m) => m.activo), p, (m) => ((m.mult || 1) - 1) * 2)[0];
+    const ran = laser?.ranuras || 0;
+    const mods = [...pasivos.slice(0, Math.max(0, ran - (ran >= 3 ? 1 : 0))), ...(ran >= 3 && activo ? [activo] : [])].slice(0, ran).map((m) => m.n);
+    const c = { cabezales: nv.laseres.map((l, i) => (i < usados ? { laser: laser.n, mods: [...mods] } : { laser: fijo(nv)?.n || l.n, mods: [] })), gadget: null };
+    return { nv, c, usados, laser, mods, activo };
+  }
+  function pintarReco() {
+    document.querySelectorAll('[data-gente]').forEach((b) => b.classList.toggle('activa', Number(b.dataset.gente) === gente));
+    const { m, r } = rocaElegida();
+    const masaTxt = (x) => { const g = gente; const res = Math.max(0, r.res ?? 0); const v = alcance(calcular(x.c, { activos: false, gadget: null }), res); return v; };
+    const porNombre = (n) => naves.find((x) => x.n === n);
+    const candidatas = gente === 1 ? ['MISC Prospector', 'Argo MOLE', 'Drake Golem'] : ['Argo MOLE'];
+    const recos = candidatas.map(porNombre).filter(Boolean).map((nv) => recomendar(nv, r));
+    if (!recos.length) { $('mn-reco').innerHTML = ''; return; }
+    // Para comparar, calcula con la gente de cada nave (la Golem y la Prospector tienen 1 cabezal)
+    const guardaSel = nave;
+    const datos = recos.map((x) => { nave = x.nv; return { ...x, masa: masaTxt(x) }; });
+    nave = guardaSel;
+    const top = [...datos].sort((a, b) => b.masa - a.masa)[0];
+    const dif = r.res > 0.6 || r.inst > 500 ? 'difícil' : r.res > 0.2 || r.inst > 150 ? 'normal' : 'fácil';
+    const intro = `<p class="nota" style="margin:.7rem 0 0">${m ? `<b>${esc(m.nombre)}</b>: resistencia <b>${num((m.roca?.res ?? 0) * 100)} %</b> · inestabilidad <b>${num(m.roca?.inst ?? 0)}</b> · roca <b>${dif}</b>${$('mn-res').value !== '' ? ` · usando la resistencia de tu escáner (${num(Number($('mn-res').value))} %)` : ''}. ` : 'Elige qué vas a minar para afinar la recomendación. '}${gente === 1 ? 'Vas <b>solo</b>: cada láser cuenta, así que se prioriza bajar la resistencia y abrir la ventana.' : `Van <b>${gente}</b>: en la MOLE cada uno usa un láser y la potencia se suma.`}</p>`;
+    const tarjeta = (x) => {
+      const extra = x.nv.n === 'Argo MOLE' && gente === 1 ? 'La estacionas junto a la roca y usas <b>1 de sus 3 láseres S2</b>. Más potencia y carga el triple, pero es más grande y cara.'
+        : x.nv.n === 'Argo MOLE' ? `${gente > 3 ? `1 piloto + 3 en los láseres${gente > 4 ? '; sobran ' + (gente - 4) : ''}.` : `Estacionan y cada uno usa un láser (${x.usados} de 3).`} Disparen a la vez a la misma roca.`
+        : fijo(x.nv) ? 'Su láser (Pitman) no se cambia: solo le pones módulos.' : 'Nave de 1 persona: la más ágil para ir solo.';
+      return `<div class="mn-reco${x === top ? ' mejor' : ''}">
+        <h3>${esc(corto(x.nv.n))}${x === top ? ' <span class="chip">⭐ Rompe rocas más grandes</span>' : ''}</h3>
+        <p>🔫 Láser: <b>${esc(sinLaser(x.laser.n))}</b>${x.usados > 1 ? ` ×${x.usados}` : ''}</p>
+        <p>🧩 Módulos: <b>${x.mods.length ? x.mods.map((n) => esc(sinLaser(n))).join(' + ') : 'sin ranuras'}</b></p>
+        <p>🪨 Rompe hasta <b>${num(x.masa)}</b> de masa${$('mn-res').value === '' && !m ? ' (roca media)' : ''}, sin gadget</p>
+        <p class="nota">${extra}</p>
+        <button type="button" class="boton chico" data-aplicar="${esc(x.nv.n)}">✨ Usar esta configuración</button></div>`;
+    };
+    $('mn-reco').innerHTML = intro + `<div class="mn-recos">${datos.map(tarjeta).join('')}</div>` + (gente === 1 ? '<p class="nota" style="margin:.6rem 0 0">-# Para gemas en cuevas o en superficie, la ROC. Si la roca es difícil, lleva un gadget y un módulo activo para el empujón final.</p>'.replace('-# ', '') : '');
+    ultimasRecos = datos;
+  }
+  let ultimasRecos = [];
 
   // ---------- Pintar ----------
   function pintarNaves() {
@@ -206,12 +267,15 @@
   function pintar(animar = {}) {
     pintarNaves();
     pintarEsquema(animar);
+    // Cabezales sin nadie que los maneje (la MOLE con menos de 3): se ven apagados y no cuentan
+    document.querySelectorAll('#mn-esquema [data-cabezal]').forEach((x) => x.classList.toggle('sin-gente', Number(x.dataset.cabezal) >= gente));
     pintarPanel();
     const r = calcular(cfg);
     const b = calcular(deFabrica(nave), { activos: false, gadget: null });
     pintarStats(r, b);
     pintarArco(r);
     pintarRoca(r);
+    pintarReco();
   }
 
   // ---------- Acciones ----------
@@ -224,6 +288,14 @@
     pintar();
   }
   document.addEventListener('click', (e) => {
+    const bg = e.target.closest('[data-gente]');
+    if (bg) { gente = Number(bg.dataset.gente); try { localStorage.setItem('minero-gente', String(gente)); } catch {} return pintar(); }
+    const ba = e.target.closest('[data-aplicar]');
+    if (ba) {
+      const x = ultimasRecos.find((y) => y.nv.n === ba.dataset.aplicar);
+      if (x) { nave = x.nv; cfg = JSON.parse(JSON.stringify(x.c)); sel = 0; anterior = null; pintar({ nodo: 0 }); $('mn-esquema').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return;
+    }
     const bn = e.target.closest('[data-nave]');
     if (bn) return elegirNave(bn.dataset.nave);
     const nodo = e.target.closest('[data-cabezal]');
@@ -260,12 +332,14 @@
     if (e.target.id === 'mn-gadget') { cfg.gadget = e.target.value || null; return pintar(); }
     if (e.target.id === 'mn-con-activos') { conActivos = e.target.checked; return pintar(); }
   });
-  for (const id of ['mn-masa', 'mn-res']) $(id).addEventListener('input', () => cfg && pintarRoca(calcular(cfg)));
+  for (const id of ['mn-masa', 'mn-res']) $(id).addEventListener('input', () => { if (cfg) { pintarRoca(calcular(cfg)); pintarReco(); } });
+  $('mn-mineral').addEventListener('change', () => cfg && pintarReco());
 
   Promise.all([Ignis.datos('mineria'), Ignis.datos('minero-fotos').catch(() => ({}))]).then(([d, f]) => {
     D = d;
     FOTOS_EQ = f || {};
     if (!d.equipo?.laseres?.length) throw new Error('Sin datos de equipo de minería');
+    $('mn-mineral').insertAdjacentHTML('beforeend', (d.minerales || []).filter((m) => m.lugares?.nave && m.roca).sort((a, b) => a.nombre.localeCompare(b.nombre)).map((m) => `<option value="${esc(m.clave)}">${esc(m.nombre)}</option>`).join(''));
     naves = (d.mineras || []).filter((m) => m.tipo !== 'traje' && m.laseres?.length);
     const orden = ['MISC Prospector', 'Argo MOLE', 'Drake Golem', 'Greycat ROC', 'Greycat ROC-DS', 'Gatac Hyun'];
     naves.sort((a, b) => (orden.indexOf(a.n) + 1 || 99) - (orden.indexOf(b.n) + 1 || 99));
