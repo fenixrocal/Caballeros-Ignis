@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi álbum · Cartas de la Orden · Caballeros Ignis</title>
+  <meta name="description" content="Tus Cartas de la Orden: álbum, cartera de fichas, insignias, personajes y barajas de la Arena del Fénix.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Mi álbum · Cartas de la Orden">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/album.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612242200">
+  <link rel="stylesheet" href="cartas.css?v=202612242200">
+  <script src="ajustes.js?v=202612242200"></script>
+  <script src="comun.js?v=202612242200"></script>
+  <script src="aplicar.js?v=202612242200"></script>
+  <style>
+    .al-arriba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.2rem; align-items: start; }
+    .al-elegir { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-bottom: 1rem; }
+    .al-elegir label { display: grid; gap: .3rem; color: var(--suave); font-weight: 600; } .al-elegir select { min-height: 44px; font-size: 16px; min-width: 220px; }
+    #al-quien { display: flex; gap: .7rem; align-items: center; } #al-quien img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--principal); }
+    #al-quien small { display: block; color: var(--suave); }
+    .al-caja { border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); padding: .9rem 1rem; }
+    .al-caja h4 { margin: 0 0 .5rem; } .al-caja h4 small { color: var(--suave); font-weight: 400; }
+    .al-caja ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; font-size: .88rem; }
+    .al-caja li { display: flex; justify-content: space-between; gap: .5rem; } .al-caja li span { color: var(--suave); } .al-caja em { color: #6f625a; }
+    /* 💼 La cartera: la tapa se levanta, salen las fichas y cuenta el saldo */
+    .al-cartera { all: unset; position: relative; display: block; width: 100%; max-width: 560px; aspect-ratio: 3 / 1.25; margin: 2.6rem auto 0; cursor: pointer; perspective: 900px; }
+    .al-cartera:focus-visible { outline: 2px solid var(--principal); outline-offset: 6px; border-radius: 18px; }
+    .al-cartera .fondo { position: absolute; left: 3%; right: 3%; top: 8%; bottom: 4%; border-radius: 18px; background: radial-gradient(ellipse at 50% 40%, #3a2416, #170e09 75%); box-shadow: inset 0 0 0 2px #6b4527, inset 0 12px 30px rgba(0,0,0,.7), 0 18px 40px rgba(0,0,0,.6); }
+    .al-cartera .dentro { position: absolute; inset: 14% 10% 10%; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 1rem; align-items: center; opacity: 0; transform: translateY(18px) scale(.95); transition: opacity .35s .35s, transform .45s .35s; }
+    .al-cartera .dentro img { grid-row: 1 / span 2; width: clamp(56px, 14vw, 96px); filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+    .al-cartera .dentro b { font: 900 clamp(2rem, 6vw, 3.2rem)/1 system-ui, sans-serif; color: #ffd27a; text-shadow: 0 0 18px rgba(255, 186, 108, .6); }
+    .al-cartera .dentro small { color: #e6d6c2; letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; }
+    .al-cartera .tapa { position: absolute; inset: 0; background: url(img/fichas/cartera-orden.webp) center / 100% 100% no-repeat; transform-origin: 50% 6%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.2, .5, 1); filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); z-index: 2; }
+    .al-cartera:hover .tapa { transform: rotateX(8deg); }
+    .al-cartera.abierta .tapa { transform: translateY(-34%) rotateX(58deg) scale(.97); }
+    .al-cartera .monedas { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .al-cartera .monedas img { position: absolute; left: calc(18% + var(--i) * 9%); top: 45%; width: 9%; opacity: 0; }
+    .al-cartera.abierta .monedas img { animation: al-moneda .9s cubic-bezier(.2, .8, .3, 1) calc(.35s + var(--i) * .07s) forwards; }
+    @keyframes al-moneda { 0% { opacity: 0; transform: translateY(0) rotateY(0) scale(.6); } 25% { opacity: 1; } 60% { opacity: 1; transform: translateY(-120%) rotateY(540deg) scale(1); } 100% { opacity: 0; transform: translateY(-40%) rotateY(720deg) scale(.8); } }
+    .al-cartera.abierta .dentro { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .al-cartera .tapa, .al-cartera .dentro { transition: none; } .al-cartera.abierta .monedas img { animation: none; } }
+    #al-cartera .nota { text-align: center; }
+    .al-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .8rem; }
+    .al-cifras div { padding: .6rem; border: 1px solid var(--borde); border-radius: 12px; background: #1a1512; text-align: center; } .al-cifras b { font-size: 1.5rem; color: #ffba6c; display: block; } .al-cifras small { color: var(--suave); }
+    .al-cols { display: grid; gap: .35rem; } .al-col { display: grid; grid-template-columns: 9rem 1fr 4rem; gap: .5rem; align-items: center; font-size: .88rem; }
+    .al-col i { height: .5rem; border-radius: 99px; background: linear-gradient(90deg, #7fd1c7 var(--p), #2a2420 var(--p)); } .al-col b { text-align: right; }
+    .al-ins { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr)); gap: .6rem; }
+    .al-ins figure { margin: 0; text-align: center; opacity: .55; } .al-ins figure.si { opacity: 1; } .al-ins img { width: 100%; max-width: 90px; } .al-ins figcaption { font-size: .75rem; color: var(--suave); }
+    .al-filtros select { width: auto; flex: 0 1 220px; }
+    .al-filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .6rem; } .al-filtros input { flex: 1 1 200px; } .al-filtros input, .al-filtros select { min-height: 44px; font-size: 16px; }
+    #al-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 1rem; }
+    .al-carta { position: relative; display: block; text-decoration: none; transition: transform .2s; } .al-carta:hover { transform: translateY(-4px); }
+    .al-n { position: absolute; right: 6px; top: 6px; z-index: 9; padding: .15rem .5rem; border-radius: 99px; background: #f08a3c; color: #1a0f08; font-weight: 900; font-size: .85rem; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+    .al-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: .8rem; }
+    .al-mini { display: inline-block; padding: .15rem .5rem; border-radius: 8px; background: #1e1814; border: 1px solid #3a2a20; font-size: .8rem; }
+    .al-mini.r-poco-comun { border-color: #2ecc71; } .al-mini.r-rara { border-color: #7fd1c7; } .al-mini.r-epica { border-color: #e67e22; } .al-mini.r-legendaria { border-color: #f1c40f; }
+    .al-minis { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .al-armar { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1rem; }
+    #al-armar-lista { display: grid; gap: .4rem; max-height: 420px; overflow: auto; }
+    .al-op { display: grid; grid-template-columns: 1fr auto; text-align: left; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--borde); background: #1a1512; color: inherit; cursor: pointer; min-height: 44px; }
+    .al-op small { grid-column: 1; color: var(--suave); font-size: .75rem; } .al-op span { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: #ffb37a; font-weight: 800; }
+    .al-op.puesta { border-color: #5fd68a; } .al-op:disabled { opacity: .45; cursor: default; }
+    .al-mini-b { all: unset; cursor: pointer; } .al-mini-b:hover .al-mini { border-color: #ff9c90; }
+    #al-codigo { width: 100%; min-height: 90px; font: .85rem ui-monospace, monospace; }
+    @media (max-width: 900px) { .al-arriba, .al-armar { grid-template-columns: minmax(0, 1fr); } .al-col { grid-template-columns: 7rem 1fr 3.5rem; } }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🎴 Mi álbum</h1>
+      <p>Tus Cartas de la Orden, tu cartera de fichas, tus insignias y lo que llevas a la Arena del Fénix. Aquí se mira y se arman barajas; todo lo demás se hace en Discord con <code>/carta</code> y <code>/arena</code>.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="al-elegir" id="al-elegir"><label>👤 ¿Quién eres?<select id="al-yo"></select></label><div id="al-quien"></div></div>
+      <div id="al-contenido" hidden>
+        <div class="al-arriba">
+          <section class="al-caja" style="overflow:hidden;position:relative;z-index:0"><h3 style="margin-top:0;position:relative;z-index:4">💼 Mi cartera</h3><div id="al-cartera"></div></section>
+          <section class="al-caja" id="al-resumen"></section>
+        </div>
+        <h2 style="margin-top:2rem">🃏 Mis cartas <small class="nota" id="al-cuenta"></small></h2>
+        <div class="al-filtros">
+          <input type="search" id="al-q" placeholder="Busca entre tus cartas…" aria-label="Buscar en mis cartas">
+          <select id="al-col" aria-label="Colección"><option value="">Todas las colecciones</option></select>
+          <select id="al-r" aria-label="Rareza"><option value="">Todas las rarezas</option></select>
+          <select id="al-v" aria-label="Variante"><option value="">Todas las variantes</option><option value="normal">Normal</option><option value="holo">✨ Holo</option><option value="ignis">🔥 Edición Ignis</option><option value="fotografo">📸 Fotógrafo</option></select>
+        </div>
+        <div id="al-rejilla"></div>
+        <h2 style="margin-top:2rem">⚔️ Arena del Fénix</h2>
+        <div class="al-dos"><div><h3>Mis personajes</h3><div id="al-pj" class="al-dos"></div></div><div><h3>Mis barajas</h3><div id="al-barajas" class="al-dos"></div></div></div>
+        <section class="al-caja" style="margin-top:1.2rem">
+          <h3 style="margin-top:0">🛠️ Arma una baraja <small class="nota" id="al-armar-n">0/8</small></h3>
+          <p class="nota">Elige hasta 8 cartas de apoyo (accesorios y curas) de las que tienes. Copia el código y pégalo en Discord: Ignis crea la baraja con esas cartas.</p>
+          <div class="al-armar">
+            <div id="al-armar-lista"></div>
+            <div>
+              <label style="display:grid;gap:.3rem;color:var(--suave);font-weight:600">Nombre de la baraja<input type="text" id="al-armar-nombre" maxlength="40" value="Mi baraja" style="min-height:44px;font-size:16px"></label>
+              <div class="al-minis" id="al-armar-sel" style="margin:.7rem 0"></div>
+              <textarea id="al-codigo" readonly aria-label="Comando para Discord"></textarea>
+              <div class="botones" style="justify-content:flex-start;margin-top:.5rem"><button type="button" class="boton" id="al-copiar" disabled>📋 Copiar para Discord</button><button type="button" class="boton secundario" id="al-vaciar">🧹 Vaciar</button></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p class="nota" style="margin-top:1.5rem">Solo salen quienes eligieron aparecer en la web (en Discord: <code>/perfil mostrar-en-web:Sí</code>). Ignis lo actualiza cada 30 minutos. La web no tiene cuentas: cualquiera puede mirar los álbumes publicados, pero cartas y fichas solo se mueven en Discord. Las cartas nunca se compran ni se venden con dinero real ni aUEC. Made By The Community · © Cloud Imperium / RSI.</p>
+    </div>
+  </main>
+  <script src="cartas.js?v=202612242200"></script>
+  <script src="album.js?v=202612242200"></script>
+</body>
+</html>

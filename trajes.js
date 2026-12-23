@@ -12,7 +12,11 @@
   const ZONAS = { casco: 0.2, torso: 0.3, brazos: 0.2, piernas: 0.25, undersuit: 0.05 }; // lo mismo que la Arena del Fénix
   const PESO = { Light: ['Ligera', 1], Medium: ['Mediana', 2], Heavy: ['Pesada', 3] };
   const GUARDA = 'trajes-conjuntos', ACTUAL = 'trajes-actual';
-  let P = [], CAL = {}, conjunto = {}, calidad = {}, slotAbierto = null;
+  let P = [], CAL = {}, FOTOS = {}, conjunto = {}, calidad = {}, slotAbierto = null;
+  // Fotos de la Star Citizen Wiki con licencia libre (tools/buscar-fotos-wiki.py) o de la Orden: datos/armeria-fotos.json
+  const clave = (n) => Ignis.normalizar(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const foto = (x) => (x && FOTOS[clave(x.n)]?.vistas?.length ? `img/armeria/${clave(x.n)}/${FOTOS[clave(x.n)].vistas[0]}-movil.webp` : null);
+  const credito = (x) => { const c = x && FOTOS[clave(x.n)]?.credito; return c ? `📷 ${esc(c.autor)} · ${esc(c.licencia)}` : ''; };
   const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
   const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const pieza = (s) => P.find((x) => x.slot === s && x.n === conjunto[s]) || null;
@@ -64,7 +68,7 @@
     const x = pieza(s);
     const q = calidad[s];
     return `<button type="button" class="tr-slot${x ? ' puesto' : ''}${slotAbierto === s ? ' abierto' : ''}" data-abrir="${s}">
-      <span class="ico">${ico}</span><span><small>${t}</small><b>${x ? esc(x.n) : 'Elegir…'}</b>${x ? `<small>${esc(PESO[x.tipo]?.[0] || x.tipo || '')}${x.dr != null ? ` · ${num(conCalidad(x, s).dr, 1)} % de protección` : ''}${q != null ? ` · 🛠️ ${num(q)}` : ''}</small>` : ''}</span></button>`;
+      <span class="ico">${foto(x) ? `<img src="${foto(x)}" alt="" loading="lazy">` : ico}</span><span><small>${t}</small><b>${x ? esc(x.n) : 'Elegir…'}</b>${x ? `<small>${esc(PESO[x.tipo]?.[0] || x.tipo || '')}${x.dr != null ? ` · ${num(conCalidad(x, s).dr, 1)} % de protección` : ''}${q != null ? ` · 🛠️ ${num(q)}` : ''}</small>` : ''}</span></button>`;
   }
   function pintar() {
     const t = totales();
@@ -83,6 +87,8 @@
       <div class="tr-st total"><small>💰 Todo el conjunto</small><b>${t.precio ? `${num(t.precio)} aUEC` : '—'}</b><span>${t.sinPrecio ? `${t.sinPrecio} pieza${t.sinPrecio === 1 ? '' : 's'} no se vende${t.sinPrecio === 1 ? '' : 'n'} (botín o crafteo)` : 'en la tienda más barata de cada pieza'}</span></div>`;
     pintarRuta();
     pintarElegir();
+    const creds = SLOTS.map(([s]) => pieza(s)).filter((x) => credito(x)).map((x) => `${esc(x.n)}: ${credito(x)}`);
+    $('tr-creditos').innerHTML = creds.length ? `Fotos de las piezas: ${creds.join(' · ')} (<a href="https://starcitizen.tools/" target="_blank" rel="noopener">Star Citizen Wiki</a>, adaptadas).` : '';
     escribir(ACTUAL, { conjunto, calidad });
   }
   function pintarRuta() {
@@ -119,7 +125,7 @@
     $('tr-craft').innerHTML = conPlano ? `<label class="tr-craft"><input type="checkbox" id="tr-craft-c" ${calidad[s] != null ? 'checked' : ''}> 🛠️ <b>La fabriqué</b>${calidad[s] != null ? ` · calidad <b id="tr-cal-v">${num(calidad[s])}</b> <input type="range" id="tr-cal" min="0" max="1000" step="10" value="${calidad[s]}">` : ' <small>(mueve la calidad de los materiales: sube la protección y el rango de temperatura)</small>'}</label>` : '';
     $('tr-lista').innerHTML = lista.slice(0, 80).map((y) => {
       const b = barato(y);
-      return `<button type="button" class="tr-op${y.n === conjunto[s] ? ' elegida' : ''}" data-poner="${esc(y.n)}"><b>${esc(y.n)}</b><small>${esc(y.fab)}${PESO[y.tipo] ? ` · ${PESO[y.tipo][0]}` : ''}</small>
+      return `<button type="button" class="tr-op${y.n === conjunto[s] ? ' elegida' : ''}${foto(y) ? ' con-foto' : ''}" data-poner="${esc(y.n)}">${foto(y) ? `<img class="tr-op-foto" src="${foto(y)}" alt="" loading="lazy">` : ''}<b>${esc(y.n)}</b><small>${esc(y.fab)}${PESO[y.tipo] ? ` · ${PESO[y.tipo][0]}` : ''}</small>
         <span>${y.dr != null ? `🛡️ ${num(y.dr)} %` : ''}${y.temp ? ` 🌡️ ${num(y.temp[0])}…${num(y.temp[1])} °C` : ''}${y.carga ? ` 🎒 ${num(y.carga, 1)}` : ''}</span>
         <span class="p">${b ? `${num(b.p)} aUEC` : y.craft ? '🛠️ Crafteo' : '🎁 Botín'}${CAL[y.n] ? ' · 🛠️' : ''}</span></button>`;
     }).join('') || '<p class="nota">Ninguna pieza con esos filtros.</p>';
@@ -184,7 +190,8 @@
     if (e.target.id === 'tr-cal') { calidad[slotAbierto] = Number(e.target.value); pintar(); $('tr-cal')?.focus(); }
   });
 
-  Promise.all([Ignis.datos('equipo'), Ignis.datos('calidad').catch(() => ({}))]).then(([d, c]) => {
+  Promise.all([Ignis.datos('equipo'), Ignis.datos('calidad').catch(() => ({})), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, c, f]) => {
+    FOTOS = f || {};
     P = (d.piezas || []).filter((x) => x.slot !== 'cura');
     CAL = c?.planos || {};
     const q = new URLSearchParams(location.search);

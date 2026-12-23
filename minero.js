@@ -189,7 +189,7 @@
     $('mn-panel').innerHTML = `<h2>Cabezal ${String(sel + 1).padStart(2, '0')} <small>${h.mods.length} / ${ranuras} módulos</small></h2>
       <label><span>${ico('laser')} Láser${fijo(nave) ? ' <small>(de fábrica, no se cambia)</small>' : ''}</span>
         <select id="mn-laser" ${opciones.length < 2 ? 'disabled' : ''}>${opciones.map((l) => `<option value="${esc(l.n)}" ${l.n === h.laser ? 'selected' : ''}>${esc(sinLaser(l.n))} · ${num(l.pot)} de potencia · ${l.ranuras} ranura${l.ranuras === 1 ? '' : 's'}${vsBase(l) ? ` · ${vsBase(l) > 0 ? '▲ +' : '▼ '}${vsBase(l)} %` : ''}</option>`).join('')}</select></label>
-      ${L && fotoEq(L.n) ? `<img class="mn-foto-laser" src="${fotoEq(L.n)}" alt="${esc(sinLaser(L.n))}" loading="lazy">` : ''}
+      ${L && fotoEq(L.n) ? `<img class="mn-foto-laser" src="${fotoEq(L.n)}" alt="${esc(sinLaser(L.n))}" loading="lazy">${FOTOS_EQ[slugEq(L.n)]?.credito ? `<small class="nota" style="display:block;font-size:.72rem">📷 ${esc(FOTOS_EQ[slugEq(L.n)].credito.autor)} · ${esc(FOTOS_EQ[slugEq(L.n)].credito.licencia)} · Star Citizen Wiki</small>` : ''}` : ''}
       <p class="nota" style="margin:.4rem 0 0">${L ? `Extracción ${num(L.ext || 0)} · alcance ${num(L.alc || 0)} m · ${efectos(L, { pot: false, ext: false })}` : ''}</p>
       ${CAL[h.laser] ? `<div class="mn-craft"><label><input type="checkbox" id="mn-craft" ${h.cal != null ? 'checked' : ''}> 🛠️ <b>Lo fabriqué (crafteado)</b></label>
         ${h.cal != null ? `<label class="mn-cal"><span>Calidad de los materiales <b id="mn-cal-v">${num(h.cal)}</b> / 1000</span><input type="range" id="mn-cal" min="0" max="1000" step="10" value="${h.cal}"></label>

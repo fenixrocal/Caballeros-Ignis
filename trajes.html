@@ -12,10 +12,10 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/trajes.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612242100">
-  <script src="ajustes.js?v=202612242100"></script>
-  <script src="comun.js?v=202612242100"></script>
-  <script src="aplicar.js?v=202612242100"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612242200">
+  <script src="ajustes.js?v=202612242200"></script>
+  <script src="comun.js?v=202612242200"></script>
+  <script src="aplicar.js?v=202612242200"></script>
   <style>
     .tr-arriba { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); gap: 1.2rem; align-items: start; }
     .tr-banco { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1.2rem; border: 1px solid #2c4a47; border-radius: 16px;
@@ -26,6 +26,9 @@
     .tr-slot { min-width: 0; overflow: hidden; } .tr-slot > span:last-child { min-width: 0; } .tr-lado { min-width: 0; }
     .tr-slot small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tr-slot .ico { font-size: 1.5rem; text-align: center; }
+    .tr-slot .ico img { width: 2.4rem; height: 2.4rem; object-fit: cover; border-radius: 8px; display: block; }
+    .tr-op.con-foto { grid-template-columns: 56px 1fr auto; } .tr-op.con-foto > :not(.tr-op-foto):not(.p) { grid-column: 2; } .tr-op.con-foto .p { grid-column: 3; }
+    .tr-op-foto { grid-row: 1 / span 3; width: 56px; height: 56px; object-fit: cover; border-radius: 8px; align-self: center; }
     .tr-slot b { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tr-slot small { display: block; color: var(--suave); font-size: .75rem; }
     .tr-slot.puesto { border-color: #4c8c84; }
@@ -89,6 +92,7 @@
             <div class="tr-lado" id="tr-der"></div>
             <div class="tr-leyenda"><span class="tr-atajo">🖱️ <kbd>Shift</kbd> + rueda sobre una pieza: cambiarla rápido</span><span><i style="background:#5fd68a"></i>Pesada (35 %+)</span><span><i style="background:#f0c24d"></i>Mediana</span><span><i style="background:#ff9d4d"></i>Ligera</span><span><i style="background:#2a2420;border:1px solid #555"></i>Sin pieza</span></div>
           </div>
+          <p class="nota" id="tr-creditos" style="font-size:.75rem;margin:.5rem 0 0"></p>
           <div class="tr-stats" id="tr-stats" aria-live="polite"><p class="nota">⏳ Cargando las armaduras…</p></div>
         </div>
         <aside class="tr-panel" id="tr-elegir" aria-live="polite"></aside>
@@ -104,6 +108,6 @@
       <p class="nota" style="margin-top:1.2rem">Datos: <a href="https://api.star-citizen.wiki" target="_blank" rel="noopener">Star Citizen Wiki</a> (protección, temperatura y capacidad de cada pieza) con precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> y planos de crafteo de SCMDB. <span id="tr-version"></span> La protección es el promedio por zona del cuerpo (torso 30 %, piernas 25 %, casco y brazos 20 %, traje interior 5 %); la temperatura es lo que aguantan todas las piezas a la vez. Para ver cómo se ve cada pieza puesta, prueba tu conjunto en <a href="https://style-citizen.com/" target="_blank" rel="noopener">Style Citizen ↗</a> (sitio de fans de Oshida). Para armas, la <a href="armeria.html">Armería Ignis</a>. Tus trajes se guardan en este navegador. Made By The Community · © Cloud Imperium / RSI.</p>
     </div>
   </main>
-  <script src="trajes.js?v=202612242100"></script>
+  <script src="trajes.js?v=202612242200"></script>
 </body>
 </html>

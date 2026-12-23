@@ -166,8 +166,11 @@
   document.addEventListener('pointermove', (e) => { if (abierta && e.pointerType === 'mouse') inclinar(e); });
   document.addEventListener('touchmove', (e) => { if (abierta && e.target.closest?.('#cr-grande')) inclinar(e.touches[0]); }, { passive: true });
 
-  Promise.all([Ignis.datos('cartas'), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, fotos]) => {
-    D = d; FOTOS = fotos || {};
+  // Las cartas también se dibujan en otras páginas ("Mi álbum"): window.CartasIgnis.listo → { carta, escalar, D }
+  const carga = Promise.all([Ignis.datos('cartas'), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, fotos]) => { D = d; FOTOS = fotos || {}; return d; });
+  window.CartasIgnis = { listo: carga.then((d) => ({ D: d, carta, escalar, RAREZA, ORDEN_R })) };
+  if (!$('cr-rejilla')) return; // en otra página solo se presta el dibujo
+  carga.then((d) => {
     $('cr-col').innerHTML += Object.entries(d.colecciones).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
     $('cr-r').innerHTML += ORDEN_R.map((r) => `<option value="${r}">${RAREZA[r]}</option>`).join('');
     $('cr-leyenda').innerHTML = ORDEN_R.map((r) => `<span class="chip"><img src="img/cartas/gema-${r}.webp" alt="">${RAREZA[r]} · ${d.cartas.filter((c) => c.r === r).length}</span>`).join('');
