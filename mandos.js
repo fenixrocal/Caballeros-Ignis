@@ -94,8 +94,8 @@
   ];
   // Vista de atrás (palanca-*-atras.webp, misma medida; las dos palancas van igual, sin espejo)
   const ATRAS = [
-    ['ga1', 302, 258, 'b', 'Gatillo naranja: primera etapa'], ['ga2', 302, 292, 'b', 'Gatillo naranja: hasta el fondo'],
-    ['pnu', 366, 280, 'p', 'Palanca negra hacia arriba'], ['pnd', 366, 304, 'p', 'Palanca negra hacia abajo'],
+    ['pnu', 303, 258, 'p', 'Parte negra del gatillo hacia arriba'], ['pnd', 303, 277, 'p', 'Parte negra del gatillo hacia abajo'],
+    ['ga1', 292, 305, 'p', 'Gatillo naranja: primera etapa'], ['ga2', 314, 305, 'p', 'Gatillo naranja: hasta el fondo'],
     ['ab', 360, 160, 'b', 'Botón de atrás de la cabeza'],
   ];
   const TODOS = [...PUNTOS, ...ATRAS];
@@ -112,7 +112,7 @@
       const a = k && porId.get(accionDe(k));
       const esp = ensenar && ensenar.lado === lado && ensenar.id === id;
       const cls = `z${esp ? ' esperando' : ''}${k && sel && sel.startsWith(`${js}_${e}`) ? ' elegido' : ''}${a ? ' puesto' : ''}`;
-      const r = f === 'h' ? 22 : f === 'r' || f === 'l' ? 20 : f === 'p' ? 10 : 13;
+      const r = f === 'h' ? 22 : f === 'r' || f === 'l' ? 20 : f === 'p' ? 9 : 13;
       const num = e ? e.replace('button', '').replace('hat', 'S') : '?';
       return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title><circle cx="${x}" cy="${y}" r="${r}"/>${e ? `<text x="${x}" y="${y + 6}" text-anchor="middle">${esc(num)}</text>` : ''}</g>`;
     };
