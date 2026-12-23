@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-23T07:00:08.838Z",
+ "actualizado": "2026-12-23T13:24:37.617Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -201,7 +201,9 @@
    ],
    "rsi": null,
    "flota": 0,
-   "bps": [],
+   "bps": [
+    "7CA 'Nargun'"
+   ],
    "album": null,
    "desde": "2026-08"
   }
