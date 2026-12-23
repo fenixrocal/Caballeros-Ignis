@@ -4,8 +4,8 @@
   const MENU = [
     ['index.html', '🏠', 'Inicio'],
     ['🏰', 'La Orden', [
-      ['historia.html', '📜', 'Historia', 'Crónicas de Fénix y las Sendas'],
-      ['cronica.html', '📖', 'El último del turno', 'La leyenda de la Orden, para leer'],
+      ['historia.html', '📜', 'Historia', 'El origen de la Orden en resumen y las Sendas'],
+      ['cronica.html', '📖', 'Crónica: El último del turno', 'La leyenda completa, ilustrada y narrada'],
       ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
       ['noticias.html', '📰', 'Noticias de RSI', 'Todo lo que publica RSI, al día'],
       ['programas.html', '🧰', 'Programas de la Orden', 'Botonera, celular y overlay para Star Citizen'],

@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/programas.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612250300">
-  <script src="ajustes.js?v=202612250300"></script>
-  <script src="comun.js?v=202612250300"></script>
-  <script src="aplicar.js?v=202612250300"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612250400">
+  <script src="ajustes.js?v=202612250400"></script>
+  <script src="comun.js?v=202612250400"></script>
+  <script src="aplicar.js?v=202612250400"></script>
   <style>
     .pg-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
     .pg { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: 1.1rem 1.2rem; display: grid; gap: .6rem; align-content: start; }
@@ -29,6 +29,22 @@
     .pg-pasos li { counter-increment: p; display: grid; grid-template-columns: 2.2rem 1fr; gap: .6rem; align-items: start; }
     .pg-pasos li::before { content: counter(p); width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: #2a1c12; color: #ffb37a; font-weight: 800; }
     code.sha { font-size: .72rem; word-break: break-all; }
+    .pg-fotos { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .3rem; scroll-snap-type: x mandatory; }
+    .pg-fotos button { all: unset; cursor: zoom-in; flex: 0 0 auto; scroll-snap-align: start; border-radius: 10px; overflow: hidden; border: 1px solid #3a2a20; }
+    .pg-fotos button:focus-visible { outline: 2px solid var(--principal); }
+    .pg-fotos img { display: block; height: 150px; width: auto; }
+    .pg-fotos.alto img { height: 220px; }
+    .pg-zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+    .pg-zoom::backdrop { background: rgba(5,3,3,.92); }
+    .pg-zoom img { max-width: 96vw; max-height: 86vh; display: block; border-radius: 10px; }
+    .pg-zoom p { color: #e6d6c2; text-align: center; }
+    .pg-verif { border: 2px dashed #4c8c84; border-radius: 16px; padding: 1.4rem; text-align: center; background: #0e1b1b; cursor: pointer; transition: background .2s, border-color .2s; }
+    .pg-verif.encima { background: #13302e; border-color: #7fd1c7; }
+    .pg-verif b { font-size: 1.1rem; }
+    #pg-res { margin-top: 1rem; }
+    .pg-res { border-radius: 14px; padding: 1rem 1.2rem; text-align: left; }
+    .pg-res.ok { border: 1px solid #5fd68a; background: #102016; } .pg-res.no { border: 1px solid #ff6b6b; background: #2a1212; }
+    .pg-res h3 { margin: 0 0 .4rem; } .pg-res code { word-break: break-all; font-size: .75rem; }
   </style>
 </head>
 <body>
@@ -43,21 +59,21 @@
       <div class="pg-tres">
         <section class="pg">
           <h2>🎛️ Ignis Deck</h2>
-          <p class="para">Para la botonera ActionRing / Stream Dock N1</p>
+          <p class="para">Para la botonera ActionRing / Stream Dock N1</p><div class="pg-fotos"><button type="button" data-zoom="img/programas/deck-editor.webp" data-pie="El editor de Ignis Deck: la botonera, cada tecla con su acción corta y larga, y los iconos de Star Citizen" aria-label="Ver grande: El editor de Ignis Deck: la botonera, cada tecla con su acción corta y larga, y los iconos de Star Citizen"><img src="img/programas/deck-editor.webp" alt="El editor de Ignis Deck: la botonera, cada tecla con su acción corta y larga, y los iconos de Star Citizen" loading="lazy"></button></div>
           <ul><li>Cada tecla con una acción corta y otra larga.</li><li>Datos en vivo en las teclas: criminalidad, misiles, escudos…</li><li>Sincroniza tus teclas de Star Citizen solo.</li><li>270 iconos en español incluidos.</li></ul>
           <a class="boton" href="descargas/programas/IgnisDeck.zip" download>⬇️ Descargar Ignis Deck</a>
           <small>12 MB · Windows 10/11 de 64 bits</small>
         </section>
         <section class="pg">
           <h2>📱 Ignis Glass</h2>
-          <p class="para">Los paneles de tu nave en el celular o la tableta</p>
+          <p class="para">Los paneles de tu nave en el celular o la tableta</p><div class="pg-fotos alto"><button type="button" data-zoom="img/programas/glass-vuelo.webp" data-pie="Ignis Glass en el celular: panel de Vuelo" aria-label="Ver grande: Ignis Glass en el celular: panel de Vuelo"><img src="img/programas/glass-vuelo.webp" alt="Ignis Glass en el celular: panel de Vuelo" loading="lazy"></button><button type="button" data-zoom="img/programas/glass-combate.webp" data-pie="Panel de Combate" aria-label="Ver grande: Panel de Combate"><img src="img/programas/glass-combate.webp" alt="Panel de Combate" loading="lazy"></button><button type="button" data-zoom="img/programas/glass-energia.webp" data-pie="Panel de Energía" aria-label="Ver grande: Panel de Energía"><img src="img/programas/glass-energia.webp" alt="Panel de Energía" loading="lazy"></button><button type="button" data-zoom="img/programas/glass-mineria.webp" data-pie="Panel de Minería" aria-label="Ver grande: Panel de Minería"><img src="img/programas/glass-mineria.webp" alt="Panel de Minería" loading="lazy"></button><button type="button" data-zoom="img/programas/glass-tableta.webp" data-pie="En la tableta" aria-label="Ver grande: En la tableta"><img src="img/programas/glass-tableta.webp" alt="En la tableta" loading="lazy"></button><button type="button" data-zoom="img/programas/glass-pc.webp" data-pie="En el PC: emparejar y ajustes" aria-label="Ver grande: En el PC: emparejar y ajustes"><img src="img/programas/glass-pc.webp" alt="En el PC: emparejar y ajustes" loading="lazy"></button></div>
           <ul><li>Vuelo, combate, energía, minería y piloto.</li><li>15 teclas por página que tocas en la pantalla.</li><li>Android, iPhone y iPad: en el celular no se instala nada (va en el navegador).</li><li>Emparejas con un código QR.</li></ul>
           <a class="boton" href="descargas/programas/IgnisGlass.zip" download>⬇️ Descargar Ignis Glass</a>
           <small>8 MB · el programa va en el PC, el celular en el mismo Wi-Fi</small>
         </section>
         <section class="pg">
           <h2>🪟 Ignis Overlay</h2>
-          <p class="para">Datos, avisos de voz y nuestras herramientas sobre el juego</p>
+          <p class="para">Datos, avisos de voz y nuestras herramientas sobre el juego</p><div class="pg-fotos"><button type="button" data-zoom="img/programas/overlay-herramientas.webp" data-pie="Las herramientas de la Orden con Insert: Ping, Minería, Comercio, Blueprints, Misiones…" aria-label="Ver grande: Las herramientas de la Orden con Insert: Ping, Minería, Comercio, Blueprints, Misiones…"><img src="img/programas/overlay-herramientas.webp" alt="Las herramientas de la Orden con Insert: Ping, Minería, Comercio, Blueprints, Misiones…" loading="lazy"></button><button type="button" data-zoom="img/programas/overlay-ajustes.webp" data-pie="Los ajustes de Ignis Overlay: herramientas, mis blueprints, ping, overlay y avisos de voz" aria-label="Ver grande: Los ajustes de Ignis Overlay: herramientas, mis blueprints, ping, overlay y avisos de voz"><img src="img/programas/overlay-ajustes.webp" alt="Los ajustes de Ignis Overlay: herramientas, mis blueprints, ping, overlay y avisos de voz" loading="lazy"></button></div>
           <ul><li>Datos de tu nave encima del juego (los clics lo atraviesan).</li><li>Avisos en voz alta en español: misil, impacto, criminalidad.</li><li>Con una tecla abre Minería, Comercio, Blueprints, Misiones, Wikelo, Armería, Trajes… de esta web, y ahí escribes y buscas normal.</li><li>📐 <b>Lee tus blueprints</b> del <code>Game.log</code> y te deja la lista lista para <code>/misbp importar</code> (así salen en la web de los miembros) o marcarlos en la web.</li><li>¿Qué mineral es? Lee el número del ping en la zona de la pantalla que tú eliges (como gstool o arka.sc), o lo escribes.</li></ul>
           <a class="boton" href="descargas/programas/IgnisOverlay.zip" download>⬇️ Descargar Ignis Overlay</a>
           <small>8 MB · el juego en «ventana sin bordes»</small>
@@ -77,6 +93,12 @@
         <p style="margin-bottom:0" class="nota">Proyecto de fans no oficial e independiente: no está respaldado ni recibe soporte de Roberts Space Industries ni de Cloud Imperium Games. <span lang="en">This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.</span> CIG puede cambiar o retirar la telemetría en cualquier parche.</p>
       </div>
 
+      <h2 style="margin-top:2rem">🛡️ ¿Es original? Verifica tu archivo</h2>
+      <p>¿Te pasaron un programa de la Orden por Discord, WhatsApp o una USB? Antes de abrirlo, arrástralo aquí (el <code>.exe</code> o el <code>.zip</code>). Tu navegador saca su <b>huella</b> (SHA-256) y la compara con la de los originales. <b>El archivo no se sube a ningún lado</b>: todo pasa en tu PC.</p>
+      <label class="pg-verif" id="pg-zona"><input type="file" id="pg-archivo" hidden><b>📂 Arrastra el archivo aquí o toca para elegirlo</b><br><small>IgnisDeck.exe, IgnisGlass.exe, IgnisOverlay.exe o sus ZIP</small></label>
+      <div id="pg-res" aria-live="polite"></div>
+      <p class="nota">Si la huella coincide, el archivo es exactamente el que publicó la Orden. Si no coincide, puede estar modificado o ser de una versión vieja: no lo abras y descárgalo de esta página. Este verificador no es un antivirus; para revisar cualquier otro archivo puedes usar <a href="https://www.virustotal.com/" target="_blank" rel="noopener">VirusTotal</a>.</p>
+
       <h2 style="margin-top:2rem">🚀 Cómo empezar</h2>
       <ol class="pg-pasos">
         <li><span>Descarga el ZIP del programa, haz clic derecho → <b>Extraer todo</b>, y copia la carpeta a un lugar fijo (por ejemplo <b>Documentos</b>).</span></li>
@@ -90,10 +112,7 @@
         <h3 style="margin-top:0">⚠️ Para estar tranquilo</h3>
         <ul>
           <li>Descárgalos <b>solo desde esta página</b>. Si alguien te pasa un <code>.exe</code> por otro lado, no lo abras.</li>
-          <li>Puedes comprobar que el archivo es el original con su huella (en PowerShell: <code>Get-FileHash IgnisDeck.exe</code>):<br>
-            <small>IgnisDeck.exe</small> <code class="sha">eb2539cba52f107cfe2f275d632ee5a4474f492060ec6c594daecab8797d3889</code><br>
-            <small>IgnisGlass.exe</small> <code class="sha">5f41df89da7940cc7bb433efb5b17b1bad92ac11e58cb6aa84dff689c1c1725e</code><br>
-            <small>IgnisOverlay.exe</small> <code class="sha">10745dd2522133b5aa57eda6d2c2563184663c43f5acb38374427b7301ac7afe</code></li>
+          <li>Comprueba que tu archivo es el original con el <b>verificador</b> de arriba, o en PowerShell con <code>Get-FileHash IgnisDeck.exe</code>: <div id="pg-huellas"></div></li>
           <li>La conexión con el celular no va cifrada: úsala solo en el Wi-Fi de tu casa.</li>
           <li>¿Algo falla? Pregunta en el Discord de la Orden.</li>
         </ul>
@@ -101,5 +120,41 @@
       <p class="nota" style="margin-top:1.2rem">Iconos SCK3 © 2024 KVT KORP / Hyper Ultra (licencia MIT); fuentes con licencia OFL. Todas las licencias van en el LICENCIAS.txt de cada ZIP. Programas de Caballeros Ignis, hechos por FenixRocal.</p>
     </div>
   </main>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    // Fotos en grande
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-zoom]'); if (!b) return;
+      const d = document.createElement('dialog'); d.className = 'pg-zoom';
+      d.innerHTML = `<img src="${b.dataset.zoom}" alt=""><p>${Ignis.esc(b.dataset.pie)}</p>`;
+      d.querySelector('img').alt = b.dataset.pie;
+      document.body.append(d); d.onclick = () => d.close(); d.onclose = () => d.remove(); d.showModal();
+    });
+    // 🛡️ Verificador: SHA-256 en el navegador contra datos/programas.json
+    let OFI = [];
+    Ignis.datos('programas').then((d) => {
+      OFI = d.archivos || []; OFI.version = d.version;
+      $('pg-huellas').innerHTML = OFI.map((x) => `<br><small>${Ignis.esc(x.n)}</small> <code class="sha">${Ignis.esc(x.sha256)}</code>`).join('');
+    }).catch(() => {});
+    const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    async function revisar(f) {
+      if (!f) return;
+      const r = $('pg-res');
+      if (f.size > 200 * 1024 * 1024) { r.innerHTML = '<div class="pg-res no"><h3>❌ Es demasiado grande</h3><p>Los programas de la Orden pesan menos de 20 MB. Ese no es uno de ellos.</p></div>'; return; }
+      r.innerHTML = '<p>⏳ Sacando la huella…</p>';
+      const h = hex(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()));
+      const x = OFI.find((o) => o.sha256 === h);
+      r.innerHTML = x
+        ? `<div class="pg-res ok"><h3>✅ Es original de la Orden</h3><p><b>${Ignis.esc(x.prog)}</b> (${Ignis.esc(x.n)}), versión publicada el ${Ignis.esc(OFI.version || '')}. Puedes usarlo tranquilo.</p><p><code>${h}</code></p></div>`
+        : `<div class="pg-res no"><h3>⚠️ No coincide con ningún original</h3><p><b>${Ignis.esc(f.name)}</b> no es el archivo que publicó la Orden: puede estar modificado o ser de una versión vieja. <b>No lo abras.</b> Descárgalo de esta página.</p><p><code>${h}</code></p></div>`;
+    }
+    $('pg-archivo').onchange = () => revisar($('pg-archivo').files[0]);
+    const z = $('pg-zona');
+    z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('encima'); });
+    z.addEventListener('dragleave', () => z.classList.remove('encima'));
+    z.addEventListener('drop', (e) => { e.preventDefault(); z.classList.remove('encima'); revisar(e.dataTransfer.files[0]); });
+  })();
+  </script>
 </body>
 </html>
