@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noticias de RSI · Caballeros Ignis</title>
+  <meta name="description" content="Todo lo que publica RSI sobre Star Citizen en un solo lugar: Comm-Link, respuestas de CIG en Spectrum y estado de los servidores, con enlace a cada noticia.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Noticias de RSI · Caballeros Ignis">
+  <meta property="og:description" content="Comm-Link, respuestas de CIG y estado de los servidores de Star Citizen.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/noticias.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612240400">
+  <script src="ajustes.js?v=202612240400"></script>
+  <script src="comun.js?v=202612240400"></script>
+  <script src="aplicar.js?v=202612240400"></script>
+  <style>
+    .nt-filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; align-items: center; }
+    .nt-filtros button { min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--suave); font: inherit; cursor: pointer; }
+    .nt-filtros button.activa { border-color: var(--principal); color: var(--texto); background: color-mix(in srgb, var(--principal) 18%, transparent); font-weight: 700; }
+    .nt-filtros input { flex: 1 1 220px; min-height: 44px; }
+    .nt-rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+    .nt-item { display: flex; flex-direction: column; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; color: var(--texto); text-decoration: none; transition: transform .15s, border-color .15s; }
+    .nt-item:hover, .nt-item:focus-visible { transform: translateY(-3px); border-color: var(--principal); }
+    .nt-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #120e0b; }
+    .nt-cuerpo { padding: .9rem 1rem 1rem; display: grid; gap: .4rem; flex: 1; align-content: start; }
+    .nt-meta { display: flex; flex-wrap: wrap; gap: .4rem .7rem; color: var(--suave); font-size: .82rem; }
+    .nt-tipo { font-weight: 800; color: var(--principal); }
+    .nt-item h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+    .nt-item p { margin: 0; color: var(--suave); font-size: .9rem; line-height: 1.45; }
+    .nt-original { font-size: .78rem; color: var(--suave); font-style: italic; }
+    .nt-leer { margin-top: auto; padding-top: .4rem; color: var(--principal); font-weight: 700; font-size: .9rem; }
+    .nt-item.cig { border-left: 4px solid #7fd1c7; } .nt-item.estado { border-left: 4px solid #e57368; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>📰 Noticias de RSI</h1>
+      <p>Todo lo que publica RSI en un solo lugar: <b>Comm-Link</b>, <b>respuestas de CIG en Spectrum</b> y el <b>estado de los servidores</b>. Ignis lo revisa cada 30 minutos. Cada noticia enlaza a su página oficial.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <p class="nota" id="nt-aviso"></p>
+      <div class="nt-filtros" role="group" aria-label="Filtrar noticias">
+        <button type="button" class="activa" data-f="">Todo</button>
+        <button type="button" data-f="commlink">📰 Comm-Link</button>
+        <button type="button" data-f="cig">💬 CIG en Spectrum</button>
+        <button type="button" data-f="estado">🛠️ Servidores</button>
+        <button type="button" data-f="video">🎬 Videos</button>
+        <input type="search" id="nt-q" placeholder="🔎 Buscar: parche, Nyx, nave…" aria-label="Buscar noticias" autocomplete="off">
+      </div>
+      <div class="nt-rejilla" id="nt-lista"><p class="nota">⏳ Cargando noticias…</p></div>
+      <p class="nota">Noticias de Roberts Space Industries / Cloud Imperium Games: solo título, un resumen corto y el enlace a la página oficial. Las traducciones son automáticas y no oficiales. Made By The Community · © Cloud Imperium / RSI.</p>
+    </div>
+  </main>
+  <script src="noticias.js?v=202612240400"></script>
+</body>
+</html>
