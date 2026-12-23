@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configurador de mandos · Caballeros Ignis</title>
+  <meta name="description" content="Configura tus dos palancas (HOSAS) para Star Citizen, como las Thrustmaster SOL-R 2: asigna cada botón en español y descarga un perfil para cargar en el juego.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Configurador de mandos · Caballeros Ignis">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/mandos.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612250500">
+  <script src="ajustes.js?v=202612250500"></script>
+  <script src="comun.js?v=202612250500"></script>
+  <script src="aplicar.js?v=202612250500"></script>
+  <style>
+    .mn-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; margin-bottom: 1rem; }
+    .mn-paso { border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); padding: .8rem 1rem; }
+    .mn-paso h3 { margin: 0 0 .4rem; font-size: 1rem; } .mn-paso p { margin: .2rem 0; font-size: .9rem; color: var(--suave); }
+    .mn-arriba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(300px, .9fr); gap: 1rem; align-items: start; }
+    .mn-col { border: 1px solid #2c4a47; border-radius: 16px; background: radial-gradient(ellipse at 50% 0%, #0d2a2c, #0b1214 70%); padding: .8rem; }
+    .mn-col h2 { margin: 0; font-size: 1.15rem; } .mn-col .nota { margin: .1rem 0 .6rem; font-size: .8rem; }
+    .mn-op { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; font-size: .8rem; color: var(--suave); }
+    .mn-op label { display: flex; align-items: center; gap: .3rem; } .mn-op input { width: 4.2rem; min-height: 36px; }
+    .mn-ins { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); gap: .4rem; max-height: 62vh; overflow: auto; padding-right: .2rem; }
+    .mn-in { display: grid; gap: .1rem; text-align: left; padding: .45rem .55rem; min-height: 52px; border-radius: 10px; border: 1px solid #2c4a47; background: #0b1a1b; color: inherit; cursor: pointer; }
+    .mn-in small { color: #7fd1c7; font-size: .72rem; } .mn-in b { font-size: .8rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .mn-in.eje { border-style: dashed; } .mn-in.puesto { border-color: #4c8c84; background: #10282a; } .mn-in.elegido, .mn-in:hover { border-color: #f08a3c; box-shadow: 0 0 0 1px #f08a3c inset; }
+    .mn-panel { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: .9rem; position: sticky; top: calc(var(--alto-barra, 70px) + .8rem); max-height: calc(100vh - var(--alto-barra, 70px) - 1.6rem); display: flex; flex-direction: column; }
+    .mn-pcab { display: flex; justify-content: space-between; align-items: center; gap: .5rem; } .mn-pcab h3 { margin: 0; }
+    #mn-q { margin: .6rem 0; min-height: 44px; font-size: 16px; }
+    #mn-acc { overflow: auto; display: grid; gap: .3rem; } #mn-acc h4 { margin: .6rem 0 .1rem; font-size: .85rem; color: #ffb37a; }
+    .mn-acc { text-align: left; padding: .45rem .65rem; border-radius: 9px; border: 1px solid var(--borde); background: #1a1512; color: inherit; cursor: pointer; display: grid; min-height: 40px; }
+    .mn-acc small { color: var(--suave); font-size: .72rem; } .mn-acc:hover { border-color: #f08a3c; } .mn-acc.elegida { border-color: #5fd68a; background: #122016; }
+    .mn-abajo { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
+    .mn-abajo input[type=text] { min-height: 44px; font-size: 16px; }
+    #mn-cargado { margin: .4rem 0; }
+    .mn-hoja-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .mn-hoja-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
+    .mn-hoja-col li { display: flex; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--borde); padding: .2rem 0; font-size: .9rem; } .mn-hoja-col li span { color: var(--suave); }
+    #mn-hoja { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: 1rem 1.2rem; margin-top: 1rem; }
+    @media (max-width: 1100px) { .mn-arriba { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .mn-panel { grid-column: 1 / -1; position: static; max-height: 70vh; } }
+    @media (max-width: 700px) { .mn-arriba, .mn-hoja-dos { grid-template-columns: minmax(0, 1fr); } }
+    @media print { body > *:not(main), .mn-pasos, .mn-arriba, .mn-abajo, .nota, header, footer, nav { display: none !important; } #mn-hoja { border: 0; background: #fff; color: #000; } #mn-hoja * { color: #000 !important; } }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🕹️ Configurador de mandos <span class="chip" style="font-size:.8rem">🧪 Prototipo</span></h1>
+      <p>Para jugar con <b>dos palancas</b> (HOSAS), como las Thrustmaster SOL-R 2. Toca un botón, elige qué hace en español, y descarga un perfil que el juego carga de una vez. Nada de configurar botón por botón dentro del juego.</p>
+    </div>
+  </div>
+  <main class="herramienta">
+    <div class="contenido">
+      <div class="mn-pasos">
+        <div class="mn-paso"><h3>1️⃣ (Opcional) Sube tu archivo</h3><p>Tu <code>actionmaps.xml</code> está en <code>StarCitizen\LIVE\user\client\0\Profiles\default\</code>. Así respeto lo que ya tienes y reconozco tus palancas.</p><label class="boton secundario chico" style="margin-top:.4rem">📂 Elegir actionmaps.xml<input type="file" id="mn-archivo" accept=".xml" hidden></label><p id="mn-cargado"></p></div>
+        <div class="mn-paso"><h3>2️⃣ Asigna</h3><p>Ya viene cargado el <b>⭐ perfil de la Orden</b> (derecha: armas, energía y quantum; izquierda: vuelo, cuántico, minería, puertas, tren y VTOL). Con tu archivo subido, <b>🧩 Rellenar lo que falta</b> solo llena los botones vacíos. Toca un botón, seta o eje de cada palanca y elige la acción. Un botón = una acción (CIG no permite macros).</p></div>
+        <div class="mn-paso"><h3>3️⃣ Descarga y carga</h3><p>Guarda el archivo en <code>StarCitizen\LIVE\user\client\0\Controls\Mappings</code>. En el juego: <b>Opciones → Asignación de teclas → Perfiles de control</b> y elígelo.</p></div>
+      </div>
+      <div class="mn-arriba">
+        <section class="mn-col"><h2>🕹️ Palanca izquierda</h2><p class="nota" id="mn-izq-info"></p>
+          <div class="mn-op"><label>Instancia js<input type="number" id="mn-izq-js" min="1" max="8"></label><label>Botones<input type="number" id="mn-izq-b" min="1" max="128"></label><label>Setas<input type="number" id="mn-izq-s" min="0" max="4"></label></div>
+          <div class="mn-ins" id="mn-izq"></div></section>
+        <section class="mn-col"><h2>🕹️ Palanca derecha</h2><p class="nota" id="mn-der-info"></p>
+          <div class="mn-op"><label>Instancia js<input type="number" id="mn-der-js" min="1" max="8"></label><label>Botones<input type="number" id="mn-der-b" min="1" max="128"></label><label>Setas<input type="number" id="mn-der-s" min="0" max="4"></label></div>
+          <div class="mn-ins" id="mn-der"></div></section>
+        <aside class="mn-panel" id="mn-panel" aria-live="polite"></aside>
+      </div>
+      <div class="mn-abajo">
+        <label>Nombre del perfil <input type="text" id="mn-nombre" maxlength="40"></label>
+        <button type="button" class="boton secundario" id="mn-orden">⭐ Perfil de la Orden</button>
+        <button type="button" class="boton secundario" id="mn-rellenar">🧩 Rellenar lo que falta</button>
+        <button type="button" class="boton" id="mn-bajar">⬇️ Descargar perfil</button>
+        <button type="button" class="boton secundario" id="mn-imprimir">🖨️ Imprimir mi mando</button>
+        <button type="button" class="boton secundario" id="mn-cambiar">🔁 Cambiar izquierda ↔ derecha</button>
+        <button type="button" class="boton secundario" id="mn-vaciar">🧹 Vaciar</button>
+      </div>
+      <section id="mn-hoja"></section>
+      <p class="nota" style="margin-top:1rem">¿Cuál es js1 y cuál js2? En el juego, <b>Opciones → Asignación de teclas → Opciones avanzadas</b> muestra el orden de tus mandos; si subes tu archivo, se acomoda solo. Los nombres en español son los de la traducción de la Orden; los grupos de algunas acciones todavía se están confirmando. Se guarda en este navegador. Made By The Community · © Cloud Imperium / RSI.</p>
+    </div>
+  </main>
+  <script src="mandos.js?v=202612250500"></script>
+</body>
+</html>

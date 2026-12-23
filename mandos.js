@@ -1,0 +1,211 @@
+// 🕹️ Configurador de mandos: dos palancas (HOSAS) como las Thrustmaster SOL-R 2, o cualquier joystick.
+// Asignas cada botón, seta y eje a una acción del juego (en español) y descargas un perfil de controles que
+// Star Citizen carga en Opciones → Asignación de teclas → Perfiles de control (carpeta Controls\Mappings).
+// Si subes tu actionmaps.xml, respeta lo que ya tienes, aprende los grupos (actionmap) y el nombre de tus palancas.
+// Un botón = una acción (nada de macros). Todo pasa en tu navegador: el archivo no se sube a ningún lado.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => Ignis.esc(String(s ?? ''));
+  const GUARDA = 'mandos-ignis';
+  const CAT = { ejes: '🎚️ Ejes', vuelo: '✈️ Vuelo', energia: '⚡ Energía', combate: '🎯 Combate', mineria: '⛏️ Minería', salvamento: '♻️ Salvamento', nave: '🚪 Nave', comms: '📡 Comunicaciones', peligro: '⚠️ Peligro', pie: '🚶 A pie' };
+  const EJES = [['x', 'Eje X (izq./der.)'], ['y', 'Eje Y (adelante/atrás)'], ['rotz', 'Giro de la palanca (Z)'], ['slider1', 'Rueda / acelerador']];
+  const HAT = [['up', '⬆️'], ['down', '⬇️'], ['left', '⬅️'], ['right', '➡️']];
+  let A = [], porId = new Map(), aprendido = {}; // aprendido: acción → actionmap del archivo del jugador
+  let doc = null, productos = {}; // XML del jugador y nombres de sus palancas por instancia
+  const nuevo = !leer();
+  let est = leer() || { palancas: { izq: { js: 1, botones: 30, setas: 2 }, der: { js: 2, botones: 30, setas: 2 } }, asig: {}, nombre: 'Ignis SOL-R 2' };
+  // ⭐ Perfil de la Orden para dos SOL-R 2 (como juega FenixRocal): derecha = combate, energía y quantum;
+  // izquierda = vuelo, cuántico, minería, puertas, tren y VTOL. Las teclas son por número: se ajustan al subir el actionmaps.xml.
+  const ORDEN = {
+    der: { x: 'v_roll', y: 'v_pitch', rotz: 'v_yaw',
+      button1: 'v_attack1_group1', button2: 'v_attack1_group2', button3: 'v_weapon_launch_missile', button4: 'v_weapon_countermeasure_decoy_launch',
+      button5: 'v_weapon_countermeasure_noise_launch', button6: 'v_target_cycle_in_view_fwd', button7: 'v_target_cycle_attacker_fwd', button8: 'v_target_cycle_hostile_fwd',
+      button9: 'v_target_unlock', button10: 'v_weapon_preset_next', button11: 'v_weapon_gimbals_state_toggle', button12: 'v_weapon_cycle_missile_fwd',
+      button13: 'v_toggle_qdrive_engagement', button14: 'v_power_toggle_shields', button15: 'v_power_toggle_weapons', button16: 'v_engineering_assignment_reset',
+      hat1_up: 'v_engineering_assignment_engine_increase', hat1_down: 'v_engineering_assignment_shields_increase', hat1_left: 'v_engineering_assignment_weapons_increase', hat1_right: 'v_engineering_assignment_reset',
+      hat2_up: 'v_power_throttle_up', hat2_down: 'v_power_throttle_down', hat2_left: 'v_engineering_assignment_weapons_decrease', hat2_right: 'v_engineering_assignment_shields_decrease' },
+    izq: { x: 'v_strafe_lateral', y: 'v_strafe_longitudinal', rotz: 'v_strafe_vertical', slider1: 'v_mining_throttle',
+      button1: 'v_afterburner', button2: 'v_space_brake', button3: 'v_master_mode_cycle_long', button4: 'v_toggle_landing_system',
+      button5: 'v_vtol_toggle', button6: 'v_toggle_all_doors', button7: 'v_toggle_all_doorlocks', button8: 'v_lights',
+      button9: 'v_cycle_industrial_mode', button10: 'v_toggle_mining_laser_fire', button11: 'v_toggle_mining_laser_type', button12: 'v_mining_use_permanent_modifier',
+      button13: 'v_mining_use_consumable1', button14: 'v_mining_use_consumable2', button15: 'v_mining_use_consumable3', button16: 'v_flightready',
+      button17: 'v_atc_request', button18: 'v_ifcs_throttle_swap_mode', button19: 'v_ifcs_vector_decoupling_toggle', button20: 'v_power_toggle_thrusters',
+      hat1_up: 'v_toggle_scan_mode', hat1_down: 'v_invoke_ping', hat1_left: 'v_dec_scan_focus_level', hat1_right: 'v_inc_scan_focus_level',
+      hat2_up: 'v_ifcs_speed_limiter_increment', hat2_down: 'v_ifcs_speed_limiter_decrement', hat2_left: 'v_view_cycle_fwd', hat2_right: 'v_view_look_behind' },
+  };
+  function perfilOrden(solo) {
+    for (const lado of ['izq', 'der']) for (const [e, id] of Object.entries(ORDEN[lado])) {
+      const k = `js${est.palancas[lado].js}_${e}`;
+      if (solo && (est.asig[id] || accionDe(k))) continue; // "rellenar": no pisa lo que ya tienes
+      for (const [a, v] of Object.entries(est.asig)) if (v === k) delete est.asig[a];
+      est.asig[id] = k;
+    }
+    pintar();
+  }
+  let sel = null; // entrada elegida: "js1_button3"
+  function leer() { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } }
+  const guardar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(est)); } catch {} };
+
+  // ---------- Entradas de cada palanca ----------
+  function entradas(lado) {
+    const p = est.palancas[lado], js = `js${p.js}`, l = [];
+    for (const [e, n] of EJES) l.push({ k: `${js}_${e}`, n, tipo: 'eje' });
+    for (let s = 1; s <= p.setas; s++) for (const [d, ico] of HAT) l.push({ k: `${js}_hat${s}_${d}`, n: `Seta ${s} ${ico}`, tipo: 'boton' });
+    for (let b = 1; b <= p.botones; b++) l.push({ k: `${js}_button${b}`, n: `Botón ${b}`, tipo: 'boton' });
+    return l;
+  }
+  const accionDe = (k) => Object.entries(est.asig).find(([, v]) => v === k)?.[0];
+  function pintarPalanca(lado) {
+    const p = est.palancas[lado];
+    const prod = productos[p.js];
+    $(`mn-${lado}-info`).textContent = prod ? `Instancia js${p.js} · ${prod}` : `Instancia js${p.js}`;
+    $(`mn-${lado}`).innerHTML = entradas(lado).map((x) => {
+      const a = porId.get(accionDe(x.k));
+      return `<button type="button" class="mn-in${a ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}"><small>${esc(x.n)}</small><b>${a ? esc(a.n) : '—'}</b></button>`;
+    }).join('');
+  }
+  function pintarLista() {
+    if (!sel) { $('mn-panel').innerHTML = '<p class="nota" style="text-align:center;margin:2rem 0">👈 Toca un botón, una seta o un eje de tus palancas para elegir qué hace.</p>'; return; }
+    const eje = /_(x|y|rotz|slider\d)$/.test(sel);
+    const q = Ignis.normalizar($('mn-q')?.value || '');
+    const actual = accionDe(sel);
+    const lista = A.filter((a) => (eje ? a.tipo === 'eje' : a.tipo !== 'eje') && (!q || Ignis.normalizar(`${a.n} ${a.id}`).includes(q)));
+    const grupos = {};
+    for (const a of lista) (grupos[a.cat] ??= []).push(a);
+    const cab = $('mn-panel').dataset.sel === sel && $('mn-q');
+    if (!cab) {
+      $('mn-panel').innerHTML = `<div class="mn-pcab"><h3>${esc(sel.replace(/^js(\d)_/, 'js$1 · ').replace('button', 'botón ').replace('hat', 'seta '))}</h3>${actual ? '<button type="button" class="boton secundario chico" data-quitar>Quitar</button>' : ''}</div>
+        <input type="search" id="mn-q" placeholder="Busca: tren, quantum, minería, misil…" aria-label="Buscar acción"><div id="mn-acc"></div>`;
+      $('mn-panel').dataset.sel = sel;
+    }
+    $('mn-acc').innerHTML = Object.entries(grupos).map(([c, l]) => `<h4>${CAT[c] || c}</h4>${l.map((a) => {
+      const en = est.asig[a.id];
+      return `<button type="button" class="mn-acc${a.id === actual ? ' elegida' : ''}" data-acc="${esc(a.id)}"><b>${esc(a.n)}</b>${en && en !== sel ? `<small>ya en ${esc(en)}</small>` : ''}</button>`;
+    }).join('')}`).join('') || '<p class="nota">No encontré esa acción.</p>';
+  }
+  function pintar() { pintarPalanca('izq'); pintarPalanca('der'); pintarLista(); pintarHoja(); guardar(); }
+
+  // ---------- Hoja "Mi mando" (para imprimir) ----------
+  function pintarHoja() {
+    const fila = (lado, t) => `<div class="mn-hoja-col"><h3>🕹️ ${t}</h3><ul>${entradas(lado).filter((x) => accionDe(x.k)).map((x) => `<li><span>${esc(x.n)}</span><b>${esc(porId.get(accionDe(x.k))?.n || accionDe(x.k))}</b></li>`).join('') || '<li><em>Nada asignado todavía</em></li>'}</ul></div>`;
+    $('mn-hoja').innerHTML = `<h2>📄 Mi mando · ${esc(est.nombre)}</h2><div class="mn-hoja-dos">${fila('izq', 'Palanca izquierda')}${fila('der', 'Palanca derecha')}</div>`;
+  }
+
+  // ---------- Leer el actionmaps.xml del jugador ----------
+  function cargarXML(texto) {
+    const d = new DOMParser().parseFromString(texto, 'application/xml');
+    if (d.querySelector('parsererror') || !d.querySelector('ActionMaps, ActionProfiles, actionmap')) throw new Error('Ese archivo no parece un actionmaps.xml de Star Citizen.');
+    doc = d; productos = {};
+    for (const o of d.querySelectorAll('options[type="joystick"]')) productos[o.getAttribute('instance')] = (o.getAttribute('Product') || '').replace(/\s*\{[^}]*\}\s*$/, '').trim();
+    let n = 0, maxB = {}, maxH = {};
+    est.asig = {}; // manda lo que ya tienes en el juego; «Rellenar lo que falta» completa el resto
+    for (const am of d.querySelectorAll('actionmap')) for (const ac of am.querySelectorAll('action')) {
+      const id = ac.getAttribute('name');
+      aprendido[id] = am.getAttribute('name');
+      for (const r of ac.querySelectorAll('rebind')) {
+        const k = (r.getAttribute('input') || '').trim();
+        const m = /^js(\d+)_(?:button(\d+)|hat(\d+)_\w+|\w+)$/.exec(k);
+        if (!m) continue;
+        est.asig[id] = k; n++;
+        if (m[2]) maxB[m[1]] = Math.max(maxB[m[1]] || 0, Number(m[2]));
+        if (m[3]) maxH[m[1]] = Math.max(maxH[m[1]] || 0, Number(m[3]));
+        if (!porId.has(id)) { const a = { id, n: id, cat: 'otras', map: am.getAttribute('name'), tipo: /_(x|y|z|rot[xyz]|slider\d)$/.test(k) ? 'eje' : 'boton' }; A.push(a); porId.set(id, a); }
+      }
+    }
+    CAT.otras = '📁 De tu archivo';
+    // Si el archivo dice cuál es cuál (Left/Right en el nombre), se acomodan solas
+    const inst = Object.keys(productos).map(Number);
+    const izq = inst.find((i) => /left|izq/i.test(productos[i])), der = inst.find((i) => /right|der/i.test(productos[i]));
+    if (izq) est.palancas.izq.js = izq;
+    if (der) est.palancas.der.js = der;
+    for (const lado of ['izq', 'der']) {
+      const j = est.palancas[lado].js;
+      est.palancas[lado].botones = Math.max(est.palancas[lado].botones, maxB[j] || 0);
+      est.palancas[lado].setas = Math.max(est.palancas[lado].setas, maxH[j] || 0);
+    }
+    $('mn-cargado').innerHTML = `✅ Leí tu archivo: <b>${n}</b> asignaciones de joystick${inst.length ? ` en ${inst.map((i) => `js${i}${productos[i] ? ` (${esc(productos[i])})` : ''}`).join(' y ')}` : ''}. Al descargar se conserva todo lo demás (teclado, ratón, opciones). Pulsa <b>🧩 Rellenar lo que falta</b> para completar los botones vacíos con el perfil de la Orden.`;
+    pintarOpciones();
+    pintar();
+  }
+
+  // ---------- Descargar el perfil ----------
+  function exportar() {
+    const nombre = (est.nombre || 'Ignis').replace(/[<>&"]/g, '').slice(0, 40);
+    const inst = [est.palancas.izq.js, est.palancas.der.js];
+    // Formato de perfil exportado (Controls\Mappings): <ActionMaps profileName> + CustomisationUIHeader + opciones + actionmaps
+    const d = document.implementation.createDocument(null, 'ActionMaps');
+    const raiz = d.documentElement;
+    for (const [k, v] of [['version', '1'], ['optionsVersion', '2'], ['rebindVersion', '2'], ['profileName', nombre]]) raiz.setAttribute(k, v);
+    const cab = d.createElement('CustomisationUIHeader');
+    cab.setAttribute('label', nombre); cab.setAttribute('description', 'Perfil de Caballeros Ignis'); cab.setAttribute('image', '');
+    const dev = d.createElement('devices');
+    const kb = d.createElement('keyboard'); kb.setAttribute('instance', '1'); dev.append(kb);
+    const ms = d.createElement('mouse'); ms.setAttribute('instance', '1'); dev.append(ms);
+    const jss = new Set([...inst, ...Object.keys(productos).map(Number)]);
+    for (const i of [...jss].sort()) { const j = d.createElement('joystick'); j.setAttribute('instance', i); dev.append(j); }
+    cab.append(dev); raiz.append(cab);
+    if (doc) {
+      const fuente = doc.querySelector('ActionProfiles[profileName="default"]') || doc.querySelector('ActionProfiles') || doc.documentElement;
+      for (const n of fuente.children) if (['options', 'deviceoptions', 'modifiers', 'actionmap'].includes(n.nodeName)) raiz.append(d.importNode(n, true));
+    }
+    // Quita los joystick de estas dos palancas y vuelve a poner lo elegido (un botón = una acción)
+    for (const r of [...d.querySelectorAll('rebind')]) {
+      const m = /^js(\d+)_/.exec(r.getAttribute('input') || '');
+      if (m && inst.includes(Number(m[1]))) { const ac = r.parentNode; r.remove(); if (!ac.querySelector('rebind')) ac.remove(); }
+    }
+    for (const am of [...d.querySelectorAll('actionmap')]) if (!am.querySelector('action')) am.remove();
+    const mapa = (n) => { let am = [...d.querySelectorAll('actionmap')].find((x) => x.getAttribute('name') === n); if (!am) { am = d.createElement('actionmap'); am.setAttribute('name', n); raiz.append(am); } return am; };
+    for (const [id, k] of Object.entries(est.asig)) {
+      const m = /^js(\d+)_/.exec(k);
+      if (!m || !inst.includes(Number(m[1]))) continue;
+      const am = mapa(aprendido[id] || porId.get(id)?.map || 'spaceship_general');
+      let ac = [...am.querySelectorAll('action')].find((x) => x.getAttribute('name') === id);
+      if (!ac) { ac = d.createElement('action'); ac.setAttribute('name', id); am.append(ac); }
+      const r = d.createElement('rebind'); r.setAttribute('input', k); ac.append(r);
+    }
+    let xml = new XMLSerializer().serializeToString(d);
+    if (!xml.startsWith('<?xml')) xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + xml;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
+    a.download = `layout_${nombre.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_exported.xml`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // ---------- Opciones de las palancas ----------
+  function pintarOpciones() {
+    for (const lado of ['izq', 'der']) {
+      const p = est.palancas[lado];
+      $(`mn-${lado}-js`).value = p.js; $(`mn-${lado}-b`).value = p.botones; $(`mn-${lado}-s`).value = p.setas;
+    }
+    $('mn-nombre').value = est.nombre;
+  }
+
+  document.addEventListener('click', (e) => {
+    const i = e.target.closest('[data-in]');
+    if (i) { sel = i.dataset.in; $('mn-panel').dataset.sel = ''; pintar(); if (innerWidth < 1000) $('mn-panel').scrollIntoView({ behavior: 'smooth' }); return; }
+    const a = e.target.closest('[data-acc]');
+    if (a && sel) {
+      const id = a.dataset.acc;
+      for (const [k, v] of Object.entries(est.asig)) if (v === sel) delete est.asig[k]; // una entrada, una acción
+      est.asig[id] = sel; pintar(); return;
+    }
+    if (e.target.closest('[data-quitar]') && sel) { for (const [k, v] of Object.entries(est.asig)) if (v === sel) delete est.asig[k]; $('mn-panel').dataset.sel = ''; pintar(); return; }
+    if (e.target.id === 'mn-orden') { if (!Object.keys(est.asig).length || confirm('¿Cargar el perfil de la Orden? Cambia lo que tengas en esos botones. (Si quieres conservar lo tuyo, usa «Rellenar lo que falta».)')) perfilOrden(false); }
+    if (e.target.id === 'mn-rellenar') perfilOrden(true);
+    if (e.target.id === 'mn-bajar') exportar();
+    if (e.target.id === 'mn-imprimir') window.print();
+    if (e.target.id === 'mn-vaciar' && confirm('¿Quitar todo lo asignado a las dos palancas?')) { est.asig = {}; pintar(); }
+    if (e.target.id === 'mn-cambiar') { const p = est.palancas; [p.izq.js, p.der.js] = [p.der.js, p.izq.js]; pintarOpciones(); pintar(); }
+  });
+  document.addEventListener('input', (e) => { if (e.target.id === 'mn-q') pintarLista(); if (e.target.id === 'mn-nombre') { est.nombre = e.target.value; pintarHoja(); guardar(); } });
+  document.addEventListener('change', (e) => {
+    const m = /^mn-(izq|der)-(js|b|s)$/.exec(e.target.id);
+    if (m) { const v = Math.max(1, Math.min(m[2] === 'js' ? 8 : m[2] === 'b' ? 128 : 4, Number(e.target.value) || 1)); est.palancas[m[1]][{ js: 'js', b: 'botones', s: 'setas' }[m[2]]] = v; pintar(); }
+    if (e.target.id === 'mn-archivo') { const f = e.target.files[0]; e.target.value = ''; if (f) f.text().then(cargarXML).catch((err) => { $('mn-cargado').textContent = '❌ ' + err.message; }); }
+  });
+
+  Ignis.datos('mandos-acciones').then((d) => {
+    A = d.acciones || []; porId = new Map(A.map((a) => [a.id, a]));
+    pintarOpciones(); if (nuevo) perfilOrden(false); else pintar();
+  }).catch((e) => Ignis.error($('mn-panel'), e));
+})();

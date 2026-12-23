@@ -9,6 +9,7 @@
       ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
       ['noticias.html', '📰', 'Noticias de RSI', 'Todo lo que publica RSI, al día'],
       ['programas.html', '🧰', 'Programas de la Orden', 'Botonera, celular y overlay para Star Citizen'],
+      ['mandos.html', '🕹️', 'Configurador de mandos', 'Tus dos palancas (HOSAS) en español'],
       ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
       ['fondos.html', '🎁', 'Regalos', 'Fondos para PC y celular, escudo y más'],
     ]],
@@ -131,7 +132,7 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'armeria', 'album.html': 'armeria', 'guia-capturas.html': 'armeria' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'mandos.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'armeria', 'album.html': 'armeria', 'guia-capturas.html': 'armeria' };
   const CUANTOS = { taller: 2, armeria: 1 };
   function banner(el, seccion) {
     if (!el) return;
@@ -148,7 +149,7 @@
   }
   window.IgnisBanner = banner;
   // Páginas de herramientas: banner más bajo para llegar rápido a los controles (la portada no cambia)
-  const COMPACTAS = new Set(['comercio.html', 'equipo.html', 'crafteo.html', 'wikelo.html', 'mineria.html', 'naves.html', 'dps.html', 'taller.html', 'hangar.html', 'academia.html', 'armeria.html', 'ruta-capturas.html', 'guia-capturas.html', 'cartas.html', 'minero.html', 'noticias.html', 'trajes.html', 'album.html']);
+  const COMPACTAS = new Set(['comercio.html', 'equipo.html', 'crafteo.html', 'wikelo.html', 'mineria.html', 'naves.html', 'dps.html', 'taller.html', 'hangar.html', 'academia.html', 'armeria.html', 'ruta-capturas.html', 'guia-capturas.html', 'cartas.html', 'minero.html', 'noticias.html', 'trajes.html', 'album.html', 'mandos.html']);
   // Alto del menú fijo, para que al saltar a una sección no tape el título (ver scroll-padding-top en estilos.css)
   function medirBarra() {
     const b = document.querySelector('header.barra');
