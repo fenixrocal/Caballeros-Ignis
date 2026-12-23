@@ -8,7 +8,7 @@
   const esc = (s) => Ignis.esc(String(s ?? ''));
   const GUARDA = 'mandos-ignis';
   const CAT = { ejes: '🎚️ Ejes', vuelo: '✈️ Vuelo', energia: '⚡ Energía', combate: '🎯 Combate', mineria: '⛏️ Minería', salvamento: '♻️ Salvamento', nave: '🚪 Nave', comms: '📡 Comunicaciones', peligro: '⚠️ Peligro', pie: '🚶 A pie' };
-  const EJES = [['x', 'Eje X (izq./der.)'], ['y', 'Eje Y (adelante/atrás)'], ['rotz', 'Giro de la palanca (Z)'], ['slider1', 'Rueda / acelerador']];
+  const EJES = [['x', 'Eje X (izq./der.)'], ['y', 'Eje Y (adelante/atrás)'], ['rotz', 'Giro de la palanca (Z)'], ['slider1', 'Palanca de la base / acelerador']];
   const HAT = [['up', '⬆️'], ['down', '⬇️'], ['left', '⬅️'], ['right', '➡️']];
   let A = [], porId = new Map(), aprendido = {}; // aprendido: acción → actionmap del archivo del jugador
   let original = null, textoOriginal = '';
@@ -82,21 +82,21 @@
   }
   // ---------- 🖼️ Dibujo propio con la forma de la SOL-R 2 (no es la foto del fabricante) ----------
   // Cada punto se "enseña": tocas el punto y aprietas ese botón en la palanca → queda guardado (est.palancas[lado].mapa).
-  const PUNTOS = [ // id, x, y (sobre img/mandos/palanca-der.webp, 818 × 1024; palanca-izq.webp es su espejo, así que ahí x = 818 − x), forma, pista
-    ['hi', 296, 150, 'h', 'Seta de arriba a la izquierda'], ['hd', 512, 150, 'h', 'Seta de arriba a la derecha'],
-    ['hc', 408, 146, 'h', 'Mini palanca del centro'], ['bi', 346, 208, 'b', 'Botón naranja izquierdo'], ['bd', 471, 208, 'b', 'Botón naranja derecho'],
-    ['bc', 408, 232, 'b', 'Interruptor del centro'], ['ga', 512, 312, 'b', 'Gatillo'], ['me', 492, 378, 'b', 'Botón lateral'],
-    ['b1', 188, 707, 'b', 'Base izquierda, arriba (1)'], ['b2', 240, 697, 'b', 'Base izquierda, arriba (2)'],
-    ['b3', 182, 742, 'b', 'Base izquierda, al medio (3)'], ['b4', 234, 733, 'b', 'Base izquierda, al medio (4)'], ['b5', 177, 777, 'b', 'Base izquierda, abajo (5)'], ['b6', 231, 767, 'b', 'Base izquierda, abajo (6)'],
-    ['b7', 577, 697, 'b', 'Base derecha, arriba (1)'], ['b8', 629, 707, 'b', 'Base derecha, arriba (2)'],
-    ['b9', 583, 733, 'b', 'Base derecha, al medio (3)'], ['b10', 636, 742, 'b', 'Base derecha, al medio (4)'], ['b11', 589, 767, 'b', 'Base derecha, abajo (5)'], ['b12', 642, 777, 'b', 'Base derecha, abajo (6)'],
-    ['ru', 240, 842, 'r', 'Ruedita de la base'], ['pa', 572, 845, 'l', 'Palanquita de la base'],
+  const PUNTOS = [ // id, x, y sobre img/mandos/palanca-izq.webp (576 × 864); palanca-der.webp es su espejo (x = 576 − x)
+    ['hi', 241, 142, 'h', 'Seta de arriba, lado de afuera'], ['hd', 363, 140, 'h', 'Seta de arriba, lado de adentro'],
+    ['hc', 302, 127, 'h', 'Mini palanca del centro'], ['bi', 259, 187, 'b', 'Botón naranja de afuera'], ['bd', 345, 187, 'b', 'Botón naranja de adentro'],
+    ['bc', 303, 222, 'b', 'Ruedita del pulgar'], ['ga', 372, 282, 'b', 'Gatillo'],
+    ['b1', 112, 567, 'b', 'Base de afuera: interruptor 1'], ['b2', 167, 567, 'b', 'Base de afuera: interruptor 2'],
+    ['b3', 110, 601, 'b', 'Base de afuera: botón 3'], ['b4', 166, 601, 'b', 'Base de afuera: botón 4'], ['b5', 108, 629, 'b', 'Base de afuera: botón 5'], ['b6', 166, 629, 'b', 'Base de afuera: botón 6'],
+    ['b7', 440, 567, 'b', 'Base de adentro: interruptor 1'], ['b8', 495, 567, 'b', 'Base de adentro: interruptor 2'],
+    ['b9', 441, 601, 'b', 'Base de adentro: botón 3'], ['b10', 498, 601, 'b', 'Base de adentro: botón 4'], ['b11', 442, 629, 'b', 'Base de adentro: botón 5'], ['b12', 500, 629, 'b', 'Base de adentro: botón 6'],
+    ['ru', 132, 651, 'r', 'Perilla de afuera'], ['pa', 474, 651, 'r', 'Perilla de adentro'],
   ];
   let ensenar = null; // { lado, id } esperando que aprietes el botón
   const mapaDe = (lado) => (est.palancas[lado].mapa ??= {});
   function dibujo(lado) {
     const js = `js${est.palancas[lado].js}`, mapa = mapaDe(lado), espejo = lado === 'izq';
-    const X = (x) => espejo ? 818 - x : x;
+    const X = (x) => espejo ? x : 576 - x;
     const punto = ([id, x0, y, f, pista]) => {
       const x = X(x0);
       const e = mapa[id]; // 'button35' | 'hat1'
@@ -104,15 +104,16 @@
       const a = k && porId.get(accionDe(k));
       const esp = ensenar && ensenar.lado === lado && ensenar.id === id;
       const cls = `z${esp ? ' esperando' : ''}${k && sel && sel.startsWith(`${js}_${e}`) ? ' elegido' : ''}${a ? ' puesto' : ''}`;
-      const r = f === 'h' ? 30 : f === 'r' || f === 'l' ? 30 : 17;
+      const r = f === 'h' ? 22 : f === 'r' || f === 'l' ? 20 : 13;
       const num = e ? e.replace('button', '').replace('hat', 'S') : '?';
-      return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title><circle cx="${x}" cy="${y}" r="${r}"/>${e ? `<text x="${x}" y="${y + 8}" text-anchor="middle">${esc(num)}</text>` : ''}</g>`;
+      return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title><circle cx="${x}" cy="${y}" r="${r}"/>${e ? `<text x="${x}" y="${y + 6}" text-anchor="middle">${esc(num)}</text>` : ''}</g>`;
     };
-    return `<svg class="mn-dibujo" viewBox="0 0 818 1024"><title>Palanca (ilustración de la Orden)</title>
-      <image href="img/mandos/palanca-${espejo ? 'izq' : 'der'}.webp" width="818" height="1024"/>
-      ${z(js, 'x', '<path d="M30 470 H170 M30 470 l22 -16 M30 470 l22 16 M788 470 H648 M788 470 l-22 -16 M788 470 l-22 16" class="flecha"/>', 'X', 80, 445)}
-      ${z(js, 'y', '<path d="M409 20 V70 M409 20 l-16 22 M409 20 l16 22" class="flecha"/>', 'Y', 450, 50)}
-      ${z(js, 'rotz', '<ellipse cx="409" cy="722" rx="125" ry="48" class="flecha" stroke-dasharray="14 10"/>', 'Giro Z', 409, 800)}
+    return `<svg class="mn-dibujo" viewBox="0 0 576 864"><title>Palanca (ilustración de la Orden)</title>
+      <image href="img/mandos/palanca-${espejo ? 'izq' : 'der'}.webp" width="576" height="864"/>
+      ${z(js, 'x', '<path d="M20 400 H110 M20 400 l16 -12 M20 400 l16 12 M556 400 H466 M556 400 l-16 -12 M556 400 l-16 12" class="flecha"/>', 'X', 50, 380)}
+      ${z(js, 'y', '<path d="M288 14 V60 M288 14 l-12 16 M288 14 l12 16" class="flecha"/>', 'Y', 314, 40)}
+      ${z(js, 'rotz', `<ellipse cx="${X(302)}" cy="548" rx="78" ry="22" class="flecha" stroke-dasharray="10 8"/>`, 'Giro Z', X(302), 520)}
+      ${z(js, 'slider1', `<rect x="${X(302) - 34}" y="640" width="68" height="50" rx="8" class="flecha"/>`, 'Palanca', X(302), 712)}
       ${PUNTOS.map(punto).join('')}
     </svg>`;
   }
