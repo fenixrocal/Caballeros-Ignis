@@ -546,3 +546,9 @@ body.dps-completo { overflow: hidden; }
 .ni-item div.ni-cuerpo { padding: .8rem 1rem 1rem; display: grid; gap: .35rem; }
 .ni-item small { color: var(--principal); font-weight: 800; }
 .ni-item b { line-height: 1.3; }
+
+/* PC grande: la imagen de Ignis no se recorta (se ajusta al alto, a la derecha) */
+@media (min-width: 1400px) {
+  .ignis-guardian { min-height: 440px; background-color: var(--fondo);
+    background: linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 56%, color-mix(in srgb, var(--fondo) 55%, transparent) 64%, transparent 76%), url(img/ignis-guardian.webp) right center / auto 100% no-repeat, var(--fondo); }
+}
