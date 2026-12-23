@@ -14,6 +14,7 @@
   // Por qué tiene esa rareza. En naves depende del tamaño: las capitales son legendarias aunque se vendan
   const porQue = (c, tipo) => {
     if (tipo === 'nave') {
+      if (c.concepto) return 'Nave en concepto: todavía no vuela en el juego. Solo se gana en eventos de la Orden.';
       const tam = (c.datos || []).find((d) => d[0] === 'Tamaño')?.[1];
       if (c.r === 'legendaria') return tam === 'Capital' ? `Nave capital: de las más grandes del juego${/No se vende/.test(c.proc || '') ? ', y no se vende' : ''}.` : 'Nave grande que no se vende en el juego.';
       if (c.r === 'epica') return 'Nave grande que se compra con aUEC en el juego.';
@@ -45,7 +46,7 @@
       ? c.datos.map(([e, v, b], i) => `<p class="dato" style="left:491px;top:${224 + i * 206}px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('')
       : c.datos.map(([e, v, b], i) => `<p class="dato" style="left:${[74, 290, 506][i]}px;top:682px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('');
     return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}${c.img ? ' nave' : ''} v-${variante}"><div class="cv">
-      <div class="ventana${c.img ? ' oficial' : ''}">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async"${c.img ? ' referrerpolicy="no-referrer"' : ''}>` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : c.cat === 'armadura' ? SILUETA_A : c.cat === 'cura' ? SILUETA_C : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
+      ${c.concepto ? '<span class="sello-concepto">🔮 CONCEPTO</span>' : ''}<div class="ventana${c.img ? ' oficial' : ''}">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async"${c.img ? ' referrerpolicy="no-referrer"' : ''}>` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : c.cat === 'armadura' ? SILUETA_A : c.cat === 'cura' ? SILUETA_C : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
       <img class="marco" src="img/cartas/${marco}.webp" alt="" loading="lazy" decoding="async">
       ${c.cat === 'wikelo' ? `<img class="sello" src="img/cartas/wikelo-sello-${c.r}.webp" alt="Trato de Wikelo"><p class="te-da">Wikelo te da: ${esc(c.te || '—')}</p>` : ''}
       ${c.cat === 'wikelo' && estampa ? '<img class="estampa" src="img/cartas/wikelo-estampa.webp" alt="Trato cumplido">' : ''}
