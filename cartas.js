@@ -99,7 +99,7 @@
 
   function filtrar() {
     const q = norm($('cr-q').value), col = $('cr-col').value, r = $('cr-r').value;
-    return D.cartas.filter((c) => (!col || c.col === col) && (!r || c.r === r) && (!q || norm(`${c.n} ${c.sub} ${c.te || ''}`).includes(q)))
+    return D.cartas.filter((c) => (!col || c.col === col || (col === '_terrestre' && c.terrestre)) && (!r || c.r === r) && (!q || norm(`${c.n} ${c.sub} ${c.te || ''}`).includes(q)))
       .sort((a, b) => ORDEN_R.indexOf(b.r) - ORDEN_R.indexOf(a.r) || a.col.localeCompare(b.col) || a.num - b.num);
   }
   function pintar() {
@@ -171,7 +171,7 @@
   window.CartasIgnis = { listo: carga.then((d) => ({ D: d, carta, escalar, RAREZA, ORDEN_R })) };
   if (!$('cr-rejilla')) return; // en otra página solo se presta el dibujo
   carga.then((d) => {
-    $('cr-col').innerHTML += Object.entries(d.colecciones).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
+    $('cr-col').innerHTML += Object.entries(d.colecciones).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('') + '<option value="_terrestre">🚙 Vehículos terrestres (Flota)</option>';
     $('cr-r').innerHTML += ORDEN_R.map((r) => `<option value="${r}">${RAREZA[r]}</option>`).join('');
     $('cr-leyenda').innerHTML = ORDEN_R.map((r) => `<span class="chip"><img src="img/cartas/gema-${r}.webp" alt="">${RAREZA[r]} · ${d.cartas.filter((c) => c.r === r).length}</span>`).join('');
     for (const id of ['cr-q', 'cr-col', 'cr-r']) $(id).addEventListener(id === 'cr-q' ? 'input' : 'change', () => { mostrar = 36; pintar(); });

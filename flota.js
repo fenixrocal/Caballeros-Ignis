@@ -93,7 +93,7 @@ dialog h2{margin:0}dialog figure{border-radius:10px;margin:.8rem 0}dialog p{marg
 <div class="fila"><button class="ant" aria-label="Fabricantes anteriores">❮</button><div class="marcas" role="group" aria-label="Fabricante"></div><button class="sig" aria-label="Más fabricantes">❯</button></div>
 <div class="fila herr">
   <input type="search" placeholder="Busca: Gladius, carga, minería…" aria-label="Buscar en la flota">
-  <select class="tam" aria-label="Tamaño"><option value="">Todos los tamaños</option>${TAM.map((t) => `<option>${t}</option>`).join('')}</select>
+  <select class="tam" aria-label="Tamaño"><option value="">Todos los tamaños</option>${TAM.map((t) => `<option>${t}</option>`).join('')}<option value="Terrestre">🚙 Vehículos terrestres</option></select>
   <select class="rar" aria-label="Rareza de su carta"><option value="">Todas las rarezas</option>${Object.entries(RAREZA).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join('')}</select>
   <button class="modo" aria-pressed="true">📷 Ver foto</button><output aria-live="polite">Cargando…</output>
 </div>
