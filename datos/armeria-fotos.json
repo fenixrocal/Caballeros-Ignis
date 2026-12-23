@@ -1,1 +1,3002 @@
-{}
+{
+ "250-e-laser-pointer": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3A250-E_-_Shop_display.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "a03-canuto-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AA03_Canuto_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "a03-lodestone-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AA03_Lodestone_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "a03-red-alert-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AA03_Red_Alert_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "a03-scorched-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AA03_scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "a03-sniper-rifle-magazine-15-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AA03_Sniper_Rifle_Magazine_x2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "a03-wildwood-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AA03_Wildwood_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-boneyard-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_II_-_Boneyard_-_InGame_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-desert-shadow-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_II_-_Desert_Shadow_-_InGame_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-executive-edition-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_II_-_Executive_-_InGame_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-glimmer-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_Glimmer_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-herrero-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_Herrero_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-midnight-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_II_-_Midnight_-_InGame_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-nightstalker-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_II_-_Nightstalker_-_InGame_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-pistol-battery-30-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_Pistol_Magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-stormfall-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_II_-_Stormfall_-_InGame_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arclight-warhawk-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArclight_II_-_Warhawk_-_InGame_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arlington-gamekeeper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AngusTheNerd",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AHedeby_Arlington_Gamekeeper.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arlington-watchpoint-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AngusTheNerd",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AHedeby_Arlington_Watchpoint.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arlington-widowmaker-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AngusTheNerd",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AHedeby_Arlington_Widowmaker.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-boneyard-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_-_Boneyard_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-desert-shadow-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_-_Desert_Shadow_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-executive-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_-_Executive_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-lamplighter-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_Lamplighter_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-midnight-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_-_Midnight_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-nightstalker-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_-_Nightstalker_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-sniper-rifle-battery-16-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_Sniper_Rifle_Magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-stormfall-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_-_Stormfall_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "arrowhead-warhawk-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AArrowhead_-_Warhawk_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "atzkav-deadeye-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AAtzkav_-_Deadeye_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "atzkav-igniter-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AAtzkav_-_Igniter_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "atzkav-mirage-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AAtzkav_mirage.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "atzkav-sniper-rifle-battery-8-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AAtzkav_Sniper_Rifle_Magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "atzkav-venom-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AAtzkav_-_Venom_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "black-prism-8x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ABlack_Prism_%288x%29_Telescopic_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "boomtube-clanguard-rocket-launcher": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACurious_Weapon.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "br-2-shotgun-magazine-12-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ABR-2_Shotgun_magazine.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "c54-justified-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Keana",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AC54-justified-SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "c54-luminalia-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AC54_Luminalia_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "c54-ochelo-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Karinoir",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AC54_%22Ochelo%22_SMG_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "c54-origin-racing-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "RE1VAX",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AC54_%27Origin_Racing%27_SMG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "c54-scorched-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AC54_Scorched_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "c54-smg-magazine-50-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AC54_smg_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "cambio-lite-srt-canister": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACambio-Lite_SRT_Canister.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "cambio-srt-canister": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "T00dled00",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACambio-Lite_SRT_Canister.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "coda-ascension-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFix_up_Coda_gun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "coda-nighthawk-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACoda_Nighthawk_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "coda-pistol-magazine-6-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACoda_pistol_clip_side_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "cq7-blacklist-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AngusTheNerd",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ABehring_CQ7_Blacklist.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "cq7-infantry-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AngusTheNerd",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ABehring_CQ7_Infantry.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "cq7-snowfire-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AngusTheNerd",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ABehring_CQ7_Snowfire.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-big-boss-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "VixTheFae",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_%22Big_Boss%22_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-boneyard-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_-_Boneyard_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-brimstone-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ACustodian_Brimstone_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-citizencon-2947-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_CitizenCon_2947_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-desert-shadow-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_-_Desert_Shadow_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-executive-edition-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_Executive_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-midnight-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_-_Midnight_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-nightstalker-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_-_Nightstalker_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-scorched-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_smg_scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-smg-magazine-60-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_smg_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "custodian-warhawk-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ACustodian_-_Warhawk_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "delta-1x-reflex": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADelta_sight_-_Shop_Display.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "delta-ll-1x-reflex": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADelta_ll_x1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "delta-scorched-1x-reflex": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADelta_scorched_x1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "demeco-lmg-battery-100-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADemeco_LMG_Battery_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "demeco-red-alert-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADemeco_Red_Alert_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "demeco-ultraviolet-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADemeco_Ultraviolet_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-boneyard-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_-_Boneyard_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-desert-shadow-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_-_Desert_Shadow_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-executive-edition-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_Executive_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-midnight-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_Midnight_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-nightstalker-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_-_Nightstalker_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-pathfinder-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_Pathfinder_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-rager-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ADevastator_Rager_Shotgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-shotgun-battery-12-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_battery_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-voyager-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_-_Voyager_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-warhawk-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_-_Warhawk_-_CutOut_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "devastator-whirlwind-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ADevastator_Whirlwind_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ee04-4x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ABehring_S2_4x_Telescopic_-_SCT_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ee16-16x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AEE16_16x_Telescopic_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "emod-scorched-stabilizer1": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AEmod_scorched_size_1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "emod-stabilizer1": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AEmod_Stabilizer_1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "emod-stabilizer2": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AEmod_Stabilizer_2.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "emod-stabilizer3": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AEmod_Stabilizer_3.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "emod-tweaker-stabilizer2": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AEmod_tweaker_stabilizer_size_2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "escalate-stabilizer3": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "VixTheFae",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AEscalate_3.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "f55-alpine-sunset-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AF55_Alpine_Sunset_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "f55-mark-i-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AF55_Look_Better.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "f55-scorched-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AF55_Scorched_LMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fieldlite-flashlight": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFieldLite_-_Shop_Display.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fieldlite-scorched-flashlight": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AScorched_flashlight.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "focalwave-10-1x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "VixTheFae",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFocalwave_10.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "focalwave-20-2x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "VixTheFae",
+   "licencia": "CC BY 4.0",
+   "url": "https://starcitizen.tools/File%3AFocalwave_20.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "focalwave-30-3x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "VixTheFae",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFocalWave-30.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fresnel-deepwater-energy-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AHeavy_Volt_Zapper.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fresnel-rockfall-energy-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "RE1VAX",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFresnelRockfall.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fresnel-yormandi-energy-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AYormandi_Gun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fs-9-evergreen-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFS9_Evergreen_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fs-9-finish-line-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFS-9_Finish_Line_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fs-9-magazine-75-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFS-9_Magazine_-_Cutout_-_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "fs-9-stoneface-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AFS9_Stoneface_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-boneyard-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_-_Boneyard_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-conviction-camo-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Teizan",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_%22Conviction_Camo%22_Rifle_-_infobox.webp",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-desert-shadow-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_-_Desert_Shadow_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-executive-edition-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "EinfachNurMarc",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_Executive_Edition_Rifle_Star_Marine_loadout.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-midnight-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_-_Midnight_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-nightstalker-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_-_Nightstalker_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-red-alert-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_Red_Alert_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-rifle-battery-45-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_Rifle_Magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-stormfall-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_-_Stormfall_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gallant-warhawk-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGallant_-_Warhawk_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-1x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_-_Shop_display_-_SCT_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-black-op-1x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_black_op_size_1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-duo-2x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_Duo_-_Shop_display.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-duo-ll-2x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_duo_ll_size_2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-ll-1x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_ll_size_1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-plus-3x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_Plus_-_Shop_display.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-plus-ll-3x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_plus_ll_size_3.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gamma-plus-lumen-3x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGamma_plus_lumen_size_3.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gp-33-mod-ashfall-grenade-launcher": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGP33_Ashfall_-_InGame_Cutout_-_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gp-33-mod-copperhead-grenade-launcher": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGP33_Copperhead_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gp-33-mod-grenade-launcher-magazine-6-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGP-33_MOD_Grenade_Launcher_Magazine.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gp-33-mod-thunderclap-grenade-launcher": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGP33_Thunderclap_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "gp-33-mod-umber-grenade-launcher": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AGP33_Umber_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "karna-ascension-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3APrettify_Karna_Gun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "karna-fate-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AKarna_Fate_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "karna-rifle-battery-35-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AKasta_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "karna-scorched-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Silent870",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AKarna_%22Scorched%22_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-boneyard-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_-_Boneyard_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-desert-shadow-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_-_Desert_Shadow_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-executive-edition-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Citizen of the Verse",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AStar_Citizen_018827_%28615%29.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-nightstalker-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_-_Nightstalker_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-pathfinder-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_Pathfinder_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-pistol-magazine-25-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-scorched-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "SpectreTheGreat",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_%22Scorched%22_Pistol.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-stormfall-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_-_Stormfall_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lh86-warhawk-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALH86_-_Warhawk_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lumin-v-secondwind-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Atmotaye",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALumin_V_%22SecondWind%22_SMG_-_infobox.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lumin-v-smg-battery-45-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALumin_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "lumin-v-valor-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "u/Acadea_Kat",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALumen_V_Valor_-_In-game_cutout_-_Colour_and_contrast_adjusted.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "omarof-16x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AOmarof_%2816x%29_Telescopic_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ot4-rf-4x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AOT4-RF_%284x%29_Telescopic_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ot4-rf-scorched-4x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AOt4-rf_scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ot8-rf-8x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AOT8-RF_%288x%29_Telescopic_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ot8-rf-scorched-8x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AOt8-rf_scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p4-ar-boneyard-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Svalbard Sleeper District",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP4-AR_Boneyard.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p4-ar-desert-shadow-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Svalbard Sleeper District",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP4-AR_Desert_Shadow.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p4-ar-magazine-40-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Teizan",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP4-AR_Magazine_4.6_transparent.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p4-ar-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Teizan",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP4-AR_4.6.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p4-ar-secondwind-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Atmotaye",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP4-AR_%22SecondWind%22_Rifle_-_infobox.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p4-ar-warhawk-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Svalbard Sleeper District",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP4-AR_Warhawk.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p6-lr-archangel-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP6LR_-_Archangel_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p6-lr-magazine-8-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP6_LR_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p6-lr-rime-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP6LR_-_Rime_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-ar-blackguard-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AP8AR_Blackguard.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-ar-citizencon-2954-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AP8AR_Citizencon.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-ar-dominion-camo-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Karinoir",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP8-AR_%22Dominion_Camo%22_Rifle_-_infobox.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-ar-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AP8-AR_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-ar-rifle-magazine-15-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "AllHitsNoKills",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ALFW_P8-AR_Mag.webp",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-sc-boneyard-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP8SC_-_Boneyard_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-sc-desert-shadow-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP8SC_-_Desert_Shadow_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-sc-red-alert-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP8SC_Red_Alert_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-sc-smg-magazine-45-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP8-SC_SMG_Magazine.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "p8-sc-stormfall-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AP8SC_-_Stormfall_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "parallax-downburst-camo-energy-assault-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Gardorn",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AParallax_Downburst_Camo.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "parallax-fun-kopion-tooth-energy-assault-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Capitan Jack Sparrow",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AKopion_Tooth_Right.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "parallax-sanguine-energy-assault-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AParallax_Sanguine_Energy_Assault_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "parallax-shock-trooper-energy-assault-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Silent870",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AParallax_%22Shock_Trooper%22_Assault_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "parallax-sunstone-energy-assault-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AParallax_Sunstone_Energy_Assault_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "paramed-amalgam-medical-device": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Nayr McDubs",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AAmalgam_Medgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "paramed-medical-device": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Nayr McDubs",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AClean_Medgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "paramed-oxide-medical-device": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Nayr McDubs",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AOxide_Medgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "paramed-venule-medical-device": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Nayr McDubs",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVenule_Medgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "paramed-xanthic-medical-device": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Nayr McDubs",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AXanthic_Medgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "prism-bonedust-laser-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_prism_shotgun_bonedust.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "prism-deep-sea-laser-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_prism_shotgun_deepsea.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "prism-firesteel-laser-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_prism_shotgun_firesteel.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "prism-hazard-laser-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Karinoir",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3APrism_%22Hazard%22_Laser_Shotgun_-_infobox.webp",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "prism-irradiated-laser-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Braxton2409",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AMake_VOLT_shotgun_angrier.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pt1-1x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Vithorus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS1_-_01x_-_Holo_-_PT1_-_DAY.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pt2-2x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3APT2_2x_Holographic_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pt3-3x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ABehring_PT3_-_SCT_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pt3-deadfall-3x-holographic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3APT3_Deadfall_2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pulse-arccorp-laser-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_pulse_pistol_arccorp.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pulse-crusader-laser-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_pulse_pistol_crusader.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pulse-hurston-laser-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_pulse_pistol_hurston.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pulse-microtech-laser-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_pulse_pistol_microtech.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pulse-pyrotechnic-laser-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_pulse_pistol_pyrotechnic.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "pulverizer-bloody-lmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "VixTheFae",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ABlood_pulverizer.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-black-op-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AQuartz_Black_Op_Energy_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-cobalt-camo-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Capitan Jack Sparrow",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AQuartz_%22Cobalt_Camo%22_Energy_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-deadfall-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AQuartz_Deadfall_Energy_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AQuartz_Energy_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-energy-smg-battery-45-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Capitan Jack Sparrow",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AQuartz_Batt.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-hunter-camo-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Capitan Jack Sparrow",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AQuartz_Hunter_Camo.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-jungle-camo-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Capitan Jack Sparrow",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AQuartz_Jungle_Camo_Energy_SMG_skin.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-lumen-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AQuartz_Lumen_Energy_SMG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "quartz-new-dawn-energy-smg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVolt_quartz_new_dawn.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "r97-kismet-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AR97_Kismet_in-game_cutout_-_Mesh_BG_SCT_logo.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "r97-scorched-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AR97_Scorched_Shotgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "r97-shotgun-magazine-18-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AR97_Shotgun_Magazine_-_CutOut_-_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ravager-212-bright-star-twin-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ARavager_212_Twin_Bright_Star_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ravager-212-red-alert-twin-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ARavager_212_Twin_Red_Alert_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ravager-212-scorched-twin-shotgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ARavager-212_Scorched_Twin_Shotgun.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ravager-212-twin-shotgun-magazine-16-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ARavager_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "rf1-1x-reflex": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ARF1_1x_Reflex_-_Cutout_SCT_Stripe_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ripper-smg-battery-60-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ARipper_smg_battery.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s-38-magazine-20-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS-38_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s-38-one-empire-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS38_-_One_Empire_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s-38-scorched-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS38_scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s-38-secondwind-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:Atmotaye",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS-38_%22SecondWind%22_Pistol_-_infobox.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s71-ascension-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS71_Ascension_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s71-bullseye-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS71_Bullseye_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s71-justified-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Zero-G",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS-71_%22Justified%22_In-Game_Screenshot.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s71-rifle-magazine-30-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AS71_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "s71-scorched-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3AS71_Scorched_Rifle.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "salvo-esteban-frag-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ASalvo_Esteban_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "salvo-frag-pistol-magazine-8-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ASalvo_Frag_Pistol_Magazine_-_Cutout_-_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "salvo-saeed-frag-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ASalvo_Saeed_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "scalpel-permafrost-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AScalpel_Permafrost_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "scalpel-sniper-rifle-magazine-12-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AScalpel_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "scourge-desert-shadow-railgun": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AScourge_Desert_Shadow_-_InGame_Cutout_-_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "scourge-railgun-magazine-5-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AScourge_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "sion-compensator1": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ASion_Compensator_1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "sion-tweaker-compensator2": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ASion_Tweaker_Compensator2.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "tacit-suppressor1": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ATacit_Suppressor_1.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "tacit-suppressor3": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ATacit_Suppressor_3.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "tau-plus-4x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ATau_Plus_-_Shop_display.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "tau-plus-scorched-4x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Basch",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ATau_Plus_Scorched.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "theta-pro-8x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ATheta_Pro_-_Shop_display.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "theta-pro-ll-8x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ATheta_pro_ll.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "touchstone-8x-monitor": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3ATouchstone_%288x%29_Monitor_sight_-_SCT_Mesh_BG.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "ts-25-basara-2-5x-telescopic": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "1314",
+   "licencia": "CC0",
+   "url": "https://starcitizen.tools/File%3ABasara.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "veil-flash-hider2": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVeil_Flash_Hider_2.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "veil-flash-hider3": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVeil_Flash_Hider_3.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "vendetta-hmg": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "User:VixTheFae",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AVendetta_HMG_-_infobox.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "wowblast-desperado-toy-pistol-blue": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AWowblast_Desperado_Blue_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "wowblast-desperado-toy-pistol-magazine-10-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AWowblast_magazine_800x400.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "wowblast-desperado-toy-pistol-orange": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AWowblast_Desperado_Orange_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "wowblast-desperado-toy-pistol-red": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AWowblast_Desperado_Red_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "yubarev-deadeye-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AYubarev_-_Deadeye_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "yubarev-igniter-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AYubarev_-_Igniter_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "yubarev-mirage-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Elto",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AYubarev_mirage.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "yubarev-pistol-battery-10-cap": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Marneus",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AYubarev_pistol_magazine.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "yubarev-venom-pistol": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "Weehamster",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AYubarev_-_Venom_-_InGame_Cutout_-_Mesh_BG.jpg",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "zenith-darkwave-laser-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "X3NON",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AZenithDarkwave.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "zenith-landslide-laser-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "X3NON",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AZenithLandslide.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "zenith-snow-camo-laser-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "X3NON",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AZenithWikelo.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ },
+ "zenith-thunderstrike-laser-sniper-rifle": {
+  "vistas": [
+   "principal"
+  ],
+  "movil": true,
+  "credito": {
+   "autor": "X3NON",
+   "licencia": "CC BY-SA 4.0",
+   "url": "https://starcitizen.tools/File%3AZenithThunderstrike.png",
+   "fuente": "Star Citizen Wiki"
+  }
+ }
+}

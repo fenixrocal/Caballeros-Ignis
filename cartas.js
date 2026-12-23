@@ -53,7 +53,7 @@
       <img class="simbolo" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
       <p class="coleccion">${esc(D.colecciones[c.col] || c.col)}</p>
       <p class="numero">${String(c.num).padStart(3, '0')} / ${c.de}</p>
-      <p class="credito">${c.img ? 'Imagen oficial de RSI · ' : ''}Made By The Community · © Cloud Imperium / RSI</p>
+      <p class="credito">${c.img ? 'Imagen oficial de RSI · Made By The Community · © Cloud Imperium / RSI' : c.foto && FOTOS[c.foto]?.credito ? `Foto: ${esc(FOTOS[c.foto].credito.autor)} (${esc(FOTOS[c.foto].credito.licencia)}) · © CIG / RSI` : 'Made By The Community · © Cloud Imperium / RSI'}</p>
       ${variante === 'ignis' ? '<img class="escudo" src="img/escudo-orden.webp" alt="">' : '<img class="fenix" src="img/cartas/fenix-naranja.webp" alt="">'}
     </div></div>`;
   }

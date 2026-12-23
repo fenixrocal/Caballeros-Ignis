@@ -39,6 +39,14 @@
   const VISTAS = { lateral: '◧ Lateral', 'tres-cuartos': '◩ 3/4', frente: '◉ Frente', superior: '⊤ Arriba', espalda: '◐ Espalda', trasera: '◑ Trasera', detalle: '🔍 Detalle', cabina: '🪟 Cabina' };
   let vista = null;
   const Z = { escala: 1, x: 0, y: 0 };
+  // Fotos de la Star Citizen Wiki (licencia libre): autor, licencia y enlace al archivo original
+  const LIC_URL = { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.es', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/deed.es', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/deed.es' };
+  const creditoFoto = (a) => {
+    const c = FOTOS[archivoFoto(a)]?.credito;
+    if (!c) return '';
+    const url = /^https:\/\/starcitizen\.tools\//.test(c.url || '') ? c.url : 'https://starcitizen.tools/';
+    return `📷 <a href="${esc(url)}" target="_blank" rel="noopener" title="Foto de ${esc(c.autor)} en la ${esc(c.fuente || 'Star Citizen Wiki')}${c.licencia === 'CC0' ? '' : ' (adaptada: recortada y convertida)'}">${esc(c.autor)}</a> · ${LIC_URL[c.licencia] ? `<a href="${LIC_URL[c.licencia]}" target="_blank" rel="noopener">${esc(c.licencia)}</a>` : esc(c.licencia)}<br>`;
+  };
   const fotosDe = (a) => FOTOS[archivoFoto(a)]?.vistas?.length ? FOTOS[archivoFoto(a)] : null;
   const urlFoto = (a, v, movil = false) => `img/armeria/${archivoFoto(a)}/${v}${movil ? '-movil' : ''}.webp`;
   const srcset = (a, v) => (fotosDe(a)?.movil ? `${urlFoto(a, v, true)} 900w, ${urlFoto(a, v)} 1800w` : '');
@@ -305,7 +313,7 @@
             ${htmlFoto(a)}
             <div class="particulas" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
             <div class="escaneo"></div><div class="brillo"></div>
-            <span class="credito">Made By The Community · © Cloud Imperium / RSI</span>
+            <span class="credito">${creditoFoto(a)}Made By The Community · © Cloud Imperium / RSI</span>
           </div>
           <div class="ar-base"></div>
           ${htmlVistas(a)}
