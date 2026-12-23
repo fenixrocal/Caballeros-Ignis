@@ -35,7 +35,7 @@
     const datos = arm
       ? c.datos.map(([e, v, b], i) => `<p class="dato" style="left:491px;top:${224 + i * 206}px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('')
       : c.datos.map(([e, v, b], i) => `<p class="dato" style="left:${[74, 290, 506][i]}px;top:682px"><span class="et">${esc(e)}</span><span class="va">${valor(v)}</span>${barra(b)}</p>`).join('');
-    return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}${c.img ? ' nave' : ''}"><div class="cv">
+    return `<div class="carta r-${c.r}${arm ? ' armadura' : ''}${c.img ? ' nave' : ''} v-${variante}"><div class="cv">
       <div class="ventana${c.img ? ' oficial' : ''}">${img ? `<img src="${img}" alt="" loading="lazy" decoding="async"${c.img ? ' referrerpolicy="no-referrer"' : ''}>` : `<div class="silueta">${c.cat === 'wikelo' ? SILUETA_W : c.cat === 'armadura' ? SILUETA_A : c.cat === 'cura' ? SILUETA_C : SILUETA}<b>${esc(c.cat === 'wikelo' ? 'Captura del juego' : c.n)}</b></div>`}</div>
       <img class="marco" src="img/cartas/${marco}.webp" alt="" loading="lazy" decoding="async">
       ${c.cat === 'wikelo' ? `<img class="sello" src="img/cartas/wikelo-sello-${c.r}.webp" alt="Trato de Wikelo"><p class="te-da">Wikelo te da: ${esc(c.te || '—')}</p>` : ''}
@@ -151,6 +151,6 @@
     pintar();
     ro.observe($('cr-rejilla'));
     const pedida = new URLSearchParams(location.search).get('carta');
-    if (pedida) { const c = d.cartas.find((x) => x.id === pedida); if (c) abrir(c); }
+    if (pedida) { const c = d.cartas.find((x) => x.id === pedida); if (c) { const pv = new URLSearchParams(location.search).get('variante'); abrir(c); if (['holo', 'ignis', 'fotografo'].includes(pv)) { variante = pv; pintarDetalle(); } } }
   }).catch((e) => Ignis.error($('cr-rejilla'), e));
 })();

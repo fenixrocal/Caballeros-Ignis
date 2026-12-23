@@ -64,6 +64,13 @@ function holograma(v) {
   const caja = document.getElementById('holo-nave');
   if (!caja || !window.HoloNave) return;
   const c = combate(v);
+  // 🎴 Su carta de la colección Flota (cartas.html), buscada por nombre
+  Ignis.datos('cartas').then((d) => {
+    const n = Ignis.normalizar(v.nombre);
+    const c = (d.cartas || []).filter((x) => x.cat === 'nave').sort((a, b) => b.n.length - a.n.length).find((x) => x.cat === 'nave' && (n === Ignis.normalizar(x.n) || n.endsWith(' ' + Ignis.normalizar(x.n))));
+    const b = document.getElementById('nv-carta');
+    if (c && b) { b.href = `cartas.html?carta=${encodeURIComponent(c.id)}&variante=holo`; b.hidden = false; }
+  }).catch(() => {});
   const h = HoloNave.crear({ nombre: v.nombre, foto: c?.foto, fotos: [v.foto, v.fotoUex] });
   caja.replaceChildren(h.el);
   if (!c) {
@@ -111,6 +118,7 @@ function verNave(v) {
         </ul>
         <div class="botones" style="justify-content:flex-start;margin-top:1rem">
           <a class="boton" href="dps.html">🛠️ Armas y componentes</a>
+          <a class="boton secundario" id="nv-carta" hidden>🎴 Su carta holo</a>
           ${v.rsi ? `<a class="boton secundario" href="${esc(v.rsi)}" target="_blank" rel="noopener">🌐 Tienda de RSI</a>` : ''}
         </div>
       </div>

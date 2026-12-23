@@ -105,3 +105,13 @@
 /* 🚀 Naves: la imagen oficial de RSI llena toda la ventana */
 .cv .ventana.oficial img { width: 100%; height: 100%; object-fit: cover; }
 .carta.nave .cv .credito { font-size: 16px; max-width: 540px; overflow: hidden; text-overflow: ellipsis; }
+
+/* 🛸 Holo de naves: la foto se vuelve holograma de luz, como el visor de Naves (holo-nave.js) */
+.carta.nave.v-holo .cv .ventana { background: radial-gradient(ellipse at 50% 60%, #0b3a46, #02141a 75%); }
+.carta.nave.v-holo .cv .ventana img { filter: grayscale(1) contrast(1.35) brightness(1.05) sepia(1) hue-rotate(140deg) saturate(3.2) drop-shadow(0 0 10px #5ff5ff); mix-blend-mode: screen; animation: cr-holo-parpadeo 7s infinite; }
+.carta.nave.v-holo .cv .ventana::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(95,245,255,.16) 0 3px, transparent 3px 8px), radial-gradient(ellipse at 50% 100%, rgba(95,245,255,.35), transparent 60%);
+  animation: cr-holo-barrido 5s linear infinite; }
+@keyframes cr-holo-barrido { to { background-position: 0 80px, 0 0; } }
+@keyframes cr-holo-parpadeo { 0%,95%,100% { opacity: 1 } 96% { opacity: .55 } 97% { opacity: .95 } 98% { opacity: .6 } }
+@media (prefers-reduced-motion: reduce) { .carta.nave.v-holo .cv .ventana img, .carta.nave.v-holo .cv .ventana::after { animation: none; } }
