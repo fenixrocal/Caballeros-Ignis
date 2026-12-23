@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El último del turno · Crónicas de Fénix · Caballeros Ignis</title>
+  <meta name="description" content="El último del turno: la leyenda de la Orden. Ignis Magna, los Caballeros Ignios, el Golpe Silencioso, las cinco Sendas y el renacimiento entre las estrellas.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="El último del turno · Crónicas de Fénix">
+  <meta property="og:description" content="La leyenda de la Orden, contada desde el hangar.">
+  <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/cronica.html">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612241600">
+  <script src="ajustes.js?v=202612241600"></script>
+  <script src="comun.js?v=202612241600"></script>
+  <script src="aplicar.js?v=202612241600"></script>
+  <style>
+    :root { --cr-letra: 1.18rem; }
+    .cr-barra { position: fixed; left: 0; top: var(--alto-barra, 0); height: 3px; width: 0; z-index: 50; background: linear-gradient(90deg, var(--principal), #ffd27a); box-shadow: 0 0 10px var(--principal); }
+    .cr-portada { text-align: center; padding: 4.5rem 1.2rem 2.5rem; background: radial-gradient(ellipse 60% 70% at 50% 0%, color-mix(in srgb, var(--principal) 28%, transparent), transparent 70%); }
+    .cr-portada .sobre { display: inline-block; padding: .35rem .9rem; border-radius: 999px; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: #88d7cc; border: 1px solid #2e5a55; }
+    .cr-portada h1 { font: 400 clamp(2.6rem, 8vw, 5rem)/1.02 Georgia, 'Times New Roman', serif; color: #ffba6c; margin: 1rem 0 .4rem; text-shadow: 0 0 40px color-mix(in srgb, var(--principal) 45%, transparent); }
+    .cr-portada .sub { color: var(--suave); font: italic 1.1rem Georgia, serif; margin: 0; }
+    .cr-acciones { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1.6rem; }
+    .cr-libro { display: grid; grid-template-columns: 250px minmax(0, 720px); gap: 3rem; justify-content: center; padding: 1rem 1.2rem 5rem; }
+    .cr-indice { position: sticky; top: calc(var(--alto-barra, 70px) + 1rem); align-self: start; max-height: calc(100vh - var(--alto-barra, 70px) - 2rem); overflow: auto; }
+    .cr-indice h2 { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: #88d7cc; margin: 0 0 .6rem; }
+    .cr-indice ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+    .cr-indice a { display: grid; grid-template-columns: 2.4rem 1fr; gap: .3rem; padding: .45rem .6rem; border-radius: 8px; color: var(--suave); text-decoration: none; font-size: .92rem; line-height: 1.3; min-height: 44px; align-items: center; }
+    .cr-indice a span { font: 700 .85rem Georgia, serif; color: #c9874f; }
+    .cr-indice a:hover { background: #1e1814; color: var(--texto); }
+    .cr-indice a.activo { background: #2a1c12; color: #ffba6c; box-shadow: inset 3px 0 0 var(--principal); }
+    .cr-indice a.leido span::after { content: ' ✓'; color: #5fd68a; }
+    .cr-texto { font: var(--cr-letra)/1.75 Georgia, 'Times New Roman', serif; color: #f1e7d8; }
+    .cr-texto p { margin: 0 0 1.05em; }
+    .cr-texto p.dialogo { margin-left: .4em; }
+    .cr-intro { font-style: italic; color: #e6d6c2; border-left: 3px solid #795033; padding-left: 1.1rem; margin-bottom: 2.5rem; }
+    .cr-intro p:first-child::first-letter, .cr-cap > p:first-of-type::first-letter { float: left; font: 400 3.6em/.85 Georgia, serif; color: #ffba6c; margin: .08em .1em 0 0; }
+    .cr-texto section.cr-cap { background: none; padding: 1.5rem 0 0; }
+    .cr-cap { padding-top: 1.5rem; margin-bottom: 3rem; scroll-margin-top: calc(var(--alto-barra, 70px) + 1rem); }
+    .cr-cap h2 { font: 400 clamp(1.7rem, 4vw, 2.3rem)/1.15 Georgia, serif; color: #ffba6c; margin: 0 0 1.4rem; display: flex; gap: .7rem; align-items: baseline; flex-wrap: wrap; }
+    .cr-num { font-size: .6em; color: #88d7cc; letter-spacing: .12em; }
+    .cr-cap h3 { font: 700 1rem system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #88d7cc; margin: 2rem 0 .7rem; }
+    .cr-cap + .cr-cap::before { content: '✦  ✦  ✦'; display: block; text-align: center; color: #795033; letter-spacing: .4em; margin: -1rem 0 2.5rem; }
+    .cr-ilus[hidden] { display: none; }
+    .cr-reglas { margin: 0 0 1.2em; padding-left: 1.6em; display: grid; gap: .5em; }
+    .cr-reglas li::marker { color: #ffba6c; font-weight: 700; }
+    .cr-cita { margin: 1.6em 0; padding: 1em 1.4em; border-left: 3px solid var(--principal); background: #1a1410; border-radius: 0 12px 12px 0; font-style: italic; color: #ffd9a8; font-size: 1.08em; }
+    .cr-cita p { margin: 0; }
+    .cr-ilus { margin: 0 0 1.6rem; border-radius: 14px; overflow: hidden; border: 1px solid #795033; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+    .cr-ilus img { display: block; width: 100%; height: auto; }
+    .cr-ilus figcaption { font: .8rem system-ui; color: var(--suave); padding: .5rem .8rem; background: #14110f; }
+    .cr-pie { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid #3a2a20; padding-top: 1.4rem; margin-top: 2rem; }
+    .cr-fin { text-align: center; color: var(--suave); font-style: italic; margin-top: 3rem; }
+    .cr-nota { font: .85rem/1.5 system-ui, sans-serif; color: var(--suave); max-width: 720px; margin: 0 auto 3rem; padding: 0 1.2rem; text-align: center; }
+    @media (max-width: 1000px) {
+      .cr-libro { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+      .cr-indice { position: static; max-height: none; }
+      .cr-indice details:not([open]) ol { display: none; }
+    }
+    @media (min-width: 1001px) { .cr-indice summary { pointer-events: none; list-style: none; } .cr-indice summary::-webkit-details-marker { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="cr-barra" id="cr-barra" aria-hidden="true"></div>
+  <header class="cr-portada">
+    <span class="sobre">📖 Crónicas de Fénix · Leyenda de la Orden</span>
+    <h1>El último del turno</h1>
+    <p class="sub">Leyenda de la Orden · Primera edición</p>
+    <div class="cr-acciones">
+      <a class="boton" href="#cap-1" id="cr-seguir">📖 Empezar a leer</a>
+      <button type="button" class="boton secundario" id="cr-menos" aria-label="Letra más chica">A−</button>
+      <button type="button" class="boton secundario" id="cr-mas" aria-label="Letra más grande">A+</button>
+    </div>
+  </header>
+  <main class="cr-libro">
+    <nav class="cr-indice" aria-label="Capítulos"><details open><summary><h2>Capítulos · 10</h2></summary><ol><li><a href="#cap-1" data-cap="1"><span>I</span>El nacimiento de Ignis Magna</a></li><li><a href="#cap-2" data-cap="2"><span>II</span>Los Caballeros Ignios</a></li><li><a href="#cap-3" data-cap="3"><span>III</span>La traición de la corona</a></li><li><a href="#cap-4" data-cap="4"><span>IV</span>El nacimiento de los Caballeros Ignis</a></li><li><a href="#cap-5" data-cap="5"><span>V</span>La leyenda del Caballero Negro</a></li><li><a href="#cap-6" data-cap="6"><span>VI</span>El significado del escudo</a></li><li><a href="#cap-7" data-cap="7"><span>VII</span>Las cinco Sendas</a></li><li><a href="#cap-8" data-cap="8"><span>VIII</span>El código y los juramentos</a></li><li><a href="#cap-9" data-cap="9"><span>IX</span>La desaparición de la antigua Orden</a></li><li><a href="#cap-10" data-cap="10"><span>X</span>El renacimiento entre las estrellas</a></li></ol></details></nav>
+    <article class="cr-texto">
+      <div class="cr-intro"><p>En nuestro hangar cuelgan doce ganchos de bronce. El último está torcido. Una vez vino un mecánico nuevo, le dio dos golpes con el martillo y lo dejó derecho.</p><p>Al día siguiente alguien lo había vuelto a torcer.</p></div>
+      <section class="cr-cap" id="cap-1" data-cap="1">
+  <figure class="cr-ilus" data-ilus="1" hidden></figure>
+  <h2><span class="cr-num">I</span>El nacimiento de Ignis Magna</h2>
+  <p>La primera calle de Ignis Magna medía siete pasos. Al octavo se derretía el plomo de las botas.</p><p>Así empezaba la canción que las cuadrillas de Blake cantaban al subir a trabajar. Cada barrio le añadía una estrofa. En la ribera decían que la primera en cruzar había sido una niña con una jarra de agua. Arriba, donde el Castillo de los Snow acabaría dominando la ciudad, juraban que había sido un soldado. En las fundiciones se reían de las dos versiones. Alguien tuvo que ir delante a poner la octava losa.</p><p>El secreto de aquella losa era un surco del ancho de una uña. En él habían tallado una runa de enfriamiento. Para que siguiera fría, al otro lado del puente alguien debía vigilar el suministro de la matriz, retirar la escoria y relevar al compañero cuando el calor le hiciera temblar las manos.</p><p>Piedra por piedra fueron rodeando la boca del Pyraeus. Sobre los talleres levantaron casas. Sobre las casas tendieron puentes de hierro. Las torres de bronce crecieron tanto que en los barrios bajos los niños aprendieron a saber la hora por la sombra de los engranajes.</p><p>Al empezar cada turno, el maestro golpeaba un tubo con su llave. Desde la otra punta contestaban dos golpes. Después venía la canción, una voz por cada tramo del puente.</p><p>En las noches de mucho humo, así sabían dónde quedaba gente.</p>
+</section><section class="cr-cap" id="cap-2" data-cap="2">
+  <figure class="cr-ilus" data-ilus="2" hidden></figure>
+  <h2><span class="cr-num">II</span>Los Caballeros Ignios</h2>
+  <p>A los quince años, Mara podía reconocer a un caballero ignio por la forma de bajar una escalera. Primero el talón, después el peso entero de la armadura. Una pausa breve en cada descanso para que el calor saliera por las juntas.</p><p>Los admiraba. Una tarde vio a uno sostener la compuerta de una plataforma mientras salían seis mineros. Cuando por fin pudo soltarla, un armero tuvo que cortarle el guante.</p><p>En la escuela de la guarnición se contaba esa hazaña al recibir a los aspirantes. Se enseñaba también a montar aves de fuego, a conducir maná por el metal y a distinguir una orden de retirada entre el estrépito de una forja. De lo que ocurrió con la mano del caballero nunca se hablaba.</p><p>Mara lo supo años después, cuando aquel hombre llegó a su taller con los galones de capitán y una hebilla rota. Le faltaban dos dedos de la mano izquierda.</p><p class="dialogo">—¿La quieres como antes? —preguntó ella.</p><p class="dialogo">—Si la haces un poco más grande, podré cerrarla solo.</p><p>Mara agrandó la hebilla. A partir de aquel invierno, todas las correas de la guardia del puente se hicieron de esa manera.</p><p>Entre los nombres que los aspirantes aprendían de memoria había uno que se pronunciaba con particular orgullo. Un hombre de origen humilde había llegado, por su destreza, hasta lo más alto de aquella élite.</p><p>Se llamaba Magnus Snow.</p>
+</section><section class="cr-cap" id="cap-3" data-cap="3">
+  <figure class="cr-ilus" data-ilus="3" hidden></figure>
+  <h2><span class="cr-num">III</span>La traición de la corona</h2>
+  <p>El día que Magnus apareció en el balcón con la corona de Blake, Mara aplaudió hasta que le dolieron las palmas. Habría jurado que llevaba toda la vida esperando aquella mañana.</p><p>De regreso a casa encontró a su madre descosiendo el retrato de un rey de la bandera de la cocina.</p><p class="dialogo">—¿Quién es? —le preguntó.</p><p>La mujer miró el rostro que llevaba treinta años bordando cada vez que se gastaba el hilo.</p><p class="dialogo">—Se me fue el nombre.</p><p>En los años que siguieron, los supervivientes llamaron a aquello el Golpe Silencioso. En palacio habían cambiado de manos el trono y los archivos. En buena parte de Ignis Magna, las matrices rúnicas habían alcanzado algo más íntimo. Una madre podía reconocer su puntada y haber olvidado a quién representaba.</p><p>Los nuevos libros de la corona llegaron a los talleres encuadernados en cuero rojo. El capitán recibió la orden de recoger los anteriores y entregarlos para su destrucción. Firmó el recibo. Aquel día ardieron treinta y dos años de turnos, accidentes y salarios.</p><p>Durante mucho tiempo se defendió diciendo que había leído cada página antes de arrojarla al fuego.</p><p>Mara le creyó. Eso era lo que más miedo le daba.</p>
+</section><section class="cr-cap" id="cap-4" data-cap="4">
+  <figure class="cr-ilus" data-ilus="4" hidden></figure>
+  <h2><span class="cr-num">IV</span>El nacimiento de los Caballeros Ignis</h2>
+  <p>En el puente de la fundición quedaban doce ganchos. De once colgaba una ficha de bronce.</p><p>Al terminar el turno, cada trabajador devolvía la suya. Mara pasó el pulgar por el último gancho, torcido hacia la izquierda para poder encontrarlo a oscuras.</p><p class="dialogo">—Falta uno.</p><p>El capitán contó los nombres con la punta de la pluma.</p><p class="dialogo">—Once entraron. Once salieron.</p><p class="dialogo">—Entonces, ¿quién me enseñó a enfriar el puente?</p><p>Junto al banco del fondo había dos tazas, una silla con la pata reparada y un par de guantes demasiado grandes para ella. Mara recordaba, golpe por golpe, cómo se enderezaba una bisagra. Del hombre que le había enseñado el oficio ni siquiera podía recordar la cara.</p><p>Abajo sonó el primer aviso de cierre. El capitán pidió por el tubo que detuvieran la plataforma. Desde la torre le leyeron la orden real de sellar el nivel inferior.</p><p>Después oyó un golpe. Muy débil. Esperó. El segundo tardó tanto que ya iba a dar la señal de cierre.</p><p>Se ciñó el arnés. Intentó pasar la cuerda por la argolla de la espalda. A la tercera vez miró a Mara.</p><p class="dialogo">—¿Me ayudas?</p><p>Ella aseguró el nudo y tendió el otro extremo a los diez que esperaban junto a la puerta.</p><p>Subieron al hombre al amanecer. Traía la ficha apretada entre los dientes y ambas manos quemadas. Cuando pudo hablar, pidió que acercaran la oreja.</p><p class="dialogo">—Me llamo Elian. Escríbelo ahora, muchacha.</p><p>El capitán abrió el libro rojo. En el margen dejó constancia del rescate y de su propia desobediencia. Al pie de la página firmaron los once.</p><p>La guardia le retiró los galones. Tres Ignios entregaron los suyos al día siguiente. Con el tiempo se les unieron barqueros, curanderas, mineros y dos antiguos escribientes de la corona.</p><p>En la primera hoja de su nuevo libro, Mara escribió «Caballeros de Ignis Magna». Elian, que todavía tenía los dedos vendados, señaló el nombre de la ciudad.</p><p class="dialogo">—¿Y si mañana nos llaman desde Ardenfall?</p><p>Mara dejó secar la tinta. En la cubierta grabó dos palabras.</p><p>Caballeros Ignis.</p>
+</section><section class="cr-cap" id="cap-5" data-cap="5">
+  <figure class="cr-ilus" data-ilus="5" hidden></figure>
+  <h2><span class="cr-num">V</span>La leyenda del Caballero Negro</h2>
+  <p>La historia del Caballero Negro llegó a la fundición en boca de tres viajeros. Los tres aseguraban haber visto el mismo destello azul. Al segundo jarro ya discutían sobre el tamaño del dragón.</p><p>Uno habló de una daga que desapareció en pleno vuelo. Otra juró que había visto un hombre de armadura oscura allí donde un instante antes solo había fuego. El tercero, un aprendiz de boticario, insistía en que lo más extraordinario había sucedido bastante después.</p><p>Lo encontró sentado al borde del camino. Tenía el guante derecho lleno de sangre y llevaba un buen rato intentando enhebrar una aguja con la izquierda.</p><p class="dialogo">—Me quedé esperando a que me mandara irme —contó el aprendiz—. Me habían dicho que podía cruzar una montaña en un parpadeo.</p><p class="dialogo">—¿Y qué hizo? —preguntó Mara.</p><p class="dialogo">—Me pidió que le cosiera la herida. Luego me preguntó cómo me llamaba.</p><p>Los escribientes reservaron una página para aquel desconocido. Años más tarde seguía vacía. Alguien había anotado en el borde que el aprendiz se llamaba Silo y que su madre regentaba una botica al sur de la capital.</p><p>Así nació una costumbre que todavía guardamos. Cuando alguien pide que su nombre quede fuera de la canción, se respeta su voluntad. Cuando otro intenta borrarlo por la fuerza, se hacen tantas copias como manos haya dispuestas a escribir.</p>
+</section><section class="cr-cap" id="cap-6" data-cap="6">
+  <figure class="cr-ilus" data-ilus="6" hidden></figure>
+  <h2><span class="cr-num">VI</span>El significado del escudo</h2>
+  <p>El primer escudo de la Orden tenía una abolladura en el centro. Había servido de bandeja para subir herramientas desde la plataforma inferior. Elian quiso conservarla. Decía que allí podía dejar un tornillo sin que se le cayera al suelo.</p><p>Para el emblema, Mara dibujó un fénix con las alas extendidas. Había visto a Elian aprender a trabajar otra vez, primero con unas tenazas atadas a la muñeca, luego con un martillo de mango grueso. Quiso que el ave apareciera en ese instante difícil en que las garras apenas se despegan de las cenizas.</p><p>Detrás del escudo cruzó dos espadas, con las puntas hacia abajo. Una pertenecía al capitán. La otra, a la guardia que había recibido la orden de cerrar el puente y había esperado hasta el amanecer para hacerlo.</p><p>El naranja de las plumas vino del metal recién salido del horno. El azul de las puntas de las alas, de las runas que enfriaban la piedra bajo sus pies. El filo dorado recuerda el bronce pulido por las manos de las cuadrillas. En el centro dejaron el fondo negro del taller cuando se apagan las lámparas.</p><p>Si al mirar nuestro emblema ves primero las alas, vuelve a buscar las dos empuñaduras. Una de ellas perteneció a alguien que aquella noche estuvo al otro lado de la puerta.</p>
+</section><section class="cr-cap" id="cap-7" data-cap="7">
+  <figure class="cr-ilus" data-ilus="7" hidden></figure>
+  <h2><span class="cr-num">VII</span>Las cinco Sendas</h2>
+  <p>En los días de Mara había quien decía que, antes de que existieran los nombres, una primera llama se había dividido en cinco caminos. Elian conocía una versión más corta.</p><p class="dialogo">—Se nos rompió un puente y hubo que repartir el trabajo.</p><p>La crecida de un río de lava había dejado a una cuadrilla aislada en la ribera oriental. Al otro lado del humo se veía un farol que subía y bajaba. En el taller se conservó durante generaciones el dibujo de aquella operación, trazado con carbón en el reverso de una factura que jamás se pagó.</p><h3>Fuego · Abrir paso</h3><p>Dos caballeros entraron bajo la lluvia de escoria y mantuvieron despejada la escalera. El más joven quería llegar hasta el farol. La veterana le hizo mirar atrás. Si abandonaban aquel descanso, nadie podría volver por donde había entrado.</p><p>Quien toma Fuego aprende cuándo avanzar y cuánto tiempo puede sostener una salida. En la flota suele ser quien se queda de escolta hasta que despega el último transporte.</p><h3>Agua · Cuidar</h3><p>Una curandera de la costa repartió el agua en pequeños tragos. Al reconocer la voz de su hermano entre los heridos, pidió a otra persona que decidiera a quién evacuar primero.</p><p>Quien toma Agua aprende a reconocer el dolor ajeno y sus propios límites. A veces le toca pilotar la ambulancia. Otras, quedarse en el canal con alguien que tiene miedo.</p><h3>Tierra · Sostener</h3><p>Elian desmontó el contrapeso de la grúa que le daba de comer. Con él fijaron el cable por el que cruzaron los heridos. Durante las seis semanas que tardaron en repararla, las demás forjas se repartieron sus encargos y le guardaron su parte.</p><p>Quien toma Tierra sabe cuánto cuesta mantener una promesa. En el hangar se ocupa de las reparaciones, la carga, el combustible y las reservas para el viaje de vuelta.</p><h3>Aire · Encontrar</h3><p>Una mensajera subió hasta los tejados. Desde allí vio que el farol se movía contra el viento. La plataforma entera se estaba desprendiendo. Cambió la ruta del rescate antes de que cedieran los anclajes.</p><p>Quien toma Aire sale a explorar y regresa con una ruta que los demás puedan seguir. También aprende a comunicar a tiempo que el camino previsto se cerró.</p><h3>Sombra · Guardar</h3><p>El escribiente de la cuadrilla descubrió entre los rescatados a dos familias perseguidas. Anotó cuántas personas habían cruzado. Entregó a cada familia su propia hoja de nombres y dejó en blanco el destino.</p><p>Quien toma Sombra aprende a distinguir entre el secreto que protege a un poderoso y la discreción que protege a alguien vulnerable. En una operación cuida las comunicaciones y la información que otros le confían.</p><p>Los cinco caminos se cruzaban bajo el farol. Los antiguos decían que allí se sentía la Resonancia Primordial. Elian sostenía que lo que se sentía era el cable vibrando cuando alguien llegaba vivo al otro lado.</p>
+</section><section class="cr-cap" id="cap-8" data-cap="8">
+  <figure class="cr-ilus" data-ilus="8" hidden></figure>
+  <h2><span class="cr-num">VIII</span>El código y los juramentos</h2>
+  <p>La primera regla de la Orden se escribió a petición de la guardia de la compuerta. Había pasado toda una noche con la mano en la palanca, oyendo a un superior repetir que cualquier demora correría por su cuenta.</p><p class="dialogo">—Pongan por escrito de quién era la orden —dijo—. Y de quién era la mano.</p><p>Las siete reglas quedaron grabadas en el banco común.</p><ol class="cr-reglas"><li>Respondo por lo que ordeno y por lo que hago al obedecer.</li><li>Antes de partir, conozco a mi gente. Antes de volver, cuento sus voces.</li><li>Si pierdo contacto con alguien, aviso. Si debo retirarme, dejo a otra cuadrilla su última posición y lo que sé de su estado.</li><li>Pido relevo antes de que mi orgullo ponga a otro en peligro.</li><li>Devuelvo la herramienta, reparo el daño y doy crédito a quien hizo el trabajo.</li><li>Guardo lo que me confían. Si descubro un abuso, acompaño a quien lo sufrió para que pueda denunciarlo sin quedar a solas.</li><li>Cuando me equivoque, dejaré constancia de mi falta y de lo que hice para repararla.</li></ol><p>Para recibir a un nuevo miembro, la cuadrilla le entrega una cuerda. Un veterano sujeta el otro extremo y pregunta en voz alta.</p><p class="dialogo">—¿Qué harás si el peso te vence?</p><p class="dialogo">—Pediré otra mano.</p><p class="dialogo">—¿Y si oyes que te la piden?</p><p class="dialogo">—Responderé, aunque sea para decir cuánto tardaré en llegar.</p><p>Entonces todos pronuncian juntos el juramento que se conserva en la Orden.</p><blockquote class="cr-cita"><p>La llama no pertenece a nadie, pero todos le pertenecemos a ella mientras protejamos el equilibrio.</p></blockquote><p>La última voz es la de quien acaba de entrar. Dice su nombre. Los presentes lo repiten una vez.</p>
+</section><section class="cr-cap" id="cap-9" data-cap="9">
+  <figure class="cr-ilus" data-ilus="9" hidden></figure>
+  <h2><span class="cr-num">IX</span>La desaparición de la antigua Orden</h2>
+  <p>Durante generaciones, las casas de Ignis guardaron una copia de sus libros en el taller del puente. Acudían a ellos los hijos de los desaparecidos, los aprendices que buscaban a sus maestros y quienes necesitaban demostrar que una deuda ya estaba pagada.</p><p>También acudió un gobernador con una lista de familias que habían cruzado la frontera.</p><p>La archivera le negó las direcciones. Él volvió con una escolta y un documento sellado que le otorgaba la custodia de todas las casas, sus libros y su gente. La firma al pie de la orden era la del propio maestre de Ignis.</p><p>A cambio le habían prometido mantener abiertos los refugios durante el invierno. Años después, cuando le preguntaron por qué decidió por todos, contestó que estaba cansado de enterrar gente.</p><p>Aquella noche hubo una discusión que todavía divide a los que cuentan esta historia. Unos querían defender el archivo. Otros querían quemarlo. Una aprendiz levantó la mano y preguntó cuánto tardarían en devolver cada hoja a la persona a quien pertenecía.</p><p>Tardaron nueve días.</p><p>Los barqueros bajaron por la costa con los libros de las familias de Nymeria. Desde Calie llegaron carros para los tomos más pesados. Las mensajeras de Aelora se llevaron las hojas sueltas, cosidas por dentro de los abrigos. En Blake, de puerta en puerta, las cuadrillas entregaron el resto.</p><p>El décimo día abrieron el taller. Encontraron al maestre sentado ante un único libro. En la primera página había contado lo que hizo. En las siguientes, cada persona que quiso hablar había dejado su versión. Firmaron incluso quienes jamás lo perdonaron.</p><p>Fue la última asamblea de la antigua Orden. Las casas cerraron y el escudo desapareció del puente. Algunos refugios siguieron recibiendo viajeros aquel invierno. Para reconocerlos bastaba golpear una vez la tubería y esperar dos golpes de vuelta.</p><p>Aquí termina el último libro de Blake que conocemos. Nadie ha podido explicar cómo llegó la canción hasta nuestro hangar. De los siglos que faltan, cada tripulación cuenta lo que quiere.</p>
+</section><section class="cr-cap" id="cap-10" data-cap="10">
+  <figure class="cr-ilus" data-ilus="10" hidden></figure>
+  <h2><span class="cr-num">X</span>El renacimiento entre las estrellas</h2>
+  <p>La grabación más antigua de nuestra flota empieza con un piloto insultando a una puerta.</p><p>Llevaba seis minutos intentando cerrar la rampa de una RAFT. A unos kilómetros de la estación, entre los restos de un carguero, una escolta esperaba permiso para volver. La tercera nave acababa de solicitar atraque. En la pantalla de operaciones, las tres aparecían en verde.</p><p class="dialogo">—¿Cuántas naves regresaron? —preguntó la coordinadora.</p><p class="dialogo">—Tres, si consigo cerrar esta maldita puerta.</p><p class="dialogo">—¿Y cuántas voces?</p><p>Pasaron lista. Once.</p><p>En el manifiesto figuraban once tripulantes. El piloto ya iba a cortar la transmisión cuando recordó que, antes de salir, una técnica de la estación le había prestado una llave. Había subido al carguero a revisar una avería de última hora.</p><p>Nadie le había preguntado si alcanzó a bajar.</p><p class="dialogo">—¿Cuánto aire te queda para ir por ella? —le preguntaron al piloto de la escolta.</p><p class="dialogo">—Para la ida. Voy a necesitar relevo para traerla.</p><p>Fue la primera vez en toda la grabación que se le oyó perder la calma.</p><p>La coordinadora pidió a la escolta que mantuviera libre el acceso. Una exploradora reconstruyó la deriva de los restos. El equipo médico preparó una camilla junto a la esclusa. El piloto de la RAFT encontró la llave de Inés atascada en la guía, cerró la rampa y salió a dar el relevo. Alguien limpió el canal de voces y abrió el micrófono de un traje que seguía transmitiendo desde el carguero.</p><p>Solo se oía un roce a intervalos.</p><p class="dialogo">—Si me escuchas, golpea el casco dos veces.</p><p>En la grabación se oye el primer golpe. El segundo tarda once segundos.</p><p>La técnica regresó con una muñeca rota. Se llamaba Inés. Al día siguiente se presentó en el hangar para reclamar su llave y encontró a la cuadrilla discutiendo qué nombre ponerle al grupo de rescate.</p><p>Fue ella quien les enseñó la canción de los siete pasos. Su abuelo la cantaba mientras trabajaba y siempre desafinaba al llegar a la octava losa. Cuando acabó de contarles la historia de Mara, el piloto de la RAFT sacó de un cajón una tira de metal y empezó a doblarla con unas pinzas. Inés le pidió que le hiciera un gancho donde dejar su llave.</p><p>Conservaron el nombre de Caballeros Ignis. Acordaron que cualquier persona que viajara con ellos tendría voz en el recuento, perteneciera o no a la Orden. Y que cualquiera, hasta el miembro más nuevo de la escuadra, podría pedir que se repitiera.</p><p>Ahora ya sabes por qué hay doce ganchos en el hangar.</p><p>Del último cuelga una llave. Si acercas el pulgar al metal, encontrarás una letra grabada a mano. Durante años creí que era la inicial de Ignis.</p><p>Esta mañana vino Inés a buscarla.</p><p class="dialogo">—A ver, recluta —me dijo—. ¿Tú sabes arreglar una rampa?</p><p>Le dije que nunca lo había hecho.</p><p>Me puso la llave en la mano.</p><p class="dialogo">—Ven. Te enseño.</p>
+</section>
+      <p class="cr-fin">✦ Fin de la primera crónica ✦</p>
+      <div class="cr-pie"><a class="boton secundario" href="historia.html">📜 El origen de la Orden</a><a class="boton" href="#cap-1">↑ Volver al primer capítulo</a></div>
+    </article>
+  </main>
+  <p class="cr-nota">Leyenda de Caballeros Ignis, basada en <i>Crónicas de Fénix</i>, la novela de FenixRocal. Es una tradición de la Orden: no forma parte de la historia oficial de Star Citizen.</p>
+  <script>
+  (() => {
+    const caps = [...document.querySelectorAll('.cr-cap')];
+    const enlaces = [...document.querySelectorAll('.cr-indice a')];
+    const GUARDA = 'cronica-1', LETRA = 'cronica-letra';
+    let estado = {}; try { estado = JSON.parse(localStorage.getItem(GUARDA) || '{}'); } catch {}
+    const guardar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(estado)); } catch {} };
+    estado.leidos = estado.leidos || [];
+    // Tamaño de letra
+    let letra = Number(localStorage.getItem(LETRA)) || 1.18;
+    const ponerLetra = () => { document.documentElement.style.setProperty('--cr-letra', letra + 'rem'); try { localStorage.setItem(LETRA, letra); } catch {} };
+    ponerLetra();
+    document.getElementById('cr-menos').onclick = () => { letra = Math.max(.95, +(letra - .08).toFixed(2)); ponerLetra(); };
+    document.getElementById('cr-mas').onclick = () => { letra = Math.min(1.6, +(letra + .08).toFixed(2)); ponerLetra(); };
+    // Continuar donde ibas
+    const seguir = document.getElementById('cr-seguir');
+    if (estado.cap > 1) { seguir.href = '#cap-' + estado.cap; seguir.textContent = '📖 Seguir en el capítulo ' + caps[estado.cap - 1].querySelector('.cr-num').textContent; }
+    const marcar = () => enlaces.forEach((a) => a.classList.toggle('leido', estado.leidos.includes(Number(a.dataset.cap))));
+    marcar();
+    // Capítulo actual, barra de avance y leídos
+    const barra = document.getElementById('cr-barra');
+    const texto = document.querySelector('.cr-texto');
+    function alMover() {
+      const r = texto.getBoundingClientRect();
+      barra.style.width = Math.max(0, Math.min(100, (-r.top + innerHeight * .3) / r.height * 100)) + '%';
+      let actual = 1;
+      for (const c of caps) if (c.getBoundingClientRect().top < innerHeight * .4) actual = Number(c.dataset.cap);
+      enlaces.forEach((a) => a.classList.toggle('activo', Number(a.dataset.cap) === actual));
+      const c = caps[actual - 1].getBoundingClientRect();
+      if (c.bottom < innerHeight && !estado.leidos.includes(actual)) { estado.leidos.push(actual); marcar(); }
+      if (estado.cap !== actual) { estado.cap = actual; }
+      guardar();
+    }
+    addEventListener('scroll', () => requestAnimationFrame(alMover), { passive: true });
+    alMover();
+    // En celular, el índice se cierra al elegir capítulo
+    enlaces.forEach((a) => a.addEventListener('click', () => { if (innerWidth <= 1000) a.closest('details').open = false; }));
+    if (innerWidth <= 1000) document.querySelector('.cr-indice details').open = false;
+    // Ilustraciones: datos/cronica-ilustraciones.json → { "1": { "img": "img/cronica/cap-01.webp", "pie": "…" } }
+    Ignis.datos('cronica-ilustraciones').then((il) => {
+      for (const f of document.querySelectorAll('[data-ilus]')) {
+        const x = il[f.dataset.ilus]; if (!x?.img || !/^img\/cronica\/[\w.-]+$/.test(x.img)) continue;
+        f.innerHTML = `<img src="${Ignis.esc(x.img)}" alt="${Ignis.esc(x.pie || '')}" loading="lazy" decoding="async">${x.pie ? `<figcaption>${Ignis.esc(x.pie)}</figcaption>` : ''}`;
+        f.hidden = false;
+      }
+    }).catch(() => {});
+  })();
+  </script>
+</body>
+</html>

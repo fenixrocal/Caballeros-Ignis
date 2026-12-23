@@ -5,6 +5,7 @@
     ['index.html', '🏠', 'Inicio'],
     ['🏰', 'La Orden', [
       ['historia.html', '📜', 'Historia', 'Crónicas de Fénix y las Sendas'],
+      ['cronica.html', '📖', 'El último del turno', 'La leyenda de la Orden, para leer'],
       ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
       ['noticias.html', '📰', 'Noticias de RSI', 'Todo lo que publica RSI, al día'],
       ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
