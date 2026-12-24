@@ -589,6 +589,63 @@
       <div class="as-barra-total ${pct < 100 ? 'pasa' : ''}"><i style="width:${Math.min(100, (pide / t.frio) * 100)}%"></i></div>
       <p class="nota">${pct >= 100 ? '✅ Alcanza: la nave no se calienta de más.' : '⚠️ No alcanza: con todo encendido la nave se calienta. Pon enfriadores mejores o apaga algo.'}</p></section>`;
   }
+
+  // 🛒 Carrito con paradas (como el de las tiendas del juego): cada pieza se compra en la tienda que elijas;
+  // se agrupa por lugar y arma la ruta. «Menos paradas» elige las tiendas para visitar los menos lugares.
+  const TIENDA = 'astillero-tienda';
+  const leerT = () => { try { return JSON.parse(localStorage.getItem(TIENDA)) || {}; } catch { return {}; } };
+  const claveT = (t) => `${t.t}|${t.l}`;
+  const tiendaDe = (id) => { const p = D.piezas[id], k = leerT()[id]; return p?.tiendas?.find((t) => claveT(t) === k) || p?.tiendas?.[0] || null; };
+  const ponerTienda = (id, k) => { const x = leerT(); if (k) x[id] = k; else delete x[id]; try { localStorage.setItem(TIENDA, JSON.stringify(x)); } catch {} };
+  function itemsCarro() {
+    const m = new Map(), suma = (id, campo) => { if (!D.piezas[id]) return; const x = m.get(id) || { id, auto: 0, mano: 0 }; x[campo]++; m.set(id, x); };
+    if (abierta) for (const id of Object.values(cfgDe(abierta.id))) suma(id, 'auto');
+    for (const id of carro()) suma(id, 'mano');
+    return [...m.values()].map((x) => ({ ...x, n: x.auto + x.mano, p: D.piezas[x.id], t: tiendaDe(x.id) }));
+  }
+  function menosParadas() { // cubrir todas las piezas con los menos lugares (y, si empatan, lo más barato)
+    const items = itemsCarro().filter((x) => x.p.tiendas?.length), quedan = new Set(items.map((x) => x.id)), elegido = {};
+    while (quedan.size) {
+      const lugares = new Map();
+      for (const x of items) if (quedan.has(x.id)) for (const t of x.p.tiendas) { const k = `${t.l}|${t.s}`, g = lugares.get(k) || { ids: new Map(), costo: 0 }; if (!g.ids.has(x.id) || t.p < g.ids.get(x.id).p) g.ids.set(x.id, t); lugares.set(k, g); }
+      let mejor = null;
+      for (const [k, g] of lugares) { const costo = [...g.ids.values()].reduce((a, t) => a + t.p, 0); if (!mejor || g.ids.size > mejor.g.ids.size || (g.ids.size === mejor.g.ids.size && costo < mejor.costo)) mejor = { k, g, costo }; }
+      for (const [id, t] of mejor.g.ids) { elegido[id] = claveT(t); quedan.delete(id); }
+    }
+    for (const [id, k] of Object.entries(elegido)) ponerTienda(id, k);
+  }
+  function abrirCarro() {
+    cerrarElegir();
+    const items = itemsCarro();
+    const paradas = new Map(), sinTienda = [];
+    for (const x of items) { if (!x.t) { sinTienda.push(x); continue; } const k = `${x.t.l}|${x.t.s}`, g = paradas.get(k) || { l: x.t.l, s: x.t.s, tiendas: new Map() }; const tt = g.tiendas.get(x.t.t) || []; tt.push(x); g.tiendas.set(x.t.t, tt); paradas.set(k, g); }
+    let total = 0, piezas = 0;
+    const fila = (x) => {
+      const sub = (x.t?.p || 0) * x.n; total += sub; piezas += x.n;
+      const opciones = (x.p.tiendas || []).map((t) => `<option value="${esc(claveT(t))}" ${x.t && claveT(t) === claveT(x.t) ? 'selected' : ''}>${Ignis.dinero(t.p)} · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}</option>`).join('');
+      return `<div class="cr-item">${ico(x.p.t)}<div class="cr-nom"><b>${esc(x.p.n)}</b><small>S${x.p.tam ?? '?'} · ${x.auto ? `${x.auto} de tu versión` : 'agregada a mano'}</small>
+        ${opciones ? '' : `<small>${x.p.craft ? '🛠️ No se vende: se fabrica' : 'No se vende en tiendas'}</small>`}</div>
+        <div class="cr-cant"><button type="button" data-cmenos="${esc(x.id)}" ${x.mano ? '' : 'disabled'} aria-label="Una menos">−</button><b>${x.n}</b><button type="button" data-cmas="${esc(x.id)}" aria-label="Una más">+</button></div>
+        <div class="cr-sub">${x.t ? Ignis.dinero(sub) : '—'}</div>
+        ${opciones ? `<select class="cr-sel" data-tienda="${esc(x.id)}" aria-label="Dónde comprar ${esc(x.p.n)}">${opciones}</select>` : ''}</div>`;
+    };
+    const grupos = [...paradas.values()].map((g, i) => `<section class="cr-parada"><header><span class="cr-num">${i + 1}</span><div><b>${esc(g.l)}</b><small>${esc(g.s)} · ${g.tiendas.size} tienda${g.tiendas.size > 1 ? 's' : ''}</small></div></header>
+      ${[...g.tiendas].map(([t, xs]) => `<div class="cr-tienda">🏪 ${esc(t)}</div>${xs.map(fila).join('')}`).join('')}</section>`).join('');
+    const resto = sinTienda.length ? `<section class="cr-parada"><header><span class="cr-num">🛠️</span><div><b>Para fabricar o conseguir</b><small>no se venden</small></div></header>${sinTienda.map(fila).join('')}</section>` : '';
+    document.body.insertAdjacentHTML('beforeend', `<div class="as-elegir-fondo" id="as-el-fondo"></div><aside class="as-carro" id="as-el" role="dialog" aria-label="Carrito">
+      <header><h3>🛒 Carrito</h3><small>Elige en qué tienda compras cada pieza: la ruta se arma sola.</small><button type="button" class="boton secundario chico" id="as-el-cerrar" aria-label="Cerrar">✕</button></header>
+      <div class="lista">${items.length ? `${grupos}${resto}
+        ${paradas.size ? `<section class="cr-ruta"><h4>🗺️ Ruta de compra · ${paradas.size} parada${paradas.size > 1 ? 's' : ''}</h4><ol>${[...paradas.values()].map((g) => `<li>${esc(g.s)} › ${esc(g.l)}</li>`).join('')}</ol>
+          <button type="button" class="boton secundario chico" data-carro-ruta="1">🧭 Menos paradas</button> <button type="button" class="boton secundario chico" data-carro-barato="1">💰 Lo más barato</button></section>` : ''}
+        <p class="cr-total"><span>${piezas} pieza${piezas !== 1 ? 's' : ''} · total</span><b>${Ignis.dinero(total)}</b></p>
+        <p class="nota">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>, que reporta la comunidad. Las piezas «de tu versión» salen solas de lo que cambiaste en la nave; las demás las agregas con 🛒.</p>`
+      : '<p>Tu carrito está vacío. Cambia piezas de tu nave o agrégalas con 🛒.</p>'}</div>
+      <footer><button type="button" class="boton secundario chico" data-carro-copiar="1">📋 Copiar la lista</button><button type="button" class="boton secundario chico as-quitar" data-carro-vaciar="1">🗑️ Vaciar lo agregado</button></footer></aside>`);
+    document.body.classList.add('menu-abierto');
+    CARRO_TXT = [`🛒 ${abierta ? abierta.n + ' — ' : ''}lista de compras (Astillero Ignis)`, ...[...paradas.values()].flatMap((g, i) => [`${i + 1}. ${g.s} › ${g.l}`, ...[...g.tiendas].flatMap(([t, xs]) => xs.map((x) => `   • ${x.n}× ${x.p.n} — ${Ignis.dinero(x.t.p * x.n)} en ${t}`))]), ...sinTienda.map((x) => `   • ${x.n}× ${x.p.n} — no se vende${x.p.craft ? ' (se fabrica)' : ''}`), `Total: ${Ignis.dinero(total)}`].join('\n');
+  }
+  let CARRO_TXT = '';
+
   let CARRO_RES = null;
   function flotante() {
     $('as-flota')?.remove();
@@ -603,7 +660,7 @@
     let total = 0;
     const soloFab = lista.filter(({ p }) => !p.tiendas?.length && p.craft);
     const li = lista.map(({ p, id }) => {
-      const t = p.tiendas?.[0];
+      const t = tiendaDe(id);
       if (t) total += t.p;
       return `<li><b>${esc(p.n)}</b> — ${t ? `${Ignis.dinero(t.p)} en ${esc(t.t)}${t.s ? ` (${esc(t.s)})` : ''}` : (p.craft ? '🛠️ no se vende: se craftea' : 'no se vende en tiendas')}${p.craft && t ? ' · 🛠️ también se craftea' : ''} <button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha">📋</button>${carro().includes(id) ? ` <button type="button" class="boton secundario chico" data-carro="${esc(id)}" aria-label="Quitar">✕</button>` : ''}</li>`;
     }).join('');
@@ -612,7 +669,7 @@
       <p><b>Total: ${Ignis.dinero(total)}</b> <small class="nota">(la tienda más barata de cada pieza)</small></p>
       <p class="nota">Entran las piezas que cambiaste y las que agregaste con 🛒. Lo que se craftea lo ves en <a href="crafteo.html">🧪 Crafteo</a>.</p>
       ${soloFab.length ? `<div id="as-mats" data-ids="${esc(soloFab.map((x) => x.id).join(','))}"><p class="nota">🧪 ${soloFab.length} pieza${soloFab.length > 1 ? 's' : ''} no se vende${soloFab.length > 1 ? 'n' : ''}: calculando los materiales para fabricarla${soloFab.length > 1 ? 's' : ''}…</p></div>` : ''}
-      <p><button type="button" class="boton secundario chico" id="as-copiar-lista">📋 Copiar la lista</button></p></section>`;
+      <p><button type="button" class="boton chico" data-abrir-carro="1">🗺️ Abrir el carrito con paradas</button> <button type="button" class="boton secundario chico" id="as-copiar-lista">📋 Copiar la lista</button></p></section>`;
   }
 
   // ===== Elegir otra pieza para una ranura =====
@@ -683,7 +740,7 @@
     const p = D.piezas[id];
     if (!p) return;
     const cl = CLAVE[p.t], v = valor(p, p.t), det = detalle(p);
-    const tiendas = (p.tiendas || []).map((t) => `<li><b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}${t.s && !`${t.t} ${t.l}`.includes(t.s) ? ` <small>(${esc(t.s)})</small>` : ''}</li>`).join('');
+    const tiendas = (p.tiendas || []).map((t) => `<li><button type="button" class="boton secundario chico" data-carro-en="${esc(id)}§${esc(claveT(t))}" aria-label="Agregar comprada en ${esc(t.t)}">＋ aquí</button> <b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}${t.s && !`${t.t} ${t.l}`.includes(t.s) ? ` <small>(${esc(t.s)})</small>` : ''}</li>`).join('');
     document.body.insertAdjacentHTML('beforeend', `<div class="as-elegir-fondo" id="as-el-fondo"></div>
       <div class="as-elegir as-ficha" id="as-el" role="dialog" aria-label="Ficha de ${esc(p.n)}"><header>${ico(p.t)}<h3>${esc(p.n)} <small class="nota">${TIPO[p.t] || ''} · S${p.tam ?? '?'}${p.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}</small></h3>
       <button type="button" class="boton secundario chico" id="as-el-cerrar">✕</button></header><div class="lista">
@@ -996,7 +1053,14 @@
       if (!libre) { AVISO = 'Ya tienes las 3 versiones ocupadas: vacía una con «↺ Volver a la de fábrica» para copiar ahí.'; return pintarFicha(); }
       x.v[libre] = { ...(x.v[x.act] || {}) }; x.act = libre; ponerV(t); AVISO = `Copiada en «${nombreV(x, libre)}»: ahora estás en ella.`; return pintarFicha();
     }
-    if (b.id === 'as-flota') { $('as-compras-sec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (b.id === 'as-flota' || b.dataset.abrirCarro) return abrirCarro();
+    if (b.dataset.cmas) { const l = carro(); l.push(b.dataset.cmas); ponCarro(l); abrirCarro(); return pintarFicha(); }
+    if (b.dataset.cmenos) { const l = carro(), i = l.lastIndexOf(b.dataset.cmenos); if (i >= 0) l.splice(i, 1); ponCarro(l); abrirCarro(); return pintarFicha(); }
+    if (b.dataset.carroRuta) { menosParadas(); abrirCarro(); return pintarFicha(); }
+    if (b.dataset.carroBarato) { try { localStorage.removeItem(TIENDA); } catch {} abrirCarro(); return pintarFicha(); }
+    if (b.dataset.carroVaciar) { ponCarro([]); abrirCarro(); return pintarFicha(); }
+    if (b.dataset.carroCopiar) { navigator.clipboard?.writeText(CARRO_TXT).then(() => { b.textContent = '✅ Copiada'; }); return; }
+    if (b.dataset.carroEn) { const [id, k] = b.dataset.carroEn.split('§'); ponerTienda(id, k); const l = carro(); l.push(id); ponCarro(l); b.textContent = '✅ Agregada'; b.disabled = true; return; }
     if (b.dataset.info) { cerrarElegir(); return ficha(b.dataset.info); }
     if (b.dataset.carro && b.dataset.cerrar) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); cerrarElegir(); return pintarFicha(); }
     if (b.dataset.carro) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); return pintarFicha(); }
@@ -1041,6 +1105,7 @@
   });
   document.addEventListener('change', (e) => {
     const id = e.target.id, v = e.target.value;
+    if (e.target.dataset.tienda) { ponerTienda(e.target.dataset.tienda, v); abrirCarro(); return pintarFicha(); }
     if (e.target.dataset.vsNave) { const o = D.naves.find((x) => x.n === v); if (o) { VS[e.target.dataset.vsNave] = o.id; VS['v' + e.target.dataset.vsNave] = null; VS.t = 0; pintarVS(); } return; }
     if (e.target.dataset.vsVersion) { VS['v' + e.target.dataset.vsVersion] = +v; VS.t = 0; return pintarVS(); }
     if (e.target.dataset.vs === 'vel') { VS.vel = +v; return; }
