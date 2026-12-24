@@ -43,7 +43,7 @@
   }
 
   // ---------- Executive Hangar en vivo (mismo cálculo que hangar.html) ----------
-  const H = { abiertoMin: 65, cerradoMin: 120, desfaseMs: 295, referencia: '2026-11-12T15:01:40.977-04:00', ...((window.AJUSTES || {}).hangar || {}) };
+  const H = { abiertoMin: 65, cerradoMin: 120, desfaseMs: 295, referencia: '2026-12-24T09:04:18.000Z', ...((window.AJUSTES || {}).hangar || {}) };
   const inicio = Date.parse(H.referencia);
   const ciclo = (H.abiertoMin + H.cerradoMin) * 60e3 + (Number(H.desfaseMs) || 0);
   const abierto = Math.round((ciclo * H.abiertoMin) / (H.abiertoMin + H.cerradoMin));

@@ -1,7 +1,7 @@
 // 🏛️ Executive Hangar: el mismo cálculo que /hangar de Ignis.
 // El ciclo (65 min abierto / 120 cerrado) se retrasa 0,295 s por vuelta; se parte de una apertura conocida.
 const H = {
-  abiertoMin: 65, cerradoMin: 120, desfaseMs: 295, referencia: '2026-11-12T15:01:40.977-04:00',
+  abiertoMin: 65, cerradoMin: 120, desfaseMs: 295, referencia: '2026-12-24T09:04:18.000Z',
   ...((window.AJUSTES || {}).hangar || {}),
 };
 const inicio = Date.parse(H.referencia);

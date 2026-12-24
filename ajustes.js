@@ -83,7 +83,7 @@ window.AJUSTES = {
     ]
   ],
   "hangar": {
-    "referencia": "2026-11-12T19:02:05.977Z",
+    "referencia": "2026-12-24T09:04:18.000Z",
     "abiertoMin": 65,
     "cerradoMin": 120,
     "desfaseMs": 295
