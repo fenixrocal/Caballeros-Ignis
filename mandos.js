@@ -8,13 +8,13 @@
   const esc = (s) => Ignis.esc(String(s ?? ''));
   const GUARDA = 'mandos-ignis';
   const CAT = { ejes: '🎚️ Ejes', vuelo: '✈️ Vuelo', energia: '⚡ Energía', combate: '🎯 Combate', mineria: '⛏️ Minería', salvamento: '♻️ Salvamento', nave: '🚪 Nave', comms: '📡 Comunicaciones', peligro: '⚠️ Peligro', pie: '🚶 A pie' };
-  const EJES = [['x', 'Eje X (izq./der.)'], ['y', 'Eje Y (adelante/atrás)'], ['rotz', 'Giro de la palanca (Z)'], ['slider1', 'Palanca de la base / acelerador']];
+  const EJES = [['x', 'Eje X (izq./der.)'], ['y', 'Eje Y (adelante/atrás)'], ['rotz', 'Giro de la palanca (Z)'], ['z', 'Eje Z (palanca de la base)'], ['rotx', 'Mini palanca ↔ (Rot X)'], ['roty', 'Mini palanca ↕ (Rot Y)'], ['slider1', 'Rueda / deslizador']];
   const HAT = [['up', '⬆️'], ['down', '⬇️'], ['left', '⬅️'], ['right', '➡️']];
-  let A = [], porId = new Map(), aprendido = {}; // aprendido: acción → actionmap del archivo del jugador
-  let original = null, textoOriginal = '';
+  let A = [], porId = new Map(); let aprendido = {}; // aprendido: acción → actionmap del archivo del jugador
+  let original = null, textoOriginal = '', extra = [];
   let doc = null, productos = {}; // XML del jugador y nombres de sus palancas por instancia
   const nuevo = !leer();
-  let est = leer() || { palancas: { izq: { js: 1, botones: 30, setas: 2 }, der: { js: 2, botones: 30, setas: 2 } }, asig: {}, nombre: 'Ignis SOL-R 2' };
+  let est = leer() || { palancas: { izq: { js: 1, botones: 44, setas: 2 }, der: { js: 2, botones: 44, setas: 2 } }, asig: {}, nombre: 'Ignis SOL-R 2' };
   // ⭐ Perfil de la Orden para dos SOL-R 2 (como juega FenixRocal): derecha = combate, energía y quantum;
   // izquierda = vuelo, cuántico, minería, puertas, tren y VTOL. Las teclas son por número: se ajustan al subir el actionmaps.xml.
   const ORDEN = {
@@ -34,10 +34,22 @@
       hat1_up: 'v_toggle_scan_mode', hat1_down: 'v_invoke_ping', hat1_left: 'v_dec_scan_focus_level', hat1_right: 'v_inc_scan_focus_level',
       hat2_up: 'v_ifcs_speed_limiter_increment', hat2_down: 'v_ifcs_speed_limiter_decrement', hat2_left: 'v_view_cycle_fwd', hat2_right: 'v_view_look_behind' },
   };
+  const IGUALES = { // acciones que hacen lo mismo: si tienes una, «Rellenar» no agrega la otra
+    v_master_mode_cycle_long: ['v_master_mode_cycle'], v_toggle_landing_system: ['v_deploy_landing_system', 'v_retract_landing_system'],
+    v_toggle_all_doors: ['v_open_all_doors', 'v_close_all_doors'], v_cycle_industrial_mode: ['v_toggle_mining_mode', 'v_toggle_salvage_mode'],
+    v_mining_throttle: ['v_increase_mining_throttle'],
+  };
   function perfilOrden(solo) {
     for (const lado of ['izq', 'der']) for (const [e, id] of Object.entries(ORDEN[lado])) {
       const k = `js${est.palancas[lado].js}_${e}`;
-      if (solo && (est.asig[id] || accionDe(k))) continue; // "rellenar": no pisa lo que ya tienes
+      if (solo && (est.asig[id] || (IGUALES[id] || []).some((x) => est.asig[x]))) continue; // ya la tienes (o una que hace lo mismo)
+      if (solo && accionDe(k)) { // "rellenar": no pisa lo tuyo; busca un botón libre de esa palanca
+        const js = `js${est.palancas[lado].js}`, usados = new Set([...Object.values(est.asig), ...extra.map((x) => x[2])]);
+        let libre = null;
+        for (let b = 1; b <= est.palancas[lado].botones && !libre; b++) if (!usados.has(`${js}_button${b}`)) libre = `${js}_button${b}`;
+        if (libre && !/^(x|y|z|rot[xyz]|slider\d)$/.test(e)) est.asig[id] = libre;
+        continue;
+      }
       for (const [a, v] of Object.entries(est.asig)) if (v === k) delete est.asig[a];
       est.asig[id] = k;
     }
@@ -64,6 +76,9 @@
     return `${lado === 'izq' ? '🕹️ Izquierda' : lado === 'der' ? '🕹️ Derecha' : k.split('_')[0]} · ${e ? e.n : k}`;
   }
   const accionDe = (k) => Object.entries(est.asig).find(([, v]) => v === k)?.[0];
+  const accionesDe = (k) => Object.entries(est.asig).filter(([, v]) => v === k).map(([id]) => id);
+  const grupoDe = (id) => aprendido[id] || porId.get(id)?.map || '';
+  const nombresDe = (k) => accionesDe(k).map((id) => porId.get(id)?.n || id).join(' · ');
   function pintarPalanca(lado) {
     const p = est.palancas[lado];
     const prod = productos[p.js];
@@ -75,8 +90,8 @@
     const lst = entradas(lado), puestos = lst.filter((x) => accionDe(x.k)).length;
     $(`mn-${lado}-av`).innerHTML = (T.dib ? `📍 Botones reconocidos en el dibujo: <b>${hechos} de ${TODOS.length}</b> · ` : '') + `Con acción: <b>${puestos}</b><i><b style="width:${T.dib ? Math.round(hechos / TODOS.length * 100) : Math.round(puestos / lst.length * 100)}%"></b></i>`;
     $(`mn-${lado}`).innerHTML = entradas(lado).map((x) => {
-      const a = porId.get(accionDe(x.k));
-      return `<button type="button" class="mn-in${a ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}"><small>${esc(x.n)}</small><b>${a ? esc(a.n) : '—'}</b></button>`;
+      const n = nombresDe(x.k);
+      return `<button type="button" class="mn-in${n ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}" title="${esc(n)}"><small>${esc(x.n)}</small><b>${n ? esc(n) : '—'}</b></button>`;
     }).join('');
     $(`mn-${lado}-dib`).querySelector('.mn-dibujo')?.addEventListener('keydown', (ev) => { const g = ev.target.closest('[data-punto]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); enPunto(g.dataset.lado, g.dataset.punto); } });
   }
@@ -122,7 +137,7 @@
       ${z(js, 'x', '<path d="M20 400 H110 M20 400 l16 -12 M20 400 l16 12 M556 400 H466 M556 400 l-16 -12 M556 400 l-16 12" class="flecha"/>', 'X', 50, 380)}
       ${z(js, 'y', '<path d="M288 14 V60 M288 14 l-12 16 M288 14 l12 16" class="flecha"/>', 'Y', 314, 40)}
       ${z(js, 'rotz', `<ellipse cx="${X(302)}" cy="548" rx="78" ry="22" class="flecha" stroke-dasharray="10 8"/>`, 'Giro Z', X(302), 520)}
-      ${z(js, 'slider1', `<rect x="${X(302) - 34}" y="640" width="68" height="50" rx="8" class="flecha"/>`, 'Palanca', X(302), 712)}
+      ${z(js, 'z', `<rect x="${X(302) - 34}" y="640" width="68" height="50" rx="8" class="flecha"/>`, 'Palanca', X(302), 712)}
 `}
       ${(atras ? ATRAS : PUNTOS).map(punto).join('')}
     </svg>`;
@@ -140,7 +155,7 @@
   let modoEnsenar = false;
   function pintarLista() {
     if (!sel) { $('mn-panel').innerHTML = '<p class="nota" style="text-align:center;margin:2rem 0">👈 Toca un botón, una seta o un eje de tus palancas para elegir qué hace.</p>'; return; }
-    const eje = /_(x|y|rotz|slider\d)$/.test(sel);
+    const eje = /_(x|y|z|rot[xyz]|slider\d)$/.test(sel);
     const q = Ignis.normalizar($('mn-q')?.value || '');
     const actual = accionDe(sel);
     const lista = A.filter((a) => (eje ? a.tipo === 'eje' : a.tipo !== 'eje') && (!q || Ignis.normalizar(`${a.n} ${a.id}`).includes(q)));
@@ -154,14 +169,14 @@
     }
     $('mn-acc').innerHTML = Object.entries(grupos).map(([c, l]) => `<h4>${CAT[c] || c}</h4>${l.map((a) => {
       const en = est.asig[a.id];
-      return `<button type="button" class="mn-acc${a.id === actual ? ' elegida' : ''}" data-acc="${esc(a.id)}"><b>${esc(a.n)}</b>${en && en !== sel ? `<small>ya en ${esc(nombreEntrada(en))}</small>` : ''}</button>`;
+      return `<button type="button" class="mn-acc${est.asig[a.id] === sel ? ' elegida' : ''}" data-acc="${esc(a.id)}"><b>${esc(a.n)}</b>${en && en !== sel ? `<small>ya en ${esc(nombreEntrada(en))}</small>` : ''}</button>`;
     }).join('')}`).join('') || '<p class="nota">No encontré esa acción.</p>';
   }
   function pintar() { pintarPalanca('izq'); pintarPalanca('der'); pintarLista(); pintarHoja(); guardar(); }
 
   // ---------- Hoja "Mi mando" (para imprimir) ----------
   function pintarHoja() {
-    const fila = (lado, t) => `<div class="mn-hoja-col"><h3>🕹️ ${t}</h3><ul>${entradas(lado).filter((x) => accionDe(x.k)).map((x) => `<li><span>${esc(x.n)}</span><b>${esc(porId.get(accionDe(x.k))?.n || accionDe(x.k))}</b></li>`).join('') || '<li><em>Nada asignado todavía</em></li>'}</ul></div>`;
+    const fila = (lado, t) => `<div class="mn-hoja-col"><h3>🕹️ ${t}</h3><ul>${entradas(lado).filter((x) => accionDe(x.k)).map((x) => `<li><span>${esc(x.n)}</span><b>${esc(nombresDe(x.k))}</b></li>`).join('') || '<li><em>Nada asignado todavía</em></li>'}</ul></div>`;
     $('mn-hoja').innerHTML = `<h2>📄 Mi mando · ${esc(est.nombre)}</h2><div class="mn-hoja-dos">${fila('izq', 'Palanca izquierda')}${fila('der', 'Palanca derecha')}</div>`;
   }
 
@@ -172,10 +187,14 @@
     doc = d; productos = {}; original = null;
     for (const o of d.querySelectorAll('options[type="joystick"]')) productos[o.getAttribute('instance')] = (o.getAttribute('Product') || '').replace(/\s*\{[^}]*\}\s*$/, '').trim();
     let n = 0, maxB = {}, maxH = {};
-    est.asig = {}; // manda lo que ya tienes en el juego; «Rellenar lo que falta» completa el resto
+    est.asig = {}; extra = []; aprendido = {}; // manda lo que ya tienes en el juego; «Rellenar lo que falta» completa el resto
     for (const am of d.querySelectorAll('actionmap')) for (const ac of am.querySelectorAll('action')) {
-      const id = ac.getAttribute('name');
-      aprendido[id] = am.getAttribute('name');
+      const id = ac.getAttribute('name'), grupo = am.getAttribute('name');
+      if (aprendido[id] && aprendido[id] !== grupo) { // la misma acción en otro grupo (p. ej. la cámara en nave y en vehículo): se guarda tal cual
+        for (const r of ac.querySelectorAll('rebind')) if (/^js\d+_/.test(r.getAttribute('input') || '')) extra.push([grupo, id, r.getAttribute('input')]);
+        continue;
+      }
+      aprendido[id] = grupo;
       for (const r of ac.querySelectorAll('rebind')) {
         const k = (r.getAttribute('input') || '').trim();
         const m = /^js(\d+)_(?:button(\d+)|hat(\d+)_\w+|\w+)$/.exec(k);
@@ -189,8 +208,8 @@
     original = { ...est.asig }; textoOriginal = texto;
     CAT.otras = '📁 De tu archivo';
     // Si el archivo dice cuál es cuál (Left/Right en el nombre), se acomodan solas
-    const inst = Object.keys(productos).map(Number);
-    const izq = inst.find((i) => /left|izq/i.test(productos[i])), der = inst.find((i) => /right|der/i.test(productos[i]));
+    const inst = Object.keys(productos).filter((i) => productos[i]).map(Number);
+    const izq = inst.find((i) => /left|izq|\[l\]/i.test(productos[i])), der = inst.find((i) => /right|der|\[r\]/i.test(productos[i]));
     if (izq) est.palancas.izq.js = izq;
     if (der) est.palancas.der.js = der;
     for (const lado of ['izq', 'der']) {
@@ -250,8 +269,11 @@
     }
     // Quita los joystick de estas dos palancas y vuelve a poner lo elegido (un botón = una acción)
     for (const r of [...d.querySelectorAll('rebind')]) {
-      const m = /^js(\d+)_/.exec(r.getAttribute('input') || '');
-      if (m && inst.includes(Number(m[1]))) { const ac = r.parentNode; r.remove(); if (!ac.querySelector('rebind')) ac.remove(); }
+      const m = /^js(\d+)_(\S*)/.exec(r.getAttribute('input') || '');
+      const ac = r.parentNode;
+      if (!m || !inst.includes(Number(m[1]))) continue;
+      if (!m[2] && !(est.asig[ac.getAttribute('name')] && grupoDe(ac.getAttribute('name')) === ac.parentNode.getAttribute('name'))) continue; // «js2_ » = lo quitaste del mando: se respeta
+      r.remove(); if (!ac.querySelector('rebind')) ac.remove();
     }
     for (const am of [...d.querySelectorAll('actionmap')]) if (!am.querySelector('action')) am.remove();
     const mapa = (n) => { let am = [...d.querySelectorAll('actionmap')].find((x) => x.getAttribute('name') === n); if (!am) { am = d.createElement('actionmap'); am.setAttribute('name', n); raiz.append(am); } return am; };
@@ -262,6 +284,12 @@
       let ac = [...am.querySelectorAll('action')].find((x) => x.getAttribute('name') === id);
       if (!ac) { ac = d.createElement('action'); ac.setAttribute('name', id); am.append(ac); }
       const r = d.createElement('rebind'); r.setAttribute('input', k); ac.append(r);
+    }
+    for (const [g, id, k] of extra) { // las de otros grupos, sin tocar
+      const am = mapa(g);
+      let ac = [...am.querySelectorAll('action')].find((x) => x.getAttribute('name') === id);
+      if (!ac) { ac = d.createElement('action'); ac.setAttribute('name', id); am.append(ac); }
+      if (![...ac.querySelectorAll('rebind')].some((r) => r.getAttribute('input') === k)) { const r = d.createElement('rebind'); r.setAttribute('input', k); ac.append(r); }
     }
     let xml = new XMLSerializer().serializeToString(d);
     if (!xml.startsWith('<?xml')) xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + xml;
@@ -293,7 +321,9 @@
     const a = e.target.closest('[data-acc]');
     if (a && sel) {
       const id = a.dataset.acc;
-      for (const [k, v] of Object.entries(est.asig)) if (v === sel) delete est.asig[k]; // una entrada, una acción
+      if (est.asig[id] === sel) { delete est.asig[id]; pintar(); return; } // tocarla otra vez la quita de este botón
+      const g = grupoDe(id); // en el mismo grupo, una acción por botón; en otro modo (minería, salvamento…) se pueden sumar
+      for (const [k, v] of Object.entries(est.asig)) if (v === sel && grupoDe(k) === g) delete est.asig[k];
       est.asig[id] = sel; pintar(); return;
     }
     if (e.target.closest('[data-quitar]') && sel) { for (const [k, v] of Object.entries(est.asig)) if (v === sel) delete est.asig[k]; $('mn-panel').dataset.sel = ''; pintar(); return; }
@@ -327,7 +357,7 @@
     const l = [...(navigator.getGamepads?.() || [])].filter(Boolean);
     if (!l.length) return;
     $('mn-pads').innerHTML = l.map((g) => {
-      if (!(g.index in PADS)) PADS[g.index] = /left|izq/i.test(g.id) ? 'izq' : /right|der/i.test(g.id) ? 'der' : (Object.values(PADS).includes('izq') ? 'der' : 'izq');
+      if (!(g.index in PADS)) PADS[g.index] = /left|izq|\[l\]/i.test(g.id) ? 'izq' : /right|der|\[r\]/i.test(g.id) ? 'der' : (Object.values(PADS).includes('izq') ? 'der' : 'izq');
       return `<label class="mn-pad"><span>🎮 ${esc(g.id.replace(/\s*\(.*\)\s*$/, '').slice(0, 40) || 'Mando ' + (g.index + 1))}</span><select data-pad="${g.index}"><option value="izq"${PADS[g.index] === 'izq' ? ' selected' : ''}>Es la palanca izquierda</option><option value="der"${PADS[g.index] === 'der' ? ' selected' : ''}>Es la palanca derecha</option><option value=""${PADS[g.index] === '' ? ' selected' : ''}>No usar</option></select></label>`;
     }).join('');
   }

@@ -1,6 +1,6 @@
 {
 "formato": 1,
-"nota": "Grupos (map) aproximados hasta confirmarlos con un actionmaps.xml real; el configurador usa los del archivo del jugador cuando los trae.",
+"nota": "Grupos (map) confirmados con un actionmaps.xml real de dos SOL-R 2 cuando se pudo; el del archivo del jugador manda.",
 "acciones": [
 {
 "id": "v_pitch",
@@ -59,6 +59,27 @@
 "tipo": "eje"
 },
 {
+"id": "v_view_pitch",
+"n": "Mirar arriba / abajo (cámara)",
+"cat": "ejes",
+"map": "spaceship_view",
+"tipo": "eje"
+},
+{
+"id": "v_view_yaw",
+"n": "Mirar a los lados (cámara)",
+"cat": "ejes",
+"map": "spaceship_view",
+"tipo": "eje"
+},
+{
+"id": "v_move",
+"n": "Vehículo: acelerar / reversa",
+"cat": "ejes",
+"map": "vehicle_driver",
+"tipo": "eje"
+},
+{
 "id": "v_attack1_group1",
 "n": "Disparar armas (grupo 1)",
 "cat": "combate",
@@ -90,7 +111,7 @@
 "id": "v_flightready",
 "n": "Listo para volar (encender todo)",
 "cat": "vuelo",
-"map": "lights_controller",
+"map": "spaceship_general",
 "tipo": "boton"
 },
 {
@@ -237,7 +258,7 @@
 "id": "v_view_look_behind",
 "n": "Mirar atrás (mantén pulsado)",
 "cat": "vuelo",
-"map": "spaceship_movement",
+"map": "seat_general",
 "tipo": "boton"
 },
 {
@@ -363,7 +384,7 @@
 "id": "v_target_cycle_attacker_fwd",
 "n": "Siguiente atacante",
 "cat": "combate",
-"map": "spaceship_targeting",
+"map": "spaceship_targeting_advanced",
 "tipo": "boton"
 },
 {
@@ -384,7 +405,7 @@
 "id": "v_target_cycle_all_fwd",
 "n": "Siguiente contacto",
 "cat": "combate",
-"map": "spaceship_targeting",
+"map": "spaceship_targeting_advanced",
 "tipo": "boton"
 },
 {
@@ -615,7 +636,7 @@
 "id": "v_light_amplification_toggle",
 "n": "Amplificación de luz",
 "cat": "nave",
-"map": "lights_controller",
+"map": "seat_general",
 "tipo": "boton"
 },
 {
@@ -664,21 +685,21 @@
 "id": "v_horn",
 "n": "Bocina (vehículo terrestre)",
 "cat": "nave",
-"map": "spaceship_movement",
+"map": "vehicle_general",
 "tipo": "boton"
 },
 {
 "id": "v_emergency_exit",
 "n": "Salida de emergencia",
 "cat": "peligro",
-"map": "spaceship_general",
+"map": "seat_general",
 "tipo": "boton"
 },
 {
 "id": "v_eject",
 "n": "Eyectar (mantén pulsado)",
 "cat": "peligro",
-"map": "spaceship_general",
+"map": "seat_general",
 "tipo": "boton"
 },
 {
@@ -692,14 +713,14 @@
 "id": "v_toggle_scan_mode",
 "n": "Modo escaneo",
 "cat": "mineria",
-"map": "spaceship_mining",
+"map": "seat_general",
 "tipo": "boton"
 },
 {
 "id": "v_invoke_ping",
 "n": "Ping (mantén y suelta)",
 "cat": "mineria",
-"map": "spaceship_mining",
+"map": "spaceship_radar",
 "tipo": "boton"
 },
 {
@@ -1078,6 +1099,272 @@
 "n": "Caminar más lento",
 "cat": "pie",
 "map": "player",
+"tipo": "boton"
+},
+{
+"id": "v_master_mode_cycle",
+"n": "Cambiar SCM / NAV (toque)",
+"cat": "vuelo",
+"map": "spaceship_movement",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_flight_mode",
+"n": "Modo vuelo",
+"cat": "vuelo",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_quantum_mode",
+"n": "Modo cuántico",
+"cat": "vuelo",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_guns_mode",
+"n": "Modo armas",
+"cat": "combate",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_missile_mode",
+"n": "Modo misiles",
+"cat": "combate",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_mining_mode",
+"n": "Modo minería",
+"cat": "mineria",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_salvage_mode",
+"n": "Modo salvamento",
+"cat": "salvamento",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_refuel_mode",
+"n": "Modo reabastecer",
+"cat": "nave",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_open_all_doors",
+"n": "Abrir todas las puertas",
+"cat": "nave",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_close_all_doors",
+"n": "Cerrar todas las puertas",
+"cat": "nave",
+"map": "seat_general",
+"tipo": "boton"
+},
+{
+"id": "v_toggle_jump_request",
+"n": "Pedir salto (puerta de salto)",
+"cat": "vuelo",
+"map": "spaceship_movement",
+"tipo": "boton"
+},
+{
+"id": "v_ifcs_speed_limiter_toggle",
+"n": "Limitador de velocidad sí / no",
+"cat": "vuelo",
+"map": "spaceship_movement",
+"tipo": "boton"
+},
+{
+"id": "v_ifcs_toggle_gforce_safety",
+"n": "Seguro de fuerza G sí / no",
+"cat": "vuelo",
+"map": "spaceship_movement",
+"tipo": "boton"
+},
+{
+"id": "v_deploy_landing_system",
+"n": "Bajar tren",
+"cat": "vuelo",
+"map": "spaceship_movement",
+"tipo": "boton"
+},
+{
+"id": "v_retract_landing_system",
+"n": "Subir tren",
+"cat": "vuelo",
+"map": "spaceship_movement",
+"tipo": "boton"
+},
+{
+"id": "v_ads_toggle",
+"n": "Apuntar con mira (ADS)",
+"cat": "combate",
+"map": "spaceship_view",
+"tipo": "boton"
+},
+{
+"id": "v_ads_stable_max_zoom_hold",
+"n": "Zoom máximo estable (mantén)",
+"cat": "combate",
+"map": "spaceship_view",
+"tipo": "boton"
+},
+{
+"id": "v_ads_cycle_tracking",
+"n": "Cambiar seguimiento de la mira",
+"cat": "combate",
+"map": "spaceship_view",
+"tipo": "boton"
+},
+{
+"id": "v_view_freelook_mode",
+"n": "Mirar libre",
+"cat": "vuelo",
+"map": "spaceship_view",
+"tipo": "boton"
+},
+{
+"id": "v_weapon_preset_attack",
+"n": "Disparar el grupo de armas activo",
+"cat": "combate",
+"map": "spaceship_weapons",
+"tipo": "boton"
+},
+{
+"id": "v_weapon_decrease_max_missiles",
+"n": "Armar un misil menos",
+"cat": "combate",
+"map": "spaceship_missiles",
+"tipo": "boton"
+},
+{
+"id": "v_weapon_countermeasure_decoy_launch_panic",
+"n": "Señuelos de pánico (todos)",
+"cat": "combate",
+"map": "spaceship_defensive",
+"tipo": "boton"
+},
+{
+"id": "v_auto_targeting_toggle_short",
+"n": "Auto objetivo (toque)",
+"cat": "combate",
+"map": "spaceship_targeting",
+"tipo": "boton"
+},
+{
+"id": "v_target_cycle_in_view_reset",
+"n": "Volver al objetivo a la vista",
+"cat": "combate",
+"map": "spaceship_targeting_advanced",
+"tipo": "boton"
+},
+{
+"id": "v_target_cycle_pinned_back",
+"n": "Marcador anterior",
+"cat": "combate",
+"map": "spaceship_targeting_advanced",
+"tipo": "boton"
+},
+{
+"id": "v_engineering_assignment_engine_min",
+"n": "Motores: al mínimo",
+"cat": "energia",
+"map": "spaceship_power",
+"tipo": "boton"
+},
+{
+"id": "v_engineering_assignment_shields_min",
+"n": "Escudos: al mínimo",
+"cat": "energia",
+"map": "spaceship_power",
+"tipo": "boton"
+},
+{
+"id": "v_engineering_assignment_weapons_min",
+"n": "Armas: al mínimo",
+"cat": "energia",
+"map": "spaceship_power",
+"tipo": "boton"
+},
+{
+"id": "v_cooler_throttle_up",
+"n": "Enfriadores +",
+"cat": "energia",
+"map": "spaceship_general",
+"tipo": "boton"
+},
+{
+"id": "v_cooler_throttle_down",
+"n": "Enfriadores −",
+"cat": "energia",
+"map": "spaceship_general",
+"tipo": "boton"
+},
+{
+"id": "v_increase_mining_throttle",
+"n": "Potencia del láser +",
+"cat": "mineria",
+"map": "spaceship_mining",
+"tipo": "boton"
+},
+{
+"id": "v_decrease_mining_throttle",
+"n": "Potencia del láser −",
+"cat": "mineria",
+"map": "spaceship_mining",
+"tipo": "boton"
+},
+{
+"id": "tractor_beam_vehicle_increase_distance",
+"n": "Rayo tractor de la nave: alejar",
+"cat": "salvamento",
+"map": "spaceship_salvage",
+"tipo": "boton"
+},
+{
+"id": "tractor_beam_vehicle_decrease_distance",
+"n": "Rayo tractor de la nave: acercar",
+"cat": "salvamento",
+"map": "spaceship_salvage",
+"tipo": "boton"
+},
+{
+"id": "v_boost",
+"n": "Vehículo: turbo",
+"cat": "nave",
+"map": "vehicle_driver",
+"tipo": "boton"
+},
+{
+"id": "v_brake",
+"n": "Vehículo: freno",
+"cat": "nave",
+"map": "vehicle_driver",
+"tipo": "boton"
+},
+{
+"id": "v_pitch_down",
+"n": "Vehículo: torreta abajo",
+"cat": "nave",
+"map": "vehicle_driver",
+"tipo": "boton"
+},
+{
+"id": "v_pitch_up",
+"n": "Vehículo: torreta arriba",
+"cat": "nave",
+"map": "vehicle_driver",
 "tipo": "boton"
 }
 ]
