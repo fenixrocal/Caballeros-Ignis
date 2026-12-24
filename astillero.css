@@ -311,3 +311,42 @@ body.menu-abierto .as-flota { display: none; }
 .as-tam { box-shadow: inset 0 0 10px #2bb6c933, 0 0 6px #2bb6c922; font-size: .92rem; }
 .as-ranura .nom > small b { color: #ffb36b; font-size: .95rem; }
 .as-ranura.cambiada .as-tam { border-color: #ad6b34; color: #ffd27a; box-shadow: inset 0 0 10px #e67e2233; }
+
+/* ⚔️ VS Ignis */
+.vs { background: radial-gradient(ellipse at 50% 0%, #102426 0%, transparent 60%), var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 1rem; }
+.vs-cab { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; margin-bottom: .8rem; } .vs-cab b { color: #ffb36b; letter-spacing: .12em; font-size: 1.1rem; } .vs-cab span { color: var(--suave); font-size: .85rem; }
+.vs-eleccion { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .8rem; align-items: center; }
+.vs-elige { display: grid; gap: .45rem; background: var(--fondo2); border: 1px solid var(--borde); border-top: 3px solid #2bb6c9; border-radius: 12px; padding: .7rem .8rem; }
+.vs-elige.b { border-top-color: #e67e22; }
+.vs-elige label { display: grid; gap: .2rem; font-size: .85rem; color: var(--suave); }
+.vs-elige input:not([type=range]), .vs-elige select { min-height: 44px; font-size: 16px; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: 10px; padding: 0 .6rem; }
+.vs-elige input[type=range] { accent-color: #e67e22; }
+.vs-arena { position: relative; display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 2.2fr) minmax(130px, 1fr); align-items: center; gap: .5rem; margin: 1rem 0 .6rem; min-height: 260px; background: linear-gradient(180deg, #081014, #0f0c0a); border: 1px solid #1f5866; border-radius: 14px; padding: .8rem; overflow: hidden; }
+.vs-arena canvas { width: 100%; height: 240px; display: block; }
+.vs-nave { text-align: center; transition: opacity .6s, filter .6s; }
+.vs-nave h3 { margin: .4rem 0 0; font-size: 1rem; } .vs-nave small { color: var(--suave); display: block; margin-bottom: .4rem; }
+.vs-nave.a h3 { color: #8fe3f0; } .vs-nave.b h3 { color: #ffb36b; }
+.vs-nave.caida { opacity: .35; filter: grayscale(1) blur(.5px); }
+.vs-foto { aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0d2a31; display: grid; place-items: center; font-size: 2rem; }
+.vs-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vs-nave.b .vs-foto img { transform: scaleX(-1); }
+.vs-barra { position: relative; height: 16px; border-radius: 99px; background: #1a1411; border: 1px solid var(--borde); overflow: hidden; margin-top: .3rem; }
+.vs-barra i { position: absolute; inset: 0 auto 0 0; width: 100%; transition: width .08s linear; }
+.vs-barra.esc i { background: linear-gradient(90deg, #2bb6c9, #8fe3f0); } .vs-barra.cas i { background: linear-gradient(90deg, #9b4515, #e67e22); }
+.vs-barra span { position: relative; font-size: .66rem; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
+.vs-reloj { position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); font: 800 1.1rem ui-monospace, monospace; color: #ffd27a; background: rgba(0, 0, 0, .55); padding: .1rem .6rem; border-radius: 8px; }
+.vs-mando { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
+.vs-mando input[type=range] { width: 100%; accent-color: #2bb6c9; }
+.vs-mando select { min-height: 44px; background: var(--fondo2); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: 10px; padding: 0 .5rem; font-size: 16px; }
+.vs-titulo { margin: 1rem 0 .6rem; font-size: clamp(1.4rem, 3vw, 2.2rem); }
+.vs-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: .9rem; }
+.vs-ficha { background: #10171c; border: 1px solid var(--borde); border-top: 4px solid #2bb6c9; border-radius: 12px; padding: .9rem 1rem; }
+.vs-ficha.b { border-top-color: #e67e22; } .vs-ficha h4 { margin: 0 0 .3rem; font-size: 1.25rem; color: #8fe3f0; } .vs-ficha.b h4 { color: #ffb36b; }
+.vs-ficha.gana { box-shadow: 0 0 0 1px #ffd27a, 0 0 24px #ffd27a22; } .vs-ficha.gana h4::after { content: " 🏆"; }
+.vs-ficha p { margin: .3rem 0; } .vs-ficha .fin { font-weight: 800; } .vs-ficha .tipos { font-size: .82rem; } .vs-ficha .alt { font-size: .9rem; color: var(--suave); border-top: 1px dashed var(--borde); padding-top: .4rem; }
+@media (max-width: 700px) {
+  .vs-eleccion { grid-template-columns: 1fr; } .vs-eleccion > button { justify-self: center; }
+  .vs-arena { grid-template-columns: 1fr 1fr; } .vs-arena canvas { grid-column: 1 / -1; grid-row: 2; height: 160px; } .vs-nave.b { grid-column: 2; grid-row: 1; }
+  .vs-mando { grid-template-columns: auto auto minmax(0, 1fr); } .vs-mando select { grid-column: 1 / -1; }
+}
+.vs-barra { height: 18px; } .vs-barra span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: .68rem; }

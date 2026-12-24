@@ -433,8 +433,8 @@
 
   // ⚔️ Duelo: simulación simple hecha por la Orden (el cálculo completo es ProteoDPS de Braisro28)
   const DUELO = { rival: null, pa: 60, pb: 60 };
-  function poder(n) { // daño por segundo por tipo de las armas de la nave (con tu versión guardada)
-    const cfg = cfgDe(n.id), o = { fis: 0, ene: 0, dis: 0 };
+  function poder(n, cfg = cfgDe(n.id)) { // daño por segundo por tipo de las armas de la nave (con tu versión guardada)
+    const o = { fis: 0, ene: 0, dis: 0 };
     for (const [k, s] of todas(n.r, '', cfg)) {
       if (s.t !== 'arma') continue;
       const p = D.piezas[puesta(s, k, cfg)];
@@ -445,7 +445,7 @@
     }
     return o;
   }
-  function aguante(n) { return { esc: totales(n, cfgDe(n.id)).escudo, casco: n.vital || n.casco || 0, b: n.blindaje || {} }; }
+  function aguante(n, cfg = cfgDe(n.id)) { return { esc: totales(n, cfg).escudo, casco: n.vital || n.casco || 0, b: n.blindaje || {} }; }
   function tiempo(at, def, prec) {
     const x = prec / 100, total = (at.fis + at.ene + at.dis) * x;
     const alCasco = (at.fis * (def.b.fis ?? 1) + at.ene * (def.b.ene ?? 1)) * x;
@@ -481,7 +481,7 @@
       };
       DUELO.texto = [`⚔️ Duelo · Astillero Ignis`, titulo, `${n.n}: ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${o.n}: ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Datos ${D.version.split('-')[0]}${D.parcial ? ` (armas y escudos ${D.parcial})` : ''} · simulación simple`].join('\n');
       html = `<h2 class="as-vs-titulo">${esc(titulo)}</h2><div class="as-vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
-        <p><button type="button" class="boton secundario chico" id="as-vs-copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" id="as-vs-cambiar">⇄ Intercambiar</button></p>
+        <p><button type="button" class="boton chico" data-vs-abrir="${esc(o.id)}">⚔️ Verlo en VS Ignis</button> <button type="button" class="boton secundario chico" id="as-vs-copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" id="as-vs-cambiar">⇄ Intercambiar</button></p>
         <p class="nota">${D.parcial ? `<b>⚠️ Ojo:</b> las armas y los escudos ya son de la ${esc(D.parcial)}, pero el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}. El tiempo real puede ser mayor. ` : ''}Simulación simple de la Orden: todas las armas disparando, primero se baja el escudo y luego la vida vital del casco (con su blindaje). No cuenta penetración, calor, munición, regeneración ni misiles. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
     }
     return `<section class="as-grupo as-duelo"><h3>⚔️ Duelo</h3>
@@ -700,16 +700,202 @@
       </table></div>`;
   }
 
+
+  // ===== ⚔️ VS Ignis: duelo animado entre dos naves (hecho desde cero por la Orden) =====
+  // Usa las versiones guardadas de cada nave, las medidas de armas y escudos de la 5.0 y la misma cuenta del Duelo:
+  // primero cae el escudo y luego la vida vital del casco, con su blindaje. El cálculo completo es ProteoDPS de Braisro28.
+  const VS = { a: null, b: null, va: null, vb: null, pa: 60, pb: 60, vel: 1, t: 0, juega: false, raf: 0, ult: 0, balas: [], chispas: [], fin: null };
+  const COLOR_T = { fis: '#ffb36b', ene: '#8fe3f0', dis: '#c79bff' };
+  const lado = (k) => {
+    const n = D.naves.find((x) => x.id === VS[k]);
+    if (!n) return null;
+    const x = versiones(n.id), v = VS['v' + k] ?? x.act, cfg = v ? { ...(x.v[v] || {}) } : {};
+    return { n, v, cfg, at: poder(n, cfg), def: aguante(n, cfg), p: VS['p' + k], nom: nombreV(x, v) };
+  };
+  function calcularVS() {
+    const A = lado('a'), B = lado('b');
+    if (!A || !B) return null;
+    A.t = tiempo(A.at, B.def, A.p); B.t = tiempo(B.at, A.def, B.p);
+    const fin = Math.min(A.t, B.t), empate = Math.abs(A.t - B.t) < 0.05;
+    return { A, B, fin, dur: Number.isFinite(fin) ? fin : 30, empate, gana: !Number.isFinite(fin) || empate ? null : (A.t < B.t ? 'a' : 'b') };
+  }
+  // La mejor pieza que cambiar: prueba cada arma que cabe en cada ranura (con la misma precisión y el mismo rival)
+  function mejorCambio(X, Y) {
+    let mejor = null;
+    for (const [k, s] of todas(X.n.r, '', X.cfg)) {
+      if (s.t !== 'arma' || !s.e) continue;
+      for (const [id, p] of Object.entries(D.piezas)) {
+        if (p.t !== 'arma' || p.propia || !p.dps || p.tam == null || p.tam < (s.min ?? 0) || p.tam > (s.max ?? 99) || !(p.tiendas?.length || p.craft)) continue;
+        if (id === puesta(s, k, X.cfg)) continue;
+        const t = tiempo(poder(X.n, { ...X.cfg, [k]: id }), Y.def, X.p);
+        if (t < (mejor?.t ?? X.t) - 0.01) mejor = { t, p, k };
+      }
+    }
+    return mejor;
+  }
+  const minimoVS = (X, Y) => { for (let i = 1; i <= 100; i++) if (tiempo(X.at, Y.def, i) < Y.t - 0.05) return `${i} %`; return 'no alcanza con esta configuración'; };
+  function selectorNave(k) {
+    const n = D.naves.find((x) => x.id === VS[k]), x = n && versiones(n.id), v = VS['v' + k] ?? x?.act ?? 0;
+    return `<div class="vs-elige ${k}"><label>${k === 'a' ? '🔵 Tu nave' : '🟠 El rival'}<input list="vs-lista" data-vs-nave="${k}" placeholder="Escribe una nave: Gladius, Sabre, Arrow…" value="${n ? esc(n.n) : ''}"></label>
+      ${n ? `<label>Versión <select data-vs-version="${k}">${[0, 1, 2, 3].filter((i) => !i || Object.keys(x.v[i] || {}).length).map((i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${esc(nombreV(x, i))}</option>`).join('')}</select></label>` : ''}
+      <label>Precisión <input type="range" min="0" max="100" value="${VS['p' + k]}" data-vs-prec="${k}"> <b>${VS['p' + k]} %</b></label></div>`;
+  }
+  function pintarVS() {
+    document.body.classList.remove('as-en-ficha'); $('as-flota')?.remove();
+    if (!VS.a) { VS.a = abierta?.id || 'aegs-gladius'; VS.b = VS.b || 'aegs-sabre'; }
+    const R = calcularVS();
+    const foto = (L) => (L?.n.img ? `<img src="${esc(L.n.img)}" alt="" loading="lazy">` : '<span>🚀</span>');
+    $('as-contenido').innerHTML = `
+      <section class="vs">
+        <header class="vs-cab"><b>⚔️ VS IGNIS</b><span>Duelo de naves · armas y escudos ${esc(D.parcial || D.version.split('-')[0])}</span></header>
+        <datalist id="vs-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist>
+        <div class="vs-eleccion">${selectorNave('a')}<button type="button" class="boton secundario" data-vs="cambiar" aria-label="Intercambiar">⇄</button>${selectorNave('b')}</div>
+        ${R ? `
+        <div class="vs-arena" id="vs-arena">
+          <div class="vs-nave a"><div class="vs-foto">${foto(R.A)}</div><h3>${esc(R.A.n.n)}</h3><small>${esc(R.A.nom)}</small>
+            <div class="vs-barra esc"><i id="vs-esc-a"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-a"></i><span>Casco</span></div></div>
+          <canvas id="vs-lienzo" aria-hidden="true"></canvas>
+          <div class="vs-nave b"><div class="vs-foto">${foto(R.B)}</div><h3>${esc(R.B.n.n)}</h3><small>${esc(R.B.nom)}</small>
+            <div class="vs-barra esc"><i id="vs-esc-b"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-b"></i><span>Casco</span></div></div>
+          <div class="vs-reloj" id="vs-reloj">0.00 s</div>
+        </div>
+        <div class="vs-mando">
+          <button type="button" class="boton" data-vs="jugar">${VS.juega ? '⏸ Pausa' : '▶ Pelear'}</button>
+          <button type="button" class="boton secundario" data-vs="reiniciar">↺</button>
+          <input type="range" min="0" max="1000" value="${Math.round((VS.t / R.dur) * 1000)}" data-vs="linea" aria-label="Tiempo del combate">
+          <select data-vs="vel" aria-label="Velocidad">${[0.25, 0.5, 1, 2, 4].map((v) => `<option value="${v}" ${v === VS.vel ? 'selected' : ''}>×${v}</option>`).join('')}</select>
+        </div>
+        <div id="vs-informe">${informeVS(R)}</div>` : '<p class="nota">Elige las dos naves para empezar.</p>'}
+      </section>`;
+    if (R) { VS.R = R; dibujarVS(); }
+  }
+  function informeVS(R) {
+    const { A, B } = R;
+    const titulo = !Number.isFinite(R.fin) ? 'Ninguna destruye a la otra (se muestran 30 s)' : R.empate ? `Empate en ${seg(R.fin)}` : `Gana ${R[R.gana === 'a' ? 'A' : 'B'].n.n} en ${seg(R.fin)}`;
+    const tarjeta = (X, Y, k) => {
+      const e = estado(Y.at, X.def, Y.p, R.dur), dps = X.at.fis + X.at.ene + X.at.dis;
+      return `<article class="vs-ficha ${k} ${R.gana === k ? 'gana' : ''}"><h4>${esc(X.n.n)}</h4>
+        <p>${num(dps)} DPS · ${X.p} % de precisión</p><p class="fin">Escudo ${Math.round(e.esc * 100)} % · Casco ${Math.round(e.casco * 100)} %</p>
+        <p>Tiempo para destruir al rival: <b>${seg(X.t)}</b></p><p>Mínimo para ganar: <b>${minimoVS(X, Y)}</b></p>
+        <p class="tipos"><span style="color:${COLOR_T.fis}">● físico ${num(X.at.fis)}</span> <span style="color:${COLOR_T.ene}">● energía ${num(X.at.ene)}</span> <span style="color:${COLOR_T.dis}">● distorsión ${num(X.at.dis)}</span></p>
+        <p class="alt" data-vs-alt="${k}">💡 Buscando el mejor cambio…</p></article>`;
+    };
+    VS.texto = ['⚔️ VS Ignis · Astillero Ignis', titulo, `${A.n.n} (${A.nom}): ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${B.n.n} (${B.nom}): ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Armas y escudos ${D.parcial || D.version.split('-')[0]} · simulación simple`].join('\n');
+    setTimeout(() => { // las alternativas tardan un poco: van después
+      for (const [k, X, Y] of [['a', A, B], ['b', B, A]]) {
+        const caja = document.querySelector(`[data-vs-alt="${k}"]`); if (!caja) continue;
+        const m = mejorCambio(X, Y);
+        caja.innerHTML = m ? `💡 <b>Mejor cambio:</b> poner <b>${esc(m.p.n)}</b> (S${m.p.tam}) en una ranura de armas → ${seg(m.t)}${Number.isFinite(X.t) ? ` (ahorra ${seg(X.t - m.t)})` : ''}. <a href="#nave=${encodeURIComponent(X.n.id)}">Probarlo en el Astillero</a>` : '💡 Ningún cambio de un arma lo hace más rápido.';
+      }
+    }, 30);
+    return `<h2 class="vs-titulo">${esc(titulo)}</h2><div class="vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
+      <p><button type="button" class="boton secundario chico" data-vs="copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" data-vs="png">🖼️ Tarjeta PNG</button></p>
+      <p class="nota">Simulación simple de la Orden: todas las armas disparando, primero cae el escudo y luego la vida vital del casco con su blindaje. No cuenta penetración, calor, munición, regeneración ni misiles${D.parcial ? `; el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}` : ''}. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
+  }
+  // Dibujo: escudos de hexágonos, disparos por tipo de daño, chispas y la explosión final (sin librerías)
+  function dibujarVS() {
+    const cv = $('vs-lienzo'), R = VS.R;
+    if (!cv || !R) return;
+    const caja = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cv.width = caja.width * dpr; cv.height = caja.height * dpr;
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = caja.width, H = caja.height, xa = W * 0.08, xb = W * 0.92, y = H * 0.5;
+    const ea = estado(R.B.at, R.A.def, R.B.p, VS.t), eb = estado(R.A.at, R.B.def, R.A.p, VS.t);
+    const barra = (id, v) => { const el = $(id); if (el) el.style.width = `${Math.max(0, v) * 100}%`; };
+    barra('vs-esc-a', ea.esc); barra('vs-cas-a', ea.casco); barra('vs-esc-b', eb.esc); barra('vs-cas-b', eb.casco);
+    const reloj = $('vs-reloj'); if (reloj) reloj.textContent = `${num(VS.t, 2)} s`;
+    g.clearRect(0, 0, W, H);
+    // rejilla de fondo
+    g.strokeStyle = 'rgba(43,182,201,.08)'; g.lineWidth = 1;
+    for (let x = 0; x < W; x += 28) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    const escudo = (x, frac, color) => {
+      if (frac <= 0) return;
+      g.save(); g.globalAlpha = 0.15 + 0.35 * frac; g.strokeStyle = color; g.lineWidth = 1.2;
+      const r = Math.min(H * 0.42, 120);
+      for (let a = 0; a < 6; a++) { g.beginPath(); g.arc(x, y, r - a * 2, -Math.PI / 2, Math.PI / 2, x > W / 2); g.stroke(); }
+      for (let i = -4; i <= 4; i++) { const yy = y + i * r / 4.5, xx = x + (x > W / 2 ? -1 : 1) * Math.sqrt(Math.max(0, r * r - (yy - y) ** 2)) * 0.98; g.beginPath(); for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; g.lineTo(xx + 7 * Math.cos(an), yy + 7 * Math.sin(an)); } g.closePath(); g.stroke(); }
+      g.restore();
+    };
+    escudo(xa, ea.esc, '#8fe3f0'); escudo(xb, eb.esc, '#ffb36b');
+    // disparos
+    for (const z of VS.balas) {
+      const k = Math.min(1, (VS.t - z.t0) / z.dur), x = z.de + (z.a - z.de) * k;
+      g.strokeStyle = COLOR_T[z.tipo]; g.lineWidth = z.tipo === 'ene' ? 3 : 2; g.shadowColor = COLOR_T[z.tipo]; g.shadowBlur = 8;
+      g.beginPath(); g.moveTo(x, z.y); g.lineTo(x - Math.sign(z.a - z.de) * 18, z.y); g.stroke(); g.shadowBlur = 0;
+    }
+    for (const c of VS.chispas) { g.globalAlpha = Math.max(0, 1 - (VS.t - c.t0) / 0.5); g.fillStyle = c.color; g.fillRect(c.x + c.vx * (VS.t - c.t0), c.y + c.vy * (VS.t - c.t0), 3, 3); }
+    g.globalAlpha = 1;
+    // explosión del que cae
+    if (R.gana && VS.t >= R.fin - 0.001 && !quieto) {
+      const x = R.gana === 'a' ? xb : xa, k = Math.min(1, (VS.t - R.fin + 0.6) / 0.6);
+      const gr = g.createRadialGradient(x, y, 0, x, y, 90 * k + 10); gr.addColorStop(0, 'rgba(255,240,200,.9)'); gr.addColorStop(0.4, 'rgba(230,126,34,.6)'); gr.addColorStop(1, 'rgba(230,126,34,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, 90 * k + 10, 0, Math.PI * 2); g.fill();
+    }
+    document.querySelector('.vs-nave.a')?.classList.toggle('caida', R.gana === 'b' && VS.t >= R.fin);
+    document.querySelector('.vs-nave.b')?.classList.toggle('caida', R.gana === 'a' && VS.t >= R.fin);
+    const linea = document.querySelector('[data-vs="linea"]'); if (linea && VS.juega) linea.value = Math.round((VS.t / R.dur) * 1000);
+  }
+  function pasoVS(ahora) {
+    const R = VS.R; if (!R || !VS.juega) return;
+    const dt = Math.min(0.05, (ahora - (VS.ult || ahora)) / 1000) * VS.vel; VS.ult = ahora;
+    const t0 = VS.t; VS.t = Math.min(R.dur, VS.t + dt);
+    const cv = $('vs-lienzo'); if (!cv) { VS.juega = false; return; }
+    const W = cv.getBoundingClientRect().width, H = cv.getBoundingClientRect().height, xa = W * 0.08, xb = W * 0.92;
+    // nuevos disparos: más cuanto más DPS (con tope para que no se trabe)
+    for (const [X, de, a] of [[R.A, xa, xb], [R.B, xb, xa]]) {
+      const tot = X.at.fis + X.at.ene + X.at.dis; if (!tot || X.p === 0) continue;
+      const porSeg = Math.min(14, 3 + Math.log10(1 + tot) * 2.5), n = Math.floor(t0 * porSeg) !== Math.floor(VS.t * porSeg) ? 1 : 0;
+      for (let i = 0; i < n; i++) { const r = Math.random() * tot, tipo = r < X.at.fis ? 'fis' : r < X.at.fis + X.at.ene ? 'ene' : 'dis'; VS.balas.push({ t0: VS.t, dur: 0.35, de, a, y: H / 2 + (Math.random() - 0.5) * H * 0.5, tipo, acierta: Math.random() * 100 < X.p }); }
+    }
+    VS.balas = VS.balas.filter((z) => { if (VS.t - z.t0 < z.dur) return true; if (z.acierta) for (let i = 0; i < 5; i++) VS.chispas.push({ t0: VS.t, x: z.a, y: z.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, color: COLOR_T[z.tipo] }); return false; });
+    VS.chispas = VS.chispas.filter((c) => VS.t - c.t0 < 0.5).slice(-200);
+    dibujarVS();
+    if (VS.t >= R.dur) { VS.juega = false; VS.balas = []; const b = document.querySelector('[data-vs="jugar"]'); if (b) b.textContent = '▶ Otra vez'; return; }
+    VS.raf = requestAnimationFrame(pasoVS);
+  }
+  function tarjetaPNG() {
+    const R = VS.R; if (!R) return;
+    const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 630; const g = cv.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 1200, 630); gr.addColorStop(0, '#102426'); gr.addColorStop(0.55, '#0f0c0a'); gr.addColorStop(1, '#2a1d13'); g.fillStyle = gr; g.fillRect(0, 0, 1200, 630);
+    const txt = (t, x, y, tam, color, peso = 700, max = 1100) => { g.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; g.fillStyle = color; g.fillText(t, x, y, max); };
+    txt('⚔️ VS IGNIS · ASTILLERO IGNIS', 52, 70, 26, '#ffb36b', 800);
+    txt(!Number.isFinite(R.fin) ? 'Ninguna destruye a la otra' : R.empate ? `Empate en ${seg(R.fin)}` : `Gana ${R[R.gana === 'a' ? 'A' : 'B'].n.n} en ${seg(R.fin)}`, 52, 150, 56, '#f3ece6', 800);
+    [[R.A, R.B, 52, '#8fe3f0', 'a'], [R.B, R.A, 620, '#ffb36b', 'b']].forEach(([X, Y, x, c, k]) => {
+      g.fillStyle = '#141b20'; g.fillRect(x, 200, 528, 330); g.fillStyle = c; g.fillRect(x, 200, 528, 6);
+      txt(X.n.n + (R.gana === k ? ' 🏆' : ''), x + 24, 255, 34, c, 800, 480); txt(X.nom, x + 24, 290, 20, '#cdbfb2', 500, 480);
+      txt(`${num(X.at.fis + X.at.ene + X.at.dis)} DPS · ${X.p} % de precisión`, x + 24, 340, 24, '#f3ece6', 600, 480);
+      txt(`Tiempo para destruir al rival: ${seg(X.t)}`, x + 24, 400, 22, '#cdbfb2', 500, 480);
+      txt(`Mínimo para ganar: ${minimoVS(X, Y)}`, x + 24, 440, 22, '#cdbfb2', 500, 480);
+    });
+    txt(`Caballeros Ignis · armas y escudos ${D.parcial || D.version.split('-')[0]} · simulación simple · fenixrocal.github.io/Caballeros-Ignis`, 52, 590, 18, '#a99b90', 500);
+    const a = document.createElement('a'); a.download = `vs-ignis-${R.A.n.id}-vs-${R.B.n.id}.png`; a.href = cv.toDataURL('image/png'); a.click();
+  }
+  function accionVS(b) {
+    const que = b.dataset.vs;
+    if (que === 'jugar') {
+      if (VS.juega) { VS.juega = false; cancelAnimationFrame(VS.raf); b.textContent = '▶ Seguir'; return; }
+      if (VS.t >= (VS.R?.dur ?? 0)) { VS.t = 0; VS.balas = []; VS.chispas = []; }
+      VS.juega = true; VS.ult = 0; b.textContent = '⏸ Pausa'; VS.raf = requestAnimationFrame(pasoVS); return;
+    }
+    if (que === 'reiniciar') { VS.juega = false; cancelAnimationFrame(VS.raf); VS.t = 0; VS.balas = []; VS.chispas = []; return pintarVS(); }
+    if (que === 'cambiar') { [VS.a, VS.b] = [VS.b, VS.a]; [VS.va, VS.vb] = [VS.vb, VS.va]; [VS.pa, VS.pb] = [VS.pb, VS.pa]; VS.t = 0; return pintarVS(); }
+    if (que === 'copiar') { navigator.clipboard?.writeText(VS.texto || '').then(() => { b.textContent = '✅ Copiado'; }); return; }
+    if (que === 'png') return tarjetaPNG();
+  }
+
   // ===== Eventos =====
   function pintar() {
     document.querySelectorAll('#as-tabs button').forEach((b) => b.classList.toggle('activa', b.dataset.tab === tab));
     if (tab === 'piezas') return pintarPiezas();
+    if (tab === 'vs') return pintarVS();
     if (abierta) return pintarFicha();
     pintarNaves();
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button, th[data-orden]');
     if (!b) { if (e.target.id === 'as-el-fondo') cerrarElegir(); return; }
+    if (b.dataset.vs) return accionVS(b);
+    if (b.dataset.vsAbrir) { VS.a = abierta.id; VS.b = b.dataset.vsAbrir; VS.pa = DUELO.pa; VS.pb = DUELO.pb; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
     if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'naves') { abierta = null; history.replaceState(null, '', location.pathname); } return pintar(); }
     if (b.dataset.nave) return abrirNave(b.dataset.nave);
     if (b.id === 'as-mas') { mostrar += 24; return pintarNaves(); }
@@ -776,11 +962,16 @@
   document.addEventListener('input', (e) => {
     const id = e.target.id;
     if (id === 'as-q') { filtrosNaves.q = e.target.value; mostrar = 24; const pos = e.target.selectionStart; pintarNaves(); const i = $('as-q'); i.focus(); i.setSelectionRange(pos, pos); }
+    if (e.target.dataset.vsPrec) { const k = e.target.dataset.vsPrec; VS['p' + k] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(VS.esp); VS.esp = setTimeout(() => { VS.t = 0; pintarVS(); }, 250); return; }
+    if (e.target.dataset.vs === 'linea' && VS.R) { VS.juega = false; cancelAnimationFrame(VS.raf); VS.t = (+e.target.value / 1000) * VS.R.dur; VS.balas = []; dibujarVS(); const j = document.querySelector('[data-vs="jugar"]'); if (j) j.textContent = '▶ Seguir'; return; }
     if (e.target.dataset.prec) { DUELO[e.target.dataset.prec === 'a' ? 'pa' : 'pb'] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(DUELO.esp); DUELO.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 250); return; }
     if (id === 'fp-q') { fp.q = e.target.value; const pos = e.target.selectionStart; pintarPiezas(); const i = $('fp-q'); i.focus(); i.setSelectionRange(pos, pos); }
   });
   document.addEventListener('change', (e) => {
     const id = e.target.id, v = e.target.value;
+    if (e.target.dataset.vsNave) { const o = D.naves.find((x) => x.n === v); if (o) { VS[e.target.dataset.vsNave] = o.id; VS['v' + e.target.dataset.vsNave] = null; VS.t = 0; pintarVS(); } return; }
+    if (e.target.dataset.vsVersion) { VS['v' + e.target.dataset.vsVersion] = +v; VS.t = 0; return pintarVS(); }
+    if (e.target.dataset.vs === 'vel') { VS.vel = +v; return; }
     if (id === 'as-rival') { const o = D.naves.find((x) => x.n === v); DUELO.rival = o ? o.id : null; return pintarFicha(); }
     if (id === 'as-otra') { const o = D.naves.find((x) => x.n === v); otra = o ? o.id : null; return pintarFicha(); }
     if (id === 'as-tam') filtrosNaves.tam = v; else if (id === 'as-fab') filtrosNaves.fab = v; else if (id === 'as-orden') filtrosNaves.orden = v;
@@ -813,6 +1004,7 @@
     D = d;
     if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; }
     $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
+    if (location.hash.startsWith('#vs')) tab = 'vs';
     pintar();
     desdeEnlace();
     addEventListener('hashchange', () => { if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace(); });
