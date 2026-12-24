@@ -231,7 +231,8 @@
 
     let est = { t: 0, a: { escudo: 1, casco: 1 }, b: { escudo: 1, casco: 1 }, disparos: [], impactos: [], gana: null, fin: null };
     let reloj = 0, ult = 0, raf = 0, visible = true, vivo = true, sucio = true, caida = 0, enFinal = false, ultPoner = 0, G = null, escala = 1, lentos = 0, cuadros = 0;
-    const cam = { giro: 0, alto: 0, zg: 0, za: 0, zoom: 1, zz: 1 }, info = { ms: 0, triangulos: (A.n + B.n) / 3, brillos: 0, escala: 1 };
+    const INICIO_ZOOM = 1.18; // vista inicial un poco más lejos: ninguna nave se corta al girar
+    const cam = { giro: 0, alto: 0, zg: 0, za: 0, zoom: INICIO_ZOOM, zz: INICIO_ZOOM }, info = { ms: 0, triangulos: (A.n + B.n) / 3, brillos: 0, escala: 1 };
 
     // --- Recursos de la tarjeta (se vuelven a crear si el navegador pierde el contexto) ---
     function preparar() {
@@ -430,7 +431,7 @@
     // --- Eventos ---
     let dedo = null; const oye = [], on = (q, e, f, o) => { q.addEventListener(e, f, o); oye.push(() => q.removeEventListener(e, f, o)); };
     // Acercar y alejar: rueda del ratón, pellizco con dos dedos y zoom(±) desde la web
-    const acercar = (k) => { cam.zz = lim(cam.zz * k, 0.4, 1.9); pedir(); };
+    const acercar = (k) => { cam.zz = lim(cam.zz * k, 0.4, 2.2); pedir(); };
     const dedos = new Map(); let pellizco = 0;
     const distDedos = () => { const [a, b] = [...dedos.values()]; return hypot(a[0] - b[0], a[1] - b[1]); };
     on(cv, 'wheel', (e) => { e.preventDefault(); acercar(exp(lim(e.deltaY, -120, 120) * 0.0015)); }, { passive: false });
@@ -442,7 +443,7 @@
     on(cv, 'pointerdown', (e) => { if (e.button || dedos.size > 1) return; dedo = [e.pointerId, e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch {} cv.style.cursor = 'grabbing'; });
     on(cv, 'pointermove', (e) => { if (!dedo || dedo[0] !== e.pointerId || dedos.size > 1) return; cam.zg += (e.clientX - dedo[1]) * 0.0075; cam.za = lim(cam.za + (e.clientY - dedo[2]) * 0.005, -1.3, 1.1); dedo = [e.pointerId, e.clientX, e.clientY]; pedir(); });
     const suelta = () => { dedo = null; cv.style.cursor = 'grab'; }; on(cv, 'pointerup', suelta); on(cv, 'pointercancel', suelta);
-    on(cv, 'dblclick', () => { cam.zg = Math.round(cam.giro / (2 * PI)) * 2 * PI; cam.za = 0; cam.zz = 1; pedir(); });
+    on(cv, 'dblclick', () => { cam.zg = Math.round(cam.giro / (2 * PI)) * 2 * PI; cam.za = 0; cam.zz = INICIO_ZOOM; pedir(); });
     on(cv, 'webglcontextlost', (e) => { e.preventDefault(); G = null; });
     on(cv, 'webglcontextrestored', () => { try { preparar(); pedir(); } catch (e) { console.warn(e); } });
     on(document, 'visibilitychange', pedir);
@@ -455,7 +456,7 @@
       soltar, info,
       poner(e) { if (!e) return; const f = Number.isFinite(e.fin) && e.fin !== null && (e.gana === 'a' || e.gana === 'b') && e.t >= e.fin - 1e-3; if (f && !enFinal) caida = 0; enFinal = f; est = e; ultPoner = performance.now(); pedir(); },
       foto() { dibujar(); return cv.toDataURL('image/png'); },
-      zoom(k) { if (k === 0) { cam.zz = 1; pedir(); } else acercar(k); },
+      zoom(k) { if (k === 0) { cam.zz = INICIO_ZOOM; pedir(); } else acercar(k); },
     };
   }
 

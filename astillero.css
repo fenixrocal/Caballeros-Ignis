@@ -450,3 +450,12 @@ body.menu-abierto .as-flota { display: none; }
 .as-resumen { z-index: 9 !important; }
 /* Mi hangar junto a las versiones de la nave */
 .as-ficha-cab .hg { margin: .6rem 0 .1rem; }
+
+/* Resultado escondido hasta que termina la pelea */
+.vs-espera { display: none; margin: 1rem 0 .4rem; padding: .7rem .9rem; border: 1px dashed #1f5866; border-radius: 12px; background: #102426; color: #8fe3f0; }
+.vs-oculto .vs-espera { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.vs-oculto .vs-titulo, .vs-oculto .res, .vs-oculto [data-vs="copiar"], .vs-oculto [data-vs="png"] { display: none; }
+.vs-oculto .vs-ficha.gana { box-shadow: none; } .vs-oculto .vs-ficha.gana h4::after { content: ""; }
+/* Aviso de simulación bien visible */
+.vs-aprox { font-style: normal; font-weight: 800; font-size: .8rem; color: #ffd070; border: 1px solid #9f651f; background: #2a1f12; border-radius: 8px; padding: .15rem .55rem; margin-left: auto; }
+.vs-barra span { white-space: nowrap; }
