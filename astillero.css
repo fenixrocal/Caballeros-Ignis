@@ -350,3 +350,27 @@ body.menu-abierto .as-flota { display: none; }
   .vs-mando { grid-template-columns: auto auto minmax(0, 1fr); } .vs-mando select { grid-column: 1 / -1; }
 }
 .vs-barra { height: 18px; } .vs-barra span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: .68rem; }
+
+/* ⇄ Selector de pieza en tabla */
+.as-elegir.as-tabla-el { inset: calc(var(--alto-barra, 64px) + .8rem) max(.8rem, calc(50% - 760px)) .8rem; }
+.as-el-barra { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: .6rem; align-items: center; padding: .6rem 1rem; border-bottom: 1px solid var(--borde); }
+.as-el-barra input { min-height: 44px; font-size: 16px; background: var(--fondo2); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: 10px; padding: 0 .7rem; }
+.as-el-filtros { display: flex; flex-wrap: wrap; gap: .5rem; }
+.as-el-f { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; background: var(--fondo2); border: 1px solid var(--borde); border-radius: 10px; padding: .25rem; }
+.as-el-f small { color: var(--suave); font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; padding: 0 .3rem; }
+.as-el-f button { min-height: 34px; border: 0; border-radius: 7px; background: transparent; color: var(--suave); font: inherit; font-size: .85rem; padding: 0 .6rem; cursor: pointer; }
+.as-el-f button.activa { background: #382314; color: #ffd27a; font-weight: 700; }
+.as-el-tabla tbody tr { cursor: pointer; }
+.as-el-tabla tbody tr:hover td, .as-el-tabla tbody tr:focus-visible td { background: color-mix(in srgb, #2bb6c9 9%, transparent); }
+.as-el-tabla tbody tr.puesta td { background: #2c2117; } .as-el-tabla tbody tr.puesta td:first-child { box-shadow: inset 3px 0 0 #e67e22; }
+.as-el-tabla td.mejor { color: #72d99a; font-weight: 700; } .as-el-tabla td.peor { color: #ff8c7a; }
+.as-el-tabla .as-tam { display: inline-block; min-width: 0; padding: .1rem .35rem; font-size: .78rem; }
+.as-chip, .as-chip-ok { display: inline-block; font-size: .68rem; font-weight: 800; border-radius: 6px; padding: 0 .35rem; vertical-align: middle; border: 1px solid var(--borde-campo); color: var(--suave); }
+.as-chip-ok { border-color: #ad6b34; color: #ffd27a; }
+.as-elegir footer { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; padding: .6rem 1rem; border-top: 1px solid var(--borde); font-size: .85rem; color: var(--suave); }
+.as-elegir footer span { flex: 1 1 300px; } .as-quitar { border-color: #a5443a !important; color: #ff8c7a !important; }
+@media (max-width: 700px) { .as-el-barra { grid-template-columns: 1fr; } .as-elegir.as-tabla-el { inset: auto 0 0 0; max-height: 88dvh; } }
+/* 🛠️ Calidad de lo fabricado */
+.as-cal { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .3rem; padding: .25rem .5rem; border: 1px solid #7a4b22; border-radius: 8px; background: #2a1d13; font-size: .8rem; color: #ffd27a; }
+.as-cal input { width: min(160px, 40vw); accent-color: #e67e22; } .as-cal small { color: var(--suave); }
+.as-el-tabla td:first-child, .as-el-tabla td[colspan] { white-space: normal; min-width: min(240px, 60vw); }

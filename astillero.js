@@ -57,7 +57,13 @@
     return t[id];
   }
   const nombreV = (x, i) => (i === 0 ? '🏭 De fábrica' : x.nom?.[i] || `Versión ${i}`);
-  const cfgDe = (id) => { const x = versiones(id); return x.act ? { ...(x.v[x.act] || {}) } : {}; };
+  // 🛠️ Calidad de los materiales de lo fabricado: por nave y versión, { ranura: 0-1000 } (va escondida en cfg._q)
+  const CAL = 'astillero-calidad';
+  const leerC = () => { try { return JSON.parse(localStorage.getItem(CAL)) || {}; } catch { return {}; } };
+  const calDe = (id, v) => leerC()[id]?.[v] || {};
+  const ponerCal = (id, v, q) => { const t = leerC(); (t[id] ||= {})[v] = q; if (!Object.keys(q).length) delete t[id][v]; try { localStorage.setItem(CAL, JSON.stringify(t)); } catch {} };
+  const conCal = (cfg, q) => Object.defineProperty(cfg, '_q', { value: q || {}, enumerable: false });
+  const cfgDe = (id) => { const x = versiones(id); return conCal(x.act ? { ...(x.v[x.act] || {}) } : {}, x.act ? calDe(id, x.act) : {}); };
   const guardar = (id, c) => {
     const t = leerV(), x = t[id] || versiones(id);
     if (!x.act) { // estabas mirando la de fábrica: el cambio va a la primera versión vacía (o a la 1)
@@ -104,12 +110,39 @@
   }
 
   const puesta = (s, k, cfg) => cfg[k] ?? s.s;
+  // La pieza puesta, con los efectos de la calidad si está fabricada (usa los efectos de su blueprint en Crafteo)
+  let CRAFT_D = null;
+  const CAL_MEMO = new Map();
+  const QUE_TOCA = { weapon_damage: ['alfa', 'dps', '*dano'], weapon_firerate: ['rpm', 'dps'], shield_maxhealth: ['vida'], itemresource_powergeneration: ['da'], itemresource_coolantgeneration: ['frio'], quantum_speed: ['vq'], quantum_fuelrequirement: ['comb'] };
+  function efectosDe(p) {
+    const b = CRAFT_D && CRAFT_D.porNombre.get(Ignis.normalizar(p.n));
+    return b ? (b.ingredientes || []).flatMap((i) => (i.efectos || []).map((e) => [e.clave, e.q0, e.q1, e.m0, e.m1])) : null;
+  }
+  function conCalidad(id, q) {
+    const p = D.piezas[id];
+    if (!p || q == null || !p.craft || !CRAFT_D) return p;
+    const clave = `${id}@${q}`;
+    if (CAL_MEMO.has(clave)) return CAL_MEMO.get(clave);
+    const ef = efectosDe(p);
+    if (!ef) return p;
+    const m = Ignis.multCalidad(ef, q), x = { ...p, cal: q, mult: m };
+    for (const [efecto, campos] of Object.entries(QUE_TOCA)) {
+      if (!m[efecto] || m[efecto] === 1) continue;
+      for (const c of campos) {
+        if (c === '*dano') { if (x.dano) x.dano = Object.fromEntries(Object.entries(x.dano).map(([t, v]) => [t, v * m[efecto]])); }
+        else if (typeof x[c] === 'number') x[c] = x[c] * m[efecto];
+      }
+    }
+    CAL_MEMO.set(clave, x);
+    return x;
+  }
+  const pz = (s, k, cfg) => conCalidad(puesta(s, k, cfg), cfg?._q?.[k]);
 
   /** Totales de una nave con una configuración (cfg vacía = de fábrica) */
   function totales(nave, cfg = {}) {
     const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, inst: [], misiles: 0, danoMis: 0, q: 0, precio: 0 };
     for (const [k, s] of todas(nave.r, '', cfg)) {
-      const p = D.piezas[puesta(s, k, cfg)];
+      const p = pz(s, k, cfg);
       if (!p) continue;
       if (s.t === 'arma') { t.dps += p.dps || 0; t.alfa += p.alfa || 0; }
       if (s.t === 'escudo') t.escudo += p.vida || 0;
@@ -305,7 +338,8 @@
     return `<nav class="as-saltos" aria-label="Secciones">${hay.map(([t, ts]) => `<a href="#sec-${ts[0]}">${esc(t.replace(/^\S+\s/, ''))}</a>`).join('')}</nav>`;
   }
   function ranura(ks, s, cfg, nivel) {
-    const k = ks[0], id = puesta(s, k, cfg), v0 = id === FIJA ? { n: '🔒 Arma fija (sin gimbal)', t: 'soporte' } : null, p = v0 || D.piezas[id], v = valor(p, s.t), cl = CLAVE[s.t];
+    const k = ks[0], id = puesta(s, k, cfg), v0 = id === FIJA ? { n: '🔒 Arma fija (sin gimbal)', t: 'soporte' } : null, p = v0 || pz(s, k, cfg), v = valor(p, s.t), cl = CLAVE[s.t];
+    const q = cfg._q?.[k], fab = p && !v0 && p.craft && !MONTURA.has(s.t);
     const tam = s.min === s.max ? `S${s.max ?? '?'}` : `S${s.min}–${s.max}`;
     const puede = s.e && CAMBIABLE.has(s.t);
     const enCarro = id && carro().includes(id);
@@ -313,8 +347,8 @@
     return `<div class="as-ranura ${nivel ? 'hijo' : ''} ${cfg[k] ? 'cambiada' : ''}" style="--nivel:${nivel}">
       ${ico(id === FIJA ? 'fija' : s.t)}
       <span class="as-tam" title="Tamaño que acepta">${ks.length > 1 ? `<i>${ks.length}×</i>` : ''}${tam}</span>
-      <span class="nom">${cfg[k] ? '<em class="as-cambiada">Cambiada</em>' : ''}<b>${p ? esc(p.n) : `<i>Vacía</i>${puede ? ' <small>— toca ✎ para ponerle algo</small>' : ''}`}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}</span>
-      <span class="acc">${p && !v0 ? `<button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha de ${esc(p.n)}" title="Ficha: tiendas, blueprint y materiales">📋</button>` : ''}${p && !v0 && (p.tiendas?.length || p.craft) ? `<button type="button" class="boton secundario chico ${enCarro ? 'activo' : ''}" data-carro="${esc(id)}" aria-label="Agregar a la lista de compras" title="${enCarro ? 'Quitar de' : 'Agregar a'} la lista de compras">🛒</button>` : ''}${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${ks.join(',')}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar${ks.length > 1 ? ` las ${ks.length}` : ''}</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒 Fija</span>`}</span>
+      <span class="nom">${cfg[k] ? '<em class="as-cambiada">Cambiada</em>' : ''}<b>${p ? esc(p.n) : `<i>Vacía</i>${puede ? ' <small>— toca ✎ para ponerle algo</small>' : ''}`}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}${fab && q != null ? `<span class="as-cal">🛠️ Fabricada · calidad <input type="range" min="0" max="1000" step="25" value="${q}" data-cal="${ks.join(',')}" aria-label="Calidad de los materiales"> <b>${q}</b>${!CRAFT_D ? ' <small>(cargando efectos…)</small>' : p.mult ? ` <small>${Object.entries(p.mult).filter(([e, m]) => QUE_TOCA[e] && m !== 1).map(([e, m]) => `${({ weapon_damage: 'daño', weapon_firerate: 'cadencia', shield_maxhealth: 'escudo', itemresource_powergeneration: 'puntos', itemresource_coolantgeneration: 'frío', quantum_speed: 'velocidad', quantum_fuelrequirement: 'combustible' })[e]} ×${num(m, 2)}`).join(' · ') || 'sin cambio (la mitad: ×1,00)'}</small>` : ''}</span>` : ''}</span>
+      <span class="acc">${p && !v0 ? `<button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha de ${esc(p.n)}" title="Ficha: tiendas, blueprint y materiales">📋</button>` : ''}${p && !v0 && (p.tiendas?.length || p.craft) ? `<button type="button" class="boton secundario chico ${enCarro ? 'activo' : ''}" data-carro="${esc(id)}" aria-label="Agregar a la lista de compras" title="${enCarro ? 'Quitar de' : 'Agregar a'} la lista de compras">🛒</button>` : ''}${fab ? `<button type="button" class="boton secundario chico ${q != null ? 'activo' : ''}" data-fab="${ks.join(',')}" title="${q != null ? 'Quitar: comprada en tienda' : 'La fabriqué: elegir la calidad de los materiales'}" aria-label="Fabricada">🛠️</button>` : ''}${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${ks.join(',')}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar${ks.length > 1 ? ` las ${ks.length}` : ''}</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒 Fija</span>`}</span>
     </div>`;
   }
   function pips(v, tope, fuera) {
@@ -409,7 +443,7 @@
   function panelDano(n, cfg, t) {
     const mapa = new Map([...todas(n.r, '', cfg)].map(([k, s]) => [k, s]));
     const f = { piloto: [0, 0], tripulada: [0, 0], remota: [0, 0], pds: [0, 0] };
-    for (const [k, s] of mapa) if (s.t === 'arma') { const p = D.piezas[puesta(s, k, cfg)]; if (p) { const x = f[fuente(k, cfg, mapa)]; x[0] += p.alfa || 0; x[1] += p.dps || 0; } }
+    for (const [k, s] of mapa) if (s.t === 'arma') { const p = pz(s, k, cfg); if (p) { const x = f[fuente(k, cfg, mapa)]; x[0] += p.alfa || 0; x[1] += p.dps || 0; } }
     const fila = (e, [a, d]) => `<tr><td>${e}</td><td class="num">${a ? num(a) : '—'}</td><td class="num">${d ? num(d) : '—'}</td></tr>`;
     return `<section class="as-grupo"><h3>⚔️ Daño</h3>
       <div class="as-dos"><div class="as-cifra"><small>Por disparo (todas)</small><b>${num(t.alfa)}</b></div><div class="as-cifra destacada"><small>DPS (todas)</small><b>${num(t.dps)}</b></div></div>
@@ -419,7 +453,7 @@
   }
   function panelDefensa(n, cfg, t) {
     let regen = 0;
-    for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'escudo') regen += D.piezas[puesta(s, k, cfg)]?.regen || 0;
+    for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'escudo') regen += pz(s, k, cfg)?.regen || 0;
     const b = n.blindaje || {}, pct = (x) => (x == null ? 'Sin datos' : `${Math.round(x * 100)} %`);
     return `<section class="as-grupo"><h3>🛡️ Defensa</h3>
       <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b></div></div>
@@ -437,7 +471,7 @@
     const o = { fis: 0, ene: 0, dis: 0 };
     for (const [k, s] of todas(n.r, '', cfg)) {
       if (s.t !== 'arma') continue;
-      const p = D.piezas[puesta(s, k, cfg)];
+      const p = pz(s, k, cfg);
       if (!p?.dps) continue;
       const d = p.dano || {}, tot = (d.physical || 0) + (d.energy || 0) + (d.distortion || 0);
       if (!tot) { if (/laser|energ|plasma|neutron|tachyon/i.test(p.tipo || '')) o.ene += p.dps; else o.fis += p.dps; continue; }
@@ -582,39 +616,63 @@
   }
 
   // ===== Elegir otra pieza para una ranura =====
+  // Selector de pieza en tabla: todas sus medidas, filtros, orden por columna y comparación con la puesta (verde mejor, rojo peor)
+  const MENOS_ES_MEJOR = new Set(['espera', 'carga', 'enfria', 'comb', 'em', 'ir', 'usa', 'fija']);
+  const EL = { kk: null, q: '', dano: '', tipo: '', clase: '', grado: '', orden: '', sube: false };
   function elegir(kk) {
-    const ks = kk.split(','), k = ks[0];
-    const n = abierta, cfg = cfgDe(n.id);
-    const s = [...todas(n.r, '', cfg)].find(([kk]) => kk === k)?.[1];
-    if (!s) return;
-    const ahora = puesta(s, k, cfg);
-    const ops = Object.entries(D.piezas).filter(([, p]) => p.t === s.t && !p.propia && p.tam != null && p.tam >= (s.min ?? 0) && p.tam <= (s.max ?? 99)
-      && (!MONTURA.has(s.t) || (p.hp && (!s.ct?.length || s.ct.includes(p.sub)) && (p.tiendas?.length || p.craft))));
-    if (s.s && !ops.some(([id]) => id === s.s) && D.piezas[s.s]) ops.unshift([s.s, D.piezas[s.s]]);
-    if (MONTURA.has(s.t)) { const vistos = new Set([D.piezas[s.s]?.n]); for (let i = ops.length - 1; i >= 0; i--) { const nm = ops[i][1].n; if (vistos.has(nm) && ops[i][0] !== s.s) ops.splice(i, 1); else vistos.add(nm); } }
-    if (MONTURA.has(s.t)) ops.sort((a, b) => (a[0] === s.s ? -1 : b[0] === s.s ? 1 : a[1].n.localeCompare(b[1].n)));
-    else ops.sort((a, b) => (valor(b[1], s.t) || 0) - (valor(a[1], s.t) || 0));
-    const mx = Math.max(1, ...ops.map(([, p]) => valor(p, s.t) || 0));
-    const cl = CLAVE[s.t];
-    const fija = s.t === 'soporte' && s.ct?.includes('Gun')
-      ? `<button type="button" class="as-op ${ahora === FIJA ? 'puesta' : ''}" data-poner="${FIJA}"><span><b>🔒 Arma fija (sin gimbal)</b><br><small>Quitas el gimbal y el arma S${s.max} va directo en la ranura: dispara solo hacia el frente de la nave.</small></span><span></span></button>` : '';
-    const html = fija + ops.map(([id, p]) => {
-      const v = valor(p, s.t), t = p.tiendas?.[0];
-      return `<button type="button" class="as-op ${id === ahora ? 'puesta' : ''}" data-poner="${esc(id)}">
-        <span><b>${esc(p.n)}</b>${id === s.s ? ' <small>· de fábrica</small>' : ''}${p.hp ? ` <small>· lleva ${p.hp.length}× ${TIPO[p.hp[0].t] || ''} S${p.hp[0].max}</small>` : ''}<br><small>S${p.tam} · ${esc(p.fab)}${p.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}${p.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p.craft ? ' · 🛠️' : ''}</small>
-        ${v != null ? `<span class="barra"><i style="width:${(v / mx) * 100}%"></i></span>` : ''}</span>
-        <span style="text-align:right">${v != null && cl ? `<b>${num(v, 1)}</b><br><small>${cl[1]}</small>` : ''}<br><small>${t ? Ignis.dinero(t.p) : (p.craft ? 'craftear' : 'no se vende')}</small></span></button>`;
-    }).join('');
-    document.body.insertAdjacentHTML('beforeend', `<div class="as-elegir-fondo" id="as-el-fondo"></div>
-      <div class="as-elegir" id="as-el" role="dialog" aria-label="Elegir pieza"><header><h3>${TIPO[s.t] || ''} · tamaño ${s.min === s.max ? s.max : `${s.min}–${s.max}`} <small class="nota">(${ops.length} que caben${ks.length > 1 ? ` · se cambian las ${ks.length}` : ''})</small></h3>
-      <button type="button" class="boton secundario chico" id="as-el-cerrar">✕</button></header><div class="lista">${html}</div></div>`);
+    Object.assign(EL, { kk, q: '', dano: '', tipo: '', clase: '', grado: '', orden: '', sube: false });
+    document.body.insertAdjacentHTML('beforeend', '<div class="as-elegir-fondo" id="as-el-fondo"></div><div class="as-elegir as-tabla-el" id="as-el" role="dialog" aria-label="Elegir pieza"></div>');
     document.body.classList.add('menu-abierto');
     $('as-el').dataset.k = kk;
+    pintarElegir(true);
+  }
+  function pintarElegir(entero) {
+    const ks = EL.kk.split(','), k = ks[0], n = abierta, cfg = cfgDe(n.id);
+    const s = [...todas(n.r, '', cfg)].find(([kk]) => kk === k)?.[1];
+    if (!s) return cerrarElegir();
+    const ahora = puesta(s, k, cfg), puestaP = D.piezas[ahora];
+    let ops = Object.entries(D.piezas).filter(([, p]) => p.t === s.t && !p.propia && p.tam != null && p.tam >= (s.min ?? 0) && p.tam <= (s.max ?? 99)
+      && (!MONTURA.has(s.t) || (p.hp && (!s.ct?.length || s.ct.includes(p.sub)) && (p.tiendas?.length || p.craft))));
+    if (s.s && !ops.some(([id]) => id === s.s) && D.piezas[s.s]) ops.unshift([s.s, D.piezas[s.s]]);
+    if (MONTURA.has(s.t)) { const vistos = new Set([D.piezas[s.s]?.n]); ops = ops.filter(([id, p]) => id === s.s || (!vistos.has(p.n) && vistos.add(p.n))); }
+    const total = ops.length;
+    const tipoArma = (p) => (/(cannon)/i.test(p.tipo) ? 'Cañón' : /repeater/i.test(p.tipo) ? 'Repetidora' : /gatling/i.test(p.tipo) ? 'Gatling' : /scatter/i.test(p.tipo) ? 'Escopeta' : 'Otra');
+    const danoDe = (p) => { const d = p.dano || {}; return d.distortion && !d.energy && !d.physical ? 'dis' : d.energy >= (d.physical || 0) ? 'ene' : 'fis'; };
+    const q = Ignis.normalizar(EL.q);
+    ops = ops.filter(([, p]) => (!q || Ignis.normalizar(`${p.n} ${p.fab}`).includes(q))
+      && (!EL.dano || danoDe(p) === EL.dano) && (!EL.tipo || tipoArma(p) === EL.tipo) && (!EL.clase || p.clase === EL.clase) && (!EL.grado || p.grado === EL.grado));
+    const cols = COLS[s.t] || [];
+    const orden = EL.orden || (MONTURA.has(s.t) ? 'n' : cols[0]?.[0]);
+    const vo = (p) => (orden === 'n' ? p.n : orden === 'precio' ? p.tiendas?.[0]?.p ?? Infinity : dato(p, orden) ?? -Infinity);
+    ops.sort((a, b) => { if (a[0] === s.s && MONTURA.has(s.t)) return -1; const x = vo(a[1]), y = vo(b[1]); const r = typeof x === 'string' ? x.localeCompare(y) : (orden === 'precio' ? x - y : y - x); return EL.sube ? -r : r; });
+    const comp = (p, c) => { const a = dato(p, c), b = puestaP ? dato(puestaP, c) : null; if (a == null || b == null || a === b || p === puestaP) return ''; const mejor = MENOS_ES_MEJOR.has(c) ? a < b : a > b; return mejor ? 'mejor' : 'peor'; };
+    const th = (c, t, numero = true) => `<th class="${numero ? 'num' : ''} ${orden === c ? `orden ${EL.sube ? 'sube' : ''}` : ''}" data-el-orden="${c}">${t}</th>`;
+    const filas = ops.map(([id, p]) => `<tr class="${id === ahora ? 'puesta' : ''}" data-poner="${esc(id)}" tabindex="0">
+        <td><b>${esc(p.n)}</b>${id === ahora ? ' <span class="as-chip-ok">✓ Puesta</span>' : ''}${id === s.s ? ' <span class="as-chip">de fábrica</span>' : ''}${p.hp ? ` <span class="as-chip">lleva ${p.hp.length}× S${p.hp[0].max}</span>` : ''}<br><small class="nota">${esc(p.fab)}${p.tipo ? ` · ${esc(p.tipo)}` : ''}${p.tiendas?.length ? ' · 🛒' : ''}${p.craft ? ' · 🛠️ se fabrica' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ' · ⚠️ 4.10.3' : ''}</small></td>
+        <td class="num"><span class="as-tam">S${p.tam}</span>${p.grado ? ` <span class="as-grado ${esc(p.grado)}">${esc(p.grado)}</span>` : ''}</td>
+        ${cols.map(([c]) => `<td class="num ${comp(p, c)}">${num(dato(p, c), c === 'comb' ? 4 : 1)}</td>`).join('')}
+        <td class="num">${p.tiendas?.[0] ? Ignis.dinero(p.tiendas[0].p) : (p.craft ? 'fabricar' : '—')}</td></tr>`).join('');
+    const fija = s.t === 'soporte' && s.ct?.includes('Gun') ? `<tr class="${ahora === FIJA ? 'puesta' : ''}" data-poner="${FIJA}" tabindex="0"><td colspan="${cols.length + 3}"><b>🔒 Arma fija (sin gimbal)</b> <small class="nota">Quitas el gimbal y el arma S${s.max} va directo: dispara solo hacia el frente.</small></td></tr>` : '';
+    const clases = [...new Set(Object.values(D.piezas).filter((p) => p.t === s.t && p.clase).map((p) => p.clase))].sort();
+    const boton = (campo, v, t) => `<button type="button" class="${EL[campo] === v ? 'activa' : ''}" data-el-f="${campo}" data-el-v="${v}">${t}</button>`;
+    const filtros = s.t === 'arma'
+      ? `<div class="as-el-f"><small>Daño</small>${boton('dano', '', 'Todos')}${boton('dano', 'ene', 'Energía')}${boton('dano', 'fis', 'Balístico')}${boton('dano', 'dis', 'Distorsión')}</div>
+         <div class="as-el-f"><small>Tipo</small>${boton('tipo', '', 'Todos')}${['Cañón', 'Repetidora', 'Gatling', 'Escopeta'].map((t) => boton('tipo', t, t)).join('')}</div>`
+      : !MONTURA.has(s.t) && clases.length ? `<div class="as-el-f"><small>Clase</small>${boton('clase', '', 'Todas')}${clases.map((c) => boton('clase', c, c)).join('')}</div>
+         <div class="as-el-f"><small>Grado</small>${boton('grado', '', 'Todos')}${['A', 'B', 'C', 'D'].map((g) => boton('grado', g, g)).join('')}</div>` : '';
+    const cuerpo = `<div class="as-tabla-caja"><table class="as-tabla as-el-tabla"><thead><tr>${th('n', 'Pieza', false)}<th class="num">Tam.</th>${cols.map(([c, t]) => th(c, t)).join('')}${th('precio', 'Precio')}</tr></thead><tbody>${fija}${filas || `<tr><td colspan="${cols.length + 3}">Ninguna pieza con esos filtros.</td></tr>`}</tbody></table></div>`;
+    if (!entero && $('as-el-cuerpo')) { $('as-el-cuerpo').innerHTML = cuerpo; $('as-el-filtros').innerHTML = filtros; $('as-el-pie-n').textContent = `${ops.length} de ${total}`; return; }
+    $('as-el').innerHTML = `<header><h3>⇄ Cambiar ${(TIPO[s.t] || '').replace(/^\S+\s/, '').toLowerCase()} · S${s.min === s.max ? s.max : `${s.min}–${s.max}`}</h3><button type="button" class="boton secundario chico" id="as-el-cerrar" aria-label="Cerrar">✕</button></header>
+      <div class="as-el-barra"><input type="search" id="as-el-q" placeholder="🔎 Busca por nombre o fabricante" value="${esc(EL.q)}"><div id="as-el-filtros" class="as-el-filtros">${filtros}</div></div>
+      <div class="lista" id="as-el-cuerpo">${cuerpo}</div>
+      <footer><span><b id="as-el-pie-n">${ops.length} de ${total}</b> que caben${ks.length > 1 ? ` · se cambian las <b>${ks.length}</b> iguales` : ''} · verde = mejor que la puesta, rojo = peor · toca una columna para ordenar</span>
+        ${!MONTURA.has(s.t) && ahora ? '<button type="button" class="boton secundario chico as-quitar" data-poner="">🗑️ Quitar</button>' : ''}<button type="button" class="boton secundario chico" id="as-el-cancelar">Cancelar</button></footer>`;
   }
   // 📋 Ficha de una pieza: estadísticas, todas sus tiendas, su blueprint con materiales y misiones, y enlaces a Equipo y Crafteo
   let CRAFT = null;
   const crafteo = () => (CRAFT ||= Ignis.datos('crafteo').then((d) => {
     d.porNombre = new Map(d.blueprints.map((b) => [Ignis.normalizar(b.nombre), b]));
+    CRAFT_D = d; CAL_MEMO.clear();
     return d;
   }));
   const bpDe = (d, p) => d.porNombre.get(Ignis.normalizar(p.n));
@@ -709,7 +767,7 @@
   const lado = (k) => {
     const n = D.naves.find((x) => x.id === VS[k]);
     if (!n) return null;
-    const x = versiones(n.id), v = VS['v' + k] ?? x.act, cfg = v ? { ...(x.v[v] || {}) } : {};
+    const x = versiones(n.id), v = VS['v' + k] ?? x.act, cfg = conCal(v ? { ...(x.v[v] || {}) } : {}, v ? calDe(n.id, v) : {});
     return { n, v, cfg, at: poder(n, cfg), def: aguante(n, cfg), p: VS['p' + k], nom: nombreV(x, v) };
   };
   function calcularVS() {
@@ -727,7 +785,7 @@
       for (const [id, p] of Object.entries(D.piezas)) {
         if (p.t !== 'arma' || p.propia || !p.dps || p.tam == null || p.tam < (s.min ?? 0) || p.tam > (s.max ?? 99) || !(p.tiendas?.length || p.craft)) continue;
         if (id === puesta(s, k, X.cfg)) continue;
-        const t = tiempo(poder(X.n, { ...X.cfg, [k]: id }), Y.def, X.p);
+        const t = tiempo(poder(X.n, conCal({ ...X.cfg, [k]: id }, X.cfg._q)), Y.def, X.p);
         if (t < (mejor?.t ?? X.t) - 0.01) mejor = { t, p, k };
       }
     }
@@ -892,7 +950,7 @@
     pintarNaves();
   }
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button, th[data-orden]');
+    const b = e.target.closest('button, th[data-orden], th[data-el-orden], tr[data-poner]');
     if (!b) { if (e.target.id === 'as-el-fondo') cerrarElegir(); return; }
     if (b.dataset.vs) return accionVS(b);
     if (b.dataset.vsAbrir) { VS.a = abierta.id; VS.b = b.dataset.vsAbrir; VS.pa = DUELO.pa; VS.pb = DUELO.pb; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
@@ -901,8 +959,18 @@
     if (b.id === 'as-mas') { mostrar += 24; return pintarNaves(); }
     if (b.id === 'as-volver') { abierta = null; history.replaceState(null, '', location.pathname); return pintar(); }
     if (b.dataset.cambiar) return elegir(b.dataset.cambiar);
-    if (b.id === 'as-el-cerrar') return cerrarElegir();
-    if (b.dataset.poner) {
+    if (b.id === 'as-el-cerrar' || b.id === 'as-el-cancelar') return cerrarElegir();
+    if (b.dataset.elOrden) { if (EL.orden === b.dataset.elOrden) EL.sube = !EL.sube; else { EL.orden = b.dataset.elOrden; EL.sube = ['n', 'precio'].includes(EL.orden) ? false : false; } return pintarElegir(false); }
+    if (b.dataset.elF) { EL[b.dataset.elF] = b.dataset.elV; return pintarElegir(false); }
+    if (b.dataset.fab) { // 🛠️ la fabriqué: calidad 500 para empezar (o quitarla)
+      const ks = b.dataset.fab.split(','), id = abierta.id;
+      if (!versiones(id).act) guardar(id, { ...cfgDe(id) }); // en la de fábrica: pasa a una versión tuya
+      const act = versiones(id).act, q = { ...calDe(id, act) }, poner = q[ks[0]] == null;
+      for (const k of ks) { if (poner) q[k] = 500; else delete q[k]; }
+      ponerCal(id, act, q);
+      return crafteo().then(() => pintarFicha(), () => pintarFicha());
+    }
+    if (b.dataset.poner !== undefined) {
       const ks = $('as-el').dataset.k.split(','), n = abierta, cfg = cfgDe(n.id);
       const mapa = new Map([...todas(n.r, '', cfg)].map(([kk, s]) => [kk, s]));
       for (const k of ks) {
@@ -911,7 +979,9 @@
         if (MONTURA.has(s.t)) for (const c of Object.keys(cfg)) if (c.startsWith(`${k}.`)) delete cfg[c];
         if (b.dataset.poner === s.s) delete cfg[k]; else cfg[k] = b.dataset.poner;
       }
-      guardar(n.id, cfg); if (REP[n.id]) REP[n.id].puntos = null; cerrarElegir(); return pintarFicha();
+      guardar(n.id, cfg); if (REP[n.id]) REP[n.id].puntos = null;
+      { const act = versiones(n.id).act, q = { ...calDe(n.id, act) }; let cambio = false; for (const k of ks) if (k in q) { delete q[k]; cambio = true; } if (cambio) ponerCal(n.id, act, q); } // pieza nueva: sin calidad
+      cerrarElegir(); return pintarFicha();
     }
     if (b.dataset.separar) { (SEP[abierta.id] ||= new Set()).add(b.dataset.separar); return pintarFicha(); }
     if (b.dataset.juntar) { const st = SEP[abierta.id]; st?.delete(b.dataset.juntar); st?.delete(`*${b.dataset.sec}`); return pintarFicha(); }
@@ -958,10 +1028,12 @@
     }
     if (b.dataset.orden) { if (fp.orden === b.dataset.orden || (!fp.orden && COLS[fp.t]?.[0]?.[0] === b.dataset.orden)) fp.sube = !fp.sube; else { fp.orden = b.dataset.orden; fp.sube = b.dataset.orden === 'precio' || b.dataset.orden === 'n'; } return pintarPiezas(); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarElegir(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarElegir(); if (e.key === 'Enter' && e.target.matches?.('tr[data-poner]')) e.target.click(); });
   document.addEventListener('input', (e) => {
     const id = e.target.id;
     if (id === 'as-q') { filtrosNaves.q = e.target.value; mostrar = 24; const pos = e.target.selectionStart; pintarNaves(); const i = $('as-q'); i.focus(); i.setSelectionRange(pos, pos); }
+    if (id === 'as-el-q') { EL.q = e.target.value; return pintarElegir(false); }
+    if (e.target.dataset.cal) { const ks = e.target.dataset.cal.split(','), nid = abierta.id, act = versiones(nid).act, q = { ...calDe(nid, act) }; for (const k of ks) q[k] = +e.target.value; ponerCal(nid, act, q); e.target.nextElementSibling.textContent = e.target.value; clearTimeout(EL.esp); EL.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 300); return; }
     if (e.target.dataset.vsPrec) { const k = e.target.dataset.vsPrec; VS['p' + k] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(VS.esp); VS.esp = setTimeout(() => { VS.t = 0; pintarVS(); }, 250); return; }
     if (e.target.dataset.vs === 'linea' && VS.R) { VS.juega = false; cancelAnimationFrame(VS.raf); VS.t = (+e.target.value / 1000) * VS.R.dur; VS.balas = []; dibujarVS(); const j = document.querySelector('[data-vs="jugar"]'); if (j) j.textContent = '▶ Seguir'; return; }
     if (e.target.dataset.prec) { DUELO[e.target.dataset.prec === 'a' ? 'pa' : 'pb'] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(DUELO.esp); DUELO.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 250); return; }
@@ -1005,6 +1077,7 @@
     if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; }
     $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
     if (location.hash.startsWith('#vs')) tab = 'vs';
+    if (Object.keys(leerC()).length) crafteo().then(() => pintar(), () => {});
     pintar();
     desdeEnlace();
     addEventListener('hashchange', () => { if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace(); });
