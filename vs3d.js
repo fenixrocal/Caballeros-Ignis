@@ -231,7 +231,7 @@
 
     let est = { t: 0, a: { escudo: 1, casco: 1 }, b: { escudo: 1, casco: 1 }, disparos: [], impactos: [], gana: null, fin: null };
     let reloj = 0, ult = 0, raf = 0, visible = true, vivo = true, sucio = true, caida = 0, enFinal = false, ultPoner = 0, G = null, escala = 1, lentos = 0, cuadros = 0;
-    const cam = { giro: 0, alto: 0, zg: 0, za: 0 }, info = { ms: 0, triangulos: (A.n + B.n) / 3, brillos: 0, escala: 1 };
+    const cam = { giro: 0, alto: 0, zg: 0, za: 0, zoom: 1, zz: 1 }, info = { ms: 0, triangulos: (A.n + B.n) / 3, brillos: 0, escala: 1 };
 
     // --- Recursos de la tarjeta (se vuelven a crear si el navegador pierde el contexto) ---
     function preparar() {
@@ -307,7 +307,7 @@
       const lejos = max((semi * cos(base) + 0.4) / fx + semi * sin(base) * 0.72, alto / Math.tan(fov / 2) + semi * sin(base) * 0.72);
       const foco = pierde ? mez(0, pierde.x * 0.07, quieto ? 0 : suave(0, 0.5, ex) * (1 - suave(1.4, 2.8, ex))) + bandos[gana].x * 0.4 * (quieto ? 0 : suave(1.4, 3, ex)) : 0;
       const zm = 1 - (pierde && !quieto ? 0.1 * suave(1.4, 3, ex) : 0), temb = pierde && !quieto && !ligero ? exp(-ex * 4.5) * 0.09 : 0, at = [foco + sin(T * 31) * temb, sin(T * 27) * temb, 0];
-      const ojo = [at[0] - lejos * zm * sin(gir) * cos(alt), at[1] + lejos * zm * sin(alt), lejos * zm * cos(gir) * cos(alt)];
+      const zc = zm * cam.zoom, ojo = [at[0] - lejos * zc * sin(gir) * cos(alt), at[1] + lejos * zc * sin(alt), lejos * zc * cos(gir) * cos(alt)];
       const vi = mirar(ojo, at), vp = porMat(lente(fov, asp, 0.3, 300), vi), der = [vi[0], vi[4], vi[8]], arr = [vi[1], vi[5], vi[9]];
       const inv = invertir(vp);
 
@@ -417,22 +417,32 @@
       // En celular: hasta 60 cuadros por segundo peleando y 30 en pausa, para que no se caliente
       const calma = ahora - ultPoner > 400 && !(enFinal && caida < 5) && !dedo; if (ligero && ult && ahora - ult < (calma ? 31 : 13)) { raf = requestAnimationFrame(paso); return; }
       const real = ult ? (ahora - ult) / 1000 : 0.016, dt = min(0.05, real); ult = ahora; reloj += dt; if (enFinal) caida += dt;
-      const f = 1 - exp(-dt * 10); cam.giro += (cam.zg - cam.giro) * f; cam.alto += (cam.za - cam.alto) * f;
+      const f = 1 - exp(-dt * 10); cam.giro += (cam.zg - cam.giro) * f; cam.alto += (cam.za - cam.alto) * f; cam.zoom += (cam.zz - cam.zoom) * f;
       const t0 = performance.now(); dibujar(); sucio = false; info.ms = mez(info.ms, performance.now() - t0, 0.1);
       // Si la PC o el celular no llega, baja la resolución poco a poco (nunca la pelea)
       if (real < 0.2 && !(ligero && calma)) { cuadros++; if (real > 0.024) lentos++; if (cuadros >= 60) { if (lentos > 36 && escala > 0.55) { escala *= 0.82; info.escala = escala; medir(); } cuadros = lentos = 0; } }
       seguir();
     }
-    const moviendo = () => abs(cam.zg - cam.giro) + abs(cam.za - cam.alto) > 0.002;
+    const moviendo = () => abs(cam.zg - cam.giro) + abs(cam.za - cam.alto) + abs(cam.zz - cam.zoom) > 0.002;
     function seguir() { if (vivo && !raf && visible && !document.hidden && (!quieto || sucio || moviendo())) raf = requestAnimationFrame(paso); }
     const pedir = () => { sucio = true; if (!raf) ult = 0; seguir(); };
 
     // --- Eventos ---
     let dedo = null; const oye = [], on = (q, e, f, o) => { q.addEventListener(e, f, o); oye.push(() => q.removeEventListener(e, f, o)); };
-    on(cv, 'pointerdown', (e) => { if (e.button) return; dedo = [e.pointerId, e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch {} cv.style.cursor = 'grabbing'; });
-    on(cv, 'pointermove', (e) => { if (!dedo || dedo[0] !== e.pointerId) return; cam.zg += (e.clientX - dedo[1]) * 0.0075; cam.za = lim(cam.za + (e.clientY - dedo[2]) * 0.005, -1.3, 1.1); dedo = [e.pointerId, e.clientX, e.clientY]; pedir(); });
+    // Acercar y alejar: rueda del ratón, pellizco con dos dedos y zoom(±) desde la web
+    const acercar = (k) => { cam.zz = lim(cam.zz * k, 0.4, 1.9); pedir(); };
+    const dedos = new Map(); let pellizco = 0;
+    const distDedos = () => { const [a, b] = [...dedos.values()]; return hypot(a[0] - b[0], a[1] - b[1]); };
+    on(cv, 'wheel', (e) => { e.preventDefault(); acercar(exp(lim(e.deltaY, -120, 120) * 0.0015)); }, { passive: false });
+    on(cv, 'pointerdown', (e) => { dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2) { pellizco = distDedos(); dedo = null; } });
+    on(cv, 'pointermove', (e) => { if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2 && pellizco) { const d = distDedos(); if (d > 0) acercar(pellizco / d); pellizco = d; } });
+    const sueltaDedo = (e) => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = 0; };
+    on(cv, 'pointerup', sueltaDedo); on(cv, 'pointercancel', sueltaDedo);
+    cv.style.touchAction = 'none';
+    on(cv, 'pointerdown', (e) => { if (e.button || dedos.size > 1) return; dedo = [e.pointerId, e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch {} cv.style.cursor = 'grabbing'; });
+    on(cv, 'pointermove', (e) => { if (!dedo || dedo[0] !== e.pointerId || dedos.size > 1) return; cam.zg += (e.clientX - dedo[1]) * 0.0075; cam.za = lim(cam.za + (e.clientY - dedo[2]) * 0.005, -1.3, 1.1); dedo = [e.pointerId, e.clientX, e.clientY]; pedir(); });
     const suelta = () => { dedo = null; cv.style.cursor = 'grab'; }; on(cv, 'pointerup', suelta); on(cv, 'pointercancel', suelta);
-    on(cv, 'dblclick', () => { cam.zg = Math.round(cam.giro / (2 * PI)) * 2 * PI; cam.za = 0; pedir(); });
+    on(cv, 'dblclick', () => { cam.zg = Math.round(cam.giro / (2 * PI)) * 2 * PI; cam.za = 0; cam.zz = 1; pedir(); });
     on(cv, 'webglcontextlost', (e) => { e.preventDefault(); G = null; });
     on(cv, 'webglcontextrestored', () => { try { preparar(); pedir(); } catch (e) { console.warn(e); } });
     on(document, 'visibilitychange', pedir);
@@ -445,6 +455,7 @@
       soltar, info,
       poner(e) { if (!e) return; const f = Number.isFinite(e.fin) && e.fin !== null && (e.gana === 'a' || e.gana === 'b') && e.t >= e.fin - 1e-3; if (f && !enFinal) caida = 0; enFinal = f; est = e; ultPoner = performance.now(); pedir(); },
       foto() { dibujar(); return cv.toDataURL('image/png'); },
+      zoom(k) { if (k === 0) { cam.zz = 1; pedir(); } else acercar(k); },
     };
   }
 
@@ -463,5 +474,7 @@
     /** Imagen PNG de lo que se ve (para la tarjeta) y datos para medir. */
     foto() { return M ? M.foto() : null; },
     datos() { return M ? { ...M.info } : null; },
+    /** Acercar (k < 1) o alejar (k > 1) la cámara; 0 = como al empezar. */
+    zoom(k) { M?.zoom(k); },
   };
 })();

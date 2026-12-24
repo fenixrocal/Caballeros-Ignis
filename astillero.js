@@ -824,7 +824,7 @@
   const usar3D = () => { try { return localStorage.getItem('vs-modo') !== '2d'; } catch { return true; } };
   const cargar3D = () => (V3 ||= new Promise((ok) => {
     if (window.IgnisVS3D) return ok(true);
-    const sc = document.createElement('script'); sc.src = 'vs3d.js?v=202612261700'; sc.onload = () => ok(!!window.IgnisVS3D); sc.onerror = () => ok(false); document.head.append(sc);
+    const sc = document.createElement('script'); sc.src = 'vs3d.js?v=202612261800'; sc.onload = () => ok(!!window.IgnisVS3D); sc.onerror = () => ok(false); document.head.append(sc);
   }));
   const apagar3D = () => { if (VS.motor) { try { window.IgnisVS3D.destruir(); } catch {} VS.motor = false; } };
   const azarF = (n) => { const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
@@ -841,6 +841,38 @@
       }
     }
     return { disparos, impactos };
+  }
+  // 🔊 Sonido del VS: hecho en el navegador (sin archivos), apagado de fábrica
+  const SON = { ctx: null, vol: null, ultimos: [] };
+  const sonidoOn = () => { try { return localStorage.getItem('vs-sonido') === '1'; } catch { return false; } };
+  function audio() {
+    if (!SON.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; SON.ctx = new C(); SON.vol = SON.ctx.createGain(); SON.vol.gain.value = 0.22; SON.vol.connect(SON.ctx.destination); }
+    if (SON.ctx.state === 'suspended') SON.ctx.resume();
+    return SON.ctx;
+  }
+  function ruido(dur) { const c = SON.ctx, b = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * dur)), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; }
+  function sonar(que) {
+    if (!sonidoOn() || !audio()) return;
+    const c = SON.ctx, t = c.currentTime, ahora = performance.now();
+    if (que !== 'boom' && que !== 'escudo') { SON.ultimos = SON.ultimos.filter((x) => ahora - x < 1000); if (SON.ultimos.length > 16) return; SON.ultimos.push(ahora); }
+    const g = c.createGain(); g.connect(SON.vol);
+    const env = (pico, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+    if (que === 'ene') { const o = c.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(1100, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.13); env(0.22, 0.14); o.connect(g); o.start(t); o.stop(t + 0.15); }
+    else if (que === 'fis') { const n = ruido(0.08), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.8; n.connect(f).connect(g); env(0.5, 0.08); n.start(t); }
+    else if (que === 'dis') { const o = c.createOscillator(), m = c.createOscillator(), mg = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.18); m.frequency.value = 28; mg.gain.value = 40; m.connect(mg).connect(o.frequency); env(0.18, 0.2); o.connect(g); o.start(t); m.start(t); o.stop(t + 0.21); m.stop(t + 0.21); }
+    else if (que === 'escudo') { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.45); env(0.35, 0.5); o.connect(g); o.start(t); o.stop(t + 0.5); }
+    else if (que === 'boom') { const n = ruido(1.6), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(90, t + 1.5); n.connect(f).connect(g); const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + 1.2); const og = c.createGain(); og.gain.setValueAtTime(0.9, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 1.3); o.connect(og).connect(SON.vol); env(0.9, 1.6); n.start(t); o.start(t); o.stop(t + 1.3); }
+  }
+  // Sonidos de lo que pasó entre dos momentos de la pelea (los mismos disparos que dibuja el 3D)
+  function sonidosEntre(t0, t1) {
+    const R = VS.R; if (!R || !sonidoOn() || t1 <= t0) return;
+    [[R.A, 0], [R.B, 5000]].forEach(([X, sem]) => {
+      const tot = X.at.fis + X.at.ene + X.at.dis; if (!tot || !X.p) return;
+      const porSeg = Math.min(14, 3 + Math.log10(1 + tot) * 2.5), fis = X.at.fis / tot, ene = X.at.ene / tot;
+      for (let i = Math.floor(t0 * porSeg) + 1; i <= Math.floor(Math.min(t1, R.dur) * porSeg); i++) { const r = azarF(i * 3 + sem + 1); sonar(r < fis ? 'fis' : r < fis + ene ? 'ene' : 'dis'); }
+    });
+    for (const k of ['a', 'b']) { const X = k === 'a' ? R.B : R.A, Y = k === 'a' ? R.A : R.B, e0 = estado(X.at, Y.def, X.p, t0), e1 = estado(X.at, Y.def, X.p, t1); if (e0.esc > 0 && e1.esc <= 0) sonar('escudo'); }
+    if (R.gana && t0 < R.fin && t1 >= R.fin - 0.001) sonar('boom');
   }
   const VS = { motor: false, a: null, b: null, va: null, vb: null, pa: 60, pb: 60, vel: 1, t: 0, juega: false, raf: 0, ult: 0, balas: [], chispas: [], fin: null };
   const COLOR_T = { fis: '#ffb36b', ene: '#8fe3f0', dis: '#c79bff' };
@@ -893,7 +925,7 @@
         <div class="vs-arena ${usar3D() ? 'con3d' : ''}" id="vs-arena">
           <div class="vs-nave a"><div class="vs-foto">${foto(R.A)}</div><h3>${esc(R.A.n.n)}</h3><small>${esc(R.A.nom)}</small>
             <div class="vs-barra esc"><i id="vs-esc-a"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-a"></i><span>Casco</span></div></div>
-          <canvas id="vs-lienzo" aria-hidden="true"></canvas><div class="vs-3d" id="vs-3d" hidden></div>
+          <canvas id="vs-lienzo" aria-hidden="true"></canvas><div class="vs-3d" id="vs-3d" hidden></div><div class="vs-zoom"><button type="button" data-vs="acercar" aria-label="Acercar">＋</button><button type="button" data-vs="alejar" aria-label="Alejar">−</button><button type="button" data-vs="centrar" aria-label="Vista inicial" title="Vista inicial (o doble clic)">⟲</button></div>
           <div class="vs-nave b"><div class="vs-foto">${foto(R.B)}</div><h3>${esc(R.B.n.n)}</h3><small>${esc(R.B.nom)}</small>
             <div class="vs-barra esc"><i id="vs-esc-b"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-b"></i><span>Casco</span></div></div>
           <div class="vs-reloj" id="vs-reloj">0.00 s</div>
@@ -902,6 +934,7 @@
           <button type="button" class="boton" data-vs="jugar">${VS.juega ? '⏸ Pausa' : '▶ Pelear'}</button>
           <button type="button" class="boton secundario" data-vs="reiniciar">↺</button>
           <input type="range" min="0" max="1000" value="${Math.round((VS.t / R.dur) * 1000)}" data-vs="linea" aria-label="Tiempo del combate">
+          <button type="button" class="boton secundario chico ${sonidoOn() ? 'activo' : ''}" data-vs="sonido" aria-pressed="${sonidoOn()}">${sonidoOn() ? '🔊 Sonido' : '🔇 Sin sonido'}</button>
           <button type="button" class="boton secundario chico" data-vs="modo" title="Cambiar entre la arena 3D y la 2D">${usar3D() ? '🖼️ Ver en 2D' : '🎬 Ver en 3D'}</button>
           <select data-vs="vel" aria-label="Velocidad">${[0.25, 0.5, 1, 2, 4].map((v) => `<option value="${v}" ${v === VS.vel ? 'selected' : ''}>×${v}</option>`).join('')}</select>
         </div>
@@ -923,13 +956,37 @@
   function informeVS(R) {
     const { A, B } = R;
     const titulo = !Number.isFinite(R.fin) ? 'Ninguna destruye a la otra (se muestran 30 s)' : R.empate ? `Empate en ${seg(R.fin)}` : `Gana ${R[R.gana === 'a' ? 'A' : 'B'].n.n} en ${seg(R.fin)}`;
+    const ficha = (X) => { // estadísticas de la nave y el daño de cada arma (con su versión y la calidad de lo fabricado)
+      const t = totales(X.n, X.cfg), armas = new Map();
+      let regen = 0;
+      for (const [k, s] of todas(X.n.r, '', X.cfg)) {
+        const p = pz(s, k, X.cfg); if (!p) continue;
+        if (s.t === 'escudo') regen += p.regen || 0;
+        if (s.t !== 'arma' || !p.dps) continue;
+        const clave = `${p.n}|${p.cal ?? ''}`, a = armas.get(clave) || { p, n: 0 }; a.n++; armas.set(clave, a);
+      }
+      const b = X.n.blindaje || {}, pct = (v) => (v == null ? '—' : `${Math.round(v * 100)} %`);
+      const filas = [...armas.values()].sort((a, z) => z.p.dps * z.n - a.p.dps * a.n).map(({ p, n }) => {
+        const tipo = Object.entries(p.dano || {}).sort((a, z) => z[1] - a[1])[0]?.[0];
+        return `<tr><td><b>${n}×</b> ${esc(p.n)} <small class="nota">S${p.tam}${p.cal != null ? ` · 🛠️ ${p.cal}` : ''}</small></td><td><span style="color:${COLOR_T[{ physical: 'fis', energy: 'ene', distortion: 'dis' }[tipo]] || 'inherit'}">●</span> ${esc(p.tipo || '')}</td><td class="num">${num(p.alfa, 1)}</td><td class="num">${num(p.dps, 1)}</td><td class="num"><b>${num(p.dps * n)}</b></td></tr>`;
+      }).join('');
+      return `<details class="vs-stats" open><summary>📊 Estadísticas y armas</summary>
+        <div class="vs-st">
+          <div><small>🛡️ Escudo</small><b>${num(t.escudo)}</b></div><div><small>♻️ Regenera</small><b>${regen ? num(regen) + '/s' : '—'}</b></div>
+          <div><small>❤️ Vida vital</small><b>${num(X.n.vital || X.n.casco)}</b></div><div><small>🧱 Blindaje</small><b>${b.vida ? num(b.vida) : '—'}</b></div>
+          <div><small>Recibe físico / energía</small><b>${pct(b.fis)} / ${pct(b.ene)}</b></div><div><small>🚀 SCM / máx.</small><b>${num(X.n.vel?.scm)} / ${num(X.n.vel?.max)}</b></div>
+          <div><small>⚡ Puntos de energía</small><b>${num(t.gen)}</b></div><div><small>🚀 Daño de misiles</small><b>${t.danoMis ? num(t.danoMis) : '—'}</b></div>
+        </div>
+        ${filas ? `<div class="as-tabla-caja"><table class="as-tabla vs-armas"><thead><tr><th>Arma</th><th>Tipo</th><th class="num">Por disparo</th><th class="num">DPS c/u</th><th class="num">DPS total</th></tr></thead><tbody>${filas}</tbody></table></div>` : '<p class="nota">Sin armas.</p>'}
+      </details>`;
+    };
     const tarjeta = (X, Y, k) => {
       const e = estado(Y.at, X.def, Y.p, R.dur), dps = X.at.fis + X.at.ene + X.at.dis;
       return `<article class="vs-ficha ${k} ${R.gana === k ? 'gana' : ''}"><h4>${esc(X.n.n)}</h4>
         <p>${num(dps)} DPS · ${X.p} % de precisión</p><p class="fin">Escudo ${Math.round(e.esc * 100)} % · Casco ${Math.round(e.casco * 100)} %</p>
         <p>Tiempo para destruir al rival: <b>${seg(X.t)}</b></p><p>Mínimo para ganar: <b>${minimoVS(X, Y)}</b></p>
         <p class="tipos"><span style="color:${COLOR_T.fis}">● físico ${num(X.at.fis)}</span> <span style="color:${COLOR_T.ene}">● energía ${num(X.at.ene)}</span> <span style="color:${COLOR_T.dis}">● distorsión ${num(X.at.dis)}</span></p>
-        <p class="alt" data-vs-alt="${k}">💡 Buscando el mejor cambio…</p></article>`;
+        <p class="alt" data-vs-alt="${k}">💡 Buscando el mejor cambio…</p>${ficha(X)}</article>`;
     };
     VS.texto = ['⚔️ VS Ignis · Astillero Ignis', titulo, `${A.n.n} (${A.nom}): ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${B.n.n} (${B.nom}): ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Armas y escudos ${D.parcial || D.version.split('-')[0]} · simulación simple`].join('\n');
     setTimeout(() => { // las alternativas tardan un poco: van después
@@ -995,7 +1052,7 @@
   function pasoVS(ahora) {
     const R = VS.R; if (!R || !VS.juega) return;
     const dt = Math.min(0.05, (ahora - (VS.ult || ahora)) / 1000) * VS.vel; VS.ult = ahora;
-    const t0 = VS.t; VS.t = Math.min(R.dur, VS.t + dt);
+    const t0 = VS.t; VS.t = Math.min(R.dur, VS.t + dt); sonidosEntre(t0, VS.t);
     const cv = $('vs-lienzo'); if (!cv) { VS.juega = false; return; }
     const W = cv.getBoundingClientRect().width, H = cv.getBoundingClientRect().height, xa = W * 0.08, xb = W * 0.92;
     // nuevos disparos: más cuanto más DPS (con tope para que no se trabe)
@@ -1038,6 +1095,8 @@
     if (que === 'cambiar') { [VS.a, VS.b] = [VS.b, VS.a]; [VS.va, VS.vb] = [VS.vb, VS.va]; [VS.pa, VS.pb] = [VS.pb, VS.pa]; VS.t = 0; return pintarVS(); }
     if (que === 'copiar') { navigator.clipboard?.writeText(VS.texto || '').then(() => { b.textContent = '✅ Copiado'; }); return; }
     if (que === 'png') return tarjetaPNG();
+    if (que === 'acercar' || que === 'alejar' || que === 'centrar') { window.IgnisVS3D?.zoom?.(que === 'acercar' ? 0.82 : que === 'alejar' ? 1.22 : 0); return; }
+    if (que === 'sonido') { const on = !sonidoOn(); try { localStorage.setItem('vs-sonido', on ? '1' : '0'); } catch {} if (on) { audio(); sonar('ene'); } b.classList.toggle('activo', on); b.setAttribute('aria-pressed', on); b.textContent = on ? '🔊 Sonido' : '🔇 Sin sonido'; return; }
     if (que === 'modo') { try { localStorage.setItem('vs-modo', usar3D() ? '2d' : '3d'); } catch {} VS.juega = false; cancelAnimationFrame(VS.raf); return pintarVS(); }
   }
 
