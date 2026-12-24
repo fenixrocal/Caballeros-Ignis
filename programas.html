@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/programas.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612251500">
-  <script src="ajustes.js?v=202612251500"></script>
-  <script src="comun.js?v=202612251500"></script>
-  <script src="aplicar.js?v=202612251500"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612251600">
+  <script src="ajustes.js?v=202612251600"></script>
+  <script src="comun.js?v=202612251600"></script>
+  <script src="aplicar.js?v=202612251600"></script>
   <style>
     .pg-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
     .pg { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: 1.1rem 1.2rem; display: grid; gap: .6rem; align-content: start; }
@@ -38,9 +38,9 @@
     .pg-zoom::backdrop { background: rgba(5,3,3,.92); }
     .pg-zoom img { max-width: 96vw; max-height: 86vh; display: block; border-radius: 10px; }
     .pg-zoom p { color: #e6d6c2; text-align: center; }
-    .pg-verif { border: 2px dashed #4c8c84; border-radius: 16px; padding: 1.4rem; text-align: center; background: #0e1b1b; cursor: pointer; transition: background .2s, border-color .2s; }
+    .pg-verif { display: block !important; width: auto !important; max-width: none !important; position: static !important; border: 2px dashed #4c8c84; border-radius: 16px; padding: 1.4rem; text-align: center; background: #0e1b1b; cursor: pointer; transition: background .2s, border-color .2s; }
     .pg-verif.encima { background: #13302e; border-color: #7fd1c7; }
-    .pg-verif b { font-size: 1.1rem; }
+    .pg-verif b { font-size: 1.1rem; display: block; } .pg-verif small { display: block; margin-top: .3rem; color: var(--suave); position: static !important; border: 0 !important; padding: 0 !important; background: none !important; }
     #pg-res { margin-top: 1rem; }
     .pg-res { border-radius: 14px; padding: 1rem 1.2rem; text-align: left; }
     .pg-res.ok { border: 1px solid #5fd68a; background: #102016; } .pg-res.no { border: 1px solid #ff6b6b; background: #2a1212; }
