@@ -424,3 +424,22 @@ body.menu-abierto .as-flota { display: none; }
 .vs-st { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); gap: .4rem; margin: .4rem 0 .6rem; }
 .vs-st > div { background: var(--fondo2); border: 1px solid var(--borde); border-radius: 8px; padding: .35rem .5rem; } .vs-st small { display: block; color: var(--suave); font-size: .72rem; } .vs-st b { font-size: .98rem; }
 .vs-armas td, .vs-armas th { padding: .4rem .5rem; font-size: .84rem; } .vs-armas td:first-child { white-space: normal; }
+
+/* 🛩️ Mi hangar: pestañas de naves */
+.hg { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 0 0 .7rem; padding: .45rem .5rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo2); }
+.hg-t { font-weight: 800; color: #ffb36b; font-size: .85rem; padding: 0 .3rem; }
+.hg-tab { display: inline-flex; align-items: stretch; border: 1px solid var(--borde-campo); border-radius: 10px; overflow: hidden; background: var(--tarjeta); }
+.hg-tab.activa { border-color: #e67e22; background: #382314; }
+.hg-tab > button { border: 0; background: transparent; color: var(--texto); font: inherit; cursor: pointer; }
+.hg-tab > button:first-child { padding: .3rem .8rem; min-height: 44px; font-weight: 700; text-align: left; line-height: 1.15; }
+.hg-tab.activa > button:first-child { color: #ffd27a; }
+.hg-tab small { display: block; font-weight: 500; font-size: .7rem; color: var(--suave); }
+.hg-x { padding: 0 .55rem; color: var(--suave) !important; border-left: 1px solid var(--borde) !important; }
+.hg-x:hover { color: #ff8c7a !important; }
+.hg-otra input { min-height: 44px; width: min(220px, 60vw); font-size: 16px; background: var(--tarjeta); color: var(--texto); border: 1px dashed var(--borde-campo); border-radius: 10px; padding: 0 .7rem; }
+.hg-vs { margin-left: auto; }
+.hg-elige { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.hg-elige small { color: var(--suave); font-size: .75rem; margin-right: .2rem; }
+.hg-elige button { min-height: 36px; border-radius: 999px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--suave); font: inherit; font-size: .85rem; padding: 0 .7rem; cursor: pointer; }
+.hg-elige button.activa { border-color: #e67e22; color: #ffd27a; background: #382314; }
+@media (min-width: 1200px) { body.as-en-ficha .as-volver { position: static; margin: 0 0 .5rem; } }

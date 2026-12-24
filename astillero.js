@@ -194,10 +194,22 @@
 
   // ===== Ficha de una nave =====
   let abierta = null;
+  // 🛩️ Mi hangar: las naves abiertas como pestañas (hasta 6), para pasar de una a otra y elegirlas en el VS
+  const HANGAR = 'astillero-hangar', MAX_HANGAR = 6;
+  const hangar = () => { try { return (JSON.parse(localStorage.getItem(HANGAR)) || []).filter((id) => D.naves.some((x) => x.id === id)); } catch { return []; } };
+  const ponerHangar = (l) => { try { localStorage.setItem(HANGAR, JSON.stringify(l.slice(0, MAX_HANGAR))); } catch {} };
+  const alHangar = (id) => { const l = hangar(); if (!l.includes(id)) { if (l.length >= MAX_HANGAR) l.pop(); l.unshift(id); ponerHangar(l); } };
+  function barraHangar(actual) {
+    const l = hangar();
+    const tab = (id) => { const n = D.naves.find((x) => x.id === id), x = versiones(id); return `<span class="hg-tab ${id === actual ? 'activa' : ''}"><button type="button" data-nave="${esc(id)}" title="${esc(n.fab)}">${esc(n.n)}${x.act ? `<small>${esc(nombreV(x, x.act))}</small>` : '<small>de fábrica</small>'}</button><button type="button" class="hg-x" data-hg-quitar="${esc(id)}" aria-label="Quitar ${esc(n.n)} del hangar">✕</button></span>`; };
+    return `<nav class="hg" aria-label="Mi hangar"><span class="hg-t">🛩️ Mi hangar</span>${l.map(tab).join('')}
+      ${l.length < MAX_HANGAR ? `<span class="hg-otra"><input list="hg-lista" id="hg-otra" placeholder="＋ Otra nave…" aria-label="Agregar otra nave al hangar"><datalist id="hg-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist></span>` : ''}
+      ${l.length >= 2 ? `<button type="button" class="boton chico hg-vs" data-hg-vs="1" title="Pelean las dos primeras de tu hangar">⚔️ VS con mi hangar</button>` : ''}</nav>`;
+  }
   function abrirNave(id, empujar = true) {
     const n = D.naves.find((x) => x.id === id);
     if (!n) return;
-    abierta = n;
+    abierta = n; alHangar(id);
     if (empujar) history.replaceState(null, '', `#nave=${encodeURIComponent(id)}`);
     pintarFicha();
     scrollTo({ top: 0, behavior: 'smooth' });
@@ -232,6 +244,7 @@
     const cambios = Object.keys(cfg).length;
     $('as-contenido').innerHTML = `
       <button type="button" class="boton secundario chico as-volver" id="as-volver">← Todas las naves</button>
+      ${barraHangar(n.id)}
       <div class="as-resumen" aria-label="Resumen de tu versión" data-version="${D.parcial ? `Armas y escudos ${esc(D.parcial)}` : `Datos ${esc(D.version.split('-')[0])}`}">
         <span title="Suma de todas las armas, torretas incluidas">${ico('arma')}<small>DPS</small><b>${num(tuya.dps)}</b></span>
         <span>${ico('fija')}<small>Por disparo</small><b>${num(tuya.alfa)}</b></span>
@@ -908,6 +921,7 @@
     const n = D.naves.find((x) => x.id === VS[k]), x = n && versiones(n.id), v = VS['v' + k] ?? x?.act ?? 0;
     return `<div class="vs-elige ${k}"><label>${k === 'a' ? '🔵 Tu nave' : '🟠 El rival'}<input list="vs-lista" data-vs-nave="${k}" placeholder="Escribe una nave: Gladius, Sabre, Arrow…" value="${n ? esc(n.n) : ''}"></label>
       ${n ? `<label>Versión <select data-vs-version="${k}">${[0, 1, 2, 3].filter((i) => !i || Object.keys(x.v[i] || {}).length).map((i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${esc(nombreV(x, i))}</option>`).join('')}</select></label>` : ''}
+      ${hangar().length ? `<div class="hg-elige"><small>De tu hangar:</small>${hangar().map((id) => { const m = D.naves.find((x) => x.id === id); return `<button type="button" class="${id === VS[k] ? 'activa' : ''}" data-vs-hg="${k}§${esc(id)}">${esc(m.n)}</button>`; }).join('')}</div>` : ''}
       <label>Precisión <input type="range" min="0" max="100" value="${VS['p' + k]}" data-vs-prec="${k}"> <b>${VS['p' + k]} %</b></label></div>`;
   }
   function pintarVS() {
@@ -1112,6 +1126,9 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button, th[data-orden], th[data-el-orden], tr[data-poner]');
     if (!b) { if (e.target.id === 'as-el-fondo') cerrarElegir(); return; }
+    if (b.dataset.vsHg) { const [k, id] = b.dataset.vsHg.split('§'); VS[k] = id; VS['v' + k] = null; VS.t = 0; VS.juega = false; cancelAnimationFrame(VS.raf); return pintarVS(); }
+    if (b.dataset.hgQuitar) { const l = hangar().filter((x) => x !== b.dataset.hgQuitar); ponerHangar(l); if (abierta?.id === b.dataset.hgQuitar) { if (l[0]) return abrirNave(l[0]); abierta = null; history.replaceState(null, '', location.pathname); return pintar(); } return pintarFicha(); }
+    if (b.dataset.hgVs) { const l = hangar(); VS.a = l[0]; VS.b = l[1]; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
     if (b.dataset.vs) return accionVS(b);
     if (b.dataset.vsAbrir) { VS.a = abierta.id; VS.b = b.dataset.vsAbrir; VS.pa = DUELO.pa; VS.pb = DUELO.pb; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
     if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'naves') { abierta = null; history.replaceState(null, '', location.pathname); } return pintar(); }
@@ -1208,8 +1225,9 @@
   });
   document.addEventListener('change', (e) => {
     const id = e.target.id, v = e.target.value;
+    if (id === 'hg-otra') { const o = D.naves.find((x) => x.n === v); if (o) return abrirNave(o.id); return; }
     if (e.target.dataset.tienda) { ponerTienda(e.target.dataset.tienda, v); abrirCarro(); return pintarFicha(); }
-    if (e.target.dataset.vsNave) { const o = D.naves.find((x) => x.n === v); if (o) { VS[e.target.dataset.vsNave] = o.id; VS['v' + e.target.dataset.vsNave] = null; VS.t = 0; pintarVS(); } return; }
+    if (e.target.dataset.vsNave) { const o = D.naves.find((x) => x.n === v); if (o) { alHangar(o.id); VS[e.target.dataset.vsNave] = o.id; VS['v' + e.target.dataset.vsNave] = null; VS.t = 0; pintarVS(); } return; }
     if (e.target.dataset.vsVersion) { VS['v' + e.target.dataset.vsVersion] = +v; VS.t = 0; return pintarVS(); }
     if (e.target.dataset.vs === 'vel') { VS.vel = +v; return; }
     if (id === 'as-rival') { const o = D.naves.find((x) => x.n === v); DUELO.rival = o ? o.id : null; return pintarFicha(); }
