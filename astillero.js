@@ -147,7 +147,7 @@
         <select id="as-fab" aria-label="Fabricante"><option value="">Todos los fabricantes</option>${fabs.map((f) => `<option ${filtrosNaves.fab === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>
         <select id="as-orden" aria-label="Ordenar"><option value="n">Por nombre</option><option value="dps" ${o === 'dps' ? 'selected' : ''}>Más DPS</option><option value="escudo" ${o === 'escudo' ? 'selected' : ''}>Más escudo</option><option value="scu" ${o === 'scu' ? 'selected' : ''}>Más carga</option></select>
       </div>
-      <p class="nota">${lista.length} naves y vehículos. Toca una para ver sus ranuras y su energía.</p>
+      <p class="nota">${lista.length} naves y vehículos. Toca una para ver sus ranuras y su energía. <span title="La galería de Naves y las cartas usan las 261 de la Ship Matrix de RSI (las que se venden como nave); el Astillero trae todas las que existen en el juego, con sus variantes (ediciones Wikelo, PYAM, ediciones especiales) y vehículos terrestres.">ℹ️ <u>¿Por qué aquí salen más naves que en la galería?</u></span></p>
       <div class="as-rejilla">${lista.slice(0, mostrar).map(tarjetaNave).join('')}</div>
       ${lista.length > mostrar ? '<p style="text-align:center"><button type="button" class="boton secundario" id="as-mas">Ver más</button></p>' : ''}`;
   }

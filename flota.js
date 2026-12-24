@@ -189,7 +189,7 @@ dialog h2{margin:0}dialog figure{border-radius:10px;margin:.8rem 0}dialog p{marg
   function reiniciar() {
     const q = norm($('input').value), t = $('.tam').value, r = $('.rar').value;
     lista = datos.filter((c) => (!activa || marca(c) === activa) && (!t || tam(c) === t) && (!r || c.r === r) && (!q || norm(`${c.n} ${c.sub} ${c.proc || ''}`).includes(q))).sort((a, b) => a.n.localeCompare(b.n));
-    $('output').textContent = `${lista.length} de ${datos.length} naves`;
+    $('output').textContent = `${lista.length} de ${datos.length} naves (las de la Ship Matrix de RSI; el Astillero también trae las variantes del juego)`;
     i0 = 0;
     rejilla.replaceChildren();
     if (!lista.length) rejilla.innerHTML = '<p class="vacio">Ninguna nave con esos filtros.</p>';

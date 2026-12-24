@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu primera minería · Academia · Caballeros Ignis</title>
+  <meta name="description" content="Guía de la Academia de Caballeros Ignis: cómo encontrar rocas, romperlas sin que exploten, qué láser y módulos usar, refinar y vender en Star Citizen.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Tu primera minería · Academia">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612261300">
+  <script src="ajustes.js?v=202612261300"></script>
+  <script src="comun.js?v=202612261300"></script>
+  <script src="aplicar.js?v=202612261300"></script>
+  <style>
+    .gv-teclas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: .5rem; margin: .8rem 0; }
+    .gv-t { display: flex; justify-content: space-between; align-items: center; gap: .6rem; border: 1px solid var(--borde); border-radius: 10px; padding: .5rem .7rem; background: var(--tarjeta); }
+    .gv-t kbd { font: 700 .85rem ui-monospace, monospace; background: #2a1f18; border: 1px solid #6b5242; border-bottom-width: 3px; border-radius: 6px; padding: .15rem .45rem; white-space: nowrap; }
+    .gv-paso { border-left: 3px solid var(--principal); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; }
+    .gv-paso h3 { margin: 0 0 .3rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>⛏️ Tu primera minería</h1>
+      <p>Academia · Minería · 🟢 Novato · 6 minutos de lectura. De encontrar la roca a cobrar los aUEC.</p>
+    </div>
+  </div>
+  <main>
+    <div class="contenido">
+
+      <h2>1. Elige cómo vas a minar</h2>
+      <ul>
+        <li><b>A mano</b>, con un multitool y su cabezal de minería: gemas pequeñas en cuevas y en el suelo (la <b>Hadanite</b>, por ejemplo). Barato para empezar.</li>
+        <li><b>Con vehículo</b> (ROC): rocas chicas en la superficie de lunas y planetas.</li>
+        <li><b>Con nave</b>: Prospector (sola), Golem o MOLE (con más gente). Las rocas grandes de planetas y cinturones.</li>
+      </ul>
+      <p>¿Cuál te conviene? El <a href="minero.html">⚙️ Configurador minero</a> te lo recomienda: dile cuántos van a minar y qué buscas.</p>
+
+      <h2>2. Encuentra la roca</h2>
+      <div class="gv-teclas">
+        <div class="gv-t"><span>Modo minería (en la nave)</span><kbd>M</kbd></div>
+        <div class="gv-t"><span>Modo escaneo</span><kbd>V</kbd></div>
+        <div class="gv-t"><span>Ping del radar</span><kbd>Tab</kbd></div>
+      </div>
+      <p>El ping marca firmas con un número. Cada mineral tiene la suya: en <a href="mineria.html#firmas">📡 Firmas del escáner</a> ves qué es cada número antes de acercarte, y en la <a href="mineria.html#tabla">🧪 Tabla de minerales</a> cuánto vale y dónde sale cada uno.</p>
+
+      <h2>3. Rómpela sin que explote</h2>
+      <div class="gv-paso"><h3>🔎 Escanéala</h3><p>Apunta y escanea: verás su <b>masa</b>, su <b>resistencia</b> y su <b>inestabilidad</b>. Si la resistencia es muy alta para tu láser, no se va a romper: busca otra o usa un gadget.</p></div>
+      <div class="gv-paso"><h3>🎯 Mantén la barra en la ventana verde</h3><p>Sube la potencia poco a poco y mantén la carga dentro de la <b>ventana óptima</b> (la zona verde). Si te pasas a la roja, la roca se calienta y puede explotar: aléjate y suelta el láser.</p></div>
+      <div class="gv-paso"><h3>🧩 Módulos y gadgets</h3><p>Los módulos del láser cambian la potencia, la ventana y la inestabilidad; los gadgets se pegan a la roca y le bajan la resistencia. El <a href="minero.html">⚙️ Configurador minero</a> te dice con números si rompes una roca con tu equipo, con y sin gadget.</p></div>
+
+      <h2>4. Extrae, refina y vende</h2>
+      <ul>
+        <li>Rota la roca y <b>extrae</b> solo los fragmentos que valen; no llenes la bodega de material inerte.</li>
+        <li>Lo de nave va a una <b>refinería</b> (en las estaciones): eliges el método, esperas y luego lo recoges y lo vendes.</li>
+        <li>Las gemas a mano se venden directo, sin refinar.</li>
+        <li>Mira en la <a href="mineria.html#tabla">tabla</a> o con <code>/mineral</code> en el Discord dónde pagan más.</li>
+      </ul>
+      <p><a class="boton" href="minero.html">⚙️ Abrir el configurador minero</a> <a class="boton secundario" href="mineria.html">🧪 Minerales y firmas</a></p>
+      <p class="nota">Algunos minerales sirven para <a href="crafteo.html">🧪 Crafteo</a> y para los tratos de <a href="wikelo.html">🦎 Wikelo</a>: revisa si te conviene guardarlos.</p>
+      <p class="nota">Revisada para la Alpha 5.0 (LIVE), 24 de diciembre de 2026. Los números de las herramientas salen de los datos del juego (SCMDB, la Star Citizen Wiki) y de los precios que reporta la comunidad en UEX. ¿Dudas? Pregunta en el <a href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord de la Orden</a>. Sigue con la <a href="academia.html">Academia</a>.</p>
+    </div>
+  </main>
+</body>
+</html>
