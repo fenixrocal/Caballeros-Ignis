@@ -240,6 +240,7 @@
     h += '<p class="nota">💾 Tu archivo del juego no se toca: el perfil se baja como archivo nuevo. Si algo sale mal, en el juego vuelves a elegir tu perfil de antes.</p>';
     $('mn-rev-c').innerHTML = h;
     $('mn-rev-copia').hidden = !textoOriginal;
+    if ($('mn-rev-juego')) $('mn-rev-juego').hidden = !DECK;
     $('mn-rev').showModal();
   }
   function bajar(texto, nombre) {
@@ -248,7 +249,7 @@
     a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   // ---------- Descargar el perfil ----------
-  function exportar() {
+  function armarXML() {
     const nombre = (est.nombre || 'Ignis').replace(/[<>&"]/g, '').slice(0, 40);
     const inst = [est.palancas.izq.js, est.palancas.der.js];
     // Formato de perfil exportado (Controls\Mappings): <ActionMaps profileName> + CustomisationUIHeader + opciones + actionmaps
@@ -293,10 +294,31 @@
     }
     let xml = new XMLSerializer().serializeToString(d);
     if (!xml.startsWith('<?xml')) xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + xml;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
-    a.download = `layout_${nombre.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_exported.xml`;
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return { xml, archivo: `layout_${nombre.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_exported.xml` };
+  }
+  function exportar() { const { xml, archivo } = armarXML(); bajar(xml, archivo); }
+  // 🎛️ Dentro de Ignis Deck: lee tu actionmaps.xml solo y guarda el perfil en la carpeta del juego (Controls\Mappings)
+  const DECK = !!window.IGNIS_DECK;
+  async function deckApi(url, cuerpo) {
+    const r = await fetch(url, cuerpo ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Deck': '1' }, body: JSON.stringify(cuerpo) } : {});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `error ${r.status}`);
+    return j;
+  }
+  async function deckLeer() {
+    try {
+      const j = await deckApi('/api/mandos/actionmaps');
+      cargarXML(j.xml);
+      $('mn-cargado').insertAdjacentHTML('afterbegin', `📂 Leído del juego: <code>${esc(j.ruta)}</code><br>`);
+    } catch (err) { $('mn-cargado').textContent = '⚠️ ' + err.message + ' (puedes elegir el archivo a mano).'; }
+  }
+  async function deckGuardar() {
+    const { xml, archivo } = armarXML();
+    try {
+      const j = await deckApi('/api/mandos/guardar', { archivo, xml });
+      $('mn-ultimo').innerHTML = `✅ Guardado en el juego: <code>${esc(j.ruta)}</code>${j.copia ? ` (el anterior quedó como <code>${esc(j.copia)}</code>)` : ''}. En Star Citizen: Opciones → Asignación de teclas → Perfiles de control → «${esc(est.nombre)}».`;
+      $('mn-ultimo').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } catch (err) { $('mn-ultimo').textContent = '❌ No pude guardarlo: ' + err.message; }
   }
 
   // ---------- Opciones de las palancas ----------
@@ -331,6 +353,8 @@
     if (e.target.id === 'mn-rellenar') perfilOrden(true);
     if (e.target.id === 'mn-bajar') revisarAntes();
     if (e.target.id === 'mn-rev-ok') { $('mn-rev').close(); exportar(); }
+    if (e.target.id === 'mn-rev-juego') { $('mn-rev').close(); deckGuardar(); }
+    if (e.target.id === 'mn-deck-leer') deckLeer();
     if (e.target.id === 'mn-rev-no') $('mn-rev').close();
     if (e.target.id === 'mn-rev-copia') bajar(textoOriginal, 'actionmaps-copia-original.xml');
     if (e.target.id === 'mn-imprimir') window.print();
@@ -414,5 +438,6 @@
   Ignis.datos('mandos-acciones').then((d) => {
     A = d.acciones || []; porId = new Map(A.map((a) => [a.id, a]));
     pintarOpciones(); if (nuevo) perfilOrden(false); else pintar();
+    if (DECK) { document.querySelectorAll('.solo-deck').forEach((x) => { x.hidden = false; }); deckLeer(); }
   }).catch((e) => Ignis.error($('mn-panel'), e));
 })();
