@@ -161,7 +161,7 @@
     const cambios = Object.keys(cfg).length;
     $('as-contenido').innerHTML = `
       <button type="button" class="boton secundario chico as-volver" id="as-volver">← Todas las naves</button>
-      <div class="as-resumen" aria-label="Resumen de tu versión">
+      <div class="as-resumen" aria-label="Resumen de tu versión" data-version="Datos ${esc(D.version.split('-')[0])}">
         <span title="Suma de todas las armas, torretas incluidas">${ico('arma')}<small>DPS</small><b>${num(tuya.dps)}</b></span>
         <span>${ico('fija')}<small>Por disparo</small><b>${num(tuya.alfa)}</b></span>
         <span>${ico('misil')}<small>Misiles</small><b>${tuya.danoMis ? num(tuya.danoMis) : '—'}</b></span>
@@ -171,7 +171,7 @@
       <div class="as-ficha-cab">
         <div class="as-ficha-foto">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}"><span class="credito">Imagen oficial de RSI</span>` : (n.tierra ? '🚙' : '🚀')}</div>
         <div>
-          <h2 style="margin:.2rem 0">${esc(n.n)}</h2>
+          <h2 style="margin:.2rem 0">${esc(n.n)} <span class="as-version" title="La Star Citizen Wiki todavía no publica los datos de la 5.0: los números son de esta versión">Datos ${esc(D.version.split('-')[0])}</span></h2>
           <p class="nota" style="margin:0">${esc(n.fab)}</p>
           <div class="as-etiquetas">${n.tam ? `<span>Tamaño ${n.tam}</span>` : ''}${n.rol ? `<span>${esc(n.rol)}</span>` : ''}${n.crew?.[0] ? `<span>👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}</span>` : ''}${n.scu ? `<span class="verde">📦 ${num(n.scu)} SCU</span>` : ''}${n.tierra ? '<span>🚙 Terrestre</span>' : ''}</div>
           <div class="as-cifras">

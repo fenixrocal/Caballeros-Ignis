@@ -263,3 +263,20 @@
 }
 main.herramienta > .contenido { position: relative; }
 .as-col { min-width: 3.3rem; } .as-col > small { max-width: 3.4rem; overflow-wrap: anywhere; }
+
+/* Arreglos de la revisión (GPT + dueño) */
+/* 1) La foto ya no ensancha su columna ni se mete debajo del título */
+.as-ficha-cab > * { min-width: 0; }
+.as-ficha-foto { position: relative; min-height: 220px; }
+.as-ficha-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 900px) { .as-ficha-foto { aspect-ratio: 16 / 8; min-height: 0; } }
+/* 2) Las barras de comparación del selector se ven */
+.as-op .barra { display: block; height: 6px; } .as-op .barra i { display: block; height: 100%; min-width: 2px; background: linear-gradient(90deg, #2bb6c9, #8fe3f0); }
+/* 3) Energía sin desplazamiento de lado: las columnas bajan de renglón si no caben */
+.as-cols { flex-wrap: wrap; overflow-x: visible; row-gap: .7rem; }
+/* 4) Versión de los datos a la vista */
+.as-version { display: inline-block; vertical-align: middle; font-size: .78rem; font-weight: 800; color: #ffd070; border: 1px solid #9f651f; background: #2a1f12; border-radius: 7px; padding: .1rem .45rem; margin-left: .3rem; }
+.as-resumen { position: sticky; }
+.as-resumen::after { content: attr(data-version); position: absolute; right: .6rem; top: -.55rem; font-size: .66rem; font-weight: 800; color: #ffd070; background: #2a1f12; border: 1px solid #9f651f; border-radius: 6px; padding: 0 .35rem; }
+@media (min-width: 901px) { .as-ficha-foto { aspect-ratio: auto !important; width: 100%; height: clamp(220px, 20vw, 320px); max-height: none; } }
+.as-op .barra i { height: 6px !important; border-radius: 99px; }

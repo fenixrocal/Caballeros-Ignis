@@ -86,7 +86,7 @@
   const PAGINAS = [
     ['Rutas de comercio', '🧮', 'comercio.html#rutas'], ['Precios de mercancías', '📈', 'comercio.html#precios'], ['Equipo y armas', '🛒', 'equipo.html'],
     ['Crafteo y blueprints', '📐', 'crafteo.html'], ['Minería', '⛏️', 'mineria.html'], ['Firmas del escáner', '📡', 'mineria.html#firmas'],
-    ['Executive Hangar', '🏛️', 'hangar.html'], ['Naves', '🚀', 'naves.html'], ['Taller ProteoDPS', '🛠️', 'dps.html'], ['Wikelo: tratos', '🦎', 'wikelo.html'], ['Misiones: paga, reputación y blueprints', '🎯', 'crafteo.html#misiones'], ['Reputación de facciones', '⭐', 'crafteo.html?orden=rep#misiones'], ['Fondos de pantalla', '🖼️', 'fondos.html'],
+    ['Executive Hangar', '🏛️', 'hangar.html'], ['Naves', '🚀', 'naves.html'], ['Astillero Ignis: armar mi nave', '⚓', 'astillero.html'], ['Taller ProteoDPS', '🛠️', 'dps.html'], ['Wikelo: tratos', '🦎', 'wikelo.html'], ['Misiones: paga, reputación y blueprints', '🎯', 'crafteo.html#misiones'], ['Reputación de facciones', '⭐', 'crafteo.html?orden=rep#misiones'], ['Fondos de pantalla', '🖼️', 'fondos.html'],
     ['Tablón: misiones de la Orden', '📋', 'tablon.html'], ['Miembros de la Orden', '👥', 'miembros.html'], ['Bitácora de la Orden', '📖', 'tablon.html#bitacora'], ['Notas de parche', '🛠️', 'tablon.html#parches'],
   ].map(([nombre, emoji, url]) => ({ nombre, emoji, url, tipo: 'Página' }));
   let TODO = PAGINAS, cargado = false;
