@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/mandos.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612260800">
-  <script src="ajustes.js?v=202612260800"></script>
-  <script src="comun.js?v=202612260800"></script>
-  <script src="aplicar.js?v=202612260800"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612260900">
+  <script src="ajustes.js?v=202612260900"></script>
+  <script src="comun.js?v=202612260900"></script>
+  <script src="aplicar.js?v=202612260900"></script>
   <style>
     .mn-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; margin-bottom: 1rem; }
     .mn-paso { border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); padding: .8rem 1rem; }
@@ -52,12 +52,18 @@
     .mn-pads { display: flex; flex-wrap: wrap; gap: .5rem; }
     .mn-pad { border: 1px solid var(--borde); border-radius: 10px; padding: .4rem .6rem; font-size: .85rem; background: #141010; display: grid; gap: .3rem; min-width: 0; }
     .mn-pad select { min-height: 40px; }
+    .mn-copia { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; } .mn-copia:empty { display: none; }
+    .mn-mini-b { min-height: 40px; border: 1px solid #2c4a47; background: #0b1a1b; color: inherit; border-radius: 8px; padding: .35rem .6rem; cursor: pointer; font: inherit; } .mn-mini-b.aprendiendo { border-color: #ffd36a; background: #2a1a10; font-weight: 700; }
     #mn-ultimo { font-weight: 700; color: #7fd1c7; }
     .mn-dibujo { display: block; width: 100%; max-width: 420px; margin: 0 auto .6rem; }
     .mn-vistas { display: flex; justify-content: center; gap: .4rem; margin: .2rem 0 .3rem; }
     .mn-vistas button { border: 1px solid #2c4a47; background: #0b1a1b; color: inherit; border-radius: 999px; padding: .35rem .9rem; min-height: 40px; cursor: pointer; }
     .mn-vistas button[aria-pressed=true] { border-color: #f08a3c; background: #2a1a10; }
-    .mn-dibujo image { mix-blend-mode: lighten; }
+    .mn-3d { position: relative; max-width: 500px; margin: 0 auto .6rem; aspect-ratio: 576 / 720; cursor: grab; touch-action: pan-y; user-select: none; border-radius: 18px; background: radial-gradient(ellipse 48% 14% at 50% 88%, rgba(0,0,0,.65), transparent 75%), radial-gradient(ellipse 75% 60% at 50% 42%, #232b30, #100d0c); } .mn-3d.gira { cursor: grabbing; }
+    .mn-3d canvas, .mn-3d svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; } .mn-3d canvas { filter: none; opacity: 1; z-index: 0; pointer-events: none; animation: none; mix-blend-mode: normal; } .mn-3d svg.mn-dibujo { z-index: 1; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; transform: none; padding: 0; } .mn-3d small { position: absolute; left: 0; right: 0; bottom: .35rem; text-align: center; color: var(--suave); font-size: .75rem; pointer-events: none; }
+    .mn-dibujo.tres .z[data-punto] circle { fill: transparent; stroke-width: 2; stroke-opacity: .45; } .mn-dibujo.tres .z[data-punto]:hover circle, .mn-dibujo.tres .z.esperando circle, .mn-dibujo.tres .z.elegido circle { stroke-opacity: 1; stroke-width: 5; } .mn-dibujo.tres .ficha { fill: rgba(11, 26, 27, .8); stroke: #7fd1c7; stroke-width: 2; } .mn-dibujo.tres .z.eje:hover .ficha, .mn-dibujo.tres .z.eje.elegido .ficha { stroke: #f08a3c; }
+    .mn-vistas { flex-wrap: wrap; }
+    .mn-dibujo .mn-lcd { font: 700 20px ui-monospace, Consolas, monospace; fill: #7fe6f2; stroke: none; }
     .mn-dibujo .flecha { fill: none; stroke: #7fd1c7; stroke-width: 4; }
     .mn-dibujo .z { cursor: pointer; outline: none; }
     .mn-dibujo .z circle { fill: rgba(127, 209, 199, .12); stroke: #7fd1c7; stroke-width: 3; stroke-dasharray: 6 5; }
@@ -70,6 +76,24 @@
     .mn-dibujo text { font: 800 16px system-ui, sans-serif; fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 5px; pointer-events: none; }
     @keyframes mnBrilla { 0%, 100% { box-shadow: 0 0 0 1px #f08a3c inset; } 50% { box-shadow: 0 0 0 3px #ffb37a inset, 0 0 18px #f08a3c; } }
     .mn-in.brilla { animation: mnBrilla .5s ease 3; }
+    [hidden] { display: none !important; } .mn-vivo p, #mn-ultimo code { overflow-wrap: anywhere; } .mn-vivo { grid-template-columns: minmax(0, 1fr); }
+    .mn-juegos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .6rem .8rem; border: 1px solid #f08a3c; border-radius: 16px; background: var(--tarjeta); padding: 1rem; margin-bottom: 1rem; }
+    .mn-juegos h2, .mn-juegos p { grid-column: 1 / -1; margin: 0; } .mn-juegos p { color: var(--suave); font-size: .9rem; }
+    .mn-juegos button { display: grid; gap: .2rem; text-align: left; padding: .9rem 1.1rem; min-height: 64px; border-radius: 14px; border: 2px solid var(--borde); background: #141010; color: inherit; cursor: pointer; } .mn-juegos b { font-size: 1.15rem; } .mn-juegos small { color: var(--suave); }
+    .mn-juegos button:hover { border-color: #f08a3c; } .mn-juegos button[aria-pressed=true] { border-color: #f08a3c; background: #2a1a10; }
+    .mn-luces button.fuera { opacity: .35; border-style: dashed; }
+    .mn-tablero { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: .5rem .7rem; margin-bottom: .5rem; }
+    .mn-mira { position: relative; width: 96px; height: 96px; border: 1px solid #2c4a47; border-radius: 10px; background: linear-gradient(#2c4a47, #2c4a47) 50% 0 / 1px 100% no-repeat, linear-gradient(#2c4a47, #2c4a47) 0 50% / 100% 1px no-repeat, #0b1a1b; }
+    .mn-mira i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #f08a3c; box-shadow: 0 0 10px #f08a3c; }
+    .mn-ejes { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .15rem .6rem; align-content: center; }
+    .mn-eje { display: grid; grid-template-columns: 3.6rem 1fr; align-items: center; gap: .3rem; border: 0; background: none; color: #7fd1c7; font-size: .74rem; text-align: left; padding: .2rem 0; cursor: pointer; }
+    .mn-eje i { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(#4c8c84, #4c8c84) 50% 0 / 1px 100% no-repeat, #14292a; overflow: hidden; } .mn-eje b { position: absolute; top: 0; bottom: 0; background: #f08a3c; }
+    .mn-luces { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; }
+    .mn-luces button { border: 1px solid #2c4a47; border-radius: 6px; background: #0b1a1b; color: #8fb5b0; font-size: .72rem; min-height: 26px; padding: 0; cursor: pointer; }
+    .mn-luces button.apretado, .mn-in.apretado { background: #f08a3c; color: #14100c; border-color: #ffd36a; box-shadow: 0 0 10px #f08a3c; } .mn-in.apretado small { color: #14100c; }
+    .mn-dibujo .z.apretado circle { fill: rgba(240, 138, 60, .9); stroke: #ffd36a; stroke-dasharray: none; }
+    .mn-dibujo .mn-mini, .mn-dibujo .mn-giro { fill: #f08a3c; stroke: #14100c; stroke-width: 2; pointer-events: none; } .mn-dibujo .mn-pz { fill: rgba(240, 138, 60, .45); stroke: #f08a3c; stroke-width: 3; pointer-events: none; }
+    .mn-dibujo:not(.vivo) .mn-mini, .mn-dibujo:not(.vivo) .mn-giro, .mn-dibujo:not(.vivo) .mn-pz { display: none; }
     .mn-tipo { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: 1rem; }
     .mn-tipo label { display: flex; align-items: center; gap: .35rem; border: 1px solid var(--borde); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; min-height: 44px; }
     .mn-tipo label:has(input:checked) { border-color: #f08a3c; background: #2a1a10; }
@@ -94,36 +118,42 @@
   </div>
   <main class="herramienta">
     <div class="contenido">
+      <div class="mn-juegos" role="group" aria-label="¿Para qué juego?"><h2>🎮 ¿Para qué juego?</h2>
+        <button type="button" data-juego="sc" aria-pressed="true"><b>🚀 Star Citizen</b><small>Todos los botones de tu palanca</small></button>
+        <button type="button" data-juego="elite" aria-pressed="false"><b>🌌 Elite Dangerous</b><small>Hasta 32 botones por palanca (límite del juego)</small></button>
+        <p>Elige uno y se rellenan los botones vacíos. Lo que ya tenías asignado se respeta, y nada cambia en el juego hasta que lo guardes.</p></div>
       <div class="mn-pasos">
-        <div class="mn-paso"><h3>1️⃣ (Opcional) Sube tu archivo</h3><p>Tu <code>actionmaps.xml</code> está en <code>StarCitizen\LIVE\user\client\0\Profiles\default\</code>. Así respeto lo que ya tienes y reconozco tus palancas.</p><button type="button" class="boton chico solo-deck" id="mn-deck-leer" hidden style="margin-top:.4rem">📂 Leer otra vez del juego</button> <label class="boton secundario chico" style="margin-top:.4rem">📂 Elegir actionmaps.xml<input type="file" id="mn-archivo" accept=".xml" hidden></label><p id="mn-cargado"></p></div>
-        <div class="mn-paso"><h3>2️⃣ Asigna</h3><p>Ya viene cargado el <b>⭐ perfil de la Orden</b> (derecha: armas, energía y quantum; izquierda: vuelo, cuántico, minería, puertas, tren y VTOL). Con tu archivo subido, <b>🧩 Rellenar lo que falta</b> solo llena los botones vacíos. Toca un botón, seta o eje de cada palanca y elige la acción. Un botón = una acción (CIG no permite macros); el mismo botón puede hacer otra cosa en otro modo (minería, salvamento…), como en el juego. Ojo: un botón que en tu archivo parece libre puede tener una acción de fábrica del juego; el juego marca en rojo los choques.</p></div>
-        <div class="mn-paso"><h3>3️⃣ Descarga y carga</h3><p>Guarda el archivo en <code>StarCitizen\LIVE\user\client\0\Controls\Mappings</code>. En el juego: <b>Opciones → Asignación de teclas → Perfiles de control</b> y elígelo.</p></div>
+        <div class="mn-paso"><h3>1️⃣ Tu archivo de controles</h3><p class="solo-elite" hidden>Tu perfil <code>.binds</code> está en <code>%LOCALAPPDATA%\Frontier Developments\Elite Dangerous\Options\Bindings\</code>. Se usa como base para conservar tu teclado y tu ratón.</p><p class="solo-sc">Tu <code>actionmaps.xml</code> está en <code>StarCitizen\LIVE\user\client\0\Profiles\default\</code>. Así respeto lo que ya tienes y reconozco tus palancas.</p><button type="button" class="boton chico solo-deck" id="mn-deck-leer" hidden style="margin-top:.4rem">📂 Leer otra vez del juego</button> <label class="boton secundario chico" style="margin-top:.4rem">📂 Elegir archivo<input type="file" id="mn-archivo" accept=".xml,.binds" hidden></label><p id="mn-cargado"></p></div>
+        <div class="mn-paso"><h3>2️⃣ Asigna</h3><p class="solo-elite" hidden>Lo que haces en Star Citizen pasa al mismo botón en Elite cuando se puede (el gatillo dispara en los dos), y el resto se llena con lo más útil. El mismo botón hace lo equivalente en el SRV, en los menús y en el escáner FSS. Toca un botón o un eje para cambiarlo.</p><p class="solo-sc">Ya viene cargado el <b>⭐ perfil de la Orden</b> (derecha: armas, energía y quantum; izquierda: vuelo, cuántico, minería, puertas, tren y VTOL). Con tu archivo subido, <b>🧩 Rellenar lo que falta</b> solo llena los botones vacíos. Toca un botón, seta o eje de cada palanca y elige la acción. Un botón = una acción (CIG no permite macros); el mismo botón puede hacer otra cosa en otro modo (minería, salvamento…), como en el juego. Ojo: un botón que en tu archivo parece libre puede tener una acción de fábrica del juego; el juego marca en rojo los choques.</p></div>
+        <div class="mn-paso"><h3>3️⃣ Guarda y actívalo</h3><p class="solo-elite" hidden>Se guarda como un perfil <b>nuevo</b>; el tuyo no se toca. En Elite: <b>Opciones → Controles</b> y, arriba, elige el que empieza por <b>Ignis</b>. Conecta las palancas <b>antes</b> de abrir el juego. Si el acelerador o algún eje va al revés, marca «Invertir» en esa misma pantalla.</p><p class="solo-sc">Guarda el archivo en <code>StarCitizen\LIVE\user\client\0\Controls\Mappings</code>. En el juego: <b>Opciones → Asignación de teclas → Perfiles de control</b> y elígelo.</p></div>
       </div>
       <div class="mn-vivo">
         <h3>🎮 ¿Cuál es ese botón? Apriétalo en tu palanca</h3>
-        <p>Con tus palancas conectadas al PC y esta página abierta en <b>Chrome o Edge</b>, aprieta cualquier botón o seta: se ilumina aquí abajo y se abre para elegir qué hace. Así no tienes que adivinar qué es «botón 7». Con <b>📍 Enseñar los botones</b>, cada punto del dibujo se ilumina y aprietas ese botón en tu palanca: el dibujo queda con tus números y luego basta tocarlo. (En celular o iPad no funciona: los mandos van al PC.) <b>Más fácil:</b> en <a href="programas.html#deck">Ignis Deck</a> está adentro (botón «🕹️ Mis mandos»): lee tu archivo solo y guarda el perfil en el juego con un botón. Funciona en Chrome, Edge y Opera GX.</p>
-        <div class="mn-pads" id="mn-pads"><span class="nota">⏳ Tus palancas ya están conectadas al PC, pero el navegador no las ve hasta que <b>haces clic en esta página y luego aprietas cualquier botón de cada palanca</b> (por seguridad, Chrome y Edge esperan a que toques algo). Cuando las vea, salen aquí sus nombres.</span></div>
+        <p class="solo-deck" hidden>Ignis Deck lee tus palancas directo: mueve una y se mueve en el dibujo; aprieta un botón y se enciende y se abre para elegir qué hace. Reconoce <b>todos los botones</b>. Con <b>📍 Enseñar los botones</b>, cada punto del dibujo se ilumina, aprietas ese botón en tu palanca y el dibujo queda con tus números. Solo lee: no manda nada a tus palancas ni al juego.</p>
+        <p class="solo-web">Con tus palancas conectadas al PC y esta página abierta en <b>Chrome o Edge</b>, aprieta cualquier botón o seta: se ilumina aquí abajo y se abre para elegir qué hace. El navegador solo entrega los primeros 32 botones de cada mando. Con <b>📍 Enseñar los botones</b>, cada punto del dibujo se ilumina y aprietas ese botón en tu palanca: el dibujo queda con tus números y luego basta tocarlo. (En celular o iPad no funciona: los mandos van al PC.) <b>Más fácil:</b> en <a href="programas.html#deck">Ignis Deck</a> está adentro (botón «🕹️ Mis mandos»): lee todos los botones de tu palanca (el navegador solo ve 32), abre tu archivo solo y guarda el perfil en el juego con un botón. Funciona en Chrome, Edge y Opera GX.</p>
+        <div class="mn-pads" id="mn-pads"><span class="nota solo-deck" hidden>⏳ Buscando tus palancas…</span><span class="nota solo-web">⏳ Aunque tus palancas estén conectadas al PC, el navegador no las ve hasta que <b>haces clic en esta página y luego aprietas cualquier botón de cada palanca</b> (por seguridad, Chrome y Edge esperan a que toques algo). Cuando las vea, salen aquí sus nombres.</span></div>
         <div class="mn-abajo" style="margin:0"><button type="button" class="boton secundario chico" id="mn-ensenar">📍 Enseñar los botones</button><button type="button" class="boton secundario chico" id="mn-copiar-mapa">📋 Copiar mi mapa</button></div>
+        <p class="nota" style="margin:.4rem 0 0">✏️ ¿Un número del dibujo está mal? Haz <b>doble clic</b> en ese botón del dibujo y aprieta el correcto en tu mando.</p>
         <p id="mn-ultimo" aria-live="polite"></p>
       </div>
       <div class="mn-tipo" role="radiogroup" aria-label="¿Con qué juegas?"><b>¿Con qué juegas?</b>
-        <label><input type="radio" name="mn-hw" value="hosas"> 🕹️🕹️ Dos palancas (HOSAS) · SOL-R 2</label>
+        <label><input type="radio" name="mn-hw" value="hosas"> 🕹️🕹️ Dos palancas (HOSAS)</label>
         <label><input type="radio" name="mn-hw" value="hotas"> 🎚️🕹️ Acelerador + palanca (HOTAS)</label>
         <label><input type="radio" name="mn-hw" value="otro"> 🎮 Otro mando</label></div>
       <div class="mn-arriba">
-        <section class="mn-col"><h2 id="mn-izq-t">🕹️ Palanca izquierda</h2><p class="mn-avance" id="mn-izq-av"></p><p class="nota" id="mn-izq-info"></p>
+        <section class="mn-col"><h2 id="mn-izq-t">🕹️ Palanca izquierda</h2><p class="mn-avance" id="mn-izq-av"></p><div class="mn-copia" id="mn-izq-copia"></div><p class="nota" id="mn-izq-info"></p>
           <div class="mn-op"><label>Instancia js<input type="number" id="mn-izq-js" min="1" max="8"></label><label>Botones<input type="number" id="mn-izq-b" min="1" max="128"></label><label>Setas<input type="number" id="mn-izq-s" min="0" max="4"></label></div>
-          <div id="mn-izq-dib"></div><details class="mn-lista" open><summary>📋 Todo en lista</summary><div class="mn-ins" id="mn-izq"></div></details></section>
-        <section class="mn-col"><h2 id="mn-der-t">🕹️ Palanca derecha</h2><p class="mn-avance" id="mn-der-av"></p><p class="nota" id="mn-der-info"></p>
+          <div class="mn-tablero" id="mn-izq-vivo"></div><div id="mn-izq-dib"></div><details class="mn-lista" open><summary>📋 Todo en lista</summary><div class="mn-ins" id="mn-izq"></div></details></section>
+        <section class="mn-col"><h2 id="mn-der-t">🕹️ Palanca derecha</h2><p class="mn-avance" id="mn-der-av"></p><div class="mn-copia" id="mn-der-copia"></div><p class="nota" id="mn-der-info"></p>
           <div class="mn-op"><label>Instancia js<input type="number" id="mn-der-js" min="1" max="8"></label><label>Botones<input type="number" id="mn-der-b" min="1" max="128"></label><label>Setas<input type="number" id="mn-der-s" min="0" max="4"></label></div>
-          <div id="mn-der-dib"></div><details class="mn-lista" open><summary>📋 Todo en lista</summary><div class="mn-ins" id="mn-der"></div></details></section>
+          <div class="mn-tablero" id="mn-der-vivo"></div><div id="mn-der-dib"></div><details class="mn-lista" open><summary>📋 Todo en lista</summary><div class="mn-ins" id="mn-der"></div></details></section>
         <aside class="mn-panel" id="mn-panel" aria-live="polite"></aside>
       </div>
       <div class="mn-abajo mn-fija">
         <label>Nombre del perfil <input type="text" id="mn-nombre" maxlength="40"></label>
-        <button type="button" class="boton secundario" id="mn-orden">⭐ Perfil de la Orden</button>
+        <button type="button" class="boton secundario solo-sc" id="mn-orden">⭐ Perfil de la Orden</button>
         <button type="button" class="boton secundario" id="mn-rellenar">🧩 Rellenar lo que falta</button>
-        <button type="button" class="boton" id="mn-bajar">⬇️ Descargar perfil</button>
+        <button type="button" class="boton" id="mn-bajar">💾 Revisar y guardar</button>
         <button type="button" class="boton secundario" id="mn-imprimir">🖨️ Imprimir mi mando</button>
         <button type="button" class="boton secundario" id="mn-cambiar">🔁 Cambiar izquierda ↔ derecha</button>
         <button type="button" class="boton secundario" id="mn-vaciar">🧹 Vaciar</button>
@@ -134,6 +164,7 @@
       <p class="nota" style="margin-top:1rem">¿Cuál es js1 y cuál js2? En el juego, <b>Opciones → Asignación de teclas → Opciones avanzadas</b> muestra el orden de tus mandos; si subes tu archivo, se acomoda solo. Los nombres en español son los de la traducción de la Orden; los grupos de algunas acciones todavía se están confirmando. La ilustración de la palanca es de la Orden, hecha con IA, sin marca de ningún fabricante. Se guarda en este navegador. Made By The Community · © Cloud Imperium / RSI.</p>
     </div>
   </main>
-  <script src="mandos.js?v=202612260800"></script>
+  <script src="solr3d.js?v=202612260900"></script>
+  <script src="mandos.js?v=202612260900"></script>
 </body>
 </html>
