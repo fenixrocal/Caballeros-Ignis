@@ -1,0 +1,89 @@
+/* ⚓ Astillero Ignis */
+.as-gracias { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; background: color-mix(in srgb, var(--principal) 10%, var(--tarjeta)); border: 1px solid color-mix(in srgb, var(--principal) 45%, var(--borde)); border-radius: 14px; padding: .8rem 1rem; margin: 0 0 1.2rem; }
+.as-gracias > div { flex: 1 1 320px; color: var(--suave); } .as-gracias b { color: var(--texto); }
+.as-gracias-ico { font-size: 1.8rem; }
+.boton.chico { padding: .45rem .9rem; font-size: .92rem; min-height: 44px; }
+
+.as-filtros { display: grid; grid-template-columns: minmax(min(100%, 260px), 2fr) repeat(auto-fill, minmax(min(100%, 185px), 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.as-filtros input, .as-filtros select { width: 100%; min-height: 44px; font-size: 16px; background: var(--fondo2); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: 10px; padding: 0 .7rem; }
+
+.as-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: .8rem; }
+.as-nave { text-align: left; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; color: var(--texto); cursor: pointer; padding: 0; font: inherit; display: flex; flex-direction: column; }
+.as-nave:hover, .as-nave:focus-visible { border-color: var(--principal); }
+.as-nave .foto { aspect-ratio: 16 / 8; background: radial-gradient(ellipse at 50% 60%, #12303a, #070b0d 75%); display: grid; place-items: center; font-size: 2.4rem; }
+.as-nave .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.as-nave .txt { padding: .6rem .8rem .8rem; }
+.as-nave .txt b { display: block; font-size: 1.05rem; }
+.as-nave .txt small { color: var(--suave); }
+
+/* Ficha de la nave */
+.as-ficha-cab { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.2rem; align-items: stretch; margin-bottom: 1.2rem; }
+@media (max-width: 900px) { .as-ficha-cab { grid-template-columns: 1fr; } }
+.as-ficha-foto { border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #12303a, #070b0d 75%); min-height: 200px; display: grid; place-items: center; font-size: 3rem; position: relative; }
+.as-ficha-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.as-ficha-foto .credito { position: absolute; right: .5rem; bottom: .4rem; font-size: .72rem; background: rgba(0, 0, 0, .55); padding: .1rem .45rem; border-radius: 6px; color: #ddd; }
+.as-volver { margin-bottom: .8rem; }
+.as-cifras { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: .5rem; margin-top: .6rem; }
+.as-cifra { background: var(--fondo2); border: 1px solid var(--borde); border-radius: 12px; padding: .55rem .7rem; }
+.as-cifra small { display: block; color: var(--suave); font-size: .8rem; }
+.as-cifra b { font-size: 1.15rem; }
+.as-cifra .dif { font-size: .82rem; margin-left: .3rem; }
+.dif.sube { color: var(--tierra, #6fd08c); } .dif.baja { color: #ff9c90; }
+
+.as-cuerpo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 1000px) { .as-cuerpo { grid-template-columns: 1fr; } }
+.as-grupo { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: .8rem 1rem; margin-bottom: .9rem; }
+.as-grupo h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.as-ranura { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .45rem .5rem; border-radius: 10px; }
+.as-ranura + .as-ranura { border-top: 1px dashed var(--borde); }
+.as-ranura.hijo { margin-left: 1.4rem; }
+.as-ranura.cambiada { background: color-mix(in srgb, var(--principal) 12%, transparent); }
+.as-tam { min-width: 2.6rem; text-align: center; font-weight: 800; font-size: .85rem; border-radius: 8px; padding: .2rem .35rem; background: #0d2a31; color: #8fe3f0; border: 1px solid #1f5866; }
+.as-ranura .nom b { display: block; } .as-ranura .nom small { color: var(--suave); }
+.as-ranura button { min-height: 44px; }
+.as-candado { color: var(--suave); font-size: .85rem; }
+
+/* 🔋 Puntos de energía */
+.as-energia { position: sticky; top: calc(var(--alto-barra, 64px) + .8rem); }
+.as-barra-total { height: 14px; border-radius: 999px; background: var(--fondo2); border: 1px solid var(--borde); overflow: hidden; position: relative; margin: .4rem 0 .2rem; }
+.as-barra-total i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #2bb6c9, #6fd08c); }
+.as-barra-total.pasa i { background: linear-gradient(90deg, #e67e22, #ff6b5b); }
+.as-pe { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: .5rem; align-items: center; margin: .35rem 0; font-size: .92rem; }
+.as-pips { display: flex; flex-wrap: wrap; gap: 3px; }
+.as-pips span { width: 12px; height: 16px; border-radius: 3px; background: #2bb6c9; box-shadow: 0 0 6px #2bb6c955; }
+.as-pips span.medio { background: linear-gradient(90deg, #2bb6c9 50%, #20343a 50%); box-shadow: none; }
+.as-pips span.fuera { background: #e67e22; box-shadow: 0 0 6px #e67e2255; }
+.as-pe small { color: var(--suave); white-space: nowrap; }
+
+/* Elegir pieza */
+.as-elegir-fondo { position: fixed; inset: 0; background: rgba(0, 0, 0, .65); z-index: 900; }
+.as-elegir { position: fixed; z-index: 901; inset: calc(var(--alto-barra, 64px) + 1rem) max(1rem, calc(50% - 460px)) 1rem; background: var(--fondo2); border: 1px solid var(--borde); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+.as-elegir header { display: flex; gap: .6rem; align-items: center; padding: .8rem 1rem; border-bottom: 1px solid var(--borde); }
+.as-elegir header h3 { margin: 0; flex: 1; font-size: 1.05rem; }
+.as-elegir .lista { overflow-y: auto; overscroll-behavior: contain; padding: .4rem .6rem 1rem; }
+.as-op { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: center; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: .6rem .8rem; margin: .4rem 0; color: var(--texto); font: inherit; cursor: pointer; min-height: 44px; }
+.as-op:hover { border-color: var(--principal); } .as-op.puesta { border-color: var(--principal); box-shadow: inset 0 0 0 1px var(--principal); }
+.as-op small { color: var(--suave); }
+.as-op .barra { height: 6px; background: var(--fondo2); border-radius: 99px; overflow: hidden; margin-top: .3rem; } .as-op .barra i { display: block; height: 100%; background: #2bb6c9; }
+
+/* Buscador de piezas */
+.as-tabla-caja { overflow-x: auto; border: 1px solid var(--borde); border-radius: 14px; }
+.as-tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.as-tabla th, .as-tabla td { padding: .55rem .7rem; text-align: left; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.as-tabla th { position: sticky; top: 0; background: var(--fondo2); cursor: pointer; user-select: none; }
+.as-tabla th.orden::after { content: " ▾"; color: var(--principal); } .as-tabla th.orden.sube::after { content: " ▴"; }
+.as-tabla td.num, .as-tabla th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.as-tabla tr:hover td { background: color-mix(in srgb, var(--principal) 7%, transparent); }
+.as-grado { display: inline-block; min-width: 1.6rem; text-align: center; border-radius: 6px; font-weight: 800; padding: 0 .3rem; background: #2a211b; }
+.as-grado.A { color: #ffd27a; } .as-grado.B { color: #8fe3f0; } .as-grado.C { color: #b9e88f; } .as-grado.D { color: #cdbfb2; }
+.as-compras li { margin: .35rem 0; }
+
+@media (max-width: 700px) {
+  .as-gracias { padding: .6rem .8rem; gap: .5rem; font-size: .9rem; line-height: 1.4; }
+  .as-gracias-ico { display: none; }
+  .as-gracias .largo { display: none; }
+  .as-pe { grid-template-columns: 6.5rem minmax(0, 1fr) auto; }
+  .as-ranura.hijo { margin-left: .7rem; }
+  .txt-cambiar { display: none; }
+}
+@media (max-width: 1000px) { .as-energia { order: -1; position: static; } .as-cuerpo { display: flex; flex-direction: column; } }
