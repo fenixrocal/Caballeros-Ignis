@@ -88,7 +88,7 @@
 
   /** Totales de una nave con una configuración (cfg vacía = de fábrica) */
   function totales(nave, cfg = {}) {
-    const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, misiles: 0, danoMis: 0, q: 0, precio: 0 };
+    const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, inst: [], misiles: 0, danoMis: 0, q: 0, precio: 0 };
     for (const [k, s] of todas(nave.r, '', cfg)) {
       const p = D.piezas[puesta(s, k, cfg)];
       if (!p) continue;
@@ -100,6 +100,8 @@
       if (s.t === 'quantum') t.q += p.usa || 0;
       const g = DE_TIPO[s.t];
       if (g && g !== 'QuantumDrive' && p.usa) t.pide[g] = (t.pide[g] || 0) + p.usa;
+      // Cada escudo, enfriador, radar, cuántico y láser minero tiene su propia columna de puntos (las armas van juntas)
+      if (g && g !== 'WeaponGun' && p.usa) t.inst.push({ k: `${g}#${k}`, g, pide: p.usa });
     }
     // Lo que no son piezas cambiables (motores, soporte vital, tractor…) sale de la ficha de la nave
     for (const [g, v] of Object.entries(nave.pe?.pide || {})) if (!(g in t.pide) && !Object.values(DE_TIPO).includes(g)) t.pide[g] = v;
@@ -204,14 +206,46 @@
         if (g) g.ks.push(k); else grupos.push({ f, s, ks: [k] });
       }
       const html = [];
+      const sep = SEP[n.id] ||= new Set(), todoSep = sep.has(`*${tipos[0]}`);
+      let hayGrupos = false;
       const bajar = (s, ks, nivel) => {
         html.push(ranura(ks, s, cfg, nivel));
-        hijos(ks[0], s, cfg).forEach((h, i) => bajar(h, ks.map((k) => `${k}.${i}`), nivel + 1));
+        // Lo de dentro: las piezas iguales (los misiles de un lanzador) van juntas en un renglón, «8×»
+        const hs = hijos(ks[0], s, cfg), juntos = [];
+        hs.forEach((h, i) => {
+          const f = firma(`${ks[0]}.${i}`, h, cfg), g = juntos.find((x) => x.f === f);
+          if (g) g.is.push(i); else juntos.push({ f, h, is: [i] });
+        });
+        for (const g of juntos) {
+          const claves = g.is.flatMap((i) => ks.map((k) => `${k}.${i}`));
+          const primera = `${ks[0]}.${g.is[0]}`;
+          if (g.is.length > 1 && (sep.has(primera) || todoSep)) {
+            html.push(`<button type="button" class="as-plegar hijo" style="--nivel:${nivel + 1}" data-juntar="${primera}" data-sec="${tipos[0]}">⤡ Juntar las ${g.is.length}</button>`);
+            for (const i of g.is) bajar(g.h, ks.map((k) => `${k}.${i}`), nivel + 1);
+          } else {
+            if (g.is.length > 1) { hayGrupos = true; html.push(`<button type="button" class="as-plegar hijo" style="--nivel:${nivel + 1}" data-separar="${primera}">⤢ Una por una (${g.is.length})</button>`); }
+            bajar(g.h, claves, nivel + 1);
+          }
+        }
       };
-      for (const g of grupos) { html.push(`<div class="as-bloque">`); bajar(g.s, g.ks, 0); html.push('</div>'); }
-      return `<section class="as-grupo" id="sec-${tipos[0]}"><h3>${titulo}</h3>${html.join('')}</section>`;
+      for (const g of grupos) {
+        if (g.ks.length > 1 && (todoSep || sep.has(g.ks[0]))) { // desplegado: cada una por separado
+          hayGrupos = true;
+          g.ks.forEach((k, i) => {
+            html.push(`<div class="as-bloque suelta">${i === 0 ? `<button type="button" class="as-plegar" data-juntar="${g.ks[0]}" data-sec="${tipos[0]}">⤡ Juntar las ${g.ks.length}</button>` : ''}`);
+            bajar(g.s, [k], 0); html.push('</div>');
+          });
+        } else {
+          if (g.ks.length > 1) hayGrupos = true;
+          html.push(`<div class="as-bloque">${g.ks.length > 1 ? `<button type="button" class="as-plegar" data-separar="${g.ks[0]}">⤢ Una por una (${g.ks.length})</button>` : ''}`);
+          bajar(g.s, g.ks, 0); html.push('</div>');
+        }
+      }
+      const boton = hayGrupos ? `<button type="button" class="boton secundario chico" data-todo="${tipos[0]}">${todoSep ? '⤡ Juntar las iguales' : '⤢ Desplegar todo'}</button>` : '';
+      return `<section class="as-grupo" id="sec-${tipos[0]}"><h3>${titulo}<span class="as-h-acc">${boton}</span></h3>${html.join('')}</section>`;
     }).join('');
   }
+  const SEP = {}; // por nave: grupos desplegados («*tipo» = toda la sección)
   // Botones para saltar a cada sección de ranuras
   function saltos(n) {
     const tipos = new Set([...todas(n.r)].map(([, s]) => s.t));
@@ -241,11 +275,26 @@
   const ORDEN_AUTO = ['FlightController', 'LifeSupportGenerator', 'Shield', 'WeaponGun', 'Cooler', 'Radar', 'QuantumDrive', 'WeaponMining', 'TractorBeam', 'TowingBeam', 'SalvageHead'];
   const REP = {}; // por nave: { modo, puntos: {grupo: n} | null (auto) }
   function grupos(n, t, modo) {
-    const g = { ...t.pide };
-    if (modo === 'nav') { g.QuantumDrive = Math.max(t.q, 1); delete g.Shield; delete g.WeaponGun; }
-    const tope = n.pe?.tope || {};
-    return Object.entries(g).map(([k, v]) => ({ k, pide: v, max: Math.max(1, Math.ceil(k === 'WeaponGun' ? Math.max(v, tope[k] || 0) : v)) }))
-      .sort((a, b) => ORDEN_AUTO.indexOf(a.k) - ORDEN_AUTO.indexOf(b.k));
+    const tope = n.pe?.tope || {}, lista = [];
+    for (const x of t.inst) {
+      if (x.g === 'QuantumDrive' && modo !== 'nav') continue;
+      if (x.g === 'Shield' && modo === 'nav') continue;
+      lista.push({ ...x });
+    }
+    if (modo !== 'nav' && t.pide.WeaponGun) lista.push({ k: 'WeaponGun', g: 'WeaponGun', pide: t.pide.WeaponGun, max: Math.ceil(Math.max(t.pide.WeaponGun, tope.WeaponGun || 0)) });
+    for (const [g, v] of Object.entries(t.pide)) if (!Object.values(DE_TIPO).includes(g)) lista.push({ k: g, g, pide: v });
+    if (modo === 'nav' && !lista.some((x) => x.g === 'QuantumDrive')) lista.push({ k: 'QuantumDrive', g: 'QuantumDrive', pide: Math.max(t.q, 1) });
+    lista.sort((a, b) => ORDEN_AUTO.indexOf(a.g) - ORDEN_AUTO.indexOf(b.g));
+    const cuenta = {}, vistos = {};
+    for (const x of lista) cuenta[x.g] = (cuenta[x.g] || 0) + 1;
+    for (const x of lista) {
+      vistos[x.g] = (vistos[x.g] || 0) + 1;
+      const base = (GRUPO[x.g] || x.g).split(' ').slice(1).join(' ') || x.g;
+      const uno = { Shield: 'Escudo', Cooler: 'Enfriador', QuantumDrive: 'Cuántico', WeaponMining: 'Láser' }[x.g];
+      x.nom = cuenta[x.g] > 1 ? `${uno || base} ${vistos[x.g]}` : (uno || base);
+      x.max = Math.max(1, x.max || Math.ceil(x.pide));
+    }
+    return lista;
   }
   function reparto(n, t) {
     const r = (REP[n.id] ||= { modo: 'scm', puntos: null });
@@ -268,11 +317,11 @@
     const cols = R.gs.map((g) => {
       const v = Math.min(R.puntos[g.k] || 0, g.max);
       let celdas = '';
-      for (let i = g.max - 1; i >= 0; i--) celdas += `<button type="button" class="${i < v ? 'on' : ''}" data-punto="${g.k}:${i + 1}" aria-label="${GRUPO[g.k] || g.k}: ${i + 1} puntos"></button>`;
+      for (let i = g.max - 1; i >= 0; i--) celdas += `<button type="button" class="${i < v ? 'on' : ''}" data-punto="${g.k}:${i + 1}" aria-label="${esc(g.nom)}: ${i + 1} puntos"></button>`;
       const req = Math.min(g.max, Math.ceil(g.pide)), falta = v < req;
-      const nombre = (GRUPO[g.k] || g.k).split(' ').slice(1).join(' ') || g.k;
+      const nombre = g.nom;
       return `<div class="as-col ${falta ? 'corto' : ''}" title="${esc(nombre)}: pide ${num(g.pide, 1)}"><b>${v}/${req}</b><div class="celdas">${celdas}</div>
-        <span>${icoE(g.k) || (GRUPO[g.k] || '').split(' ')[0]}</span><small>${esc(nombre)}</small>${falta ? `<em>Faltan ${req - v}</em>` : ''}
+        <span>${icoE(g.g) || (GRUPO[g.g] || '').split(' ')[0]}</span><small>${esc(nombre)}</small>${falta ? `<em>Faltan ${req - v}</em>` : ''}
         <span class="masmenos"><button type="button" data-menos="${g.k}" aria-label="Quitar un punto a ${esc(nombre)}">−</button><button type="button" data-mas="${g.k}" aria-label="Dar un punto a ${esc(nombre)}">+</button></span></div>`;
     }).join('');
     const pasa = t.pideTotal > t.gen + 0.01;
@@ -476,8 +525,11 @@
         if (MONTURA.has(s.t)) for (const c of Object.keys(cfg)) if (c.startsWith(`${k}.`)) delete cfg[c];
         if (b.dataset.poner === s.s) delete cfg[k]; else cfg[k] = b.dataset.poner;
       }
-      guardar(n.id, cfg); cerrarElegir(); return pintarFicha();
+      guardar(n.id, cfg); if (REP[n.id]) REP[n.id].puntos = null; cerrarElegir(); return pintarFicha();
     }
+    if (b.dataset.separar) { (SEP[abierta.id] ||= new Set()).add(b.dataset.separar); return pintarFicha(); }
+    if (b.dataset.juntar) { const st = SEP[abierta.id]; st?.delete(b.dataset.juntar); st?.delete(`*${b.dataset.sec}`); return pintarFicha(); }
+    if (b.dataset.todo) { const st = (SEP[abierta.id] ||= new Set()), k = `*${b.dataset.todo}`; if (st.has(k)) { st.delete(k); for (const x of [...st]) if (!x.startsWith('*')) st.delete(x); } else st.add(k); return pintarFicha(); }
     if (b.id === 'as-reset') { guardar(abierta.id, {}); return pintarFicha(); }
     if (b.dataset.carro) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); return pintarFicha(); }
     if (b.dataset.modo) {
@@ -486,10 +538,10 @@
       return pintarFicha();
     }
     if (b.dataset.punto || b.dataset.mas || b.dataset.menos) {
-      const g = b.dataset.punto ? b.dataset.punto.split(':')[0] : (b.dataset.mas || b.dataset.menos);
+      const g = b.dataset.punto ? b.dataset.punto.slice(0, b.dataset.punto.lastIndexOf(':')) : (b.dataset.mas || b.dataset.menos);
       const cfg = cfgDe(abierta.id), t = totales(abierta, cfg), R = reparto(abierta, t);
       const actual = R.puntos[g] || 0, tope = R.gs.find((x) => x.k === g)?.max ?? 0;
-      const v = b.dataset.punto ? +b.dataset.punto.split(':')[1] : null;
+      const v = b.dataset.punto ? +b.dataset.punto.slice(b.dataset.punto.lastIndexOf(':') + 1) : null;
       let nuevo = v != null ? (v === actual ? v - 1 : v) : Math.min(tope, actual + (b.dataset.mas ? 1 : -1));
       nuevo = Math.min(nuevo, actual + (R.gen - R.usados)); // no pasar de lo que da la planta
       REP[abierta.id].puntos = { ...R.puntos, [g]: Math.max(0, nuevo) };

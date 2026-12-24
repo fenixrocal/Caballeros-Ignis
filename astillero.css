@@ -185,3 +185,11 @@
 
 .as-cuerpo > *, .as-energia, .as-energia > section { min-width: 0; max-width: 100%; }
 .as-cols { max-width: 100%; }
+
+.as-h-acc { margin-left: auto; }
+.as-plegar { display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; margin: .2rem 0 .1rem .3rem; padding: 0 .7rem; border-radius: 8px; border: 1px dashed #1f5866; background: #102426; color: #8fe3f0; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.as-plegar:hover, .as-plegar:focus-visible { border-style: solid; border-color: #8fe3f0; }
+.as-bloque.suelta { background: color-mix(in srgb, #102426 35%, transparent); border-radius: 10px; }
+@media (pointer: coarse) { .as-plegar { min-height: 44px; } }
+
+.as-plegar.hijo { margin-left: calc(var(--nivel) * 1.3rem + .3rem); }
