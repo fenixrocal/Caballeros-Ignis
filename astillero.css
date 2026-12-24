@@ -445,3 +445,8 @@ body.menu-abierto .as-flota { display: none; }
 @media (min-width: 1200px) { body.as-en-ficha .as-volver { position: static; margin: 0 0 .5rem; } }
 
 .as-clase { color: #ffd27a; font-weight: 700; }
+
+/* El menú de arriba (capa 10) siempre por encima de la barra de totales */
+.as-resumen { z-index: 9 !important; }
+/* Mi hangar junto a las versiones de la nave */
+.as-ficha-cab .hg { margin: .6rem 0 .1rem; }

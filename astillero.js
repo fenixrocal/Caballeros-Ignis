@@ -247,7 +247,6 @@
     const cambios = Object.keys(cfg).length;
     $('as-contenido').innerHTML = `
       <button type="button" class="boton secundario chico as-volver" id="as-volver">← Todas las naves</button>
-      ${barraHangar(n.id)}
       <div class="as-resumen" aria-label="Resumen de tu versión" data-version="${D.parcial ? `Armas y escudos ${esc(D.parcial)}` : `Datos ${esc(D.version.split('-')[0])}`}">
         <span title="Suma de todas las armas, torretas incluidas">${ico('arma')}<small>DPS</small><b>${num(tuya.dps)}</b></span>
         <span>${ico('fija')}<small>Por disparo</small><b>${num(tuya.alfa)}</b></span>
@@ -270,6 +269,7 @@
             ${cifra('🔥 Velocidad máxima', n.vel?.max, null, 0, ' m/s')}
             ${n.precio ? cifra('💰 Nave en el juego', n.precio, null, 0, ' aUEC') : ''}
           </div>
+          ${barraHangar(n.id)}
           ${barraVersiones(n)}
           ${AVISO ? `<p class="nota as-aviso-v">💾 ${esc(AVISO)}</p>` : ''}
           <p class="nota">${cambios ? `✎ <b>${esc(nombreV(versiones(n.id), versiones(n.id).act))}</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica. <button type="button" class="boton secundario chico" id="as-reset">↺ Vaciar esta versión</button>` : 'De fábrica. Toca <b>✎ Cambiar</b> en una ranura para armar tu versión.'}</p>
