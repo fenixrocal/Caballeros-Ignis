@@ -142,3 +142,9 @@
 /* 🔮 Naves en concepto (todavía no vuelan): solo en eventos */
 .cv .sello-concepto { position: absolute; right: 66px; top: 192px; z-index: 6; padding: 8px 16px; border-radius: 99px; font: 800 22px/1 Roboto, system-ui, sans-serif; letter-spacing: .12em; color: #e9d5ff; background: rgba(46, 16, 80, .88); border: 2px solid #b892ff; box-shadow: 0 0 18px rgba(184, 146, 255, .6); }
 .carta.v-holo .cv .sello-concepto { color: #5ff5ff; border-color: #5ff5ff; background: rgba(3, 30, 40, .85); }
+
+/* 📱 Brillo que sigue la inclinación (ratón, dedo o giroscopio del celular) */
+.cr-grande .carta { position: relative; }
+.cr-grande .carta::after { content: ""; position: absolute; inset: 0; border-radius: 4%; pointer-events: none; z-index: 5; mix-blend-mode: screen;
+  background: radial-gradient(circle at var(--brillo-x, 50%) var(--brillo-y, 25%), rgba(255, 255, 255, .16), transparent 42%); transition: background .1s; }
+@media (prefers-reduced-motion: reduce) { .cr-grande .carta::after { display: none; } }

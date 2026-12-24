@@ -135,6 +135,7 @@
       </div>`;
     escalar($('cr-grande'));
     requestAnimationFrame(() => escalar($('cr-grande')));
+    giro.boton();
   }
   function cerrar() {
     abierta = null;
@@ -142,11 +143,61 @@
     document.body.classList.remove('menu-abierto');
     history.replaceState(null, '', location.pathname);
   }
+  // 📱 Inclinar la carta moviendo el celular (giroscopio), como en los juegos de realidad aumentada.
+  // La posición en que lo tienes al abrir la carta es «derecha»; se inclina según lo muevas desde ahí.
+  const giro = (() => {
+    let activo = false, base = null, meta = [0, 0], ahora = [0, 0], anim = 0;
+    const puede = 'DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pidePermiso = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'; // iPhone / iPad
+    const lim = (x, m) => Math.max(-m, Math.min(m, x));
+    function al(e) {
+      if (!abierta || e.beta == null || e.gamma == null) return;
+      if (!base) base = [e.beta, e.gamma];
+      meta = [lim(e.gamma - base[1], 30) * 0.6, lim(e.beta - base[0], 30) * -0.45]; // grados de la carta
+      if (!anim) anim = requestAnimationFrame(paso);
+    }
+    function paso() {
+      anim = 0;
+      const g = document.querySelector('#cr-grande .carta');
+      if (!g || !abierta) return;
+      ahora = ahora.map((v, i) => v + (meta[i] - v) * 0.18);
+      g.style.transform = `rotateY(${ahora[0].toFixed(2)}deg) rotateX(${ahora[1].toFixed(2)}deg)`;
+      g.style.setProperty('--brillo-x', (50 + ahora[0] * 2).toFixed(1) + '%');
+      g.style.setProperty('--brillo-y', (50 - ahora[1] * 2).toFixed(1) + '%');
+      if (Math.abs(meta[0] - ahora[0]) + Math.abs(meta[1] - ahora[1]) > 0.05) anim = requestAnimationFrame(paso);
+    }
+    function encender() {
+      if (activo) return;
+      activo = true;
+      addEventListener('deviceorientation', al);
+      try { localStorage.setItem('cartas-giro', '1'); } catch {}
+      document.getElementById('cr-giro')?.remove();
+    }
+    async function pedir() {
+      try { if ((await DeviceOrientationEvent.requestPermission()) === 'granted') encender(); else { const b = document.querySelector('[data-giro]'); if (b) b.textContent = '📱 Safari no dio permiso (Ajustes → Safari → Movimiento y orientación)'; } } catch { }
+    }
+    return {
+      // Al abrir una carta: en Android se enciende solo; en iPhone, la primera vez hay que tocar el botón.
+      boton() {
+        base = null; ahora = [0, 0];
+        if (!puede) return;
+        if (activo) return;
+        if (!pidePermiso) return encender();
+        const info = document.querySelector('.cr-info .cr-variantes');
+        if (info && !document.getElementById('cr-giro')) info.insertAdjacentHTML('beforebegin', '<p id="cr-giro"><button type="button" class="boton secundario chico" data-giro>📱 Mover la carta con el celular</button></p>');
+      },
+      pedir,
+      quieto() { base = null; },
+    };
+  })();
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-giro]')) giro.pedir(); });
+
   const inclinar = (e) => {
     const g = document.querySelector('#cr-grande .carta');
     if (!g || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const r = g.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
     g.style.transform = Math.abs(x) > 0.7 || Math.abs(y) > 0.7 ? '' : `rotateY(${x * 16}deg) rotateX(${-y * 12}deg)`;
+    g.style.setProperty('--brillo-x', (50 + x * 70).toFixed(1) + '%'); g.style.setProperty('--brillo-y', (50 + y * 70).toFixed(1) + '%');
   };
 
   document.addEventListener('click', (e) => {
@@ -165,6 +216,8 @@
   window.addEventListener('resize', () => { if (abierta) escalar($('cr-grande')); });
   document.addEventListener('pointermove', (e) => { if (abierta && e.pointerType === 'mouse') inclinar(e); });
   document.addEventListener('touchmove', (e) => { if (abierta && e.target.closest?.('#cr-grande')) inclinar(e.touches[0]); }, { passive: true });
+  // Si el celular se gira (vertical / horizontal), lo de ahora vuelve a ser «derecha».
+  addEventListener('orientationchange', () => giro.quieto());
 
   // Las cartas también se dibujan en otras páginas ("Mi álbum"): window.CartasIgnis.listo → { carta, escalar, D }
   const carga = Promise.all([Ignis.datos('cartas'), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, fotos]) => { D = d; FOTOS = fotos || {}; return d; });
