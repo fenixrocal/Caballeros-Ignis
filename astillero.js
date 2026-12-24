@@ -44,6 +44,24 @@
   const cfgDe = (id) => leer()[id] || {};
   const guardar = (id, c) => { const t = leer(); if (Object.keys(c).length) t[id] = c; else delete t[id]; try { localStorage.setItem(GUARDA, JSON.stringify(t)); } catch {} };
 
+  const CARRO = 'astillero-carrito';
+  const carro = () => { try { return JSON.parse(localStorage.getItem(CARRO)) || []; } catch { return []; } };
+  const ponCarro = (l) => { try { localStorage.setItem(CARRO, JSON.stringify(l.slice(0, 60))); } catch {} };
+
+  // Más datos de cada pieza, en una línea
+  function detalle(p) {
+    if (!p) return '';
+    const x = [];
+    if (p.t === 'arma') x.push(p.tipo, p.alfa && `${num(p.alfa, 1)} por disparo`, p.rpm && `${num(p.rpm)}/min`, p.alc && `${num(p.alc)} m`, p.vel && `bala ${num(p.vel)} m/s`);
+    if (p.t === 'escudo') x.push(p.regen && `regenera ${num(p.regen)}/s`, p.espera && `espera ${num(p.espera, 1)} s`);
+    if (p.t === 'quantum') x.push(p.carga && `carga ${num(p.carga, 1)} s`, p.enfria && `espera ${num(p.enfria, 1)} s`);
+    if (p.t === 'misil') x.push(p.guia && `guía ${({ Infrared: 'infrarroja', Electromagnetic: 'electromagnética', CrossSection: 'por silueta' })[p.guia] || p.guia}`, p.fija && `fija en ${num(p.fija, 1)} s`, p.alc && `${num(p.alc)} m`);
+    if (p.t === 'mineria') x.push(p.poder && `${num(p.poder[0])}–${num(p.poder[1])}`, p.alc && `${num(p.alc)} m`);
+    if (p.em) x.push(`EM ${num(p.em)}`);
+    if (p.ir) x.push(`IR ${num(p.ir)}`);
+    return x.filter(Boolean).map(esc).join(' · ');
+  }
+
   // Recorre las ranuras con su ruta («3.0» = hijo 0 de la ranura 3)
   function* todas(r, ruta = '') {
     for (let i = 0; i < (r || []).length; i++) {
@@ -56,7 +74,7 @@
 
   /** Totales de una nave con una configuración (cfg vacía = de fábrica) */
   function totales(nave, cfg = {}) {
-    const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, misiles: 0, precio: 0 };
+    const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, misiles: 0, danoMis: 0, q: 0, precio: 0 };
     for (const [k, s] of todas(nave.r)) {
       const p = D.piezas[puesta(s, k, cfg)];
       if (!p) continue;
@@ -64,7 +82,8 @@
       if (s.t === 'escudo') t.escudo += p.vida || 0;
       if (s.t === 'planta') t.gen += p.da || 0;
       if (s.t === 'enfriador') t.frio += p.frio || 0;
-      if (s.t === 'misil') t.misiles++;
+      if (s.t === 'misil') { t.misiles++; t.danoMis += valor(p, 'misil') || 0; }
+      if (s.t === 'quantum') t.q += p.usa || 0;
       const g = DE_TIPO[s.t];
       if (g && g !== 'QuantumDrive' && p.usa) t.pide[g] = (t.pide[g] || 0) + p.usa;
     }
@@ -120,14 +139,23 @@
   }
   function pintarFicha() {
     const n = abierta, cfg = cfgDe(n.id), serie = totales(n), tuya = totales(n, cfg);
+    const R = reparto(n, tuya);
     const cambios = Object.keys(cfg).length;
     $('as-contenido').innerHTML = `
       <button type="button" class="boton secundario chico as-volver" id="as-volver">← Todas las naves</button>
+      <div class="as-resumen" aria-label="Resumen de tu versión">
+        <span><small>⚔️ DPS</small><b>${num(tuya.dps)}</b></span>
+        <span><small>💥 por disparo</small><b>${num(tuya.alfa)}</b></span>
+        ${tuya.danoMis ? `<span><small>🚀 misiles</small><b>${num(tuya.danoMis)}</b></span>` : ''}
+        <span><small>🛡️ escudo</small><b>${num(tuya.escudo)}</b></span>
+        <span class="${R.usados > tuya.gen ? 'mal' : ''}"><small>🔋 puntos</small><b>${num(R.usados)} / ${num(tuya.gen)}</b></span>
+      </div>
       <div class="as-ficha-cab">
         <div class="as-ficha-foto">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}"><span class="credito">Imagen oficial de RSI</span>` : (n.tierra ? '🚙' : '🚀')}</div>
         <div>
           <h2 style="margin:.2rem 0">${esc(n.n)}</h2>
-          <p class="nota" style="margin:0">${esc(n.fab)}${n.rol ? ` · ${esc(n.rol)}` : ''}${n.tam ? ` · tamaño ${n.tam}` : ''}${n.crew?.[0] ? ` · 👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}` : ''}${n.scu ? ` · 📦 ${num(n.scu)} SCU` : ''}</p>
+          <p class="nota" style="margin:0">${esc(n.fab)}</p>
+          <div class="as-etiquetas">${n.tam ? `<span>Tamaño ${n.tam}</span>` : ''}${n.rol ? `<span>${esc(n.rol)}</span>` : ''}${n.crew?.[0] ? `<span>👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}</span>` : ''}${n.scu ? `<span class="verde">📦 ${num(n.scu)} SCU</span>` : ''}${n.tierra ? '<span>🚙 Terrestre</span>' : ''}</div>
           <div class="as-cifras">
             ${cifra('⚔️ DPS del piloto', tuya.dps, serie.dps, 1)}
             ${cifra('💥 Daño por disparo', tuya.alfa, serie.alfa, 1)}
@@ -144,33 +172,41 @@
       </div>
       <div class="as-cuerpo">
         <div>${secciones(n, cfg)}</div>
-        <div class="as-energia">${energia(n, tuya, serie)}${compras(n, cfg)}</div>
+        <div class="as-energia">${energia(n, tuya, serie, R)}${frio(n, tuya)}${compras(n, cfg)}</div>
       </div>`;
   }
+  // Firma de una ranura y lo de dentro: dos ranuras iguales se muestran juntas («2×») y se cambian juntas
+  function firma(k, s, cfg) { return `${s.t}|${s.min}|${s.max}|${s.e}|${puesta(s, k, cfg)}|${(s.h || []).map((h, i) => firma(`${k}.${i}`, h, cfg)).join(',')}`; }
   function secciones(n, cfg) {
     const filas = [...todas(n.r)];
+    const tipoDe = new Map(filas.map(([k, s]) => [k, s.t]));
     return SECCION.map(([titulo, tipos]) => {
-      const mias = filas.filter(([, s, padre]) => tipos.includes(s.t) && (!padre || !tipos.includes(filas.find(([k]) => k === padre)?.[1].t)));
+      const mias = filas.filter(([, s, padre]) => tipos.includes(s.t) && (!padre || !tipos.includes(tipoDe.get(padre))));
       if (!mias.length) return '';
-      const html = [];
+      const grupos = [];
       for (const [k, s] of mias) {
-        html.push(ranura(k, s, cfg, false));
-        for (const [kh, sh] of filas.filter(([, , p]) => p === k)) {
-          html.push(ranura(kh, sh, cfg, true));
-          for (const [kn, sn] of filas.filter(([, , p]) => p === kh)) html.push(ranura(kn, sn, cfg, true));
-        }
+        const f = firma(k, s, cfg), g = grupos.find((x) => x.f === f);
+        if (g) g.ks.push(k); else grupos.push({ f, s, ks: [k] });
       }
+      const html = [];
+      const bajar = (s, ks, nivel) => {
+        html.push(ranura(ks, s, cfg, nivel));
+        (s.h || []).forEach((h, i) => bajar(h, ks.map((k) => `${k}.${i}`), nivel + 1));
+      };
+      for (const g of grupos) { html.push(`<div class="as-bloque">`); bajar(g.s, g.ks, 0); html.push('</div>'); }
       return `<section class="as-grupo"><h3>${titulo}</h3>${html.join('')}</section>`;
     }).join('');
   }
-  function ranura(k, s, cfg, hijo) {
-    const id = puesta(s, k, cfg), p = D.piezas[id], v = valor(p, s.t), cl = CLAVE[s.t];
+  function ranura(ks, s, cfg, nivel) {
+    const k = ks[0], id = puesta(s, k, cfg), p = D.piezas[id], v = valor(p, s.t), cl = CLAVE[s.t];
     const tam = s.min === s.max ? `S${s.max ?? '?'}` : `S${s.min}–${s.max}`;
     const puede = s.e && CAMBIABLE.has(s.t);
-    return `<div class="as-ranura ${hijo ? 'hijo' : ''} ${cfg[k] ? 'cambiada' : ''}">
-      <span class="as-tam" title="Tamaño que acepta">${tam}</span>
-      <span class="nom"><b>${p ? esc(p.n) : '<i>Vacía</i>'}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}${v != null && cl ? ` · ${num(v, 1)} ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small></span>
-      ${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${k}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒</span>`}
+    const enCarro = id && carro().includes(id);
+    const det = detalle(p);
+    return `<div class="as-ranura ${nivel ? 'hijo' : ''} ${cfg[k] ? 'cambiada' : ''}" style="--nivel:${nivel}">
+      <span class="as-tam" title="Tamaño que acepta">${ks.length > 1 ? `<i>${ks.length}×</i>` : ''}${tam}</span>
+      <span class="nom"><b>${p ? esc(p.n) : '<i>Vacía</i>'}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}</span>
+      <span class="acc">${p && (p.tiendas?.length || p.craft) ? `<button type="button" class="boton secundario chico ${enCarro ? 'activo' : ''}" data-carro="${esc(id)}" aria-label="Agregar a la lista de compras" title="${enCarro ? 'Quitar de' : 'Agregar a'} la lista de compras">🛒</button>` : ''}${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${ks.join(',')}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar${ks.length > 1 ? ` las ${ks.length}` : ''}</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒</span>`}</span>
     </div>`;
   }
   function pips(v, tope, fuera) {
@@ -179,39 +215,85 @@
     for (let i = 0; i < c; i++) h += `<span class="${i + 1 > v ? 'medio' : ''} ${fuera && i >= fuera ? 'fuera' : ''}"></span>`;
     return h;
   }
-  function energia(n, t, serie) {
-    const pasa = t.pideTotal > t.gen + 0.01;
-    const pct = t.gen ? Math.min(100, (t.pideTotal / t.gen) * 100) : 0;
+  // 🔋 Reparto de puntos: como el panel de energía del juego. Modo combate (escudos y armas) o cuántico.
+  const ORDEN_AUTO = ['FlightController', 'LifeSupportGenerator', 'Shield', 'WeaponGun', 'Cooler', 'Radar', 'QuantumDrive', 'WeaponMining', 'TractorBeam', 'TowingBeam', 'SalvageHead'];
+  const REP = {}; // por nave: { modo, puntos: {grupo: n} | null (auto) }
+  function grupos(n, t, modo) {
+    const g = { ...t.pide };
+    if (modo === 'nav') { g.QuantumDrive = Math.max(t.q, 1); delete g.Shield; delete g.WeaponGun; }
     const tope = n.pe?.tope || {};
-    const filas = Object.entries(t.pide).sort((a, b) => b[1] - a[1]).map(([g, v]) =>
-      `<div class="as-pe"><span>${GRUPO[g] || esc(g)}</span><span class="as-pips">${pips(v)}</span><small>${num(v, 1)}${tope[g] ? ` · máx. ${tope[g]}` : ''}</small></div>`).join('');
+    return Object.entries(g).map(([k, v]) => ({ k, pide: v, max: Math.max(1, Math.ceil(k === 'WeaponGun' ? Math.max(v, tope[k] || 0) : v)) }))
+      .sort((a, b) => ORDEN_AUTO.indexOf(a.k) - ORDEN_AUTO.indexOf(b.k));
+  }
+  function reparto(n, t) {
+    const r = (REP[n.id] ||= { modo: 'scm', puntos: null });
+    const gs = grupos(n, t, r.modo), gen = Math.floor(t.gen);
+    let puntos = r.puntos;
+    if (!puntos) { // Auto: reparte en proporción a lo que pide cada grupo; lo que sobra, por prioridad
+      puntos = {};
+      const quiere = (g) => Math.min(g.max, Math.ceil(g.pide));
+      const total = gs.reduce((a, g) => a + quiere(g), 0) || 1;
+      const f = Math.min(1, gen / total);
+      let quedan = gen;
+      for (const g of gs) { const v = Math.min(quiere(g), Math.max(1, Math.floor(quiere(g) * f)), quedan); puntos[g.k] = v; quedan -= v; }
+      for (const g of gs) { while (quedan > 0 && puntos[g.k] < quiere(g)) { puntos[g.k]++; quedan--; } }
+    }
+    const usados = gs.reduce((a, g) => a + Math.min(puntos[g.k] || 0, g.max), 0);
+    return { modo: r.modo, auto: !r.puntos, gs, puntos, usados, gen };
+  }
+  function energia(n, t, serie, R) {
+    const quedan = R.gen - R.usados;
+    const cols = R.gs.map((g) => {
+      const v = Math.min(R.puntos[g.k] || 0, g.max);
+      let celdas = '';
+      for (let i = g.max - 1; i >= 0; i--) celdas += `<button type="button" class="${i < v ? 'on' : ''}" data-punto="${g.k}:${i + 1}" aria-label="${GRUPO[g.k] || g.k}: ${i + 1} puntos"></button>`;
+      const falta = v < Math.ceil(g.pide);
+      return `<div class="as-col ${falta ? 'corto' : ''}" title="${GRUPO[g.k] || g.k}: pide ${num(g.pide, 1)}"><b>${v}</b><div class="celdas">${celdas}</div><span>${(GRUPO[g.k] || g.k).split(' ')[0]}</span><small>${(GRUPO[g.k] || g.k).split(' ').slice(1).join(' ')}</small></div>`;
+    }).join('');
+    const pasa = t.pideTotal > t.gen + 0.01;
     return `<section class="as-grupo">
       <h3>🔋 Puntos de energía</h3>
-      <p style="margin:.2rem 0">La planta da <b>${num(t.gen, 1)}</b> puntos${serie && Math.abs(serie.gen - t.gen) > 0.05 ? ` (de fábrica ${num(serie.gen, 1)})` : ''} y todo encendido pide <b>${num(t.pideTotal, 1)}</b>.</p>
-      <div class="as-barra-total ${pasa ? 'pasa' : ''}"><i style="width:${pasa ? 100 : pct}%"></i></div>
-      <p class="nota" style="margin:.2rem 0 .6rem">${pasa ? `⚠️ Faltan <b>${num(t.pideTotal - t.gen, 1)}</b> puntos: en el juego no puedes tener todo al máximo a la vez. Reparte los puntos en el panel de energía (armas, escudos, motores…) según lo que hagas.` : '✅ Alcanza para tener todo encendido.'}</p>
-      ${filas}
-      ${n.pe?.cuantico ? `<p class="nota">🌀 En viaje cuántico pide <b>${num(n.pe.cuantico, 1)}</b> (los escudos se apagan).</p>` : ''}
-      ${Object.keys(tope).length ? '<p class="nota">«máx.» es el tope de puntos que acepta ese grupo en el panel de energía.</p>' : ''}
-      <p class="nota">Los números son los del juego (versión ${esc(D.version.split('-')[0])}).</p>
+      <div class="as-modos" role="group" aria-label="Modo">
+        <button type="button" data-modo="scm" class="${R.modo === 'scm' ? 'activa' : ''}">⚔️ Combate</button>
+        <button type="button" data-modo="nav" class="${R.modo === 'nav' ? 'activa' : ''}">🌀 Cuántico</button>
+        <button type="button" data-modo="auto" class="${R.auto ? 'activa' : ''}" title="Reparte solo por prioridad">✨ Auto</button>
+      </div>
+      <p style="margin:.5rem 0 .2rem">Usas <b>${R.usados}</b> de <b>${R.gen}</b> puntos de la planta${serie && Math.abs(serie.gen - t.gen) > 0.05 ? ` (de fábrica ${num(serie.gen, 1)})` : ''}. ${quedan > 0 ? `Te quedan <b>${quedan}</b>.` : ''}</p>
+      <div class="as-cols">${cols}</div>
+      <p class="nota" style="margin:.4rem 0">Toca un cuadrito para darle o quitarle puntos a ese grupo. Las columnas en naranja tienen menos puntos de los que piden: funcionan más lento o más débiles.</p>
+      <p class="nota" style="margin:.2rem 0">${pasa ? `⚠️ Con todo encendido pide <b>${num(t.pideTotal, 1)}</b> y la planta da <b>${num(t.gen, 1)}</b>: en el juego hay que repartir según lo que hagas.` : '✅ La planta alcanza para tener todo encendido.'}${n.pe?.cuantico ? ` En cuántico la nave pide ${num(n.pe.cuantico, 1)} (escudos y armas se apagan).` : ''}</p>
+      <p class="nota" style="margin:.2rem 0">Aproximado con los números del juego (versión ${esc(D.version.split('-')[0])}): el juego reparte por pieza.</p>
     </section>`;
   }
+  // ❄️ Enfriamiento: lo que dan los enfriadores contra lo que pide la nave
+  function frio(n, t) {
+    const pide = Object.values(n.fr?.pide || {}).reduce((a, b) => a + b, 0);
+    if (!t.frio || !pide) return '';
+    const pct = Math.round((t.frio / pide) * 100);
+    return `<section class="as-grupo"><h3>❄️ Enfriamiento</h3>
+      <p style="margin:.2rem 0">Los enfriadores dan <b>${num(t.frio)}</b> y la nave pide <b>${num(pide, 1)}</b> con todo encendido: <b>${pct} %</b>.</p>
+      <div class="as-barra-total ${pct < 100 ? 'pasa' : ''}"><i style="width:${Math.min(100, (pide / t.frio) * 100)}%"></i></div>
+      <p class="nota">${pct >= 100 ? '✅ Alcanza: la nave no se calienta de más.' : '⚠️ No alcanza: con todo encendido la nave se calienta. Pon enfriadores mejores o apaga algo.'}</p></section>`;
+  }
   function compras(n, cfg) {
-    const lista = Object.entries(cfg).map(([k, id]) => ({ k, p: D.piezas[id] })).filter((x) => x.p);
+    const ids = [...Object.values(cfg), ...carro()];
+    const lista = ids.map((id) => ({ id, p: D.piezas[id] })).filter((x) => x.p);
     if (!lista.length) return '';
     let total = 0;
-    const li = lista.map(({ p }) => {
+    const li = lista.map(({ p, id }) => {
       const t = p.tiendas?.[0];
       if (t) total += t.p;
-      return `<li><b>${esc(p.n)}</b> — ${t ? `${Ignis.dinero(t.p)} en ${esc(t.t)}${t.s ? ` (${esc(t.s)})` : ''}` : (p.craft ? '🛠️ no se vende: se craftea' : 'no se vende en tiendas')}${p.craft && t ? ' · 🛠️ también se craftea' : ''}</li>`;
+      return `<li><b>${esc(p.n)}</b> — ${t ? `${Ignis.dinero(t.p)} en ${esc(t.t)}${t.s ? ` (${esc(t.s)})` : ''}` : (p.craft ? '🛠️ no se vende: se craftea' : 'no se vende en tiendas')}${p.craft && t ? ' · 🛠️ también se craftea' : ''}${carro().includes(id) ? ` <button type="button" class="boton secundario chico" data-carro="${esc(id)}" aria-label="Quitar">✕</button>` : ''}</li>`;
     }).join('');
     return `<section class="as-grupo"><h3>🛒 Lista de compras</h3><ul class="as-compras">${li}</ul>
       <p><b>Total: ${Ignis.dinero(total)}</b> <small class="nota">(la tienda más barata de cada pieza)</small></p>
-      <p class="nota">Lo que se craftea lo ves en <a href="crafteo.html">🧪 Crafteo</a>.</p></section>`;
+      <p class="nota">Entran las piezas que cambiaste y las que agregaste con 🛒. Lo que se craftea lo ves en <a href="crafteo.html">🧪 Crafteo</a>.</p>
+      <p><button type="button" class="boton secundario chico" id="as-copiar-lista">📋 Copiar la lista</button></p></section>`;
   }
 
   // ===== Elegir otra pieza para una ranura =====
-  function elegir(k) {
+  function elegir(kk) {
+    const ks = kk.split(','), k = ks[0];
     const n = abierta, cfg = cfgDe(n.id);
     const s = [...todas(n.r)].find(([kk]) => kk === k)?.[1];
     if (!s) return;
@@ -229,10 +311,10 @@
         <span style="text-align:right">${v != null && cl ? `<b>${num(v, 1)}</b><br><small>${cl[1]}</small>` : ''}<br><small>${t ? Ignis.dinero(t.p) : (p.craft ? 'craftear' : 'no se vende')}</small></span></button>`;
     }).join('');
     document.body.insertAdjacentHTML('beforeend', `<div class="as-elegir-fondo" id="as-el-fondo"></div>
-      <div class="as-elegir" id="as-el" role="dialog" aria-label="Elegir pieza"><header><h3>${TIPO[s.t] || ''} · tamaño ${s.min === s.max ? s.max : `${s.min}–${s.max}`} <small class="nota">(${ops.length} que caben)</small></h3>
+      <div class="as-elegir" id="as-el" role="dialog" aria-label="Elegir pieza"><header><h3>${TIPO[s.t] || ''} · tamaño ${s.min === s.max ? s.max : `${s.min}–${s.max}`} <small class="nota">(${ops.length} que caben${ks.length > 1 ? ` · se cambian las ${ks.length}` : ''})</small></h3>
       <button type="button" class="boton secundario chico" id="as-el-cerrar">✕</button></header><div class="lista">${html}</div></div>`);
     document.body.classList.add('menu-abierto');
-    $('as-el').dataset.k = k;
+    $('as-el').dataset.k = kk;
   }
   function cerrarElegir() { $('as-el')?.remove(); $('as-el-fondo')?.remove(); document.body.classList.remove('menu-abierto'); }
 
@@ -298,12 +380,31 @@
     if (b.dataset.cambiar) return elegir(b.dataset.cambiar);
     if (b.id === 'as-el-cerrar') return cerrarElegir();
     if (b.dataset.poner) {
-      const k = $('as-el').dataset.k, n = abierta, cfg = cfgDe(n.id);
-      const s = [...todas(n.r)].find(([kk]) => kk === k)[1];
-      if (b.dataset.poner === s.s) delete cfg[k]; else cfg[k] = b.dataset.poner;
+      const ks = $('as-el').dataset.k.split(','), n = abierta, cfg = cfgDe(n.id);
+      const mapa = new Map([...todas(n.r)].map(([kk, s]) => [kk, s]));
+      for (const k of ks) { const s = mapa.get(k); if (!s) continue; if (b.dataset.poner === s.s) delete cfg[k]; else cfg[k] = b.dataset.poner; }
       guardar(n.id, cfg); cerrarElegir(); return pintarFicha();
     }
     if (b.id === 'as-reset') { guardar(abierta.id, {}); return pintarFicha(); }
+    if (b.dataset.carro) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); return pintarFicha(); }
+    if (b.dataset.modo) {
+      const r = (REP[abierta.id] ||= { modo: 'scm', puntos: null });
+      if (b.dataset.modo === 'auto') r.puntos = null; else if (r.modo !== b.dataset.modo) { r.modo = b.dataset.modo; r.puntos = null; }
+      return pintarFicha();
+    }
+    if (b.dataset.punto) {
+      const [g, v] = b.dataset.punto.split(':'), cfg = cfgDe(abierta.id), t = totales(abierta, cfg), R = reparto(abierta, t);
+      const actual = R.puntos[g] || 0;
+      let nuevo = +v === actual ? +v - 1 : +v;
+      nuevo = Math.min(nuevo, actual + (R.gen - R.usados)); // no pasar de lo que da la planta
+      REP[abierta.id].puntos = { ...R.puntos, [g]: Math.max(0, nuevo) };
+      return pintarFicha();
+    }
+    if (b.id === 'as-copiar-lista') {
+      const txt = [...document.querySelectorAll('.as-compras li')].map((li) => '• ' + li.textContent.replace('✕', '').trim()).join('\n');
+      navigator.clipboard?.writeText(`🛒 ${abierta.n} — lista de compras (Astillero Ignis)\n${txt}`).then(() => { b.textContent = '✅ Copiada'; });
+      return;
+    }
     if (b.id === 'as-copiar') {
       const cfg = cfgDe(abierta.id);
       const url = `${location.origin}${location.pathname}#nave=${encodeURIComponent(abierta.id)}&c=${encodeURIComponent(Object.entries(cfg).map(([k, v]) => `${k}~${v}`).join(','))}`;
