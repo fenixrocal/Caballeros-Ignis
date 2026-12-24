@@ -37,8 +37,8 @@
   };
   const DE_TIPO = { arma: 'WeaponGun', escudo: 'Shield', enfriador: 'Cooler', radar: 'Radar', mineria: 'WeaponMining', quantum: 'QuantumDrive' };
   const SECCION = [
-    ['⚔️ Armas', ['soporte', 'arma']], ['🚀 Misiles', ['lanzador', 'misil']], ['🛡️ Defensa', ['escudo', 'contramedida']],
-    ['⚡ Sistemas', ['planta', 'enfriador', 'quantum', 'radar']], ['⛏️ Minería', ['mineria']],
+    ['⚔️ Armas', ['soporte', 'arma']], ['🚀 Misiles', ['lanzador', 'misil']], ['🛡️ Escudos', ['escudo']], ['🎆 Contramedidas', ['contramedida']],
+    ['⚡ Planta de energía', ['planta']], ['❄️ Enfriadores', ['enfriador']], ['🌀 Motor cuántico', ['quantum']], ['📡 Radar', ['radar']], ['⛏️ Minería', ['mineria']],
   ];
   // Por ahora se cambian las piezas; los soportes y lanzadores no (cambian lo que cabe dentro)
   const CAMBIABLE = new Set(['arma', 'misil', 'escudo', 'planta', 'enfriador', 'quantum', 'radar', 'mineria', 'soporte', 'lanzador']);
@@ -186,10 +186,15 @@
           ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button></p>' : ''}
         </div>
       </div>
-      <div class="as-cuerpo">
-        <div>${saltos(n)}${secciones(n, cfg)}<p class="nota as-leyenda"><b class="oro">Cambiada</b> = pieza distinta a la de fábrica · <b>Fija</b> = viene puesta y no se cambia.</p></div>
-        <div class="as-energia">${energia(n, tuya, serie, R)}${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n)}${compras(n, cfg)}</div>
+      ${saltos(n)}
+      <p class="nota as-leyenda"><b class="oro">Cambiada</b> = pieza distinta a la de fábrica · <b>Fija</b> = viene puesta y no se cambia.</p>
+      <div class="as-mosaico">
+        ${panelDano(n, cfg, tuya)}${panelDefensa(n, cfg, tuya)}
+        <div class="as-energia">${energia(n, tuya, serie, R)}</div>
+        ${secciones(n, cfg)}
+        ${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n)}${compras(n, cfg)}
       </div>
+      ${duelo(n)}
       ${comparar(n)}`;
   }
   // Firma de una ranura y lo de dentro: dos ranuras iguales se muestran juntas («2×») y se cambian juntas
@@ -338,6 +343,100 @@
       <p class="nota" style="margin:.2rem 0">${pasa ? `⚠️ Con todo encendido pide <b>${num(t.pideTotal, 1)}</b> y la planta da <b>${num(t.gen, 1)}</b>: en el juego hay que repartir según lo que hagas.` : '✅ La planta alcanza para tener todo encendido.'}${n.pe?.cuantico ? ` En cuántico la nave pide ${num(n.pe.cuantico, 1)} (escudos y armas se apagan).` : ''}</p>
       <p class="nota" style="margin:.2rem 0">Aproximado con los números del juego (versión ${esc(D.version.split('-')[0])}): el juego reparte por pieza.</p>
     </section>`;
+  }
+  // ⚔️ Daño por fuente: piloto, torretas tripuladas, remotas y defensa de punto
+  function fuente(k, cfg, mapa) {
+    const partes = k.split('.');
+    for (let i = partes.length - 1; i > 0; i--) {
+      const kk = partes.slice(0, i).join('.'), s = mapa.get(kk);
+      if (!s || s.t !== 'soporte') continue;
+      const p = D.piezas[puesta(s, kk, cfg)] || {};
+      if (p.sub === 'PDCTurret') return 'pds';
+      if (/remote/i.test(p.n || '')) return 'remota';
+      if (['MannedTurret', 'BallTurret', 'TopTurret', 'BottomTurret'].includes(p.sub) || /manned|turret/i.test(p.n || '')) return 'tripulada';
+    }
+    return 'piloto';
+  }
+  function panelDano(n, cfg, t) {
+    const mapa = new Map([...todas(n.r, '', cfg)].map(([k, s]) => [k, s]));
+    const f = { piloto: [0, 0], tripulada: [0, 0], remota: [0, 0], pds: [0, 0] };
+    for (const [k, s] of mapa) if (s.t === 'arma') { const p = D.piezas[puesta(s, k, cfg)]; if (p) { const x = f[fuente(k, cfg, mapa)]; x[0] += p.alfa || 0; x[1] += p.dps || 0; } }
+    const fila = (e, [a, d]) => `<tr><td>${e}</td><td class="num">${a ? num(a) : '—'}</td><td class="num">${d ? num(d) : '—'}</td></tr>`;
+    return `<section class="as-grupo"><h3>⚔️ Daño</h3>
+      <div class="as-dos"><div class="as-cifra"><small>Por disparo (todas)</small><b>${num(t.alfa)}</b></div><div class="as-cifra destacada"><small>DPS (todas)</small><b>${num(t.dps)}</b></div></div>
+      <table class="as-mini"><thead><tr><th>Fuente</th><th class="num">Por disparo</th><th class="num">DPS</th></tr></thead><tbody>
+      ${fila('🧑‍✈️ Piloto', f.piloto)}${fila('🎯 Torreta tripulada', f.tripulada)}${fila('📡 Torreta remota', f.remota)}${fila('🛡️ Defensa de punto', f.pds)}</tbody></table>
+      ${t.danoMis ? `<div class="as-fila"><span>🚀 Daño de todos los misiles</span><b>${num(t.danoMis)}</b></div>` : ''}</section>`;
+  }
+  function panelDefensa(n, cfg, t) {
+    let regen = 0;
+    for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'escudo') regen += D.piezas[puesta(s, k, cfg)]?.regen || 0;
+    const b = n.blindaje || {}, pct = (x) => (x == null ? 'Sin datos' : `${Math.round(x * 100)} %`);
+    return `<section class="as-grupo"><h3>🛡️ Defensa</h3>
+      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b></div></div>
+      <div class="as-fila"><span>❤️ Vida vital (lo que hay que romper)</span><b>${n.vital ? num(n.vital) : 'Sin datos'}</b></div>
+      <div class="as-fila"><span>🧱 Vida de todo el casco</span><b>${n.casco ? num(n.casco) : 'Sin datos'}</b></div>
+      <div class="as-fila"><span>🛡️ Blindaje</span><b>${b.vida ? num(b.vida) : 'Sin datos'}</b></div>
+      <div class="as-fila"><span>Recibe del daño físico</span><b>${pct(b.fis)}</b></div>
+      <div class="as-fila"><span>Recibe del daño de energía</span><b>${pct(b.ene)}</b></div>
+      <div class="as-fila"><span>Recibe de distorsión</span><b>${pct(b.dis)}</b></div></section>`;
+  }
+
+  // ⚔️ Duelo: simulación simple hecha por la Orden (el cálculo completo es ProteoDPS de Braisro28)
+  const DUELO = { rival: null, pa: 60, pb: 60 };
+  function poder(n) { // daño por segundo por tipo de las armas de la nave (con tu versión guardada)
+    const cfg = cfgDe(n.id), o = { fis: 0, ene: 0, dis: 0 };
+    for (const [k, s] of todas(n.r, '', cfg)) {
+      if (s.t !== 'arma') continue;
+      const p = D.piezas[puesta(s, k, cfg)];
+      if (!p?.dps) continue;
+      const d = p.dano || {}, tot = (d.physical || 0) + (d.energy || 0) + (d.distortion || 0);
+      if (!tot) { if (/laser|energ|plasma|neutron|tachyon/i.test(p.tipo || '')) o.ene += p.dps; else o.fis += p.dps; continue; }
+      o.fis += p.dps * (d.physical || 0) / tot; o.ene += p.dps * (d.energy || 0) / tot; o.dis += p.dps * (d.distortion || 0) / tot;
+    }
+    return o;
+  }
+  function aguante(n) { return { esc: totales(n, cfgDe(n.id)).escudo, casco: n.vital || n.casco || 0, b: n.blindaje || {} }; }
+  function tiempo(at, def, prec) {
+    const x = prec / 100, total = (at.fis + at.ene + at.dis) * x;
+    const alCasco = (at.fis * (def.b.fis ?? 1) + at.ene * (def.b.ene ?? 1)) * x;
+    if (!total || (!alCasco && def.casco)) return Infinity;
+    return def.esc / total + def.casco / alCasco;
+  }
+  function estado(at, def, prec, t) { // cuánto le queda al otro a los t segundos
+    const x = prec / 100, total = (at.fis + at.ene + at.dis) * x, alCasco = (at.fis * (def.b.fis ?? 1) + at.ene * (def.b.ene ?? 1)) * x;
+    const tEsc = total ? def.esc / total : Infinity;
+    if (t <= tEsc) return { esc: def.esc ? 1 - (total * t) / def.esc : 0, casco: 1 };
+    return { esc: 0, casco: def.casco ? Math.max(0, 1 - (alCasco * (t - tEsc)) / def.casco) : 0 };
+  }
+  const seg = (t) => (Number.isFinite(t) ? `${num(t, 2)} s` : 'no lo destruye');
+  function duelo(n) {
+    const lista = D.naves.map((x) => `<option value="${esc(x.n)}">`).join('');
+    const o = DUELO.rival && D.naves.find((x) => x.id === DUELO.rival);
+    let html = '';
+    if (o) {
+      const A = { n, at: poder(n), def: aguante(n), p: DUELO.pa }, B = { n: o, at: poder(o), def: aguante(o), p: DUELO.pb };
+      A.t = tiempo(A.at, B.def, A.p); B.t = tiempo(B.at, A.def, B.p);
+      const fin = Math.min(A.t, B.t), empate = Math.abs(A.t - B.t) < 0.05;
+      const gana = !Number.isFinite(fin) ? null : empate ? null : (A.t < B.t ? A : B);
+      const titulo = !Number.isFinite(fin) ? 'Ninguna destruye a la otra' : empate ? `Empate en ${seg(fin)}` : `Gana ${gana.n.n} en ${seg(fin)}`;
+      const minimo = (X, Y) => { for (let i = 1; i <= 100; i++) if (tiempo(X.at, Y.def, i) < Y.t - 0.05) return `${i} %`; return 'no alcanza con esta configuración'; };
+      const tarjeta = (X, Y, lado) => {
+        const e = Number.isFinite(fin) ? estado(Y.at, X.def, Y.p, fin) : { esc: 1, casco: 1 };
+        const dps = X.at.fis + X.at.ene + X.at.dis;
+        return `<article class="as-vs ${lado} ${gana === X ? 'gana' : ''}"><h4>${esc(X.n.n)}</h4>
+          <p>${num(dps)} DPS · <label>precisión <input type="range" min="0" max="100" value="${X.p}" data-prec="${lado}" aria-label="Precisión de ${esc(X.n.n)}"> <b>${X.p} %</b></label></p>
+          <p class="estado">Escudo ${Math.round(e.esc * 100)} % · Casco ${Math.round(e.casco * 100)} %</p>
+          <p>Tiempo para destruir al rival: <b>${seg(X.t)}</b></p><p>Mínimo para ganar: <b>${minimo(X, Y)}</b></p>
+          <small>Físico ${num(X.at.fis)} · energía ${num(X.at.ene)} · distorsión ${num(X.at.dis)} por segundo</small></article>`;
+      };
+      DUELO.texto = [`⚔️ Duelo · Astillero Ignis`, titulo, `${n.n}: ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${o.n}: ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Datos ${D.version.split('-')[0]} · simulación simple`].join('\n');
+      html = `<h2 class="as-vs-titulo">${esc(titulo)}</h2><div class="as-vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
+        <p><button type="button" class="boton secundario chico" id="as-vs-copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" id="as-vs-cambiar">⇄ Intercambiar</button></p>
+        <p class="nota">Simulación simple de la Orden: todas las armas disparando, primero se baja el escudo y luego la vida vital del casco (con su blindaje). No cuenta penetración, calor, munición, regeneración ni misiles. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
+    }
+    return `<section class="as-grupo as-duelo"><h3>⚔️ Duelo</h3>
+      <div class="as-filtros"><input id="as-rival" list="as-naves-lista2" placeholder="¿Contra qué nave? Sabre, Arrow, Hornet…" value="${o ? esc(o.n) : ''}"><datalist id="as-naves-lista2">${lista}</datalist></div>${html}</section>`;
   }
   // 📡 Firmas: las de la nave de fábrica, más lo que cambian tus piezas
   function firmas(n, cfg) {
@@ -530,6 +629,8 @@
     if (b.dataset.separar) { (SEP[abierta.id] ||= new Set()).add(b.dataset.separar); return pintarFicha(); }
     if (b.dataset.juntar) { const st = SEP[abierta.id]; st?.delete(b.dataset.juntar); st?.delete(`*${b.dataset.sec}`); return pintarFicha(); }
     if (b.dataset.todo) { const st = (SEP[abierta.id] ||= new Set()), k = `*${b.dataset.todo}`; if (st.has(k)) { st.delete(k); for (const x of [...st]) if (!x.startsWith('*')) st.delete(x); } else st.add(k); return pintarFicha(); }
+    if (b.id === 'as-vs-copiar') { navigator.clipboard?.writeText(DUELO.texto || '').then(() => { b.textContent = '✅ Copiado'; }); return; }
+    if (b.id === 'as-vs-cambiar') { const o = DUELO.rival; DUELO.rival = abierta.id; [DUELO.pa, DUELO.pb] = [DUELO.pb, DUELO.pa]; return abrirNave(o); }
     if (b.id === 'as-reset') { guardar(abierta.id, {}); return pintarFicha(); }
     if (b.dataset.carro) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); return pintarFicha(); }
     if (b.dataset.modo) {
@@ -564,10 +665,12 @@
   document.addEventListener('input', (e) => {
     const id = e.target.id;
     if (id === 'as-q') { filtrosNaves.q = e.target.value; mostrar = 24; const pos = e.target.selectionStart; pintarNaves(); const i = $('as-q'); i.focus(); i.setSelectionRange(pos, pos); }
+    if (e.target.dataset.prec) { DUELO[e.target.dataset.prec === 'a' ? 'pa' : 'pb'] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(DUELO.esp); DUELO.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 250); return; }
     if (id === 'fp-q') { fp.q = e.target.value; const pos = e.target.selectionStart; pintarPiezas(); const i = $('fp-q'); i.focus(); i.setSelectionRange(pos, pos); }
   });
   document.addEventListener('change', (e) => {
     const id = e.target.id, v = e.target.value;
+    if (id === 'as-rival') { const o = D.naves.find((x) => x.n === v); DUELO.rival = o ? o.id : null; return pintarFicha(); }
     if (id === 'as-otra') { const o = D.naves.find((x) => x.n === v); otra = o ? o.id : null; return pintarFicha(); }
     if (id === 'as-tam') filtrosNaves.tam = v; else if (id === 'as-fab') filtrosNaves.fab = v; else if (id === 'as-orden') filtrosNaves.orden = v;
     else if (id === 'fp-t') { fp.t = v; fp.orden = ''; fp.sube = false; fp.clase = ''; fp.tam = ''; }
