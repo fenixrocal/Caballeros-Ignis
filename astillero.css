@@ -120,13 +120,68 @@
 .as-col > span { font-size: 1.2rem; } .as-col > small { font-size: .68rem; color: var(--suave); text-align: center; max-width: 3.6rem; line-height: 1.1; }
 @media (pointer: coarse) { .as-col .celdas button { height: 18px; width: 2.4rem; } }
 
-@media (max-width: 700px) {
-  .as-resumen { flex-wrap: nowrap; overflow-x: auto; gap: 1rem; padding: .4rem .8rem; border-radius: 10px; scrollbar-width: none; }
-  .as-resumen span { flex: none; }
-  .as-resumen b { font-size: 1.02rem; } .as-resumen small { font-size: .72rem; }
-}
 
 .as-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: baseline; padding: .3rem 0; border-bottom: 1px dashed var(--borde); font-size: .92rem; }
 .as-fila > span:first-child { color: var(--suave); } .as-fila b { text-align: right; } .as-fila small { grid-column: 1 / -1; color: var(--suave); font-size: .75rem; margin-top: -.2rem; }
 .as-fila .dif { grid-column: 2; text-align: right; }
 .as-comp td.gana { color: #9fe3b6; font-weight: 800; }
+
+/* 🎨 Kit de diseño del dueño (astillero-ignis-diseno.zip) */
+@media (max-width: 760px) { .cabecera-pagina.con-banner::after { background-image: url("img/banners/astillero-movil.webp") !important; background-position: 70% center; } }
+.as-gracias { background: linear-gradient(90deg, #2a1d13, var(--tarjeta) 70%); border-color: #7a4b22; }
+.as-sello { width: 72px; height: 72px; flex: none; filter: drop-shadow(0 4px 10px #e67e2240); }
+.as-etq { display: block; color: #ffd27a; text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; font-weight: 800; margin-bottom: .15rem; }
+.as-btn-oro { border-color: #e67e22 !important; color: #ffd27a !important; }
+.as-ico { width: 30px; height: 30px; flex: none; }
+.as-ranura { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.as-ranura.cambiada { background: #2c2117; box-shadow: inset 0 0 0 1px #ad6b34; }
+.as-cambiada { display: inline-block; font-style: normal; font-size: .72rem; font-weight: 800; color: #ffd27a; border: 1px solid #ad6b34; border-radius: 6px; padding: 0 .35rem; margin-right: .35rem; vertical-align: middle; }
+.as-candado { font-size: .82rem; border: 1px solid var(--borde); border-radius: 8px; padding: .35rem .6rem; color: #a99b90; }
+.as-leyenda .oro { color: #ffd27a; }
+.as-saltos { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .8rem; }
+.as-saltos a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 10px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--texto); text-decoration: none; font-weight: 700; }
+.as-saltos a:hover, .as-saltos a:focus-visible { border-color: #e67e22; background: #382314; color: #ffd27a; }
+.as-grupo { scroll-margin-top: calc(var(--alto-barra, 64px) + 5.5rem); }
+.as-grupo h3 { border-left: 3px solid #e67e22; padding-left: .55rem; display: flex; align-items: baseline; gap: .6rem; }
+.as-h-num { margin-left: auto; color: #8fe3f0; font-variant-numeric: tabular-nums; }
+/* Barra de totales: 5 columnas en PC, 3 + 2 en celular */
+.as-resumen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: .6rem .4rem; }
+.as-resumen span { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .55rem; align-items: center; padding: .1rem .9rem; border-left: 1px solid var(--borde); }
+.as-resumen span:first-child { border-left: 0; }
+.as-resumen span .as-ico { grid-row: 1 / 3; }
+.as-resumen small { order: 0; font-size: .78rem; color: var(--suave); }
+.as-resumen b { font-size: 1.45rem; line-height: 1.1; }
+.as-resumen .energia b { color: #8fe3f0; } .as-resumen .mal b { color: #ffd070; }
+@media (max-width: 700px) {
+  .as-resumen { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: .35rem; padding: .45rem .2rem; }
+  .as-resumen span { grid-column: span 2; padding: .1rem .45rem; column-gap: .35rem; }
+  .as-resumen span:nth-child(4), .as-resumen span:nth-child(5) { grid-column: span 3; }
+  .as-resumen span:nth-child(4) { border-left: 0; }
+  .as-resumen .as-ico { width: 22px; height: 22px; }
+  .as-resumen b { font-size: 1rem; } .as-resumen small { font-size: .66rem; }
+}
+/* Energía: asignado/requerido, aviso con texto y botones +/− en el celular */
+.as-col > b { font-size: .92rem; }
+.as-col.corto > b { color: #ffd070; }
+.as-col.corto .celdas button.on { background: #9f651f; border-color: #ffd070; box-shadow: none; }
+.as-col > span img { display: block; }
+.as-col > em { font-style: normal; font-size: .66rem; color: #ffd070; text-align: center; }
+.as-col .masmenos { display: none; }
+@media (pointer: coarse) {
+  .as-col .masmenos { display: flex; flex-direction: column; gap: 4px; }
+  .as-col .masmenos button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--borde-campo); background: var(--fondo2); color: var(--texto); font-size: 1.3rem; }
+  .as-col .celdas button { height: 12px; width: 2.4rem; pointer-events: none; }
+  .as-cols { gap: .45rem; }
+}
+/* Selector de pieza: hoja que sube desde abajo en el celular */
+@media (max-width: 700px) {
+  .as-elegir { inset: auto 0 0 0; max-height: 82dvh; border-radius: 18px 18px 0 0; }
+  .as-ranura { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .as-ranura .as-ico { display: none; }
+}
+.as-op:hover, .as-op:focus-visible { border-color: #8fe3f0; }
+.as-comp td.gana small { font-size: .7rem; border: 1px solid #2f7a4b; border-radius: 5px; padding: 0 .3rem; color: #72d99a; }
+.as-comp td.gana { color: #72d99a; }
+
+.as-cuerpo > *, .as-energia, .as-energia > section { min-width: 0; max-width: 100%; }
+.as-cols { max-width: 100%; }
