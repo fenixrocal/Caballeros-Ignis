@@ -47,8 +47,26 @@
   // ===== Configuración del jugador (por nave, en el navegador) =====
   const GUARDA = 'astillero-config';
   const leer = () => { try { return JSON.parse(localStorage.getItem(GUARDA)) || {}; } catch { return {}; } };
-  const cfgDe = (id) => leer()[id] || {};
-  const guardar = (id, c) => { const t = leer(); if (Object.keys(c).length) t[id] = c; else delete t[id]; try { localStorage.setItem(GUARDA, JSON.stringify(t)); } catch {} };
+  // 4 espacios por nave: 0 = de fábrica (solo se mira), 1-3 = tus versiones (con nombre). La de antes pasa a la versión 1.
+  const VERS = 'astillero-versiones';
+  const leerV = () => { try { return JSON.parse(localStorage.getItem(VERS)) || {}; } catch { return {}; } };
+  const ponerV = (t) => { try { localStorage.setItem(VERS, JSON.stringify(t)); } catch {} };
+  function versiones(id) {
+    const t = leerV();
+    if (!t[id]) { const viejo = leer()[id]; t[id] = { act: viejo ? 1 : 0, v: { 1: viejo || {}, 2: {}, 3: {} }, nom: {} }; }
+    return t[id];
+  }
+  const nombreV = (x, i) => (i === 0 ? '🏭 De fábrica' : x.nom?.[i] || `Versión ${i}`);
+  const cfgDe = (id) => { const x = versiones(id); return x.act ? { ...(x.v[x.act] || {}) } : {}; };
+  const guardar = (id, c) => {
+    const t = leerV(), x = t[id] || versiones(id);
+    if (!x.act) { // estabas mirando la de fábrica: el cambio va a la primera versión vacía (o a la 1)
+      x.act = [1, 2, 3].find((i) => !Object.keys(x.v[i] || {}).length) || 1;
+      AVISO = `Tu cambio quedó en «${nombreV(x, x.act)}». La de fábrica no se toca.`;
+    }
+    x.v[x.act] = c; t[id] = x; ponerV(t);
+  };
+  let AVISO = '';
 
   const CARRO = 'astillero-carrito';
   const carro = () => { try { return JSON.parse(localStorage.getItem(CARRO)) || []; } catch { return []; } };
@@ -63,6 +81,7 @@
     if (p.t === 'quantum') x.push(p.carga && `carga ${num(p.carga, 1)} s`, p.enfria && `espera ${num(p.enfria, 1)} s`);
     if (p.t === 'misil') x.push(p.guia && `guía ${({ Infrared: 'infrarroja', Electromagnetic: 'electromagnética', CrossSection: 'por silueta' })[p.guia] || p.guia}`, p.fija && `fija en ${num(p.fija, 1)} s`, p.alc && `${num(p.alc)} m`);
     if (p.t === 'mineria') x.push(p.poder && `${num(p.poder[0])}–${num(p.poder[1])}`, p.alc && `${num(p.alc)} m`);
+    if (D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial) x.push(`⚠️ medida de la ${D.version.split('-')[0]}`);
     if (p.em) x.push(`EM ${num(p.em)}`);
     if (p.ir) x.push(`IR ${num(p.ir)}`);
     return x.filter(Boolean).map(esc).join(' · ');
@@ -113,6 +132,7 @@
   // ===== 🚀 Naves =====
   const filtrosNaves = { q: '', tam: '', fab: '', orden: 'n' };
   function pintarNaves() {
+    $('as-flota')?.remove();
     document.body.classList.remove('as-en-ficha');
     const fabs = [...new Set(D.naves.map((n) => n.fab).filter(Boolean))].sort();
     const q = Ignis.normalizar(filtrosNaves.q);
@@ -172,14 +192,14 @@
     } catch { caja.innerHTML = '<p class="nota">No pude cargar los datos de Crafteo.</p>'; }
   }
   function pintarFicha() {
-    setTimeout(materiales, 0);
+    setTimeout(() => { materiales(); flotante(); AVISO = ''; }, 0);
     document.body.classList.add('as-en-ficha');
     const n = abierta, cfg = cfgDe(n.id), serie = totales(n), tuya = totales(n, cfg);
     const R = reparto(n, tuya);
     const cambios = Object.keys(cfg).length;
     $('as-contenido').innerHTML = `
       <button type="button" class="boton secundario chico as-volver" id="as-volver">← Todas las naves</button>
-      <div class="as-resumen" aria-label="Resumen de tu versión" data-version="Datos ${esc(D.version.split('-')[0])}">
+      <div class="as-resumen" aria-label="Resumen de tu versión" data-version="${D.parcial ? `Armas y escudos ${esc(D.parcial)}` : `Datos ${esc(D.version.split('-')[0])}`}">
         <span title="Suma de todas las armas, torretas incluidas">${ico('arma')}<small>DPS</small><b>${num(tuya.dps)}</b></span>
         <span>${ico('fija')}<small>Por disparo</small><b>${num(tuya.alfa)}</b></span>
         <span>${ico('misil')}<small>Misiles</small><b>${tuya.danoMis ? num(tuya.danoMis) : '—'}</b></span>
@@ -189,7 +209,7 @@
       <div class="as-ficha-cab">
         <div class="as-ficha-foto">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}"><span class="credito">Imagen oficial de RSI</span>` : (n.tierra ? '🚙' : '🚀')}</div>
         <div>
-          <h2 style="margin:.2rem 0">${esc(n.n)} <span class="as-version" title="La Star Citizen Wiki todavía no publica los datos de la 5.0: los números son de esta versión">Datos ${esc(D.version.split('-')[0])}</span></h2>
+          <h2 style="margin:.2rem 0">${esc(n.n)} <span class="as-version" title="${D.parcial ? `Armas y escudos de la ${esc(D.parcial)} (de SCMDB); casco, blindaje y misiles de la ${esc(D.version.split('-')[0])} hasta que la Star Citizen Wiki suba la 5.0` : 'La Star Citizen Wiki todavía no publica los datos de la 5.0: los números son de esta versión'}">${D.parcial ? `Armas y escudos ${esc(D.parcial)} · resto ${esc(D.version.split('-')[0])}` : `Datos ${esc(D.version.split('-')[0])}`}</span></h2>
           <p class="nota" style="margin:0">${esc(n.fab)}</p>
           <div class="as-etiquetas">${n.tam ? `<span>Tamaño ${n.tam}</span>` : ''}${n.rol ? `<span>${esc(n.rol)}</span>` : ''}${n.crew?.[0] ? `<span>👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}</span>` : ''}${n.scu ? `<span class="verde">📦 ${num(n.scu)} SCU</span>` : ''}${n.tierra ? '<span>🚙 Terrestre</span>' : ''}</div>
           <div class="as-cifras">
@@ -201,7 +221,9 @@
             ${cifra('🔥 Velocidad máxima', n.vel?.max, null, 0, ' m/s')}
             ${n.precio ? cifra('💰 Nave en el juego', n.precio, null, 0, ' aUEC') : ''}
           </div>
-          <p class="nota">${cambios ? `✎ <b>Tu versión</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica. <button type="button" class="boton secundario chico" id="as-reset">↺ Volver a la de fábrica</button>` : 'De fábrica. Toca <b>✎ Cambiar</b> en una ranura para armar tu versión.'}</p>
+          ${barraVersiones(n)}
+          ${AVISO ? `<p class="nota as-aviso-v">💾 ${esc(AVISO)}</p>` : ''}
+          <p class="nota">${cambios ? `✎ <b>${esc(nombreV(versiones(n.id), versiones(n.id).act))}</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica. <button type="button" class="boton secundario chico" id="as-reset">↺ Vaciar esta versión</button>` : 'De fábrica. Toca <b>✎ Cambiar</b> en una ranura para armar tu versión.'}</p>
           ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button></p>' : ''}
         </div>
       </div>
@@ -214,6 +236,13 @@
         ${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n)}${compras(n, cfg)}
       </div>
       <div class="as-final">${duelo(n)}${comparar(n)}</div>`;
+  }
+  function barraVersiones(n) {
+    const x = versiones(n.id);
+    const b = [0, 1, 2, 3].map((i) => { const c = i ? Object.keys(x.v[i] || {}).length : 0;
+      return `<button type="button" data-version="${i}" class="${x.act === i ? 'activa' : ''}" aria-pressed="${x.act === i}">${esc(nombreV(x, i))}${i ? `<small>${c ? `${c} cambio${c > 1 ? 's' : ''}` : 'vacía'}</small>` : '<small>solo para mirar</small>'}</button>`; }).join('');
+    return `<div class="as-versiones" role="group" aria-label="Versiones de la nave">${b}</div>
+      ${x.act ? `<p class="as-v-acc"><button type="button" class="boton secundario chico" id="as-v-nombre">✏️ Ponerle nombre</button> <button type="button" class="boton secundario chico" id="as-v-dup">📄 Copiar a otra versión</button></p>` : ''}`;
   }
   // Firma de una ranura y lo de dentro: dos ranuras iguales se muestran juntas («2×») y se cambian juntas
   function firma(k, s, cfg) { return `${s.t}|${s.min}|${s.max}|${s.e}|${puesta(s, k, cfg)}|${hijos(k, s, cfg).map((h, i) => firma(`${k}.${i}`, h, cfg)).join(',')}`; }
@@ -450,10 +479,10 @@
           <p>Tiempo para destruir al rival: <b>${seg(X.t)}</b></p><p>Mínimo para ganar: <b>${minimo(X, Y)}</b></p>
           <small>Físico ${num(X.at.fis)} · energía ${num(X.at.ene)} · distorsión ${num(X.at.dis)} por segundo</small></article>`;
       };
-      DUELO.texto = [`⚔️ Duelo · Astillero Ignis`, titulo, `${n.n}: ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${o.n}: ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Datos ${D.version.split('-')[0]} · simulación simple`].join('\n');
+      DUELO.texto = [`⚔️ Duelo · Astillero Ignis`, titulo, `${n.n}: ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${o.n}: ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Datos ${D.version.split('-')[0]}${D.parcial ? ` (armas y escudos ${D.parcial})` : ''} · simulación simple`].join('\n');
       html = `<h2 class="as-vs-titulo">${esc(titulo)}</h2><div class="as-vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
         <p><button type="button" class="boton secundario chico" id="as-vs-copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" id="as-vs-cambiar">⇄ Intercambiar</button></p>
-        <p class="nota">Simulación simple de la Orden: todas las armas disparando, primero se baja el escudo y luego la vida vital del casco (con su blindaje). No cuenta penetración, calor, munición, regeneración ni misiles. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
+        <p class="nota">${D.parcial ? `<b>⚠️ Ojo:</b> las armas y los escudos ya son de la ${esc(D.parcial)}, pero el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}. El tiempo real puede ser mayor. ` : ''}Simulación simple de la Orden: todas las armas disparando, primero se baja el escudo y luego la vida vital del casco (con su blindaje). No cuenta penetración, calor, munición, regeneración ni misiles. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
     }
     return `<section class="as-grupo as-duelo"><h3>⚔️ Duelo</h3>
       <div class="as-filtros"><input id="as-rival" list="as-naves-lista2" placeholder="¿Contra qué nave? Sabre, Arrow, Hornet…" value="${o ? esc(o.n) : ''}"><datalist id="as-naves-lista2">${lista}</datalist></div>${html}</section>`;
@@ -526,7 +555,14 @@
       <div class="as-barra-total ${pct < 100 ? 'pasa' : ''}"><i style="width:${Math.min(100, (pide / t.frio) * 100)}%"></i></div>
       <p class="nota">${pct >= 100 ? '✅ Alcanza: la nave no se calienta de más.' : '⚠️ No alcanza: con todo encendido la nave se calienta. Pon enfriadores mejores o apaga algo.'}</p></section>`;
   }
+  let CARRO_RES = null;
+  function flotante() {
+    $('as-flota')?.remove();
+    if (!CARRO_RES || !abierta || tab !== 'naves') return;
+    document.body.insertAdjacentHTML('beforeend', `<button type="button" id="as-flota" class="as-flota" aria-label="Ir a la lista de compras">🛒 <b>${CARRO_RES.n}</b><span>${Ignis.dinero(CARRO_RES.total)}</span></button>`);
+  }
   function compras(n, cfg) {
+    CARRO_RES = null;
     const ids = [...Object.values(cfg), ...carro()];
     const lista = ids.map((id) => ({ id, p: D.piezas[id] })).filter((x) => x.p);
     if (!lista.length) return '';
@@ -537,7 +573,8 @@
       if (t) total += t.p;
       return `<li><b>${esc(p.n)}</b> — ${t ? `${Ignis.dinero(t.p)} en ${esc(t.t)}${t.s ? ` (${esc(t.s)})` : ''}` : (p.craft ? '🛠️ no se vende: se craftea' : 'no se vende en tiendas')}${p.craft && t ? ' · 🛠️ también se craftea' : ''} <button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha">📋</button>${carro().includes(id) ? ` <button type="button" class="boton secundario chico" data-carro="${esc(id)}" aria-label="Quitar">✕</button>` : ''}</li>`;
     }).join('');
-    return `<section class="as-grupo"><h3>🛒 Lista de compras</h3><ul class="as-compras">${li}</ul>
+    CARRO_RES = { n: lista.length, total };
+    return `<section class="as-grupo" id="as-compras-sec"><h3>🛒 Lista de compras</h3><ul class="as-compras">${li}</ul>
       <p><b>Total: ${Ignis.dinero(total)}</b> <small class="nota">(la tienda más barata de cada pieza)</small></p>
       <p class="nota">Entran las piezas que cambiaste y las que agregaste con 🛒. Lo que se craftea lo ves en <a href="crafteo.html">🧪 Crafteo</a>.</p>
       ${soloFab.length ? `<div id="as-mats" data-ids="${esc(soloFab.map((x) => x.id).join(','))}"><p class="nota">🧪 ${soloFab.length} pieza${soloFab.length > 1 ? 's' : ''} no se vende${soloFab.length > 1 ? 'n' : ''}: calculando los materiales para fabricarla${soloFab.length > 1 ? 's' : ''}…</p></div>` : ''}
@@ -630,6 +667,7 @@
   };
   const dato = (p, k) => (k === 'danoT' ? valor(p, 'misil') : k === 'poderMax' ? p.poder?.[1] : p[k]);
   function pintarPiezas() {
+    $('as-flota')?.remove();
     document.body.classList.remove('as-en-ficha');
     const lista0 = Object.entries(D.piezas).filter(([, p]) => p.t === fp.t && !p.propia);
     const clases = [...new Set(lista0.map(([, p]) => p.clase).filter(Boolean))].sort();
@@ -655,7 +693,7 @@
       <p class="nota">${lista.length} piezas. Toca un encabezado para ordenar (otra vez, al revés).</p>
       <div class="as-tabla-caja"><table class="as-tabla">
         <thead><tr>${th('n', 'Pieza', false)}<th class="num">Tam.</th><th>Grado</th>${cols.map(([k, t]) => th(k, t)).join('')}${th('precio', 'Precio más bajo')}</tr></thead>
-        <tbody>${lista.slice(0, 300).map(([, p]) => `<tr><td><b>${esc(p.n)}</b><br><small class="nota">${esc(p.fab)}${p.craft ? ' · 🛠️ se craftea' : ''}</small></td>
+        <tbody>${lista.slice(0, 300).map(([, p]) => `<tr><td><b>${esc(p.n)}</b><br><small class="nota">${esc(p.fab)}${p.craft ? ' · 🛠️ se craftea' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ` · ⚠️ medida de la ${D.version.split('-')[0]}` : ''}</small></td>
           <td class="num">S${p.tam ?? '?'}</td><td>${p.grado ? `<span class="as-grado ${esc(p.grado)}">${esc(p.grado)}</span> <small>${esc(p.clase || '')}</small>` : '—'}</td>
           ${cols.map(([k]) => `<td class="num">${num(dato(p, k), k === 'comb' ? 4 : 1)}</td>`).join('')}
           <td class="num">${p.tiendas?.[0] ? `${Ignis.dinero(p.tiendas[0].p)}<br><small class="nota">${esc(p.tiendas[0].l || p.tiendas[0].t)}</small>` : '—'}</td></tr>`).join('')}</tbody>
@@ -695,6 +733,14 @@
     if (b.id === 'as-vs-copiar') { navigator.clipboard?.writeText(DUELO.texto || '').then(() => { b.textContent = '✅ Copiado'; }); return; }
     if (b.id === 'as-vs-cambiar') { const o = DUELO.rival; DUELO.rival = abierta.id; [DUELO.pa, DUELO.pb] = [DUELO.pb, DUELO.pa]; return abrirNave(o); }
     if (b.id === 'as-reset') { guardar(abierta.id, {}); return pintarFicha(); }
+    if (b.dataset.version) { const t = leerV(); t[abierta.id] = versiones(abierta.id); t[abierta.id].act = +b.dataset.version; ponerV(t); AVISO = ''; if (REP[abierta.id]) REP[abierta.id].puntos = null; return pintarFicha(); }
+    if (b.id === 'as-v-nombre') { const t = leerV(), x = t[abierta.id] = versiones(abierta.id); const nom = prompt('Nombre para esta versión (por ejemplo: Caza de recompensas, Minería):', x.nom?.[x.act] || ''); if (nom == null) return; (x.nom ||= {})[x.act] = nom.trim().slice(0, 30) || undefined; if (!x.nom[x.act]) delete x.nom[x.act]; ponerV(t); return pintarFicha(); }
+    if (b.id === 'as-v-dup') {
+      const t = leerV(), x = t[abierta.id] = versiones(abierta.id), libre = [1, 2, 3].find((i) => i !== x.act && !Object.keys(x.v[i] || {}).length);
+      if (!libre) { AVISO = 'Ya tienes las 3 versiones ocupadas: vacía una con «↺ Volver a la de fábrica» para copiar ahí.'; return pintarFicha(); }
+      x.v[libre] = { ...(x.v[x.act] || {}) }; x.act = libre; ponerV(t); AVISO = `Copiada en «${nombreV(x, libre)}»: ahora estás en ella.`; return pintarFicha();
+    }
+    if (b.id === 'as-flota') { $('as-compras-sec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (b.dataset.info) { cerrarElegir(); return ficha(b.dataset.info); }
     if (b.dataset.carro && b.dataset.cerrar) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); cerrarElegir(); return pintarFicha(); }
     if (b.dataset.carro) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); return pintarFicha(); }
@@ -765,7 +811,8 @@
 
   Ignis.datos('astillero').then((d) => {
     D = d;
-    $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> (la Wiki todavía no trae la 5.0; se actualiza sola cuando la suba). `);
+    if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; }
+    $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
     pintar();
     desdeEnlace();
     addEventListener('hashchange', () => { if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace(); });

@@ -104,6 +104,8 @@ window.AJUSTES = {
         "<b>En prueba, chatarrería:</b> los contratos de Adagio que mandaban siempre al mismo lugar.",
         "<b>En prueba, naves:</b> la salida lenta de la atmósfera de Orison y los fallos al desacoplar una nave cuando la nave madre está aterrizada.",
         "<b>En prueba, servidores:</b> tres de las caídas más comunes y un bloqueo.",
+        "<b>En prueba, Levski y Nyx:</b> los personajes de Levski y de las estaciones de Nyx que se quedaban asustados después de ver reaparecer a un jugador.",
+        "<b>Desde el 21 de diciembre, llegando por partes a los servidores:</b> la fila del hangar que se trababa, torretas que no despertaban, la carga que no aparecía en Red Wind Linehaul (Nyx I) y los elevadores que no aceptaban carga con varios contratos al mismo destino.",
         "<b>Crafteo, misiones, minería y Wikelo:</b> comparamos los datos con los de antes y no cambió nada."
       ]
     },

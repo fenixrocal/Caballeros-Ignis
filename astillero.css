@@ -286,3 +286,17 @@ main.herramienta > .contenido { position: relative; }
 .as-ficha .as-grupo { margin: .8rem 0 0; }
 .as-ficha .as-compras small, #as-mats small { color: var(--suave); }
 .as-compras .boton.chico { min-height: 32px; padding: .15rem .5rem; margin-left: .3rem; }
+
+/* 💾 Versiones de la nave */
+.as-versiones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: .6rem 0 .3rem; }
+.as-versiones button { min-height: 48px; border-radius: 10px; border: 1px solid var(--borde-campo); background: var(--fondo2); color: var(--texto); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; padding: .3rem .4rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
+.as-versiones button small { display: block; font-weight: 500; font-size: .72rem; color: var(--suave); }
+.as-versiones button.activa { border-color: #e67e22; background: #382314; color: #ffd27a; }
+.as-v-acc { margin: .2rem 0; } .as-aviso-v { color: #ffd27a !important; }
+@media (max-width: 520px) { .as-versiones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 🛒 Carrito siempre a la vista */
+.as-flota { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 800; display: flex; align-items: center; gap: .45rem; min-height: 52px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid #e67e22; background: #9b4515; color: #fff4e3; font: inherit; font-size: 1rem; cursor: pointer; box-shadow: 0 8px 28px rgba(0, 0, 0, .55); }
+.as-flota b { background: #fff4e3; color: #9b4515; border-radius: 999px; min-width: 1.6rem; padding: 0 .4rem; text-align: center; }
+.as-flota span { font-weight: 700; }
+body.menu-abierto .as-flota { display: none; }
+@media (max-width: 700px) { .as-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); } .as-filtros > input[type=search], .as-filtros > input:first-child { grid-column: 1 / -1; } }
