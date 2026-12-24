@@ -125,3 +125,8 @@
   .as-resumen span { flex: none; }
   .as-resumen b { font-size: 1.02rem; } .as-resumen small { font-size: .72rem; }
 }
+
+.as-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: baseline; padding: .3rem 0; border-bottom: 1px dashed var(--borde); font-size: .92rem; }
+.as-fila > span:first-child { color: var(--suave); } .as-fila b { text-align: right; } .as-fila small { grid-column: 1 / -1; color: var(--suave); font-size: .75rem; margin-top: -.2rem; }
+.as-fila .dif { grid-column: 2; text-align: right; }
+.as-comp td.gana { color: #9fe3b6; font-weight: 800; }
