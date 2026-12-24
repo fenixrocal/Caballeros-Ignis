@@ -100,8 +100,8 @@
       if (s.t === 'quantum') t.q += p.usa || 0;
       const g = DE_TIPO[s.t];
       if (g && g !== 'QuantumDrive' && p.usa) t.pide[g] = (t.pide[g] || 0) + p.usa;
-      // Cada escudo, enfriador, radar, cuántico y láser minero tiene su propia columna de puntos (las armas van juntas)
-      if (g && g !== 'WeaponGun' && p.usa) t.inst.push({ k: `${g}#${k}`, g, pide: p.usa });
+      // Como en el juego: cada enfriador tiene su propia barra de puntos; lo demás va en una barra por grupo
+      if (g === 'Cooler' && p.usa) t.inst.push({ k: `${g}#${k}`, g, pide: p.usa });
     }
     // Lo que no son piezas cambiables (motores, soporte vital, tractor…) sale de la ficha de la nave
     for (const [g, v] of Object.entries(nave.pe?.pide || {})) if (!(g in t.pide) && !Object.values(DE_TIPO).includes(g)) t.pide[g] = v;
@@ -287,6 +287,8 @@
       lista.push({ ...x });
     }
     if (modo !== 'nav' && t.pide.WeaponGun) lista.push({ k: 'WeaponGun', g: 'WeaponGun', pide: t.pide.WeaponGun, max: Math.ceil(Math.max(t.pide.WeaponGun, tope.WeaponGun || 0)) });
+    if (modo !== 'nav' && t.pide.Shield) lista.push({ k: 'Shield', g: 'Shield', pide: t.pide.Shield });
+    for (const g of ['Radar', 'WeaponMining']) if (t.pide[g]) lista.push({ k: g, g, pide: t.pide[g] });
     for (const [g, v] of Object.entries(t.pide)) if (!Object.values(DE_TIPO).includes(g)) lista.push({ k: g, g, pide: v });
     if (modo === 'nav' && !lista.some((x) => x.g === 'QuantumDrive')) lista.push({ k: 'QuantumDrive', g: 'QuantumDrive', pide: Math.max(t.q, 1) });
     lista.sort((a, b) => ORDEN_AUTO.indexOf(a.g) - ORDEN_AUTO.indexOf(b.g));
@@ -295,7 +297,7 @@
     for (const x of lista) {
       vistos[x.g] = (vistos[x.g] || 0) + 1;
       const base = (GRUPO[x.g] || x.g).split(' ').slice(1).join(' ') || x.g;
-      const uno = { Shield: 'Escudo', Cooler: 'Enfriador', QuantumDrive: 'Cuántico', WeaponMining: 'Láser' }[x.g];
+      const uno = { Cooler: 'Enfriador', QuantumDrive: 'Cuántico', WeaponMining: 'Minería' }[x.g];
       x.nom = cuenta[x.g] > 1 ? `${uno || base} ${vistos[x.g]}` : (uno || base);
       x.max = Math.max(1, x.max || Math.ceil(x.pide));
     }
