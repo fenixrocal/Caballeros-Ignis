@@ -819,7 +819,30 @@
   // ===== ⚔️ VS Ignis: duelo animado entre dos naves (hecho desde cero por la Orden) =====
   // Usa las versiones guardadas de cada nave, las medidas de armas y escudos de la 5.0 y la misma cuenta del Duelo:
   // primero cae el escudo y luego la vida vital del casco, con su blindaje. El cálculo completo es ProteoDPS de Braisro28.
-  const VS = { a: null, b: null, va: null, vb: null, pa: 60, pb: 60, vel: 1, t: 0, juega: false, raf: 0, ult: 0, balas: [], chispas: [], fin: null };
+  // 🎬 Motor 3D (vs3d.js, hecho para la Orden): se baja solo al abrir el VS; si no se puede, queda el 2D
+  let V3 = null; // promesa de carga
+  const usar3D = () => { try { return localStorage.getItem('vs-modo') !== '2d'; } catch { return true; } };
+  const cargar3D = () => (V3 ||= new Promise((ok) => {
+    if (window.IgnisVS3D) return ok(true);
+    const sc = document.createElement('script'); sc.src = 'vs3d.js?v=202612261700'; sc.onload = () => ok(!!window.IgnisVS3D); sc.onerror = () => ok(false); document.head.append(sc);
+  }));
+  const apagar3D = () => { if (VS.motor) { try { window.IgnisVS3D.destruir(); } catch {} VS.motor = false; } };
+  const azarF = (n) => { const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+  // Disparos e impactos calculados por fórmula: el mismo segundo da siempre los mismos (para saltar en la línea de tiempo)
+  function disparosEn(t, dur, lados, vuelo = 0.35) {
+    const disparos = [], impactos = [];
+    for (const L of lados) {
+      if (!L.porSeg) continue;
+      const otro = L.de === 'a' ? 'b' : 'a', sem = L.de === 'a' ? 0 : 5000, ult = Math.floor(Math.min(t, dur) * L.porSeg);
+      for (let i = Math.max(0, ult - Math.ceil((vuelo + 1) * L.porSeg)); i <= ult; i++) {
+        const t0 = (i + azarF(i + sem) * 0.5) / L.porSeg, e = t - t0; if (e < 0) continue;
+        const r = azarF(i * 3 + sem + 1), tipo = r < L.fis ? 'fis' : r < L.fis + L.ene ? 'ene' : 'dis', y = azarF(i * 7 + sem + 2) - 0.5, acierta = azarF(i * 11 + sem + 3) < L.precision;
+        if (e < vuelo) disparos.push({ de: L.de, tipo, avance: e / vuelo, y, acierta }); else if (acierta && e - vuelo < 1) impactos.push({ en: otro, tipo, y, hace: e - vuelo });
+      }
+    }
+    return { disparos, impactos };
+  }
+  const VS = { motor: false, a: null, b: null, va: null, vb: null, pa: 60, pb: 60, vel: 1, t: 0, juega: false, raf: 0, ult: 0, balas: [], chispas: [], fin: null };
   const COLOR_T = { fis: '#ffb36b', ene: '#8fe3f0', dis: '#c79bff' };
   const lado = (k) => {
     const n = D.naves.find((x) => x.id === VS[k]);
@@ -856,6 +879,7 @@
       <label>Precisión <input type="range" min="0" max="100" value="${VS['p' + k]}" data-vs-prec="${k}"> <b>${VS['p' + k]} %</b></label></div>`;
   }
   function pintarVS() {
+    apagar3D();
     document.body.classList.remove('as-en-ficha'); $('as-flota')?.remove();
     if (!VS.a) { VS.a = abierta?.id || 'aegs-gladius'; VS.b = VS.b || 'aegs-sabre'; }
     const R = calcularVS();
@@ -866,10 +890,10 @@
         <datalist id="vs-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist>
         <div class="vs-eleccion">${selectorNave('a')}<button type="button" class="boton secundario" data-vs="cambiar" aria-label="Intercambiar">⇄</button>${selectorNave('b')}</div>
         ${R ? `
-        <div class="vs-arena" id="vs-arena">
+        <div class="vs-arena ${usar3D() ? 'con3d' : ''}" id="vs-arena">
           <div class="vs-nave a"><div class="vs-foto">${foto(R.A)}</div><h3>${esc(R.A.n.n)}</h3><small>${esc(R.A.nom)}</small>
             <div class="vs-barra esc"><i id="vs-esc-a"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-a"></i><span>Casco</span></div></div>
-          <canvas id="vs-lienzo" aria-hidden="true"></canvas>
+          <canvas id="vs-lienzo" aria-hidden="true"></canvas><div class="vs-3d" id="vs-3d" hidden></div>
           <div class="vs-nave b"><div class="vs-foto">${foto(R.B)}</div><h3>${esc(R.B.n.n)}</h3><small>${esc(R.B.nom)}</small>
             <div class="vs-barra esc"><i id="vs-esc-b"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-b"></i><span>Casco</span></div></div>
           <div class="vs-reloj" id="vs-reloj">0.00 s</div>
@@ -878,11 +902,23 @@
           <button type="button" class="boton" data-vs="jugar">${VS.juega ? '⏸ Pausa' : '▶ Pelear'}</button>
           <button type="button" class="boton secundario" data-vs="reiniciar">↺</button>
           <input type="range" min="0" max="1000" value="${Math.round((VS.t / R.dur) * 1000)}" data-vs="linea" aria-label="Tiempo del combate">
+          <button type="button" class="boton secundario chico" data-vs="modo" title="Cambiar entre la arena 3D y la 2D">${usar3D() ? '🖼️ Ver en 2D' : '🎬 Ver en 3D'}</button>
           <select data-vs="vel" aria-label="Velocidad">${[0.25, 0.5, 1, 2, 4].map((v) => `<option value="${v}" ${v === VS.vel ? 'selected' : ''}>×${v}</option>`).join('')}</select>
         </div>
         <div id="vs-informe">${informeVS(R)}</div>` : '<p class="nota">Elige las dos naves para empezar.</p>'}
       </section>`;
-    if (R) { VS.R = R; dibujarVS(); }
+    if (R) { VS.R = R; dibujarVS(); if (usar3D()) montar3D(R); }
+  }
+  async function montar3D(R) {
+    if (!(await cargar3D()) || !window.IgnisVS3D.disponible?.() || VS.R !== R) return; // sin 3D: sigue el 2D
+    const caja = $('vs-3d'); if (!caja) return;
+    caja.hidden = false;
+    const ok = window.IgnisVS3D.montar(caja, {
+      a: { nombre: R.A.n.n, color: '#8fe3f0', tam: R.A.n.tam || 2 }, b: { nombre: R.B.n.n, color: '#ffb36b', tam: R.B.n.tam || 2 },
+      ligero: matchMedia('(max-width: 760px), (pointer: coarse)').matches, quieto: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    });
+    if (!ok) { caja.hidden = true; return; }
+    VS.motor = true; $('vs-arena')?.classList.add('en3d'); dibujarVS();
   }
   function informeVS(R) {
     const { A, B } = R;
@@ -919,6 +955,12 @@
     const barra = (id, v) => { const el = $(id); if (el) el.style.width = `${Math.max(0, v) * 100}%`; };
     barra('vs-esc-a', ea.esc); barra('vs-cas-a', ea.casco); barra('vs-esc-b', eb.esc); barra('vs-cas-b', eb.casco);
     const reloj = $('vs-reloj'); if (reloj) reloj.textContent = `${num(VS.t, 2)} s`;
+    if (VS.motor) { // el motor 3D dibuja; aquí solo le contamos qué pasa
+      const lado3 = (X, de) => { const tot = X.at.fis + X.at.ene + X.at.dis; return { de, porSeg: tot && X.p ? Math.min(14, 3 + Math.log10(1 + tot) * 2.5) : 0, fis: tot ? X.at.fis / tot : 0, ene: tot ? X.at.ene / tot : 0, precision: X.p / 100 }; };
+      try { window.IgnisVS3D.actualizar({ t: VS.t, dur: R.dur, a: { escudo: ea.esc, casco: ea.casco }, b: { escudo: eb.esc, casco: eb.casco }, ...disparosEn(VS.t, R.dur, [lado3(R.A, 'a'), lado3(R.B, 'b')]), gana: R.gana, fin: R.gana ? R.fin : null }); } catch {}
+      const linea = document.querySelector('[data-vs="linea"]'); if (linea && VS.juega) linea.value = Math.round((VS.t / R.dur) * 1000);
+      return;
+    }
     g.clearRect(0, 0, W, H);
     // rejilla de fondo
     g.strokeStyle = 'rgba(43,182,201,.08)'; g.lineWidth = 1;
@@ -957,7 +999,7 @@
     const cv = $('vs-lienzo'); if (!cv) { VS.juega = false; return; }
     const W = cv.getBoundingClientRect().width, H = cv.getBoundingClientRect().height, xa = W * 0.08, xb = W * 0.92;
     // nuevos disparos: más cuanto más DPS (con tope para que no se trabe)
-    for (const [X, de, a] of [[R.A, xa, xb], [R.B, xb, xa]]) {
+    if (!VS.motor) for (const [X, de, a] of [[R.A, xa, xb], [R.B, xb, xa]]) {
       const tot = X.at.fis + X.at.ene + X.at.dis; if (!tot || X.p === 0) continue;
       const porSeg = Math.min(14, 3 + Math.log10(1 + tot) * 2.5), n = Math.floor(t0 * porSeg) !== Math.floor(VS.t * porSeg) ? 1 : 0;
       for (let i = 0; i < n; i++) { const r = Math.random() * tot, tipo = r < X.at.fis ? 'fis' : r < X.at.fis + X.at.ene ? 'ene' : 'dis'; VS.balas.push({ t0: VS.t, dur: 0.35, de, a, y: H / 2 + (Math.random() - 0.5) * H * 0.5, tipo, acierta: Math.random() * 100 < X.p }); }
@@ -996,10 +1038,12 @@
     if (que === 'cambiar') { [VS.a, VS.b] = [VS.b, VS.a]; [VS.va, VS.vb] = [VS.vb, VS.va]; [VS.pa, VS.pb] = [VS.pb, VS.pa]; VS.t = 0; return pintarVS(); }
     if (que === 'copiar') { navigator.clipboard?.writeText(VS.texto || '').then(() => { b.textContent = '✅ Copiado'; }); return; }
     if (que === 'png') return tarjetaPNG();
+    if (que === 'modo') { try { localStorage.setItem('vs-modo', usar3D() ? '2d' : '3d'); } catch {} VS.juega = false; cancelAnimationFrame(VS.raf); return pintarVS(); }
   }
 
   // ===== Eventos =====
   function pintar() {
+    if (tab !== 'vs') { apagar3D(); VS.juega = false; cancelAnimationFrame(VS.raf); }
     document.querySelectorAll('#as-tabs button').forEach((b) => b.classList.toggle('activa', b.dataset.tab === tab));
     if (tab === 'piezas') return pintarPiezas();
     if (tab === 'vs') return pintarVS();

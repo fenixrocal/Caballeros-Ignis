@@ -398,3 +398,14 @@ body.menu-abierto .as-flota { display: none; }
 .as-carro section.cr-parada, .as-carro section.cr-ruta { padding-top: 0; padding-bottom: 0; }
 .as-carro section.cr-ruta { padding: .6rem .8rem; }
 .cr-sel { grid-column: 2 / -1; width: 100%; min-height: 40px; font-size: 14px; background: var(--fondo2); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: 8px; padding: 0 .4rem; }
+
+/* 🎬 Arena 3D: todo el ancho y más alto; las naves y sus barras arriba */
+.vs-3d { width: 100%; height: clamp(280px, 52vw, 560px); border-radius: 12px; overflow: hidden; position: relative; }
+.vs-arena.en3d { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; min-height: 0; }
+.vs-arena.en3d > canvas { display: none; }
+.vs-arena.en3d .vs-3d { grid-column: 1 / -1; grid-row: 2; }
+.vs-arena.en3d .vs-nave.a { grid-column: 1; grid-row: 1; } .vs-arena.en3d .vs-nave.b { grid-column: 2; grid-row: 1; }
+.vs-arena.en3d .vs-foto { display: none; }
+.vs-arena.en3d .vs-reloj { top: auto; bottom: .9rem; z-index: 2; }
+.vs-mando { grid-template-columns: auto auto minmax(0, 1fr) auto auto; }
+@media (max-width: 700px) { .vs-mando { grid-template-columns: auto auto minmax(0, 1fr); } .vs-mando [data-vs=modo] { grid-column: 1 / 3; } }
