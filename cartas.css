@@ -54,8 +54,9 @@
 .cr-item:focus-visible { outline: 2px solid var(--principal); outline-offset: 4px; }
 /* Detalle */
 .cr-fondo { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, .7); }
-.cr-detalle { position: fixed; z-index: 901; inset: 0; display: grid; grid-template-columns: minmax(0, auto) minmax(260px, 380px); gap: 1.6rem; align-items: center; justify-content: center; padding: calc(var(--alto-barra, 64px) + 1rem) 1.2rem 1.2rem; overflow-y: auto; pointer-events: none; }
+.cr-detalle { position: fixed; z-index: 901; inset: 0; display: grid; grid-template-columns: minmax(0, auto) minmax(260px, 380px); gap: 1.6rem; align-items: center; justify-content: center; padding: calc(var(--alto-barra, 64px) + 1rem) 1.2rem 1.2rem; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .cr-detalle > * { pointer-events: auto; }
+.cr-grande, .cr-grande .carta { touch-action: pan-y; } /* en el celular el dedo desplaza; la carta igual se inclina */
 .cr-grande { width: min(440px, 86vw, calc((100dvh - var(--alto-barra, 64px) - 3rem) * 750 / 1050)); perspective: 1200px; }
 .cr-grande .carta { transition: transform .2s ease-out; transform-style: preserve-3d; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .6)); }
 .cr-info { background: var(--fondo2); border: 1px solid var(--borde); border-radius: 16px; padding: 1.1rem 1.2rem; }
