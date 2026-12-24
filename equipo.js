@@ -85,6 +85,8 @@ function portada() {
 
 const salida = document.getElementById('r-obj');
 Ignis.cargando(salida, 'Cargando objetos…');
+// El enlace directo (?q=) se lee antes de pintar la portada, que limpia la dirección
+const pedido = new URLSearchParams(location.search).get('q');
 Promise.all([Ignis.datos('objetos'), Ignis.datos('crafteo').catch(() => null)]).then(([o, c]) => {
   O = o;
   if (c) {
@@ -108,6 +110,6 @@ Promise.all([Ignis.datos('objetos'), Ignis.datos('crafteo').catch(() => null)]).
     if (c) { document.getElementById('cat').value = c.dataset.cat; porCategoria(c.dataset.cat); return; }
   });
   salida.addEventListener('click', (e) => { const a = e.target.closest('[data-i]'); if (a) { e.preventDefault(); const x = lista[Number(a.dataset.i)]; document.getElementById('q-obj').value = x.nombre; verObjeto(x); scrollTo({ top: 0, behavior: 'smooth' }); } });
-  const q = new URLSearchParams(location.search).get('q');
+  const q = pedido;
   if (q) { const x = Ignis.buscar(lista, q)[0]; if (x) { document.getElementById('q-obj').value = x.nombre; verObjeto(x); } }
 }).catch((e) => Ignis.error(salida, e));

@@ -280,3 +280,9 @@ main.herramienta > .contenido { position: relative; }
 .as-resumen::after { content: attr(data-version); position: absolute; right: .6rem; top: -.55rem; font-size: .66rem; font-weight: 800; color: #ffd070; background: #2a1f12; border: 1px solid #9f651f; border-radius: 6px; padding: 0 .35rem; }
 @media (min-width: 901px) { .as-ficha-foto { aspect-ratio: auto !important; width: 100%; height: clamp(220px, 20vw, 320px); max-height: none; } }
 .as-op .barra i { height: 6px !important; border-radius: 99px; }
+
+.as-ficha .lista { padding: .6rem 1rem 1.2rem; }
+.as-ficha header .as-ico { width: 34px; height: 34px; }
+.as-ficha .as-grupo { margin: .8rem 0 0; }
+.as-ficha .as-compras small, #as-mats small { color: var(--suave); }
+.as-compras .boton.chico { min-height: 32px; padding: .15rem .5rem; margin-left: .3rem; }

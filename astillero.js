@@ -154,7 +154,25 @@
     const dif = Math.abs(d) > 0.05 ? `<span class="dif ${d > 0 ? 'sube' : 'baja'}">${d > 0 ? '▲' : '▼'} ${num(Math.abs(d), dec)}</span>` : '';
     return `<div class="as-cifra"><small>${etq}</small><b>${num(v, dec)}${unidad}</b>${dif}</div>`;
   }
+  async function materiales() { // suma lo que piden los blueprints de las piezas que solo se fabrican
+    const caja = $('as-mats');
+    if (!caja) return;
+    try {
+      const d = await crafteo(), suma = new Map(), sin = [];
+      for (const id of caja.dataset.ids.split(',')) {
+        const p = D.piezas[id], b = p && bpDe(d, p);
+        if (!b) { if (p) sin.push(p.n); continue; }
+        for (const i of b.ingredientes || []) {
+          const o = i.opciones[0]; if (!o) continue;
+          const k = `${o.nombre}|${o.recurso ? 1 : 0}`, x = suma.get(k) || { ...o, cantidad: 0, calidad: 0 };
+          x.cantidad += o.cantidad; x.calidad = Math.max(x.calidad, o.calidad || 0); suma.set(k, x);
+        }
+      }
+      caja.innerHTML = `<p><b>🧪 Para fabricar lo que no se vende</b> <small class="nota">(primera opción de cada ranura)</small>:</p><ul class="as-compras">${[...suma.values()].sort((a, z) => z.cantidad - a.cantidad).map((o) => `<li>${mat(o)}</li>`).join('')}</ul>${sin.length ? `<p class="nota">Sin blueprint en los datos: ${esc(sin.join(', '))}.</p>` : ''}`;
+    } catch { caja.innerHTML = '<p class="nota">No pude cargar los datos de Crafteo.</p>'; }
+  }
   function pintarFicha() {
+    setTimeout(materiales, 0);
     document.body.classList.add('as-en-ficha');
     const n = abierta, cfg = cfgDe(n.id), serie = totales(n), tuya = totales(n, cfg);
     const R = reparto(n, tuya);
@@ -267,7 +285,7 @@
       ${ico(id === FIJA ? 'fija' : s.t)}
       <span class="as-tam" title="Tamaño que acepta">${ks.length > 1 ? `<i>${ks.length}×</i>` : ''}${tam}</span>
       <span class="nom">${cfg[k] ? '<em class="as-cambiada">Cambiada</em>' : ''}<b>${p ? esc(p.n) : `<i>Vacía</i>${puede ? ' <small>— toca ✎ para ponerle algo</small>' : ''}`}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}</span>
-      <span class="acc">${p && !v0 && (p.tiendas?.length || p.craft) ? `<button type="button" class="boton secundario chico ${enCarro ? 'activo' : ''}" data-carro="${esc(id)}" aria-label="Agregar a la lista de compras" title="${enCarro ? 'Quitar de' : 'Agregar a'} la lista de compras">🛒</button>` : ''}${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${ks.join(',')}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar${ks.length > 1 ? ` las ${ks.length}` : ''}</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒 Fija</span>`}</span>
+      <span class="acc">${p && !v0 ? `<button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha de ${esc(p.n)}" title="Ficha: tiendas, blueprint y materiales">📋</button>` : ''}${p && !v0 && (p.tiendas?.length || p.craft) ? `<button type="button" class="boton secundario chico ${enCarro ? 'activo' : ''}" data-carro="${esc(id)}" aria-label="Agregar a la lista de compras" title="${enCarro ? 'Quitar de' : 'Agregar a'} la lista de compras">🛒</button>` : ''}${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${ks.join(',')}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar${ks.length > 1 ? ` las ${ks.length}` : ''}</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒 Fija</span>`}</span>
     </div>`;
   }
   function pips(v, tope, fuera) {
@@ -513,14 +531,16 @@
     const lista = ids.map((id) => ({ id, p: D.piezas[id] })).filter((x) => x.p);
     if (!lista.length) return '';
     let total = 0;
+    const soloFab = lista.filter(({ p }) => !p.tiendas?.length && p.craft);
     const li = lista.map(({ p, id }) => {
       const t = p.tiendas?.[0];
       if (t) total += t.p;
-      return `<li><b>${esc(p.n)}</b> — ${t ? `${Ignis.dinero(t.p)} en ${esc(t.t)}${t.s ? ` (${esc(t.s)})` : ''}` : (p.craft ? '🛠️ no se vende: se craftea' : 'no se vende en tiendas')}${p.craft && t ? ' · 🛠️ también se craftea' : ''}${carro().includes(id) ? ` <button type="button" class="boton secundario chico" data-carro="${esc(id)}" aria-label="Quitar">✕</button>` : ''}</li>`;
+      return `<li><b>${esc(p.n)}</b> — ${t ? `${Ignis.dinero(t.p)} en ${esc(t.t)}${t.s ? ` (${esc(t.s)})` : ''}` : (p.craft ? '🛠️ no se vende: se craftea' : 'no se vende en tiendas')}${p.craft && t ? ' · 🛠️ también se craftea' : ''} <button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha">📋</button>${carro().includes(id) ? ` <button type="button" class="boton secundario chico" data-carro="${esc(id)}" aria-label="Quitar">✕</button>` : ''}</li>`;
     }).join('');
     return `<section class="as-grupo"><h3>🛒 Lista de compras</h3><ul class="as-compras">${li}</ul>
       <p><b>Total: ${Ignis.dinero(total)}</b> <small class="nota">(la tienda más barata de cada pieza)</small></p>
       <p class="nota">Entran las piezas que cambiaste y las que agregaste con 🛒. Lo que se craftea lo ves en <a href="crafteo.html">🧪 Crafteo</a>.</p>
+      ${soloFab.length ? `<div id="as-mats" data-ids="${esc(soloFab.map((x) => x.id).join(','))}"><p class="nota">🧪 ${soloFab.length} pieza${soloFab.length > 1 ? 's' : ''} no se vende${soloFab.length > 1 ? 'n' : ''}: calculando los materiales para fabricarla${soloFab.length > 1 ? 's' : ''}…</p></div>` : ''}
       <p><button type="button" class="boton secundario chico" id="as-copiar-lista">📋 Copiar la lista</button></p></section>`;
   }
 
@@ -553,6 +573,46 @@
       <button type="button" class="boton secundario chico" id="as-el-cerrar">✕</button></header><div class="lista">${html}</div></div>`);
     document.body.classList.add('menu-abierto');
     $('as-el').dataset.k = kk;
+  }
+  // 📋 Ficha de una pieza: estadísticas, todas sus tiendas, su blueprint con materiales y misiones, y enlaces a Equipo y Crafteo
+  let CRAFT = null;
+  const crafteo = () => (CRAFT ||= Ignis.datos('crafteo').then((d) => {
+    d.porNombre = new Map(d.blueprints.map((b) => [Ignis.normalizar(b.nombre), b]));
+    return d;
+  }));
+  const bpDe = (d, p) => d.porNombre.get(Ignis.normalizar(p.n));
+  const mat = (o) => (o.recurso
+    ? `<b>${num(o.cantidad, 2)} SCU</b> de ⛏️ <a href="crafteo.html?material=${encodeURIComponent(o.nombre)}">${esc(o.nombre)}</a>`
+    : `<b>${num(o.cantidad)} ×</b> 📦 ${esc(o.nombre)}`) + (o.calidad > 1 ? ` <small>(calidad ≥ ${num(o.calidad)})</small>` : '');
+  async function ficha(id) {
+    const p = D.piezas[id];
+    if (!p) return;
+    const cl = CLAVE[p.t], v = valor(p, p.t), det = detalle(p);
+    const tiendas = (p.tiendas || []).map((t) => `<li><b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}${t.s && !`${t.t} ${t.l}`.includes(t.s) ? ` <small>(${esc(t.s)})</small>` : ''}</li>`).join('');
+    document.body.insertAdjacentHTML('beforeend', `<div class="as-elegir-fondo" id="as-el-fondo"></div>
+      <div class="as-elegir as-ficha" id="as-el" role="dialog" aria-label="Ficha de ${esc(p.n)}"><header>${ico(p.t)}<h3>${esc(p.n)} <small class="nota">${TIPO[p.t] || ''} · S${p.tam ?? '?'}${p.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}</small></h3>
+      <button type="button" class="boton secundario chico" id="as-el-cerrar">✕</button></header><div class="lista">
+        <p class="nota">${esc(p.fab || '')}</p>
+        ${v != null && cl ? `<div class="as-dos"><div class="as-cifra destacada"><small>${cl[1]}</small><b>${num(v, 1)}</b></div>${p.usa ? `<div class="as-cifra"><small>🔋 Energía que pide</small><b>${num(p.usa, 1)}</b></div>` : ''}</div>` : ''}
+        ${det ? `<p>${det}</p>` : ''}
+        <section class="as-grupo"><h3>🛒 Dónde se compra</h3>${tiendas ? `<ul class="as-compras">${tiendas}</ul><p class="nota">Las ${p.tiendas.length > 1 ? 'tiendas más baratas' : 'tienda'} según UEX (la comunidad reporta los precios).</p>` : '<p>No se vende en tiendas: se consigue como botín, en misiones o fabricándola.</p>'}
+          <p><a class="boton secundario chico" href="equipo.html?q=${encodeURIComponent(p.n)}">🔎 Verla en Equipo</a> <button type="button" class="boton secundario chico" data-carro="${esc(id)}" data-cerrar="1">${carro().includes(id) ? '✕ Quitar de' : '🛒 Agregar a'} mi lista</button></p></section>
+        <section class="as-grupo" id="as-ficha-bp"><h3>🧪 Fabricarla</h3><p class="nota">${p.craft ? 'Buscando su blueprint…' : 'Esta pieza no se fabrica.'}</p></section>
+      </div></div>`);
+    document.body.classList.add('menu-abierto');
+    if (!p.craft) return;
+    try {
+      const d = await crafteo(), b = bpDe(d, p), caja = $('as-ficha-bp');
+      if (!caja) return;
+      if (!b) { caja.innerHTML = '<h3>🧪 Fabricarla</h3><p>Se puede fabricar, pero no encontré su blueprint en los datos de Crafteo.</p>'; return; }
+      const mis = (b.misiones || []).map(([i, pr]) => [d.misiones[i], pr]).filter(([m]) => m).sort((a, z) => z[1] - a[1]);
+      const min = b.segundos ? (b.segundos >= 3600 ? `${num(b.segundos / 3600, 1)} h` : `${num(b.segundos / 60)} min`) : '';
+      caja.innerHTML = `<h3>🧪 Fabricarla <span class="as-h-num">${min ? `⏱️ ${min}` : ''}</span></h3>
+        <p><b>Qué pide:</b></p><ul class="as-compras">${(b.ingredientes || []).map((i) => `<li>${i.ranura ? `<small>${esc(i.ranura)}:</small> ` : ''}${i.opciones.map(mat).join(' <i>o</i> ')}</li>`).join('')}</ul>
+        ${mis.length ? `<p><b>El blueprint lo dan ${mis.length} misiones</b>, por ejemplo:</p><ul class="as-compras">${mis.slice(0, 4).map(([m, pr]) => `<li>${esc(m.titulo)}${m.faccion ? ` · ${esc(m.faccion)}` : ''} <small>(${Math.round(pr * 100)} %${m.sistemas?.length ? ` · ${esc(m.sistemas.join(', '))}` : ''})</small></li>`).join('')}</ul>` : '<p class="nota">Ninguna misión de los datos da este blueprint.</p>'}
+        <p><a class="boton chico" href="crafteo.html?bp=${encodeURIComponent(b.nombre)}">🧪 Abrir su blueprint en Crafteo</a></p>
+        <p class="nota">Datos de crafteo de la 5.0 (${esc(d.version || '')}). La calidad de los materiales cambia las estadísticas: en Crafteo puedes probarla.</p>`;
+    } catch (e) { const caja = $('as-ficha-bp'); if (caja) caja.innerHTML = `<h3>🧪 Fabricarla</h3><p>No pude cargar Crafteo: ${esc(e.message || e)}</p>`; }
   }
   function cerrarElegir() { $('as-el')?.remove(); $('as-el-fondo')?.remove(); document.body.classList.remove('menu-abierto'); }
 
@@ -635,6 +695,8 @@
     if (b.id === 'as-vs-copiar') { navigator.clipboard?.writeText(DUELO.texto || '').then(() => { b.textContent = '✅ Copiado'; }); return; }
     if (b.id === 'as-vs-cambiar') { const o = DUELO.rival; DUELO.rival = abierta.id; [DUELO.pa, DUELO.pb] = [DUELO.pb, DUELO.pa]; return abrirNave(o); }
     if (b.id === 'as-reset') { guardar(abierta.id, {}); return pintarFicha(); }
+    if (b.dataset.info) { cerrarElegir(); return ficha(b.dataset.info); }
+    if (b.dataset.carro && b.dataset.cerrar) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); cerrarElegir(); return pintarFicha(); }
     if (b.dataset.carro) { const l = carro(), i = l.indexOf(b.dataset.carro); if (i >= 0) l.splice(i, 1); else l.push(b.dataset.carro); ponCarro(l); return pintarFicha(); }
     if (b.dataset.modo) {
       const r = (REP[abierta.id] ||= { modo: 'scm', puntos: null });
