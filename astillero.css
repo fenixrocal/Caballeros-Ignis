@@ -196,7 +196,6 @@
 
 /* 🧱 Mosaico de paneles (como un tablero): columnas que llenan la pantalla */
 .as-mosaico { column-width: 360px; column-gap: 1rem; margin-top: .4rem; }
-@media (min-width: 1700px) { .as-mosaico { column-count: 4; } }
 .as-mosaico > *, .as-mosaico .as-grupo { break-inside: avoid; display: block; width: 100%; }
 .as-mosaico .as-energia { margin-bottom: .9rem; }
 .as-mosaico .as-energia > .as-grupo { margin-bottom: 0; }
@@ -217,3 +216,50 @@
 .as-vs p { margin: .35rem 0; } .as-vs .estado { font-weight: 800; font-size: 1.05rem; }
 .as-vs input[type=range] { vertical-align: middle; width: min(180px, 45vw); accent-color: #e67e22; }
 .as-vs small { color: var(--suave); }
+
+/* 🖥️ PC: usar casi todo el ancho para bajar menos */
+@media (min-width: 1200px) {
+  body main.herramienta > .contenido, body .cabecera-pagina > .contenido { max-width: min(2600px, 97vw); }
+  .as-ficha-cab { grid-template-columns: minmax(320px, .8fr) minmax(0, 1.6fr); gap: 1rem; margin-bottom: .8rem; }
+  .as-ficha-foto { max-height: 300px; aspect-ratio: 16 / 8; }
+  .as-cifras { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .as-mosaico { column-width: 410px; }
+  .as-gracias { padding: .55rem .9rem; }
+  .as-gracias .largo { display: none; }
+  .as-sello { width: 56px; height: 56px; }
+  .as-final { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .as-final > .as-grupo { margin-top: 0; }
+  .as-rejilla { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
+@media (min-width: 2000px) { .as-mosaico { column-width: 440px; } }
+
+.solo-movil { display: none; }
+@media (max-width: 700px) { .solo-movil { display: contents; } }
+/* Con una nave abierta: sin el banner grande y todo más compacto, para llegar rápido a las ranuras */
+@media (min-width: 1200px) {
+  body.as-en-ficha .cabecera-pagina { display: none; }
+  body.as-en-ficha main.herramienta { padding-top: .8rem; }
+  body.as-en-ficha .as-gracias { margin-bottom: .6rem; padding: .35rem .8rem; }
+  body.as-en-ficha .as-gracias > div > br, body.as-en-ficha .as-gracias .as-etq { display: none; }
+  body.as-en-ficha .as-sello { width: 38px; height: 38px; }
+  body.as-en-ficha #as-tabs { margin-bottom: .5rem; }
+  body.as-en-ficha .as-volver { position: absolute; margin-top: -3.1rem; right: max(1.5vw, calc((100vw - min(2600px, 97vw)) / 2)); }
+  .as-ficha-cab .as-cifras { margin-top: .4rem; }
+  .as-ficha-cab h2 { font-size: 1.9rem; }
+  .as-resumen { margin-bottom: .7rem; }
+  .as-saltos { margin-bottom: .4rem; } .as-saltos a { min-height: 38px; }
+  .as-leyenda { margin: .2rem 0 .4rem; }
+  /* Ranuras compactas */
+  .as-mosaico .as-ranura { padding: .3rem .4rem; gap: .45rem; }
+  .as-mosaico .as-ranura .nom b { font-size: .95rem; }
+  .as-mosaico .as-ranura .nom small { font-size: .78rem; line-height: 1.3; }
+  .as-mosaico .as-ranura .det { font-size: .72rem; }
+  .as-mosaico .txt-cambiar { display: none; }
+  .as-mosaico .as-ranura .acc .boton.chico { min-height: 36px; padding: .3rem .6rem; }
+  .as-mosaico .as-ico { width: 24px; height: 24px; }
+  .as-mosaico .as-grupo { padding: .65rem .8rem; margin-bottom: .8rem; }
+  .as-mosaico .as-grupo h3 { margin-bottom: .35rem; }
+  .as-plegar { min-height: 30px; font-size: .76rem; }
+}
+main.herramienta > .contenido { position: relative; }
+.as-col { min-width: 3.3rem; } .as-col > small { max-width: 3.4rem; overflow-wrap: anywhere; }

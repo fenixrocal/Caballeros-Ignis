@@ -113,6 +113,7 @@
   // ===== 🚀 Naves =====
   const filtrosNaves = { q: '', tam: '', fab: '', orden: 'n' };
   function pintarNaves() {
+    document.body.classList.remove('as-en-ficha');
     const fabs = [...new Set(D.naves.map((n) => n.fab).filter(Boolean))].sort();
     const q = Ignis.normalizar(filtrosNaves.q);
     let lista = D.naves.filter((n) => (!q || Ignis.normalizar(`${n.n} ${n.fab} ${n.rol}`).includes(q))
@@ -154,6 +155,7 @@
     return `<div class="as-cifra"><small>${etq}</small><b>${num(v, dec)}${unidad}</b>${dif}</div>`;
   }
   function pintarFicha() {
+    document.body.classList.add('as-en-ficha');
     const n = abierta, cfg = cfgDe(n.id), serie = totales(n), tuya = totales(n, cfg);
     const R = reparto(n, tuya);
     const cambios = Object.keys(cfg).length;
@@ -173,10 +175,9 @@
           <p class="nota" style="margin:0">${esc(n.fab)}</p>
           <div class="as-etiquetas">${n.tam ? `<span>Tamaño ${n.tam}</span>` : ''}${n.rol ? `<span>${esc(n.rol)}</span>` : ''}${n.crew?.[0] ? `<span>👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}</span>` : ''}${n.scu ? `<span class="verde">📦 ${num(n.scu)} SCU</span>` : ''}${n.tierra ? '<span>🚙 Terrestre</span>' : ''}</div>
           <div class="as-cifras">
-            ${cifra('⚔️ DPS (todas las armas)', tuya.dps, serie.dps, 1)}
-            ${cifra('💥 Daño por disparo', tuya.alfa, serie.alfa, 1)}
-            ${cifra('🛡️ Escudo', tuya.escudo, serie.escudo)}
-            ${cifra('⚡ Puntos de energía', tuya.gen, serie.gen)}
+            <span class="solo-movil">${cifra('⚔️ DPS (todas las armas)', tuya.dps, serie.dps, 1)}</span>
+            ${cambios ? cifra('⚔️ DPS contra la de fábrica', tuya.dps, serie.dps, 1) : ''}
+            ${cambios ? cifra('🛡️ Escudo contra la de fábrica', tuya.escudo, serie.escudo) : ''}
             ${cifra('❄️ Enfriamiento', tuya.frio, serie.frio)}
             ${cifra('🚀 Velocidad SCM', n.vel?.scm, null, 0, ' m/s')}
             ${cifra('🔥 Velocidad máxima', n.vel?.max, null, 0, ' m/s')}
@@ -194,8 +195,7 @@
         ${secciones(n, cfg)}
         ${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n)}${compras(n, cfg)}
       </div>
-      ${duelo(n)}
-      ${comparar(n)}`;
+      <div class="as-final">${duelo(n)}${comparar(n)}</div>`;
   }
   // Firma de una ranura y lo de dentro: dos ranuras iguales se muestran juntas («2×») y se cambian juntas
   function firma(k, s, cfg) { return `${s.t}|${s.min}|${s.max}|${s.e}|${puesta(s, k, cfg)}|${hijos(k, s, cfg).map((h, i) => firma(`${k}.${i}`, h, cfg)).join(',')}`; }
@@ -568,6 +568,7 @@
   };
   const dato = (p, k) => (k === 'danoT' ? valor(p, 'misil') : k === 'poderMax' ? p.poder?.[1] : p[k]);
   function pintarPiezas() {
+    document.body.classList.remove('as-en-ficha');
     const lista0 = Object.entries(D.piezas).filter(([, p]) => p.t === fp.t && !p.propia);
     const clases = [...new Set(lista0.map(([, p]) => p.clase).filter(Boolean))].sort();
     const tams = [...new Set(lista0.map(([, p]) => p.tam).filter((x) => x != null))].sort((a, b) => a - b);
