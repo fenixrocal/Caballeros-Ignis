@@ -443,3 +443,5 @@ body.menu-abierto .as-flota { display: none; }
 .hg-elige button { min-height: 36px; border-radius: 999px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: var(--suave); font: inherit; font-size: .85rem; padding: 0 .7rem; cursor: pointer; }
 .hg-elige button.activa { border-color: #e67e22; color: #ffd27a; background: #382314; }
 @media (min-width: 1200px) { body.as-en-ficha .as-volver { position: static; margin: 0 0 .5rem; } }
+
+.as-clase { color: #ffd27a; font-weight: 700; }

@@ -12,6 +12,9 @@
   const ICO_E = { WeaponGun: 'arma', Shield: 'escudo', Cooler: 'enfriador', Radar: 'radar', QuantumDrive: 'motor-cuantico', FlightController: 'motores', LifeSupportGenerator: 'soporte-vital' };
   const ico = (t) => (ICO[t] ? `<img class="as-ico" src="img/astillero/iconos/${ICO[t]}.webp" alt="" width="30" height="30" loading="lazy">` : '');
   const icoE = (g) => (ICO_E[g] ? `<img src="img/astillero/energia/${ICO_E[g]}.webp" alt="" width="26" height="26">` : '');
+  // Clase de la pieza en español (el juego las llama en inglés)
+  const CLASE_ES = { Military: '🎖️ Militar', Civilian: '🏠 Civil', Competition: '🏁 Competición', Industrial: '🏭 Industrial', Stealth: '🥷 Sigilo' };
+  const claseES = (c) => (c ? CLASE_ES[c] || c : '');
   const TIPO = {
     arma: '🔫 Arma', soporte: '🎯 Soporte', lanzador: '🚀 Lanzamisiles', misil: '💥 Misil', escudo: '🛡️ Escudo',
     planta: '⚡ Planta de energía', enfriador: '❄️ Enfriador', quantum: '🌀 Motor cuántico', radar: '📡 Radar',
@@ -360,7 +363,7 @@
     return `<div class="as-ranura ${nivel ? 'hijo' : ''} ${cfg[k] ? 'cambiada' : ''}" style="--nivel:${nivel}">
       ${ico(id === FIJA ? 'fija' : s.t)}
       <span class="as-tam" title="Tamaño que acepta">${ks.length > 1 ? `<i>${ks.length}×</i>` : ''}${tam}</span>
-      <span class="nom">${cfg[k] ? '<em class="as-cambiada">Cambiada</em>' : ''}<b>${p ? esc(p.n) : `<i>Vacía</i>${puede ? ' <small>— toca ✎ para ponerle algo</small>' : ''}`}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}${fab && q != null ? `<span class="as-cal">🛠️ Fabricada · calidad <input type="range" min="0" max="1000" step="25" value="${q}" data-cal="${ks.join(',')}" aria-label="Calidad de los materiales"> <b>${q}</b>${!CRAFT_D ? ' <small>(cargando efectos…)</small>' : p.mult ? ` <small>${Object.entries(p.mult).filter(([e, m]) => QUE_TOCA[e] && m !== 1).map(([e, m]) => `${({ weapon_damage: 'daño', weapon_firerate: 'cadencia', shield_maxhealth: 'escudo', itemresource_powergeneration: 'puntos', itemresource_coolantgeneration: 'frío', quantum_speed: 'velocidad', quantum_fuelrequirement: 'combustible' })[e]} ×${num(m, 2)}`).join(' · ') || 'sin cambio (la mitad: ×1,00)'}</small>` : ''}</span>` : ''}</span>
+      <span class="nom">${cfg[k] ? '<em class="as-cambiada">Cambiada</em>' : ''}<b>${p ? esc(p.n) : `<i>Vacía</i>${puede ? ' <small>— toca ✎ para ponerle algo</small>' : ''}`}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(claseES(p.clase))} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}${fab && q != null ? `<span class="as-cal">🛠️ Fabricada · calidad <input type="range" min="0" max="1000" step="25" value="${q}" data-cal="${ks.join(',')}" aria-label="Calidad de los materiales"> <b>${q}</b>${!CRAFT_D ? ' <small>(cargando efectos…)</small>' : p.mult ? ` <small>${Object.entries(p.mult).filter(([e, m]) => QUE_TOCA[e] && m !== 1).map(([e, m]) => `${({ weapon_damage: 'daño', weapon_firerate: 'cadencia', shield_maxhealth: 'escudo', itemresource_powergeneration: 'puntos', itemresource_coolantgeneration: 'frío', quantum_speed: 'velocidad', quantum_fuelrequirement: 'combustible' })[e]} ×${num(m, 2)}`).join(' · ') || 'sin cambio (la mitad: ×1,00)'}</small>` : ''}</span>` : ''}</span>
       <span class="acc">${p && !v0 ? `<button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha de ${esc(p.n)}" title="Ficha: tiendas, blueprint y materiales">📋</button>` : ''}${p && !v0 && (p.tiendas?.length || p.craft) ? `<button type="button" class="boton secundario chico ${enCarro ? 'activo' : ''}" data-carro="${esc(id)}" aria-label="Agregar a la lista de compras" title="${enCarro ? 'Quitar de' : 'Agregar a'} la lista de compras">🛒</button>` : ''}${fab ? `<button type="button" class="boton secundario chico ${q != null ? 'activo' : ''}" data-fab="${ks.join(',')}" title="${q != null ? 'Quitar: comprada en tienda' : 'La fabriqué: elegir la calidad de los materiales'}" aria-label="Fabricada">🛠️</button>` : ''}${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${ks.join(',')}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar${ks.length > 1 ? ` las ${ks.length}` : ''}</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒 Fija</span>`}</span>
     </div>`;
   }
@@ -718,7 +721,7 @@
     const comp = (p, c) => { const a = dato(p, c), b = puestaP ? dato(puestaP, c) : null; if (a == null || b == null || a === b || p === puestaP) return ''; const mejor = MENOS_ES_MEJOR.has(c) ? a < b : a > b; return mejor ? 'mejor' : 'peor'; };
     const th = (c, t, numero = true) => `<th class="${numero ? 'num' : ''} ${orden === c ? `orden ${EL.sube ? 'sube' : ''}` : ''}" data-el-orden="${c}">${t}</th>`;
     const filas = ops.map(([id, p]) => `<tr class="${id === ahora ? 'puesta' : ''}" data-poner="${esc(id)}" tabindex="0">
-        <td><b>${esc(p.n)}</b>${id === ahora ? ' <span class="as-chip-ok">✓ Puesta</span>' : ''}${id === s.s ? ' <span class="as-chip">de fábrica</span>' : ''}${p.hp ? ` <span class="as-chip">lleva ${p.hp.length}× S${p.hp[0].max}</span>` : ''}<br><small class="nota">${esc(p.fab)}${p.tipo ? ` · ${esc(p.tipo)}` : ''}${p.tiendas?.length ? ' · 🛒' : ''}${p.craft ? ' · 🛠️ se fabrica' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ' · ⚠️ 4.10.3' : ''}</small></td>
+        <td><b>${esc(p.n)}</b>${id === ahora ? ' <span class="as-chip-ok">✓ Puesta</span>' : ''}${id === s.s ? ' <span class="as-chip">de fábrica</span>' : ''}${p.hp ? ` <span class="as-chip">lleva ${p.hp.length}× S${p.hp[0].max}</span>` : ''}<br><small class="nota">${p.clase ? `<b class="as-clase">${esc(claseES(p.clase))}</b> · ` : ''}${esc(p.fab)}${p.tipo ? ` · ${esc(p.tipo)}` : ''}${p.tiendas?.length ? ' · 🛒' : ''}${p.craft ? ' · 🛠️ se fabrica' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ' · ⚠️ 4.10.3' : ''}</small></td>
         <td class="num"><span class="as-tam">S${p.tam}</span>${p.grado ? ` <span class="as-grado ${esc(p.grado)}">${esc(p.grado)}</span>` : ''}</td>
         ${cols.map(([c]) => `<td class="num ${comp(p, c)}">${num(dato(p, c), c === 'comb' ? 4 : 1)}</td>`).join('')}
         <td class="num">${p.tiendas?.[0] ? Ignis.dinero(p.tiendas[0].p) : (p.craft ? 'fabricar' : '—')}</td></tr>`).join('');
@@ -728,7 +731,7 @@
     const filtros = s.t === 'arma'
       ? `<div class="as-el-f"><small>Daño</small>${boton('dano', '', 'Todos')}${boton('dano', 'ene', 'Energía')}${boton('dano', 'fis', 'Balístico')}${boton('dano', 'dis', 'Distorsión')}</div>
          <div class="as-el-f"><small>Tipo</small>${boton('tipo', '', 'Todos')}${['Cañón', 'Repetidora', 'Gatling', 'Escopeta'].map((t) => boton('tipo', t, t)).join('')}</div>`
-      : !MONTURA.has(s.t) && clases.length ? `<div class="as-el-f"><small>Clase</small>${boton('clase', '', 'Todas')}${clases.map((c) => boton('clase', c, c)).join('')}</div>
+      : !MONTURA.has(s.t) && clases.length ? `<div class="as-el-f"><small>Clase</small>${boton('clase', '', 'Todas')}${clases.map((c) => boton('clase', c, claseES(c))).join('')}</div>
          <div class="as-el-f"><small>Grado</small>${boton('grado', '', 'Todos')}${['A', 'B', 'C', 'D'].map((g) => boton('grado', g, g)).join('')}</div>` : '';
     const cuerpo = `<div class="as-tabla-caja"><table class="as-tabla as-el-tabla"><thead><tr>${th('n', 'Pieza', false)}<th class="num">Tam.</th>${cols.map(([c, t]) => th(c, t)).join('')}${th('precio', 'Precio')}</tr></thead><tbody>${fija}${filas || `<tr><td colspan="${cols.length + 3}">Ninguna pieza con esos filtros.</td></tr>`}</tbody></table></div>`;
     if (!entero && $('as-el-cuerpo')) { $('as-el-cuerpo').innerHTML = cuerpo; $('as-el-filtros').innerHTML = filtros; $('as-el-pie-n').textContent = `${ops.length} de ${total}`; return; }
@@ -755,7 +758,7 @@
     const cl = CLAVE[p.t], v = valor(p, p.t), det = detalle(p);
     const tiendas = (p.tiendas || []).map((t) => `<li><button type="button" class="boton secundario chico" data-carro-en="${esc(id)}§${esc(claveT(t))}" aria-label="Agregar comprada en ${esc(t.t)}">＋ aquí</button> <b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}${t.s && !`${t.t} ${t.l}`.includes(t.s) ? ` <small>(${esc(t.s)})</small>` : ''}</li>`).join('');
     document.body.insertAdjacentHTML('beforeend', `<div class="as-elegir-fondo" id="as-el-fondo"></div>
-      <div class="as-elegir as-ficha" id="as-el" role="dialog" aria-label="Ficha de ${esc(p.n)}"><header>${ico(p.t)}<h3>${esc(p.n)} <small class="nota">${TIPO[p.t] || ''} · S${p.tam ?? '?'}${p.grado ? ` · ${esc(p.clase || '')} ${esc(p.grado)}` : ''}</small></h3>
+      <div class="as-elegir as-ficha" id="as-el" role="dialog" aria-label="Ficha de ${esc(p.n)}"><header>${ico(p.t)}<h3>${esc(p.n)} <small class="nota">${TIPO[p.t] || ''} · S${p.tam ?? '?'}${p.grado ? ` · ${esc(claseES(p.clase))} ${esc(p.grado)}` : ''}</small></h3>
       <button type="button" class="boton secundario chico" id="as-el-cerrar">✕</button></header><div class="lista">
         <p class="nota">${esc(p.fab || '')}</p>
         ${v != null && cl ? `<div class="as-dos"><div class="as-cifra destacada"><small>${cl[1]}</small><b>${num(v, 1)}</b></div>${p.usa ? `<div class="as-cifra"><small>🔋 Energía que pide</small><b>${num(p.usa, 1)}</b></div>` : ''}</div>` : ''}
@@ -815,14 +818,14 @@
         <select id="fp-t" aria-label="Tipo">${Object.keys(COLS).map((t) => `<option value="${t}" ${fp.t === t ? 'selected' : ''}>${TIPO[t]}</option>`).join('')}</select>
         <select id="fp-tam" aria-label="Tamaño"><option value="">Todos los tamaños</option>${tams.map((t) => `<option value="${t}" ${fp.tam === String(t) ? 'selected' : ''}>Tamaño ${t}</option>`).join('')}</select>
         <select id="fp-grado" aria-label="Grado"><option value="">Todos los grados</option>${['A', 'B', 'C', 'D'].map((g) => `<option ${fp.grado === g ? 'selected' : ''}>${g}</option>`).join('')}</select>
-        <select id="fp-clase" aria-label="Clase"><option value="">Todas las clases</option>${clases.map((c) => `<option ${fp.clase === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <select id="fp-clase" aria-label="Clase"><option value="">Todas las clases</option>${clases.map((c) => `<option value="${esc(c)}" ${fp.clase === c ? 'selected' : ''}>${esc(claseES(c))}</option>`).join('')}</select>
         <select id="fp-solo" aria-label="Cómo se consigue"><option value="jugador" ${fp.solo === 'jugador' ? 'selected' : ''}>🧑‍🚀 Se venden o craftean</option><option value="" ${fp.solo === '' ? 'selected' : ''}>Todas (también botín y NPC)</option><option value="venta" ${fp.solo === 'venta' ? 'selected' : ''}>💰 Se venden</option><option value="craft" ${fp.solo === 'craft' ? 'selected' : ''}>🛠️ Se craftean</option></select>
       </div>
       <p class="nota">${lista.length} piezas. Toca un encabezado para ordenar (otra vez, al revés).</p>
       <div class="as-tabla-caja"><table class="as-tabla">
         <thead><tr>${th('n', 'Pieza', false)}<th class="num">Tam.</th><th>Grado</th>${cols.map(([k, t]) => th(k, t)).join('')}${th('precio', 'Precio más bajo')}</tr></thead>
         <tbody>${lista.slice(0, 300).map(([, p]) => `<tr><td><b>${esc(p.n)}</b><br><small class="nota">${esc(p.fab)}${p.craft ? ' · 🛠️ se craftea' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ` · ⚠️ medida de la ${D.version.split('-')[0]}` : ''}</small></td>
-          <td class="num">S${p.tam ?? '?'}</td><td>${p.grado ? `<span class="as-grado ${esc(p.grado)}">${esc(p.grado)}</span> <small>${esc(p.clase || '')}</small>` : '—'}</td>
+          <td class="num">S${p.tam ?? '?'}</td><td>${p.grado ? `<span class="as-grado ${esc(p.grado)}">${esc(p.grado)}</span> <small>${esc(claseES(p.clase))}</small>` : '—'}</td>
           ${cols.map(([k]) => `<td class="num">${num(dato(p, k), k === 'comb' ? 4 : 1)}</td>`).join('')}
           <td class="num">${p.tiendas?.[0] ? `${Ignis.dinero(p.tiendas[0].p)}<br><small class="nota">${esc(p.tiendas[0].l || p.tiendas[0].t)}</small>` : '—'}</td></tr>`).join('')}</tbody>
       </table></div>`;
