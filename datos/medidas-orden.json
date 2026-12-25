@@ -43,6 +43,28 @@
         "fecha": "2026-12-25",
         "version": "5.0.0",
         "nota": "En atmósfera el aire frena y la gravedad jala: principal y maniobra trabajan casi todo el tiempo. Cuadra (−9 %) con (principal + maniobra) / 2."
+      },
+      "regen": {
+        "escudos": "2× AllStop (de fábrica)",
+        "puntos": {
+          "1": 182,
+          "2": 365,
+          "3": 625,
+          "4": 957,
+          "5": 1204,
+          "6": 1559
+        },
+        "espera": [
+          12.1,
+          12.1,
+          11.7,
+          10.0,
+          10.4,
+          10.4
+        ],
+        "fecha": "2026-12-25",
+        "version": "5.0.0",
+        "nota": "La fórmula acierta las 6 con menos de 2 % de error."
       }
     }
   }
