@@ -430,6 +430,21 @@
     const usados = gs.reduce((a, g) => a + Math.min(puntos[g.k] || 0, g.max), 0);
     return { modo: r.modo, auto: !r.puntos, gs, puntos, usados, gen };
   }
+  /** ⚙️ Lo que la nave puede hacer con este reparto (aproximado: proporcional a los puntos; el juego usa sus propias curvas).
+      La ficha de fábrica (DPS, escudo) no cambia: esto es lo operativo. */
+  function operativo(n, t, R) {
+    const fr = (g) => { const x = R.gs.filter((y) => y.g === g); if (!x.length) return 0; const pide = x.reduce((a, y) => a + Math.min(y.max || 99, Math.ceil(y.pide)), 0), da = x.reduce((a, y) => a + Math.min(R.puntos[y.k] || 0, y.max || 99), 0); return pide ? Math.min(1, da / pide) : 1; };
+    const nav = R.modo === 'nav', cfg = cfgDe(n.id), P = poder(n, cfg), regen = regenDe(n, cfg);
+    const fE = nav ? 0 : fr('Shield'), fA = nav ? 0 : fr('WeaponGun'), fQ = nav ? fr('QuantumDrive') : 0;
+    const dpsE = P.ene * fA, dpsF = nav ? 0 : P.fis + P.dis; // las balísticas no se cargan de la planta: siguen mientras haya munición
+    const pc = (f) => `${Math.round(f * 100)} %`;
+    return `<div class="as-oper"><b>⚙️ Con este reparto</b> <small>(aproximado, proporcional a los puntos)</small>
+      <div class="as-fila"><span>🛡️ Escudo</span><b>${nav ? 'apagado en cuántico' : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`}</b></div>
+      <div class="as-fila"><span>⚔️ Armas de energía</span><b>${nav ? 'apagadas' : P.ene ? `${pc(fA)} · ≈ ${num(dpsE)} DPS` : '—'}</b></div>
+      <div class="as-fila"><span>🟠 Balísticas</span><b>${nav ? 'apagadas' : P.fis ? `${num(dpsF)} DPS (mientras haya munición)` : '—'}</b></div>
+      <div class="as-fila"><span>🌀 Motor cuántico</span><b>${nav ? `listo (${pc(fQ)})` : 'apagado en combate'}</b></div>
+      <p class="nota">La ficha de arriba sigue mostrando lo de fábrica (${num(t.dps)} DPS, escudo ${num(t.escudo)}). No se cuenta el calor ni la recarga del condensador de cada arma: el juego no los publica.</p></div>`;
+  }
   function energia(n, t, serie, R) {
     const quedan = R.gen - R.usados;
     const cols = R.gs.map((g) => {
@@ -452,6 +467,7 @@
       </div>
       <p style="margin:.5rem 0 .2rem">Usas <b>${R.usados}</b> de <b>${R.gen}</b> puntos de la planta${serie && Math.abs(serie.gen - t.gen) > 0.05 ? ` (de fábrica ${num(serie.gen, 1)})` : ''}. ${quedan > 0 ? `Te quedan <b>${quedan}</b>.` : ''}</p>
       <div class="as-cols">${cols}</div>
+      ${operativo(n, t, R)}
       <p class="nota" style="margin:.4rem 0">Toca un cuadrito para darle o quitarle puntos a ese grupo. Las columnas en naranja tienen menos puntos de los que piden: funcionan más lento o más débiles.</p>
       <p class="nota" style="margin:.2rem 0">${pasa ? `⚠️ Con todo encendido pide <b>${num(t.pideTotal, 1)}</b> y la planta da <b>${num(t.gen, 1)}</b>: en el juego hay que repartir según lo que hagas.` : '✅ La planta alcanza para tener todo encendido.'}${n.pe?.cuantico ? ` En cuántico la nave pide ${num(n.pe.cuantico, 1)} (escudos y armas se apagan).` : ''}</p>
       <p class="nota" style="margin:.2rem 0">Aproximado con los números del juego (versión ${esc(D.version.split('-')[0])}): el juego reparte por pieza.</p>
@@ -496,14 +512,14 @@
     return { abs: n.escAbs || {}, res: n.escRes || {} };
   }
   /** Lo que le pasa a una bala de daño d de tipo t, con el escudo al s (0-1) */
-  function golpe(n, cfg, t, d, s) {
-    const A = absDe(n, cfg), b = n.blindaje || {}, defl = n.defl?.[t] || 0;
+  function golpe(n, cfg, t, d, s, bli = DEF.bli) {
+    const A = absDe(n, cfg), b = n.blindaje || {}, defl = (n.defl?.[t] || 0) * (bli / 100);
     const abs = s > 0 ? entre(A.abs[t], s) ?? 1 : 0, res = s > 0 ? entre(A.res[t], s) ?? 0 : 0;
     const alEscudo = d * abs * (1 - res), pasa = d * (1 - abs), rebota = pasa > 0 && pasa < defl;
     const alCasco = rebota ? 0 : pasa * (b[t] ?? 1);
     return { abs, res, alEscudo, pasa, rebota, alCasco, defl };
   }
-  const DEF = { esc: 100, arma: null };
+  const DEF = { esc: 100, bli: 100, arma: null };
   /** El mismo cálculo en palabras, con un disparo de 100 */
   function ejemploEscudo(A, s) {
     const v = (t) => { const a = s > 0 ? entre(A.abs[t], s) ?? 1 : 0, r = s > 0 ? entre(A.res[t], s) ?? 0 : 0; return [100 * a * (1 - r), 100 * (1 - a)]; }, f = v('fis'), e = v('ene');
@@ -515,7 +531,7 @@
     if (!Object.keys(A.abs).length && !n.defl) return '';
     const filas = TIPOS_D.map(([t, nom]) => {
       const abs = entre(A.abs[t], s), res = entre(A.res[t], s);
-      return `<tr><td>${nom}</td><td class="num">${s ? pc(abs) : '0 %'}</td><td class="num">${s ? pc(abs == null ? null : 1 - abs) : '100 %'}</td><td class="num">${s ? pc(res) : '—'}</td><td class="num"><b>${s && abs != null ? `× ${num(abs * (1 - (res || 0)), 2)}` : '—'}</b></td><td class="num">${pc(b[t])}</td><td class="num">${n.defl?.[t] ? num(n.defl[t]) : '—'}</td></tr>`;
+      return `<tr><td>${nom}</td><td class="num">${s ? pc(abs) : '0 %'}</td><td class="num">${s ? pc(abs == null ? null : 1 - abs) : '100 %'}</td><td class="num">${s ? pc(res) : '—'}</td><td class="num"><b>${s && abs != null ? `× ${num(abs * (1 - (res || 0)), 2)}` : '—'}</b></td><td class="num">${pc(b[t])}</td><td class="num">${n.defl?.[t] ? num(n.defl[t] * DEF.bli / 100) : '—'}</td></tr>`;
     }).join('');
     const armas = DEF.arma && D.piezas[DEF.arma];
     let calc = '';
@@ -530,6 +546,7 @@
     }
     return `<section class="as-grupo as-escudo"><h3>🔰 Escudo y blindaje: qué pasa con cada disparo</h3>
       <label class="as-esc-pct">Escudo al <input type="range" min="0" max="100" step="5" value="${DEF.esc}" data-def-esc="1"> <b>${DEF.esc} %</b></label>
+      ${n.defl ? `<label class="as-esc-pct">Blindaje al <input type="range" min="0" max="100" step="5" value="${DEF.bli}" data-def-bli="1"> <b>${DEF.bli} %</b> <small class="nota">la deflexión baja con la vida del blindaje (aproximado: en proporción)</small></label>` : ''}
       <div class="as-tabla-caja"><table class="as-tabla"><thead><tr><th>Daño</th><th class="num" title="Absorción: la parte del daño que se queda en el escudo">Al escudo</th><th class="num">Pasa al casco</th><th class="num" title="Resistencia del escudo: cuánto menos vida pierde el escudo">Resiste</th><th class="num" title="Absorción × (1 − resistencia): por cada punto de daño del arma, cuánta vida pierde el escudo">Baja al escudo</th><th class="num" title="Lo que recibe el casco por su blindaje">Blindaje</th><th class="num" title="Deflexión: si lo que pasa de una bala es menos que esto, rebota">Rebota bajo</th></tr></thead><tbody>${filas}</tbody></table></div>
       <p class="nota">Fórmula del juego: al escudo va <b>daño × absorción × (1 − resistencia)</b> y al casco <b>daño × (1 − absorción) × lo que recibe el blindaje</b>. La absorción y la resistencia van del mínimo (escudo vacío) al máximo (lleno). Si lo que pasa de una bala es menor que la <b>deflexión</b>, rebota sin hacer daño.</p>
       <p class="nota">${ejemploEscudo(A, s)}</p>
@@ -970,7 +987,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270200'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270400'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1049,7 +1066,7 @@
       let pasaDis = false;
       for (const [t, dd] of partes) {
         if (!dd) continue;
-        const g1 = golpe(rival, cfgR, t, dd, 0.5), g2 = golpe(rival, cfgR, t, dd, 0);
+        const g1 = golpe(rival, cfgR, t, dd, 0.5, 100), g2 = golpe(rival, cfgR, t, dd, 0, 100);
         o.av.S += balas * g1.alEscudo * f; o.av.H1 += balas * (t === 'dis' ? 0 : g1.alCasco) * f; o.av.H2 += balas * (t === 'dis' ? 0 : g2.alCasco) * f;
         if (g2.rebota) pasaDis = true;
       }
@@ -1396,6 +1413,7 @@
     if (id === 'as-q') { filtrosNaves.q = e.target.value; mostrar = 24; const pos = e.target.selectionStart; pintarNaves(); const i = $('as-q'); i.focus(); i.setSelectionRange(pos, pos); }
     if (id === 'as-el-q') { EL.q = e.target.value; return pintarElegir(false); }
     if (e.target.dataset.cal) { const ks = e.target.dataset.cal.split(','), nid = abierta.id, act = versiones(nid).act, q = { ...calDe(nid, act) }; for (const k of ks) q[k] = +e.target.value; ponerCal(nid, act, q); e.target.nextElementSibling.textContent = e.target.value; clearTimeout(EL.esp); EL.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 300); return; }
+    if (e.target.dataset.defBli) { DEF.bli = +e.target.value; e.target.nextElementSibling.textContent = `${DEF.bli} %`; clearTimeout(DEF.esp); DEF.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 200); return; }
     if (e.target.dataset.defEsc) { DEF.esc = +e.target.value; e.target.nextElementSibling.textContent = `${DEF.esc} %`; clearTimeout(DEF.esp); DEF.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 200); return; }
     if (e.target.dataset.vsDist) { VS.dist = +e.target.value; e.target.nextElementSibling.textContent = `${num(VS.dist)} m`; clearTimeout(VS.esp); VS.esp = setTimeout(() => { VS.t = 0; pintarVS(); }, 250); return; }
     if (e.target.dataset.vsPrec) { const k = e.target.dataset.vsPrec; VS['p' + k] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(VS.esp); VS.esp = setTimeout(() => { VS.t = 0; pintarVS(); }, 250); return; }

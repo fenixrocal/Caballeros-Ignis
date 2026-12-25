@@ -111,9 +111,9 @@
       <div class="c3-escena"><div class="c3-vista"><button type="button" data-c3="mas" aria-label="Acercar">＋</button><button type="button" data-c3="menos" aria-label="Alejar">−</button><button type="button" data-c3="centro" aria-label="Centrar">⟲</button><button type="button" data-c3="arriba">Arriba</button><button type="button" data-c3="lado">Lado</button></div><p class="c3-msj" role="status"></p></div>
       <div class="c3-barra" role="group" aria-label="Qué hace el toque"><button type="button" data-c3-modo="poner">➕ Poner</button><button type="button" data-c3-modo="quitar">➖ Quitar</button><button type="button" data-c3="girar">🔄 Girar caja</button></div>
       <div class="c3-barra" role="group" aria-label="Tamaño de la caja">${TAMS.slice().reverse().map((s) => `<button type="button" data-c3-tam="${s}"><i style="background:${hex(COL[s])}"></i>${s} SCU</button>`).join('')}</div>
-      <div class="c3-barra"><button type="button" class="boton chico" data-c3="llenar">✨ Llenar solo</button><button type="button" class="boton secundario chico" data-c3="esta">Llenar solo con esta caja</button><button type="button" class="boton secundario chico" data-c3="vaciar">🗑️ Vaciar</button></div>
+      <div class="c3-barra"><button type="button" class="boton chico" data-c3="llenar">✨ Llenar solo</button><button type="button" class="boton secundario chico" data-c3="esta">Llenar solo con esta caja</button><button type="button" class="boton secundario chico" data-c3="vaciar">🗑️ Vaciar</button><button type="button" class="boton secundario chico" data-c3="deshacer">↩️ Deshacer</button></div>
       <div class="c3-datos"></div>
-      <details class="c3-pedido"><summary>📋 ¿Me cabe este pedido?</summary><p class="nota">Escribe cuántas cajas hay de cada tamaño, como sale en el contrato.</p><div class="c3-ped">${TAMS.slice().reverse().map((s) => `<label>${s} SCU<input type="number" min="0" max="999" inputmode="numeric" data-c3-ped="${s}"></label>`).join('')}</div><button type="button" class="boton chico" data-c3="pedido">Acomodar mi pedido</button></details>
+      <details class="c3-pedido"><summary>📋 ¿Me cabe este pedido?</summary><p class="nota">Escribe cuántas cajas hay de cada tamaño, como sale en el contrato.</p><div class="c3-ped">${TAMS.slice().reverse().map((s) => `<label>${s} SCU<input type="number" min="0" max="999" inputmode="numeric" data-c3-ped="${s}"></label>`).join('')}</div><button type="button" class="boton chico" data-c3="pedido">Acomodar mi pedido</button> <button type="button" class="boton secundario chico" data-c3="donde">🔎 ¿En qué naves cabe?</button><div class="c3-donde"></div><p class="nota">¿Qué llevar? Mira las <a href="comercio.html">rutas de Comercio</a>.</p></details>
       <p class="nota">Arrastra para girar, dos dedos o ＋ − para acercar. El tamaño de cada bodega y su caja más grande son los del juego. Las bodegas se acomodan por su lado (izquierda, derecha, adelante, atrás); su lugar exacto dentro de la nave puede variar.</p></section>`;
     const esc3 = caja.querySelector('.c3-escena'); cv.tabIndex = 0; cv.setAttribute('role', 'img'); esc3.prepend(cv);
     iniciarGL(); eventos(); S.ro = new ResizeObserver(() => dibujar()); S.ro.observe(cv);
@@ -184,8 +184,18 @@
     return mejor;
   }
   const fantasma = (h) => { if (!h) return null; if (S.modo === 'quitar') return h.b ? { L: h.L, g: h.g, b: h.b } : null; const b = caer(h.g, S.tam, h.x, h.z, S.giro); return b ? { L: h.L, g: h.g, b } : null; };
+  // ↩️ Deshacer: se guarda cómo estaban las cajas antes de cada cambio (hasta 40)
+  const foto = () => lados().map((L) => L.gs.map((g) => g.cajas.map((b) => ({ ...b, d: [...b.d] }))));
+  function guardar() { (S.hist ||= []).push(foto()); if (S.hist.length > 40) S.hist.shift(); }
+  function deshacer() { const f = S.hist?.pop(); if (!f) { S.msj = 'No hay nada que deshacer.'; return datos(); } lados().forEach((L, i) => L.gs.forEach((g, j) => { vaciar(g); for (const b of f[i]?.[j] || []) poner(g, b.s, b.x, b.y, b.z, b.d); L.falta = null; })); cambio(); }
+  // 🔎 En qué naves cabe un pedido: prueba todas las naves con bodega, de la más chica a la más grande
+  function dondeCabe(ped) {
+    const tot = Object.entries(ped).reduce((a, [s, q]) => a + s * q, 0), si = [];
+    for (const n of S.op.naves) { if (!n.carga?.length || (n.scu || 0) < tot) continue; const gs = bodegas(n); if (!Object.keys(pedido(gs, ped)).length) si.push(n); }
+    return si.sort((a, b) => (a.scu || 0) - (b.scu || 0));
+  }
   function accion(h) {
-    if (!h) return; S.msj = '';
+    if (!h) return; S.msj = ''; guardar();
     if (S.modo === 'quitar') { if (!h.b) return; h.g.cajas = h.g.cajas.filter((b) => b !== h.b); asentar(h.g); } else {
       const b = caer(h.g, S.tam, h.x, h.z, S.giro);
       if (!b) { S.msj = S.tam > h.g.max ? `En esta bodega caben cajas de hasta ${h.g.max} SCU.` : `Ahí ya no cabe una de ${S.tam} SCU.`; return datos(); }
@@ -224,6 +234,7 @@
     cv.addEventListener('webglcontextlost', (e) => e.preventDefault(), o); cv.addEventListener('webglcontextrestored', () => { iniciarGL(); cambio(); }, o);
     S.caja.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.c3Ver) { ponerNave(0, d.c3Ver); const p = {}; S.caja.querySelectorAll('[data-c3-ped]').forEach((i) => { const v = Math.floor(+i.value || 0); if (v > 0) p[i.dataset.c3Ped] = v; }); if (Object.keys(p).length) { const L = S.lados[0]; L.falta = pedido(L.gs, p); cambio(); } return; }
       if (d.c3Tam) { S.tam = +d.c3Tam; S.modo = 'poner'; S.msj = ''; return datos(); }
       if (d.c3Modo) { S.modo = d.c3Modo; S.fan = null; datos(); return dibujar(); }
       S.msj = '';
@@ -231,8 +242,12 @@
         case 'mas': S.zoom = Math.max(0.15, S.zoom * 0.82); return dibujar(); case 'menos': S.zoom = Math.min(3, S.zoom * 1.22); return dibujar();
         case 'centro': S.zoom = 1; S.pan = [0, 0]; S.yaw = -0.7; S.pit = 0.55; return dibujar(); case 'arriba': S.yaw = 0; S.pit = 1.55; return dibujar(); case 'lado': S.yaw = Math.PI / 2; S.pit = 0.08; return dibujar();
         case 'girar': S.giro ^= 1; S.msj = S.giro ? 'La caja irá cruzada.' : 'La caja irá a lo largo.'; return datos();
-        case 'llenar': return llenarTodo(); case 'esta': return llenarTodo(S.tam); case 'vaciar': for (const L of lados()) { L.gs.forEach(vaciar); L.falta = null; } return cambio();
-        case 'pedido': { const p = {}; let hay = 0; S.caja.querySelectorAll('[data-c3-ped]').forEach((i) => { const v = Math.max(0, Math.min(999, Math.floor(+i.value || 0))); if (v) { p[i.dataset.c3Ped] = v; hay = 1; } }); if (!hay) { S.msj = 'Escribe al menos una caja en el pedido.'; return datos(); } for (const L of lados()) L.falta = pedido(L.gs, p); return cambio(); }
+        case 'llenar': guardar(); return llenarTodo(); case 'esta': guardar(); return llenarTodo(S.tam); case 'vaciar': guardar(); for (const L of lados()) { L.gs.forEach(vaciar); L.falta = null; } return cambio();
+        case 'deshacer': return deshacer();
+        case 'pedido': { const p = {}; let hay = 0; S.caja.querySelectorAll('[data-c3-ped]').forEach((i) => { const v = Math.max(0, Math.min(999, Math.floor(+i.value || 0))); if (v) { p[i.dataset.c3Ped] = v; hay = 1; } }); if (!hay) { S.msj = 'Escribe al menos una caja en el pedido.'; return datos(); } if (d.c3 === 'pedido') { guardar(); for (const L of lados()) L.falta = pedido(L.gs, p); return cambio(); }
+          const l = dondeCabe(p), out = S.caja.querySelector('.c3-donde'); if (out) out.innerHTML = l.length ? `<p>Cabe en <b>${l.length}</b> naves. Las más chicas primero:</p><div class="c3-donde-l">${l.slice(0, 12).map((n) => `<button type="button" data-c3-ver="${n.id}">${n.n}<small>${n.scu} SCU</small></button>`).join('')}</div>` : '<p class="mal">No cabe en ninguna nave de una sola vez.</p>'; return; }
+        case 'donde': { const p = {}; let hay = 0; S.caja.querySelectorAll('[data-c3-ped]').forEach((i) => { const v = Math.max(0, Math.min(999, Math.floor(+i.value || 0))); if (v) { p[i.dataset.c3Ped] = v; hay = 1; } }); if (!hay) { S.msj = 'Escribe al menos una caja en el pedido.'; return datos(); }
+          const l = dondeCabe(p), out = S.caja.querySelector('.c3-donde'); if (out) out.innerHTML = l.length ? `<p>Cabe en <b>${l.length}</b> naves. Las más chicas primero:</p><div class="c3-donde-l">${l.slice(0, 12).map((n) => `<button type="button" data-c3-ver="${n.id}">${n.n}<small>${n.scu} SCU</small></button>`).join('')}</div>` : '<p class="mal">No cabe en ninguna nave de una sola vez.</p>'; return; }
       }
     }, o);
     S.caja.addEventListener('change', (e) => { const k = e.target.dataset?.c3Nave; if (k == null) return; const v = e.target.value.trim().toLowerCase(), n = S.op.naves.find((x) => x.carga?.length && x.n.toLowerCase() === v); if (!n && (v || k === '0')) { S.msj = 'No encontré esa nave con bodega. Elígela de la lista.'; if (k === '0') e.target.value = S.lados[0]?.n.n || ''; return datos(); } S.msj = ''; ponerNave(+k, n?.id); }, o);
