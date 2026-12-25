@@ -1,40 +1,40 @@
 {
- "version": "2026-12-24",
- "archivos": [
-  {
-   "n": "IgnisDeck.exe",
-   "prog": "Ignis Deck",
-   "sha256": "fdb4917c82b20e41d4eefaf3c70660cb002fdfb845831cc6660a639a84b079ae"
-  },
-  {
-   "n": "IgnisGlass.exe",
-   "prog": "Ignis Glass",
-   "sha256": "1f9045b940e1397ee264ca36bb41160bcef6b6a783c6e59ff2ea87d317b1188f"
-  },
-  {
-   "n": "IgnisOverlay.exe",
-   "prog": "Ignis Overlay",
-   "sha256": "48c99dc9906df8ad361f0a3c65f49fd7e7f13d02ecaa02110d89ee80da31b0e1"
-  },
-  {
-   "n": "IgnisDeck.zip",
-   "prog": "Ignis Deck (ZIP)",
-   "sha256": "ac775f299dc04948797b29defc8172fb86fa539639bb796741311c566864ae21"
-  },
-  {
-   "n": "IgnisGlass.zip",
-   "prog": "Ignis Glass (ZIP)",
-   "sha256": "91cc67158c6a10b514f6305da5a14adb8a93cddf4a511358cf03e0f2bc8cc2a2"
-  },
-  {
-   "n": "IgnisOverlay.zip",
-   "prog": "Ignis Overlay (ZIP)",
-   "sha256": "1d3cf4d26267a64ab074e78bc44fa7c7d0de63ca1872afacdb3c83c99e2ce755"
-  },
-  {
-   "n": "Ignis-codigo-fuente.zip",
-   "prog": "Código fuente",
-   "sha256": "987521af0e3329cd78820b4689c1d72e9b8f395a60eed2405e394cff2757e4bf"
-  }
- ]
+  "version": "2026-12-25",
+  "archivos": [
+    {
+      "n": "IgnisDeck.exe",
+      "prog": "Ignis Deck",
+      "sha256": "92095382ce4523c1c452baecdedac85b30d0e455e971f74cf6081c57963d2882"
+    },
+    {
+      "n": "IgnisGlass.exe",
+      "prog": "Ignis Glass",
+      "sha256": "c636d143e3047857ace37043a073cfd792ac75854289bcea3227e59a63ed162a"
+    },
+    {
+      "n": "IgnisOverlay.exe",
+      "prog": "Ignis Overlay",
+      "sha256": "3c01c3b1c240997ec698ae02d9fc948d9a1ed99217b3d17fe42ec338f1b02afe"
+    },
+    {
+      "n": "IgnisDeck.zip",
+      "prog": "Ignis Deck (ZIP)",
+      "sha256": "2d163b438a8cbb97bf1477b9efdc0c8a26a8fd99dc7c4e4e6986f4d53a394017"
+    },
+    {
+      "n": "IgnisGlass.zip",
+      "prog": "Ignis Glass (ZIP)",
+      "sha256": "53bd86cda789c4a566fc12beb4f2188097e4ba46524b76a8b50991e9b512ce2c"
+    },
+    {
+      "n": "IgnisOverlay.zip",
+      "prog": "Ignis Overlay (ZIP)",
+      "sha256": "096c6a2d722eed0868a5410daf90682da8a078c2dadc08532b7ec9d67895dd5b"
+    },
+    {
+      "n": "Ignis-codigo-fuente.zip",
+      "prog": "Código fuente",
+      "sha256": "d99541c5693cb9c63a7a06814ccdf6bdef194f5338b817dc47afad177f38a592"
+    }
+  ]
 }
