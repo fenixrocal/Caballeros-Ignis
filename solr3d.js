@@ -1,5 +1,5 @@
 // Palanca en 3D (muestra). Modelo propio de la Orden, armado aquí con código: sin librerías, sin internet y sin modelos de ningún fabricante.
-// Ignis3D.crear(espejo) → { canvas, mover(ejes), apretar(lista), camara(vista), girar(dx, dy), proyectar(id), alDibujar }
+// Los demás mandos en 3D están en mandos3d.js (se anotan en Ignis3D.modelos). Ignis3D.crear(espejo, cual) → { canvas, mover(ejes), apretar(lista), camara(vista), girar(dx, dy), proyectar(id), alDibujar }
 (() => {
   'use strict';
   // ---------- matrices (columna por columna, como WebGL) ----------
@@ -155,19 +155,27 @@
     col = (col * (2.51 * col + .03)) / (col * (2.43 * col + .59) + .14); o = vec4(pow(clamp(col, 0., 1.), vec3(1. / 2.2)), 1.);
   }`;
   const VSS = '#version 300 es\nlayout(location=0) in vec3 p; uniform mat4 uM, uS; void main(){ gl_Position = uS * uM * vec4(p,1.); }', FSS = '#version 300 es\nprecision lowp float; void main(){}';
-  let datos = null; // las dos palancas comparten el modelo
-  function malla() {
-    if (datos) return datos;
-    const v = [], piezas = modelo().map((p) => { const x = vertices(p.tris), i = v.length / 12; for (const n of x) v.push(n); return { ...p, tris: null, ini: i, n: x.length / 12 }; });
-    return (datos = { v: new Float32Array(v), piezas });
+  const datos = {}, modelos = {}; // las dos palancas comparten el modelo
+  function armar(cual) {
+    if (cual === 'solr') return modelo();
+    const piezas = [];
+    modelos[cual].armar((id, grupo, marco = I(), ancla = null) => { const p = { id, grupo, marco, tris: [], ancla }; p.mas = (t, m = I()) => { for (const [a, b, c, q] of t) p.tris.push([pto(m, a).slice(0, 3), pto(m, b).slice(0, 3), pto(m, c).slice(0, 3), q]); return p; }; piezas.push(p); return p; });
+    return piezas;
+  }
+  function malla(cual) {
+    if (datos[cual]) return datos[cual];
+    const v = [], piezas = armar(cual).map((p) => { const x = vertices(p.tris), i = v.length / 12; for (const n of x) v.push(n); return { ...p, tris: null, ini: i, n: x.length / 12 }; });
+    return (datos[cual] = { v: new Float32Array(v), piezas });
   }
 
-  function crear(espejo) {
+  function crear(espejo, cual = 'solr') {
+    const mod = modelos[cual] || {}; if (cual !== 'solr' && !modelos[cual]) return null; if (cual !== 'solr' && !mod.espejo) espejo = false;
+    const alias = mod.alias || ALIAS, ancla2 = mod.ancla2 || ANCLA2, fichas = mod.fichas || { rotz: ['mango', [0, 9.6, 8.2]] };
     const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
     if (!gl) return null;
     canvas.className = 'mn-lienzo';
     const prog = (a, b) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); return new Proxy({}, { get: (o, k) => k === 'p' ? p : (o[k] ??= gl.getUniformLocation(p, k)) }); };
-    const { v, piezas } = malla(), P = prog(VS, FS), S = prog(VSS, FSS), LADO = 1536;
+    const { v, piezas } = malla(cual), P = prog(VS, FS), S = prog(VSS, FSS), LADO = 1536;
     gl.bindVertexArray(gl.createVertexArray()); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
     for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, i * 12); }
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, LADO, LADO, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -176,27 +184,29 @@
     gl.enable(gl.DEPTH_TEST);
     const mirar = (o, a) => { const z = norm([0, 1, 2].map((i) => o[i] - a[i])), x = norm(cruz([0, 1, 0], z)), y = cruz(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -punto(x, o), -punto(y, o), -punto(z, o), 1]; };
     const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const luz = norm([-.42, .84, .5]), centro = [0, 16.8, 2], orto = (r, c, l) => { const m = I(); m[0] = 1 / r; m[5] = 1 / r; m[10] = -2 / (l - c); m[14] = -(l + c) / (l - c); return m; };
-    const uS = por(orto(40, 10, 150), mirar(luz.map((x, i) => x * 80 + [0, 18, 2][i]), [0, 18, 2]));
+    const luz = norm([-.42, .84, .5]), centro = mod.centro || [0, 16.8, 2], orto = (r, c, l) => { const m = I(); m[0] = 1 / r; m[5] = 1 / r; m[10] = -2 / (l - c); m[14] = -(l + c) / (l - c); return m; };
+    const uS = por(orto(mod.sombra || 40, 10, 150), mirar(luz.map((x, i) => x * 80 + [0, 18, 2][i]), [0, 18, 2]));
 
-    const VISTAS = { frente: [0, 27], atras: [180, 12], lado: [espejo ? -62 : 62, 16] };
-    const obj = { x: 0, y: 0, rotz: 0, z: 0, rotx: 0, roty: 0, rueda: 0, gir: VISTAS.frente[0], alt: VISTAS.frente[1] }, ya = { ...obj }, luces = {}, metas = {};
+    const VISTAS = mod.vistas ? { ...mod.vistas, lado: [(espejo ? -1 : 1) * mod.vistas.lado[0], mod.vistas.lado[1]] } : { frente: [0, 27], atras: [180, 12], lado: [espejo ? -62 : 62, 16] };
+    const obj = { x: 0, y: 0, rotz: 0, z: 0, rotx: 0, roty: 0, motor: 0, rueda: 0, gir: VISTAS.frente[0], alt: VISTAS.frente[1] }, ya = { ...obj }, luces = {}, metas = {};
     let camV = null, ojo = null, pedido = 0, antes = 0;
     const espejar = E(espejo ? -1 : 1, 1, 1);
     const matriz = (p, quieta) => { // quieta: la ruedita sin su giro, para que sus números no den vueltas con ella
       let a = I(); const l = luces[p.id] || 0, d = metas[p.id]?.dir;
-      if (p.id === 'z') a = T(0, -ya.z * 4, 0); // hacia ti = más cerca
+      if (p.mueve) a = p.mueve(l, metas[p.id] || {});
+      else if (p.mini && !d) a = M(T(0, 0, -.35 * l), RX(ya.roty * 16 * rad), RY(ya.rotx * (espejo ? -1 : 1) * 16 * rad));
+      else if (p.id === 'z') a = T(0, -ya.z * 4, 0); // hacia ti = más cerca
       else if (p.id === 'hc') a = M(T(0, 0, -.35 * (d ? 0 : l)), RX(ya.roty * 20 * rad), RY(ya.rotx * (espejo ? -1 : 1) * 20 * rad));
       else if (p.id === 'ga1') a = RX(-(metas.ga1?.hondo ? 20 : 11) * l * rad); else if (p.id === 'pnu') a = RX((metas.pnu?.hondo ? -14 : 14) * l * rad);
       else if (/^b(1|2|7|8)$/.test(p.id)) a = RX(32 * l * rad); else if (p.id === 'ru' || p.id === 'pa') a = RZ(-35 * l * rad); else if (p.id === 'bc') a = M(T(0, 0, metas.bc?.hondo ? 0 : -.35 * l), RX(quieta ? 0 : -ya.rueda * 24 * rad)); else if (p.id && !d) a = T(0, 0, -.55 * l);
       if (d) a = M(RX((d === 'up' ? -14 : d === 'down' ? 14 : 0) * l * rad), RY((d === 'left' ? -14 : d === 'right' ? 14 : 0) * (espejo ? -1 : 1) * l * rad), T(0, 0, -.12 * l));
-      const inc = p.grupo === 'mango' ? M(RZ(-ya.x * 17 * rad), RX(ya.y * 17 * rad), RY(-ya.rotz * 22 * rad)) : I();
+      const inc = p.grupo === 'mango' ? M(RZ(-ya.x * 17 * rad), RX(ya.y * 17 * rad), RY(-ya.rotz * 22 * rad)) : p.grupo === 'acel' ? RX((ya.motor * 24 - 2) * rad) : I();
       return M(inc, espejar, espejo && p.marcoDer || p.marco, a);
     };
     function dibujar() {
       const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
       const e = Math.min(2, window.devicePixelRatio || 1), W = Math.round(w * e), H = Math.round(h * e); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-      const g = ya.gir * rad, t = ya.alt * rad, D = 141; ojo = [centro[0] + Math.sin(g) * Math.cos(t) * D, centro[1] + Math.sin(t) * D, centro[2] + Math.cos(g) * Math.cos(t) * D];
+      const g = ya.gir * rad, t = ya.alt * rad, D = mod.lejos || 141; ojo = [centro[0] + Math.sin(g) * Math.cos(t) * D, centro[1] + Math.sin(t) * D, centro[2] + Math.cos(g) * Math.cos(t) * D];
       const f = 1 / Math.tan(15.2 * rad), pr = [f * H / W, 0, 0, 0, 0, f, 0, 0, 0, 0, -(260 + 40) / 220, -1, 0, 0, -2 * 260 * 40 / 220, 0]; camV = por(pr, mirar(ojo, centro));
       const ms = piezas.map(matriz);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, LADO, LADO); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(S.p); gl.uniformMatrix4fv(S.uS, false, uS); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
@@ -215,21 +225,23 @@
     }
     const pedir = () => { if (!pedido) pedido = requestAnimationFrame(paso); };
     const yo = {
-      canvas, alDibujar: null, pedir,
-      mover(e) { let c = false; for (const k of ['x', 'y', 'rotz', 'z', 'rotx', 'roty']) if (Math.abs(obj[k] - (e[k] || 0)) > .003) { obj[k] = e[k] || 0; c = true; } if (c) pedir(); },
+      canvas, cual, alDibujar: null, pedir,
+      soltar() { yo.alPerder = yo.alDibujar = null; canvas.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
+      mover(e) { let c = false; for (const k of ['x', 'y', 'rotz', 'z', 'rotx', 'roty', 'motor']) if (Math.abs(obj[k] - (e[k] || 0)) > .003) { obj[k] = e[k] || 0; c = true; } if (c) pedir(); },
       apretar(l) { // [{ id, dir }]
         for (const k in metas) metas[k].on = false;
-        for (const { id, dir } of l) { const q = ALIAS[id] || id, m = (metas[q] ??= {}); if (!m.on) m.hondo = false; m.on = true; m.dir = dir; if (ALIAS[id]) m.hondo = true; } pedir(); },
+        for (const { id, dir } of l) { const q = alias[id] || id, m = (metas[q] ??= {}); if (!m.on) m.hondo = false; m.on = true; m.dir = dir; m.de = id; if (alias[id]) m.hondo = true; } pedir(); },
       rueda(n) { obj.rueda += n; pedir(); }, // +1 = un paso hacia arriba (adelante)
       camara(n) { const [g, a] = VISTAS[n] || VISTAS.frente; obj.gir = ya.gir + ((g - ya.gir) % 360 + 540) % 360 - 180; obj.alt = a; pedir(); },
       girar(dx, dy) { obj.gir -= dx * .5; obj.alt = Math.max(-5, Math.min(80, obj.alt + dy * .4)); pedir(); },
       proyectar(id) { // → [x, y] de 0 a 1 y si se ve de frente
-        const p = id === 'rotz' ? { grupo: 'mango', marco: I(), ancla: [0, 9.6, 8.2] } : piezas.find((q) => q.id === (ALIAS[id] || id)); if (!p || !camV) return null;
-        const q = ANCLA2[id] || p.ancla || [0, 0, 3.8]; const m = matriz(p, true), w = pto(m, q), atras = /^(ga|pn)/.test(id), n = pto(m, atras ? [0, 0, -1] : [0, 0, 1], 0), c = pto(camV, w);
-        return { x: c[0] / c[3] * .5 + .5, y: .5 - c[1] / c[3] * .5, ve: id === 'rotz' || (id === 'z' ? ojo[2] > 0 : punto(n, norm([0, 1, 2].map((i) => ojo[i] - w[i]))) > (p.grupo === 'base' ? .24 : .12)) }; },
+        const f = fichas[id], p = f ? { grupo: f[0], marco: I(), ancla: f[1] } : piezas.find((q) => q.id === (alias[id] || id)); if (!p || !camV) return null;
+        const q = ancla2[id] || p.ancla || [0, 0, 3.8]; const m = matriz(p, true), w = pto(m, q), atras = /^(ga|pn)/.test(id), n = pto(m, p.mira || (atras && cual === 'solr') ? [0, 0, -1] : [0, 0, 1], 0), c = pto(camV, w);
+        return { x: c[0] / c[3] * .5 + .5, y: .5 - c[1] / c[3] * .5, ve: !!f || (id === 'z' ? ojo[2] > 0 : punto(n, norm([0, 1, 2].map((i) => ojo[i] - w[i]))) > (p.grupo === 'base' ? .24 : .12)) }; },
     };
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); yo.perdido = true; yo.alPerder?.(); });
     return yo;
   }
-  window.Ignis3D = { crear };
+  const plano = (l) => l.map(([x, z]) => [x, -z]);
+  window.Ignis3D = { crear, modelos, puntos: {}, kit: { I, M, T, RX, RY, RZ, pto, ARRIBA, rad, circ, caja, redondear, suave, meter, aZ, pila, bloque, torno, aro, plano, mat: { BLANCO, GRIS, NEGRO, GOMA, PANEL, HONDO, NARANJA, METAL, CIAN, BRILLO, BLANCA } } };
 })();

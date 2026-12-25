@@ -1,10 +1,10 @@
 {
-  "version": "2026-12-25i",
+  "version": "2026-12-25j",
   "archivos": [
     {
       "n": "IgnisDeck.exe",
       "prog": "Ignis Deck",
-      "sha256": "51a5b58efeb63004be1c648ea0e467fb49d4b0f0890ffcdd5d9a1fb144e988b9"
+      "sha256": "0e64dfb2a847d17f6e6276a14d2fa7f4a2d64d7261e0844e9defdfb59d5cb630"
     },
     {
       "n": "IgnisGlass.exe",
@@ -19,7 +19,7 @@
     {
       "n": "IgnisDeck.zip",
       "prog": "Ignis Deck (ZIP)",
-      "sha256": "8179e91276433605888fff32a38ce7e788b5c42268f76b3152efd9e5ed3c1c8e"
+      "sha256": "63a77c5d8f66c6d5400bc71e3b613e4e3fd5cecbbd88d25894a191acc9dc6a8c"
     },
     {
       "n": "IgnisGlass.zip",
@@ -34,7 +34,7 @@
     {
       "n": "Ignis-codigo-fuente.zip",
       "prog": "Código fuente",
-      "sha256": "8aa9ebbf3942cc138e9a23a8d48d49488afdf607cd95c34b41f0b9998955fd4a"
+      "sha256": "09cda596605c5a3dfee6edbcedd75cdc68a63bf96df7fa886b19db8e49d6f29b"
     }
   ],
   "traduccion": {

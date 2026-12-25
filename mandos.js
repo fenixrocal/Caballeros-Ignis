@@ -94,12 +94,16 @@
   const LADO = { izq: 'izquierda', der: 'derecha' };
   const tipo = () => TIPOS[est.tipo] ? est.tipo : 'hosas';
   // ---------- 🖼️ Qué dibujo le toca a cada mando: el que eligió el jugador, si no el de su nombre, si no el tipo de arriba ----------
-  const ARTES = { solr: 'SOL-R 2', palanca: 'Palanca', inclinada: 'Palanca inclinada', acelerador: 'Acelerador', pedales: 'Pedales' };
+  const ARTES = { solr: 'SOL-R 2', palanca: 'Palanca', inclinada: 'Palanca inclinada', acelerador: 'Acelerador', pedales: 'Pedales', gladiator: 'Gladiator', stecs: 'STECS', stem: 'STECS + STEM' };
+  // ✨ Mandos con 3D propio (mandos3d.js). En plano usan el dibujo de su tipo, y los puntos que se llaman igual comparten número.
+  const EN3D = { gladiator: 'palanca', stecs: 'acelerador', stem: 'acelerador' };
   const POR_CODIGO = { '044F0422': 'solr', '044F042A': 'solr', '044FB687': 'acelerador', '044F0404': 'acelerador', '0738A215': 'acelerador', '0738A221': 'acelerador', '33440197': 'acelerador' };
-  const adivinar = (m) => POR_CODIGO[m.disp] || (/sol-?r/i.test(m.nombre) ? 'solr' : /omni|\bota?\b/i.test(m.nombre) ? 'inclinada' : /pedal|rudder|tfrp|\btpr\b/i.test(m.nombre) ? 'pedales' : /throttle|twcs|stecs|\btqs?\b|quadrant|acelerador/i.test(m.nombre) ? 'acelerador' : /stick|gladiator|gunfighter|t\.?16000|palanca/i.test(m.nombre) ? 'palanca' : '');
+  const adivinar = (m) => POR_CODIGO[m.disp] || (/sol-?r/i.test(m.nombre) ? 'solr' : /gladiator/i.test(m.nombre) ? 'gladiator' : /s-?tecs/i.test(m.nombre) ? (/stem/i.test(m.nombre) ? 'stem' : 'stecs') : /omni|\bota?\b/i.test(m.nombre) ? 'inclinada' : /pedal|rudder|tfrp|\btpr\b/i.test(m.nombre) ? 'pedales' : /throttle|twcs|stecs|\btqs?\b|quadrant|acelerador/i.test(m.nombre) ? 'acelerador' : /stick|gladiator|gunfighter|t\.?16000|palanca/i.test(m.nombre) ? 'palanca' : '');
   const modeloDe = (m) => m.disp || m.nombre;
   const mandoDe = (lado) => mandos.find((m) => lados[m.id] === lado);
-  function arteDe(lado) {
+  const arteDe = (lado) => EN3D[figuraDe(lado)] || figuraDe(lado); // el dibujo plano
+  const forma3d = (lado) => { const f = figuraDe(lado); return est.tres !== false && window.Ignis3D && (f === 'solr' || window.Ignis3D.modelos?.[f]) ? f : ''; }; // el 3D que se está viendo
+  function figuraDe(lado) {
     const m = mandoDe(lado);
     if (!m) return ARTES[est.arte?.[lado]?.tipo] ? est.arte[lado].tipo : TIPOS[tipo()][lado]; // el último que estuvo conectado
     const t = TIPOS[tipo()][lado];
@@ -254,8 +258,8 @@
     $(`mn-${lado}-info`).textContent = prod ? `Instancia js${p.js} · ${prod}` : `Instancia js${p.js}`;
     const solr = arteDe(lado) === 'solr', puntos = todosDe(lado);
     $(`mn-${lado}-t`).textContent = tituloDe(lado);
-    const m3 = solr && est.tres !== false && window.Ignis3D ? lienzo3d(lado) : null;
-    $(`mn-${lado}-dib`).innerHTML = solr ? `<div class="mn-vistas" role="group" aria-label="Vista"><button type="button" data-vista="frente" data-lado="${lado}" aria-pressed="${vista(lado) === 'frente'}">Frente</button><button type="button" data-vista="atras" data-lado="${lado}" aria-pressed="${vista(lado) === 'atras'}">Atrás · gatillos</button>${m3 ? `<button type="button" data-cam3d="${lado}">Lado</button>` : ''}${window.Ignis3D ? `<button type="button" data-tres="${m3 ? '' : '1'}">${m3 ? '🖼️ Ver en 2D' : '✨ Ver en 3D'}</button>` : ''}</div>` + (m3 ? dibujo3d(lado) : dibujo(lado)) : dibujoPropio(lado);
+    const f3 = forma3d(lado), m3 = f3 ? lienzo3d(lado, f3) : null, tiene3d = window.Ignis3D && (solr || window.Ignis3D.modelos?.[figuraDe(lado)]);
+    $(`mn-${lado}-dib`).innerHTML = tiene3d || solr ? `<div class="mn-vistas" role="group" aria-label="Vista">${solr || m3 ? `<button type="button" data-vista="frente" data-lado="${lado}" aria-pressed="${vista(lado) === 'frente'}">Frente</button><button type="button" data-vista="atras" data-lado="${lado}" aria-pressed="${vista(lado) === 'atras'}">${solr || arteDe(lado) === 'palanca' ? 'Atrás · gatillos' : 'Atrás · dedos'}</button>` : ''}${m3 ? `<button type="button" data-cam3d="${lado}">Lado</button>` : ''}${window.Ignis3D ? `<button type="button" data-tres="${m3 ? '' : '1'}">${m3 ? '🖼️ Ver en 2D' : '✨ Ver en 3D'}</button>` : ''}</div>` + (m3 ? dibujo3d(lado) : solr ? dibujo(lado) : dibujoPropio(lado)) : dibujoPropio(lado);
     if (m3) montar3d(lado, m3);
     const mapa = mapaDe(lado), hechos = puntos.filter((x) => mapa[x[0]]).length;
     const lst = entradas(lado), puestos = lst.filter((x) => accionDe(x.k)).length;
@@ -300,8 +304,10 @@
   const PIVOTE = { palanca: [288, 628], inclinada: [295, 619] }; // donde el mango entra en la base
   const PANTALLA = { palanca: [290, 733], acelerador: [326, 758], inclinada: [289, 755] }; // la pantallita del dibujo dice lo último que apretaste
   const MINI = { palanca: [282, 124, 21], inclinada: [260, 112, 21], acelerador: [466, 248, 17] }; // x, y y radio de la mini palanca en cada dibujo
-  const todosDe = (lado) => PROPIOS[arteDe(lado)] || TODOS;
-  const vista = (lado) => arteDe(lado) === 'solr' && (est.vista ??= {})[lado] === 'atras' ? 'atras' : 'frente';
+  const PUNTOS3D = Object.fromEntries(Object.entries(window.Ignis3D?.puntos || {}).map(([f, l]) => [f, l.map(([id, forma, n, atras]) => [id, 0, 0, forma, n, 0, atras])]));
+  const todosDe = (lado) => PUNTOS3D[forma3d(lado)] || PROPIOS[arteDe(lado)] || TODOS;
+  const deAtras = (lado, id) => PUNTOS3D[forma3d(lado)] ? !!todosDe(lado).find((x) => x[0] === id)?.[6] : arteDe(lado) === 'solr' && ATRAS.some((x) => x[0] === id);
+  const vista = (lado) => (arteDe(lado) === 'solr' || forma3d(lado)) && (est.vista ??= {})[lado] === 'atras' ? 'atras' : 'frente';
   let ensenar = null; // { lado, id } esperando que aprietes el botón
   const RUEDITA = { rs: 'button37', bc: 'button36', rb: 'button38' }; // de fábrica en las SOL-R 2 (lo comprobó el dueño con las suyas)
   function mapaDe(lado) { // cada modelo guarda el suyo: cambiar de mando no borra lo que ya enseñaste
@@ -354,21 +360,23 @@
   }
   // ---------- ✨ La misma palanca en 3D (muestra; solr3d.js). El lienzo se guarda entre pinturas; los puntos son los de siempre, puestos encima. ----------
   const lienzos = {};
-  function lienzo3d(lado) {
+  function lienzo3d(lado, f) {
+    if (lienzos[lado] && lienzos[lado].cual !== f && !lienzos[lado].perdido) { lienzos[lado].soltar(); delete lienzos[lado]; } // cambió el mando
     if (lienzos[lado]?.perdido) { lienzos[lado] = null; est.tres = false; $('mn-ultimo').textContent = '⚠️ La tarjeta de video soltó el dibujo en 3D. Volví al 2D; puedes activarlo otra vez.'; delete lienzos[lado]; return null; }
     if (!(lado in lienzos)) {
-      try { lienzos[lado] = window.Ignis3D.crear(lado === 'der'); } catch (e) { console.warn(e); lienzos[lado] = null; }
+      try { lienzos[lado] = window.Ignis3D.crear(lado === 'der', f); } catch (e) { console.warn(e); lienzos[lado] = null; }
       if (!lienzos[lado]) { delete lienzos[lado]; est.tres = false; $('mn-ultimo').textContent = '⚠️ Esta PC o este navegador no puede mostrar el 3D. Sigue el dibujo en 2D.'; return null; }
     }
     return lienzos[lado];
   }
   function dibujo3d(lado) {
     const js = `js${est.palancas[lado].js}`, ficha = (t) => `<rect x="-38" y="-14" width="76" height="28" rx="14" class="ficha"/><text y="5" text-anchor="middle">${t}</text>`;
-    return `<div class="mn-3d" data-lado3d="${lado}"><svg class="mn-dibujo tres" viewBox="0 0 576 720" data-tres3d="${lado}"><title>Palanca en 3D (modelo de la Orden)</title>
-      ${z(js, 'x', '<path d="M10 330 H80 M10 330 l16 -12 M10 330 l16 12 M566 330 H496 M566 330 l-16 -12 M566 330 l-16 12" class="flecha"/>', 'X', 45, 310)}
+    const f = forma3d(lado), acel = arteDe(lado) === 'acelerador', g = motorDe(lado).replace('-', '');
+    return `<div class="mn-3d" data-lado3d="${lado}"><svg class="mn-dibujo tres" viewBox="0 0 576 720" data-tres3d="${lado}"><title>${ARTES[f]} en 3D (modelo de la Orden, no oficial)</title>
+      ${acel ? `<g data-ancla3d="motor">${z(js, g, ficha(g.toUpperCase()), '', 0, 0)}</g>` : `${z(js, 'x', '<path d="M10 330 H80 M10 330 l16 -12 M10 330 l16 12 M566 330 H496 M566 330 l-16 -12 M566 330 l-16 12" class="flecha"/>', 'X', 45, 310)}
       ${z(js, 'y', '<path d="M538 60 V120 M538 60 l-12 16 M538 60 l12 16 M538 120 l-12 -16 M538 120 l12 -16" class="flecha"/>', 'Y', 538, 48)}
-      <g data-ancla3d="rotz">${z(js, 'rotz', ficha('Giro Z'), '', 0, 0)}</g><g data-ancla3d="z">${z(js, 'z', ficha('Palanca'), '', 0, 0)}</g>
-      ${TODOS.map(hacerPunto(lado, (x) => x)).join('')}</svg><small>Arrastra para girarla · doble clic en un botón para cambiar su número</small></div>`;
+      <g data-ancla3d="rotz">${z(js, 'rotz', ficha('Giro Z'), '', 0, 0)}</g>${f === 'solr' ? `<g data-ancla3d="z">${z(js, 'z', ficha('Palanca'), '', 0, 0)}</g>` : ''}`}
+      ${todosDe(lado).map(hacerPunto(lado, (x) => x)).join('')}</svg><small>Arrastra para girarla · doble clic en un botón para cambiar su número</small></div>`;
   }
   function montar3d(lado, m3) {
     const caja = $(`mn-${lado}-dib`).querySelector('.mn-3d'), svg = caja.querySelector('svg');
@@ -767,14 +775,14 @@
     for (const m of l) if (m.id in est.mandos) lados[m.id] = est.mandos[m.id];
     const libre = (x) => !Object.values(lados).includes(x);
     for (const m of l) if (!(m.id in lados)) { const x = /left|\bizq|\[l\]|\bl$/i.test(m.nombre) ? 'izq' : /right|\bder|\[r\]|\br$/i.test(m.nombre) ? 'der' : null; if (x && libre(x)) lados[m.id] = x; }
-    const clase = (m) => ARTES[est.dibujos?.[modeloDe(m)]] ? est.dibujos[modeloDe(m)] : adivinar(m), queda = (m) => !(m.id in lados);
+    const clase = (m) => { const f = ARTES[est.dibujos?.[modeloDe(m)]] ? est.dibujos[modeloDe(m)] : adivinar(m); return EN3D[f] || f; }, queda = (m) => !(m.id in lados);
     for (const m of l) if (queda(m) && clase(m) === 'acelerador' && libre('izq')) lados[m.id] = 'izq'; // el acelerador va a la izquierda; los pedales, si sobra un lugar
     if (l.some((m) => lados[m.id] === 'izq')) for (const m of l) if (queda(m) && clase(m) !== 'pedales' && libre('der')) lados[m.id] = 'der';
     for (const m of [...l].sort((a, b) => (clase(a) === 'pedales') - (clase(b) === 'pedales'))) if (queda(m)) lados[m.id] = libre('izq') ? 'izq' : libre('der') ? 'der' : '';
   }
   function opciones(m, lado) { // qué dibujo sale y, en aceleradores y pedales, qué eje lo mueve
-    const y = est.dibujos?.[modeloDe(m)] || '', a = arteDe(lado), g = motorDe(lado), op = (v, t, s) => `<option value="${v}"${s ? ' selected' : ''}>${t}</option>`;
-    let h = `<select data-dibujo="${esc(modeloDe(m))}" aria-label="Dibujo de este mando">${op('', `Dibujo: automático${y ? '' : ` (${ARTES[a]})`}`, !y)}${Object.entries(ARTES).map(([k, t]) => op(k, 'Dibujo: ' + t, y === k)).join('')}</select>`;
+    const y = est.dibujos?.[modeloDe(m)] || '', a = arteDe(lado), fig = figuraDe(lado), g = motorDe(lado), op = (v, t, s) => `<option value="${v}"${s ? ' selected' : ''}>${t}</option>`;
+    let h = `<select data-dibujo="${esc(modeloDe(m))}" aria-label="Dibujo de este mando">${op('', `Dibujo: automático${y ? '' : ` (${ARTES[fig]})`}`, !y)}${Object.entries(ARTES).map(([k, t]) => op(k, 'Dibujo: ' + t, y === k)).join('')}</select>`;
     if (a === 'acelerador' || a === 'pedales') h += `<select data-motor="${esc(modeloDe(m))}" aria-label="Eje que lo mueve">${Object.keys(m.ejes).filter((e) => m.ejes[e] != null).flatMap((e) => [op(e, `Lo mueve: ${e.toUpperCase()}`, g === e), op('-' + e, `Lo mueve: ${e.toUpperCase()} (al revés)`, g === '-' + e)]).join('')}</select>`;
     if (a !== 'pedales') { const mia = apr?.id === m.id, g = miniDe(lado); h += `<button type="button" class="mn-mini-b${mia ? ' aprendiendo' : ''}" data-mini="${esc(m.id)}">🕹️ ${!g ? 'Enseñar mini palanca' : est.mini?.[modeloDe(m)] ? 'Mini palanca aprendida ✅ · enseñar otra vez' : '¿No se mueve la mini palanca? Enseñar'}</button>${g && !mia ? `<button type="button" class="mn-mini-b" data-sin-mini="${esc(modeloDe(m))}">Sin mini palanca</button>` : ''}`; }
     return h;
@@ -821,7 +829,7 @@
     const svg = $(`mn-${lado}-dib`).querySelector('.mn-dibujo');
     if (!svg) return;
     svg.classList.toggle('vivo', !!m);
-    if (svg.dataset.tres3d) { lienzos[lado]?.mover({ x, y, z: v('z'), rotx: mini[0], roty: mini[1], rotz: v('rotz') }); return; }
+    if (svg.dataset.tres3d) { lienzos[lado]?.mover({ x, y, z: v('z'), rotx: mini[0], roty: mini[1], rotz: v('rotz'), motor: arteDe(lado) === 'acelerador' ? v(motorDe(lado).replace('-', '')) * (motorDe(lado)[0] === '-' ? -1 : 1) : 0 }); return; }
     svg.querySelector('.mn-bola')?.setAttribute('transform', `translate(${(mini[0] * 9).toFixed(1)} ${(mini[1] * 9).toFixed(1)})`);
     if (svg.dataset.arte === 'acelerador' || svg.dataset.arte === 'pedales') {
       const e = motorDe(lado), d = v(e.replace('-', '')) * (e[0] === '-' ? -1 : 1), pedal = svg.dataset.arte === 'pedales';
@@ -865,7 +873,7 @@
         const de = est.arte?.[x]?.modelo; // otro mando distinto en ese lado: sus botones son los suyos, no los del anterior
         const usado = Math.max(0, ...Object.values(est.asig).map((v) => Number(new RegExp(`^js${p.js}_button(\\d+)$`).exec(v)?.[1] || 0)));
         p.botones = (de ? de !== modeloDe(m) : arteDe(x) !== 'solr') ? Math.max(m.botones, usado) : Math.max(p.botones, m.botones);
-        (est.arte ??= {})[x] = { tipo: arteDe(x), modelo: modeloDe(m) };
+        (est.arte ??= {})[x] = { tipo: figuraDe(x), modelo: modeloDe(m) };
         (est.fijos ??= {})[x] = m.b; // lo que ya viene encendido al conectar: interruptores puestos
         if (m.setas) p.setas = Math.max(m.setas, ...Object.values(est.asig).map((v) => Number(new RegExp(`^js${p.js}_hat(\\d+)_`).exec(v)?.[1] || 0))); // las que tiene de verdad, más las ya usadas
       }
@@ -901,7 +909,7 @@
       }
       mapa[ensenar.id] = base;
       const sig = modoEnsenar && todosDe(lado)[todosDe(lado).findIndex((p) => p[0] === ensenar.id) + 1];
-      if (sig) (est.vista ??= {})[lado] = ATRAS.includes(sig) ? 'atras' : 'frente';
+      if (sig) (est.vista ??= {})[lado] = deAtras(lado, sig[0]) ? 'atras' : 'frente';
       $('mn-ultimo').textContent = `✅ Guardado: «${todosDe(lado).find((p) => p[0] === ensenar.id)[4]}» es ${base.replace('button', 'el botón ').replace('hat', 'la seta ')}.` + (otro ? ` «${otro}» se quedó con ${viejo.replace('button', 'el botón ').replace('hat', 'la seta ')}.` : '') + (sig ? ` Sigue: «${sig[4]}».` : '');
       ensenar = sig ? { lado, id: sig[0] } : null;
       pintar(); return;
@@ -913,7 +921,7 @@
     const b = document.querySelector(`.mn-in[data-in="${k}"]`);
     const base = e.startsWith('hat') ? e.replace(/_(up|down|left|right)$/, '') : e;
     const pid = Object.entries(mapaDe(lado)).find(([, v]) => v === base)?.[0];
-    if (pid && !ensenar) { const v = ATRAS.some((x) => x[0] === pid) ? 'atras' : 'frente'; if (vista(lado) !== v) { est.vista[lado] = v; pintar(); } }
+    if (pid && !ensenar) { const v = deAtras(lado, pid) ? 'atras' : 'frente'; if (vista(lado) !== v) { (est.vista ??= {})[lado] = v; pintar(); } }
     const g = pid && document.querySelector(`[data-punto="${pid}"][data-lado="${lado}"]`);
     if (g) { g.classList.add('brilla'); setTimeout(() => g.classList.remove('brilla'), 1600); }
     if (b) { b.classList.add('brilla'); setTimeout(() => b.classList.remove('brilla'), 1600); }
