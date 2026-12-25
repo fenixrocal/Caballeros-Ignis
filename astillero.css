@@ -463,3 +463,16 @@ body.menu-abierto .as-flota { display: none; }
 .vs-dist { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .6rem 0; padding: .5rem .8rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo2); font-weight: 700; }
 .vs-dist input { flex: 1 1 200px; } .vs-dist small { flex-basis: 100%; font-weight: 400; }
 .vs-armas .malo { color: #ff8c7a; }
+
+/* 🔰 Escudo y blindaje */
+.as-anchos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 1rem; margin: .4rem 0 1rem; align-items: start; } .as-anchos:empty { display: none; }
+.as-esc-pct, .as-calc-arma { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-weight: 700; margin: .4rem 0; }
+.as-esc-pct input { flex: 1 1 160px; } .as-calc-arma input { flex: 1 1 220px; min-height: 44px; font-size: 16px; background: var(--fondo2); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: 10px; padding: 0 .7rem; }
+.as-calc { border: 1px solid #1f5866; background: #0f2226; border-radius: 12px; padding: .5rem .8rem; } .as-calc ul { margin: .3rem 0; padding-left: 1.1rem; } .as-calc .malo, .as-escudo .malo { color: #ff8c7a; }
+/* 📦 Visor de carga */
+
+.cg-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: .5rem; }
+.cg-caja { margin: 0; background: var(--fondo2); border: 1px solid var(--borde); border-radius: 10px; padding: .4rem; text-align: center; }
+.cg-caja svg { width: 100%; height: 110px; } .cg-caja figcaption { font-size: .78rem; color: var(--suave); } .cg-caja figcaption b { color: #ffd27a; }
+.cg-arr { fill: #3a2a18; } .cg-der { fill: #2a1f13; } .cg-izq { fill: #4a3520; } .cg-caja polygon { stroke: #e67e22; stroke-width: 1.2; }
+.cg-l polyline { fill: none; stroke: rgba(255, 179, 107, .35); stroke-width: .7; }
