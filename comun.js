@@ -206,10 +206,12 @@
   W.normalizar = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   /** 🛠️ Crafteo: multiplicadores de un plano (datos/calidad.json) con materiales de calidad q (0–1000).
    *  Devuelve { weapon_damage: 1.12, … }; varias ranuras que tocan lo mismo se multiplican. */
+  // q = una calidad para todo, o una lista con la calidad de cada ranura de material (el 6.º dato de cada efecto)
   W.multCalidad = (efectos, q) => {
     const m = {};
-    for (const [k, q0, q1, m0, m1] of efectos || []) {
-      const t = Math.max(0, Math.min(1, (q - q0) / ((q1 - q0) || 1)));
+    for (const [k, q0, q1, m0, m1, r] of efectos || []) {
+      const qq = Array.isArray(q) ? (q[r ?? 0] ?? q[0] ?? 500) : q;
+      const t = Math.max(0, Math.min(1, (qq - q0) / ((q1 - q0) || 1)));
       m[k] = (m[k] || 1) * (m0 + (m1 - m0) * t);
     }
     return m;

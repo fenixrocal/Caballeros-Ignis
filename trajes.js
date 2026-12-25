@@ -12,7 +12,7 @@
   const ZONAS = { casco: 0.2, torso: 0.3, brazos: 0.2, piernas: 0.25, undersuit: 0.05 }; // lo mismo que la Arena del Fénix
   const PESO = { Light: ['Ligera', 1], Medium: ['Mediana', 2], Heavy: ['Pesada', 3] };
   const GUARDA = 'trajes-conjuntos', ACTUAL = 'trajes-actual';
-  let P = [], CAL = {}, PLANO = new Set(), FOTOS = {}, conjunto = {}, calidad = {}, slotAbierto = null;
+  let P = [], CAL = {}, MAT = {}, PLANO = new Set(), FOTOS = {}, conjunto = {}, calidad = {}, slotAbierto = null;
   // Fotos de la Star Citizen Wiki con licencia libre (tools/buscar-fotos-wiki.py) o de la Orden: datos/armeria-fotos.json
   const clave = (n) => Ignis.normalizar(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const foto = (x) => (x && FOTOS[clave(x.n)]?.vistas?.length ? `img/armeria/${clave(x.n)}/${FOTOS[clave(x.n)].vistas[0]}-movil.webp` : null);
@@ -25,7 +25,13 @@
   // 🛠️ En el juego muchas piezas solo se craftean en algunos colores (Novikov Backpack: Halcyon, Mire y Patina).
   // colores(n) = los colores con plano; planoDe(n) = su plano, o el de un color (mismos números de la familia).
   const colores = (n) => [...PLANO].filter((k) => k !== n && k.startsWith(`${n} `)).map((k) => k.slice(n.length + 1));
-  const planoDe = (n) => CAL[n] || colores(n).map((c) => CAL[`${n} ${c}`]).find(Boolean) || null; // solo planos con efecto de calidad
+  /** El nombre del plano que se usa para la calidad: el de la pieza, o el de su primer color con efecto de calidad */
+  const planoNombre = (n) => (CAL[n] ? n : colores(n).map((c) => `${n} ${c}`).find((k) => CAL[k]) || null);
+  const planoDe = (n) => (planoNombre(n) ? CAL[planoNombre(n)] : null); // solo planos con efecto de calidad
+  const MEJORA = { armor_damagemitigation: 'la protección', armor_temperaturemin: 'el aguante al frío', armor_temperaturemax: 'el aguante al calor' };
+  /** Las ranuras de material del plano: [{ i, ranura, mat, mejora }] */
+  const ranuras = (n) => { const k = planoNombre(n); return (MAT[k] || []).map(([ranura, mat], i) => ({ i, ranura, mat, mejora: [...new Set((CAL[k] || []).filter((e) => (e[5] ?? 0) === i).map((e) => MEJORA[e[0]] || e[0]))].join(' y ').replace('el aguante al frío y el aguante al calor', 'el rango de temperatura') })); };
+  const verCal = (q) => (Array.isArray(q) ? q.map((v) => num(v)).join(' / ') : num(q));
   const listaColores = (l, max = 3) => l.slice(0, max).map((c) => `«${esc(c)}»`).join(', ') + (l.length > max ? ` y ${l.length - max} más` : '');
   /** Texto corto de si se craftea: '' (no), 'se craftea' o 'solo en «A», «B»' */
   const craftea = (n, max) => (PLANO.has(n) ? 'se craftea' : colores(n).length ? `solo en ${listaColores(colores(n), max)}` : '');
@@ -75,7 +81,7 @@
     const x = pieza(s);
     const q = calidad[s];
     return `<button type="button" class="tr-slot${x ? ' puesto' : ''}${slotAbierto === s ? ' abierto' : ''}" data-abrir="${s}">
-      <span class="ico">${foto(x) ? `<img src="${foto(x)}" alt="" loading="lazy">` : ico}</span><span><small>${t}</small><b>${x ? esc(x.n) : 'Elegir…'}</b>${x ? `<small>${esc(PESO[x.tipo]?.[0] || x.tipo || '')}${x.dr != null ? ` · ${num(conCalidad(x, s).dr, 1)} % de protección` : ''}${q != null ? ` · 🛠️ ${num(q)}` : ''}</small>${craftea(x.n, 2) ? `<small class="tr-craftea">🛠️ ${craftea(x.n, 2)}</small>` : ''}` : ''}</span></button>`;
+      <span class="ico">${foto(x) ? `<img src="${foto(x)}" alt="" loading="lazy">` : ico}</span><span><small>${t}</small><b>${x ? esc(x.n) : 'Elegir…'}</b>${x ? `<small>${esc(PESO[x.tipo]?.[0] || x.tipo || '')}${x.dr != null ? ` · ${num(conCalidad(x, s).dr, 1)} % de protección` : ''}${q != null ? ` · 🛠️ ${verCal(q)}` : ''}</small>${craftea(x.n, 2) ? `<small class="tr-craftea">🛠️ ${craftea(x.n, 2)}</small>` : ''}` : ''}</span></button>`;
   }
   function pintar() {
     const t = totales();
@@ -129,7 +135,7 @@
       <select id="tr-orden" aria-label="Ordenar"><option value="prot">Más protección</option><option value="frio">Aguanta más frío</option><option value="calor">Aguanta más calor</option><option value="carga">Más capacidad</option><option value="precio">Más barata</option></select></div>
       <div id="tr-craft"></div><div class="tr-lista" id="tr-lista"></div>`;
     if (lugar) { caja.innerHTML = lugar; caja.dataset.slot = s; }
-    $('tr-craft').innerHTML = conPlano ? `<label class="tr-craft"><input type="checkbox" id="tr-craft-c" ${calidad[s] != null ? 'checked' : ''}> 🛠️ <b>La fabriqué</b>${!PLANO.has(x.n) && colores(x.n).length ? ` <small>(se craftea solo en ${listaColores(colores(x.n))})</small>` : ''}${calidad[s] != null ? ` · calidad <b id="tr-cal-v">${num(calidad[s])}</b> <input type="range" id="tr-cal" min="0" max="1000" step="10" value="${calidad[s]}">` : ' <small>(mueve la calidad de los materiales: sube la protección y el rango de temperatura)</small>'}</label>` : x && craftea(x.n) ? `<p class="nota tr-craftea">🛠️ ${craftea(x.n).replace(/^se craftea$/, 'Se craftea').replace(/^solo en/, 'Se craftea solo en')}${PLANO.has(x.n) || colores(x.n).length ? ' · la calidad de los materiales no cambia sus números' : ''}</p>` : '';
+    $('tr-craft').innerHTML = conPlano ? `<label class="tr-craft"><input type="checkbox" id="tr-craft-c" ${calidad[s] != null ? 'checked' : ''}> 🛠️ <b>La fabriqué</b>${!PLANO.has(x.n) && colores(x.n).length ? ` <small>(se craftea solo en ${listaColores(colores(x.n))})</small>` : ''}${calidad[s] != null ? `</label>${ranuras(x.n).length > 1 ? `<label class="tr-cal-fila"><span>Todas a la vez</span><input type="range" id="tr-cal" min="0" max="1000" step="10" value="${Math.round([].concat(calidad[s]).reduce((a, b) => a + b, 0) / [].concat(calidad[s]).length)}"></label>` : ''}${(ranuras(x.n).length ? ranuras(x.n) : [{ i: 0, ranura: 'Materiales', mat: '', mejora: '' }]).map((r) => `<label class="tr-cal-fila"><span><b>${esc(r.mat || r.ranura)}</b> <small>${esc(r.ranura)}${r.mejora ? ` · sube ${esc(r.mejora)}` : ''}</small></span><input type="range" data-ran="${r.i}" min="0" max="1000" step="10" value="${[].concat(calidad[s])[r.i] ?? [].concat(calidad[s])[0]}"><b class="tr-cal-v" data-ranv="${r.i}">${num([].concat(calidad[s])[r.i] ?? [].concat(calidad[s])[0])}</b></label>`).join('')}<label hidden>` : ' <small>(elige la calidad de cada material: sube la protección y el rango de temperatura)</small>'}</label>` : x && craftea(x.n) ? `<p class="nota tr-craftea">🛠️ ${craftea(x.n).replace(/^se craftea$/, 'Se craftea').replace(/^solo en/, 'Se craftea solo en')}${PLANO.has(x.n) || colores(x.n).length ? ' · la calidad de los materiales no cambia sus números' : ''}</p>` : '';
     $('tr-lista').innerHTML = lista.slice(0, 80).map((y) => {
       const b = barato(y);
       return `<button type="button" class="tr-op${y.n === conjunto[s] ? ' elegida' : ''}${foto(y) ? ' con-foto' : ''}" data-poner="${esc(y.n)}">${foto(y) ? `<img class="tr-op-foto" src="${foto(y)}" alt="" loading="lazy">` : ''}<b>${esc(y.n)}</b><small>${esc(y.fab)}${PESO[y.tipo] ? ` · ${PESO[y.tipo][0]}` : ''}</small>
@@ -145,7 +151,7 @@
   }
   function enlace() {
     const u = new URL(location.href.split('?')[0]);
-    for (const [s] of SLOTS) if (conjunto[s]) u.searchParams.set(s, conjunto[s] + (calidad[s] != null ? `@${calidad[s]}` : ''));
+    for (const [s] of SLOTS) if (conjunto[s]) u.searchParams.set(s, conjunto[s] + (calidad[s] != null ? `@${[].concat(calidad[s]).join('-')}` : ''));
     return u.toString();
   }
 
@@ -189,22 +195,25 @@
   }, { passive: false });
   document.addEventListener('input', (e) => {
     if (['tr-q'].includes(e.target.id)) pintarElegir();
-    if (e.target.id === 'tr-cal') { $('tr-cal-v').textContent = num(e.target.value); }
+    if (e.target.id === 'tr-cal') document.querySelectorAll('[data-ranv]').forEach((b) => { b.textContent = num(e.target.value); });
+    if (e.target.dataset?.ran != null) { const b = document.querySelector(`[data-ranv="${e.target.dataset.ran}"]`); if (b) b.textContent = num(e.target.value); }
   });
   document.addEventListener('change', (e) => {
     if (['tr-peso', 'tr-orden'].includes(e.target.id)) pintarElegir();
-    if (e.target.id === 'tr-craft-c') { if (e.target.checked) calidad[slotAbierto] = 750; else delete calidad[slotAbierto]; pintar(); }
-    if (e.target.id === 'tr-cal') { calidad[slotAbierto] = Number(e.target.value); pintar(); $('tr-cal')?.focus(); }
+    if (e.target.id === 'tr-craft-c') { if (e.target.checked) calidad[slotAbierto] = Array(Math.max(1, ranuras(conjunto[slotAbierto]).length)).fill(750); else delete calidad[slotAbierto]; pintar(); }
+    if (e.target.dataset?.ran != null) { const l = [].concat(calidad[slotAbierto] ?? 750); while (l.length < ranuras(conjunto[slotAbierto]).length) l.push(l[0]); l[+e.target.dataset.ran] = Number(e.target.value); calidad[slotAbierto] = l; pintar(); document.querySelector(`[data-ran="${e.target.dataset.ran}"]`)?.focus(); }
+    if (e.target.id === 'tr-cal') { calidad[slotAbierto] = Array(Math.max(1, ranuras(conjunto[slotAbierto]).length)).fill(Number(e.target.value)); pintar(); $('tr-cal')?.focus(); }
   });
 
   Promise.all([Ignis.datos('equipo'), Ignis.datos('calidad').catch(() => ({})), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, c, f]) => {
     FOTOS = f || {};
     P = (d.piezas || []).filter((x) => x.slot !== 'cura');
     CAL = c?.planos || {};
+    MAT = c?.materiales || {};
     PLANO = new Set([...Object.keys(CAL), ...(c?.sinEfecto || [])]); // todo lo que tiene plano, cambie o no con la calidad
     const q = new URLSearchParams(location.search);
     if (SLOTS.some(([s]) => q.get(s))) {
-      for (const [s] of SLOTS) { const v = q.get(s); if (!v) continue; const [n, cal] = v.split('@'); if (P.some((x) => x.slot === s && x.n === n)) { conjunto[s] = n; if (cal && CAL[n]) calidad[s] = Number(cal); } }
+      for (const [s] of SLOTS) { const v = q.get(s); if (!v) continue; const [n, cal] = v.split('@'); if (P.some((x) => x.slot === s && x.n === n)) { conjunto[s] = n; if (cal && planoDe(n)) calidad[s] = cal.includes('-') ? cal.split('-').map(Number) : Number(cal); } }
     } else {
       const a = leer(ACTUAL, null);
       if (a?.conjunto) { conjunto = a.conjunto; calidad = a.calidad || {}; }
