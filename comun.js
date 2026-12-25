@@ -64,6 +64,7 @@
       ['misiones-orden.html', '🎯', 'Misiones de la Orden', 'Experiencia y fichas por cada misión'],
       ['index.html#rangos', '🎖️', 'Rangos', 'Cómo se sube de nivel en la Orden'],
       ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
+      ['mercado.html', '🛒', 'Mercado de la Orden', 'Lo que venden y buscan los miembros (aUEC)'],
       ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
       ['historia.html', '📜', 'Historia', 'El origen de la Orden y las Sendas'],
       ['cronica.html', '📖', 'Crónicas de Fénix', 'La leyenda ilustrada y narrada'],
@@ -166,7 +167,7 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'codigo.html': 'historia', 'misiones-orden.html': 'tablon', 'arena-reglas.html': 'tablon', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'mandos.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'abastecimiento.html': 'comercio', 'explorador.html': 'mineria', 'chatarreria.html': 'comercio', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'astillero.html': 'astillero', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'armeria', 'album.html': 'armeria', 'guia-capturas.html': 'armeria' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'codigo.html': 'historia', 'misiones-orden.html': 'tablon', 'arena-reglas.html': 'tablon', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'mandos.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'abastecimiento.html': 'comercio', 'explorador.html': 'mineria', 'mercado.html': 'comercio', 'chatarreria.html': 'comercio', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'astillero.html': 'astillero', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'armeria', 'album.html': 'armeria', 'guia-capturas.html': 'armeria' };
   const CUANTOS = { taller: 2, armeria: 1, astillero: 1 };
   function banner(el, seccion) {
     if (!el) return;

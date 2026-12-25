@@ -1,0 +1,18 @@
+/* 🛒 Mercado de la Orden */
+.me-cab { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
+.me-cab input, .me-cab select { min-height: 46px; border-radius: 12px; }
+.me-cab input { flex: 1 1 260px; font-size: 16px; }
+.me-tipos { display: flex; gap: .4rem; flex-wrap: wrap; }
+.me-tipos button { min-height: 44px; padding: .45rem .9rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font-weight: 700; cursor: pointer; }
+.me-tipos button.on { border-color: var(--principal); background: color-mix(in srgb, var(--principal) 22%, transparent); }
+.me-rejilla { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.me-o { display: grid; gap: .45rem; align-content: start; padding: 1rem; border-radius: 16px; border: 1px solid var(--borde); background: var(--tarjeta); }
+.me-o h3 { margin: 0; font-size: 1.05rem; }
+.me-et { display: inline-block; padding: .1rem .55rem; border-radius: 6px; font-size: .75rem; font-weight: 800; letter-spacing: .05em; }
+.me-et.venta { background: color-mix(in srgb, #2ecc71 22%, transparent); color: #7ee2a8; }
+.me-et.compra { background: color-mix(in srgb, #3498db 25%, transparent); color: #8cc4f0; }
+.me-precio { font-size: 1.35rem; font-weight: 800; color: #f1c40f; }
+.me-o small { color: var(--suave); }
+.me-quien { display: flex; justify-content: space-between; gap: .5rem; font-size: .85rem; color: var(--suave); border-top: 1px solid var(--borde); padding-top: .45rem; }
+.me-vacio { text-align: center; padding: 2rem 1rem; }
+.me-cab select { flex: 0 1 230px; }
