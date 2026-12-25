@@ -141,8 +141,22 @@
   };
   function calcularMax() { MAX.clear(); }
   // 🛠️ Arma crafteada: la calidad de los materiales (0–1000) cambia daño, cadencia y retroceso (datos/calidad.json)
-  let CAL = {}, calidad = null;
-  const planoDe = (a) => CAL[a.n] || null;
+  // Qué se craftea sale de los planos de la 5.0 (datos/calidad.json), no del dato viejo de la Wiki. Algunas armas
+  // solo se craftean en ciertos colores; los accesorios se craftean pero su calidad no cambia números en el juego.
+  // calidad = null (no fabricada) o una lista con la calidad de cada material del plano.
+  let CAL = {}, MAT = {}, PLANO = new Set(), calidad = null;
+  const nb = (t) => String(t || '').replace(/\s+/g, ' ').trim(); // la Wiki trae espacios raros (Arrowhead "Pathfinder")
+  const colores = (n) => { n = nb(n); return [...PLANO].filter((k) => k !== n && k.startsWith(`${n} `)).map((k) => k.slice(n.length + 1)); };
+  const planoNombre = (n) => { n = nb(n); return CAL[n] ? n : colores(n).map((c) => `${n} ${c}`).find((k) => CAL[k]) || null; };
+  const planoDe = (a) => (planoNombre(a.n) ? CAL[planoNombre(a.n)] : null);
+  const seCraftea = (n) => PLANO.has(nb(n)) || colores(n).length > 0;
+  const listaColores = (l, max = 3) => l.slice(0, max).map((c) => `«${esc(c)}»`).join(', ') + (l.length > max ? ` y ${l.length - max} más` : '');
+  /** '📐 se craftea' · '📐 se craftea solo en «A»' · '' */
+  const craftea = (n) => (PLANO.has(nb(n)) ? '📐 se craftea' : colores(n).length ? `📐 se craftea solo en ${listaColores(colores(n))}` : '');
+  const MEJORA = { weapon_damage: 'el daño', weapon_firerate: 'la cadencia', weapon_recoil_kick: 'el retroceso', weapon_recoil_handling: 'el control', weapon_recoil_smoothness: 'la suavidad' };
+  /** Las ranuras de material del plano con lo que mejora cada una */
+  const ranurasDe = (a) => { const k = planoNombre(a.n); return (MAT[k] || []).map(([ranura, mat], i) => ({ i, ranura, mat, mejora: [...new Set((CAL[k] || []).filter((e) => (e[5] ?? 0) === i).map((e) => MEJORA[e[0]] || e[0]))] })); };
+  const calDe = (i) => [].concat(calidad ?? 500)[i] ?? [].concat(calidad ?? 500)[0];
   function conCalidad(a) {
     const st = { ...a.st };
     if (calidad == null || !planoDe(a)) return { st, mc: {} };
@@ -207,7 +221,7 @@
     }).join('');
     return `<section class="ar-stats" aria-label="Estadísticas">
       <div class="ar-stats-cab"><h3>📊 Estadísticas <small class="ar-aviso" style="text-transform:none;letter-spacing:0">· las barras comparan con armas del mismo tipo</small></h3><div class="ar-leyenda"><span><i style="background:#d9c3ae"></i>Base</span>${calidad != null && planoDe(a) ? '<span><i style="background:#f08a3c"></i>Crafteada</span>' : ''}<span><i style="background:var(--aire)"></i>Final${calidad != null && planoDe(a) ? '' : ' (con tus accesorios)'}</span></div></div>
-      ${planoDe(a) ? `<div class="ar-craft"><label><input type="checkbox" id="ar-craft" ${calidad != null ? 'checked' : ''}> 🛠️ <b>La fabriqué (crafteada)</b></label>${calidad != null ? `<label class="ar-cal">Calidad de los materiales <b id="ar-cal-v">${num(calidad)}</b> / 1000 <input type="range" id="ar-cal" min="0" max="1000" step="10" value="${calidad}"></label><span class="ar-aviso">Con 500 queda igual que la de tienda; con 1000, lo máximo del plano.</span>` : '<span class="ar-aviso">Se puede fabricar con su plano: marca la casilla y mueve la calidad para ver cuánto mejora.</span>'}</div>` : ''}
+      ${planoDe(a) ? `<div class="ar-craft"><label><input type="checkbox" id="ar-craft" ${calidad != null ? 'checked' : ''}> 🛠️ <b>La fabriqué (crafteada)</b>${!PLANO.has(nb(a.n)) ? ` <small>(${craftea(a.n).replace('📐 ', '')})</small>` : ''}</label>${calidad != null ? `${ranurasDe(a).length > 1 ? `<label class="ar-cal ar-cal-fila"><span>Todos a la vez</span><input type="range" id="ar-cal" min="0" max="1000" step="10" value="${Math.round([].concat(calidad).reduce((x, y) => x + y, 0) / [].concat(calidad).length)}"></label>` : ''}${ranurasDe(a).map((r) => `<label class="ar-cal ar-cal-fila"><span><b>${esc(r.mat || r.ranura)}</b> <small>${esc(r.ranura)}${r.mejora.length ? ` · ${esc(r.mejora.join(', '))}` : ''}</small></span><input type="range" data-arran="${r.i}" min="0" max="1000" step="10" value="${calDe(r.i)}"><b data-arranv="${r.i}">${num(calDe(r.i))}</b></label>`).join('')}<span class="ar-aviso">Elige la calidad de cada material (0 a 1000). Con 500 queda igual que la de tienda; con 1000, lo máximo del plano.</span>` : '<span class="ar-aviso">Se puede fabricar con su plano: marca la casilla y elige la calidad de cada material para ver cuánto mejora.</span>'}</div>` : ''}
       <div class="ar-rejilla">${filas}</div>
       ${efectos.length ? `<div class="ar-efectos">${efectos.map(([e, t, s]) => `<span class="chip ${s > 0 ? 'bien' : s < 0 ? 'mal' : ''}">${e} ${esc(t)}</span>`).join('')}</div>` : '<div class="ar-efectos"><span class="ar-aviso">Pon accesorios para ver qué cambian: aumento, retroceso, ruido, destello…</span></div>'}
     </section>`;
@@ -216,11 +230,11 @@
   // ---------- Ruta de compras ----------
   function rutaDe(a) {
     const cosas = [];
-    if (comprarArma) cosas.push({ n: a.n, x: a, tienda: barato(a), craft: a.craft });
+    if (comprarArma) cosas.push({ n: a.n, x: a, tienda: barato(a), craft: seCraftea(a.n) });
     for (const [r] of RANURAS) {
       const x = ACC.get(puesto[r]);
       if (!x || deFabrica(a, r)?.id === x.id) continue; // lo de fábrica ya viene con el arma
-      cosas.push({ n: bonito(x.n), x, tienda: barato(x), craft: x.craft });
+      cosas.push({ n: bonito(x.n), x, tienda: barato(x), craft: seCraftea(x.n) });
     }
     if (modoRuta() === 'viajes') elegirMenosViajes(cosas);
     const porLugar = new Map();
@@ -320,7 +334,7 @@
     const a = arma;
     document.title = `${a.n} · Armería Ignis · Caballeros Ignis`;
     $('ar-tarjeta').innerHTML = `
-      <div class="ar-cab"><div><h2>${esc(a.n)}</h2><p>${esc(a.fab)} · ${esc(tipoDe(a))} · ${esc(CLASE[a.clase] || a.clase || '—')}${a.craft ? ' · 📐 se craftea' : ''}</p></div>
+      <div class="ar-cab"><div><h2>${esc(a.n)}</h2><p>${esc(a.fab)} · ${esc(tipoDe(a))} · ${esc(CLASE[a.clase] || a.clase || '—')}${craftea(a.n) ? ` · ${craftea(a.n)}` : ''}</p></div>
         <div class="ar-tam">Tamaño <b>${esc(TAM[a.tam] || a.tam)}</b></div></div>
       <div class="ar-banco">
         <div class="ar-lado ar-izq">${RANURAS.filter((x) => x[2] === 'izq').map((x) => botonRanura(a, x)).join('')}</div>
@@ -373,7 +387,7 @@
           const md = x.mods;
           const chips = [`<span class="chip">S${x.tam}</span>`, md.zoom ? `<span class="chip">🔭 ${num(md.zoom, 1)}x</span>` : '', md.retroceso ? `<span class="chip ${md.retroceso < 1 ? 'bien' : 'mal'}">Retroceso ${pct(md.retroceso)}</span>` : '',
             md.disp ? `<span class="chip ${md.disp < 1 ? 'bien' : 'mal'}">Dispersión ${pct(md.disp)}</span>` : '', md.sonido ? `<span class="chip ${md.sonido < 1 ? 'bien' : 'mal'}">Ruido ${pct(md.sonido)}</span>` : '',
-            md.balas ? `<span class="chip">🔋 ${md.balas} balas</span>` : '', fab?.id === x.id ? '<span class="chip bien">De fábrica</span>' : '', x.craft ? '<span class="chip">📐 Se craftea</span>' : ''].join('');
+            md.balas ? `<span class="chip">🔋 ${md.balas} balas</span>` : '', fab?.id === x.id ? '<span class="chip bien">De fábrica</span>' : '', craftea(x.n) ? `<span class="chip" title="Tiene plano en la 5.0. En los accesorios, la calidad de los materiales no cambia sus números en el juego.">${craftea(x.n).replace('📐 se', '📐 Se')}</span>` : ''].join('');
           const yaPuesto = puesto[r] === x.id;
           return `<div class="ar-acc${yaPuesto ? ' puesto' : ''}"><div class="ico">${ICONO[r]}</div>
             <div><b>${esc(bonito(x.n))}</b><div class="chips">${chips}</div>
@@ -422,7 +436,7 @@
   const cfgActual = () => coleccion.find((c) => c.id === actual) || null;
   /** Abre un arma: lo de fábrica, y encima la configuración que le pases ({ ranura: id | null }) */
   function elegir(a, cfg = null, idColeccion = null) {
-    if (arma !== a) { vista = null; Z.escala = 1; Z.x = 0; Z.y = 0; }
+    if (arma !== a) { vista = null; Z.escala = 1; Z.x = 0; Z.y = 0; calidad = null; }
     arma = a;
     actual = idColeccion;
     puesto = {};
@@ -635,8 +649,9 @@
     }
   });
   document.addEventListener('change', (e) => {
-    if (e.target.id === 'ar-craft') { calidad = e.target.checked ? 750 : null; pintar(); return; }
-    if (e.target.id === 'ar-cal') { calidad = Number(e.target.value); pintar(); document.getElementById('ar-cal')?.focus(); return; }
+    if (e.target.id === 'ar-craft') { calidad = e.target.checked ? Array(Math.max(1, ranurasDe(arma).length)).fill(750) : null; pintar(); return; }
+    if (e.target.dataset?.arran != null) { const l = [].concat(calidad ?? 750); const n = ranurasDe(arma).length; while (l.length < n) l.push(l[0]); l[+e.target.dataset.arran] = Number(e.target.value); calidad = l; pintar(); document.querySelector(`[data-arran="${e.target.dataset.arran}"]`)?.focus(); return; }
+    if (e.target.id === 'ar-cal') { calidad = Array(Math.max(1, ranurasDe(arma).length)).fill(Number(e.target.value)); pintar(); document.getElementById('ar-cal')?.focus(); return; }
     if (e.target.id === 'ar-vivo') { localStorage.setItem('armeria-holo', e.target.checked ? '1' : '0'); enderezar(); pintar(); }
     if (e.target.dataset?.conArma !== undefined) { comprarArma = e.target.checked; pintar(); pintarTabRuta(); }
     if (e.target.dataset?.comprado !== undefined) { marcarComprado(e.target.dataset.comprado, e.target.checked); pintarTabRuta(); pintar(); }
@@ -714,9 +729,14 @@
   document.addEventListener('touchend', enderezar);
 
   // Mientras arrastras la calidad solo se mueve el número; al soltar se recalcula todo
-  document.addEventListener('input', (e) => { if (e.target.id === 'ar-cal') { const v = document.getElementById('ar-cal-v'); if (v) v.textContent = num(Number(e.target.value)); } });
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'ar-cal') document.querySelectorAll('[data-arranv]').forEach((b) => { b.textContent = num(Number(e.target.value)); });
+    if (e.target.dataset?.arran != null) { const b = document.querySelector(`[data-arranv="${e.target.dataset.arran}"]`); if (b) b.textContent = num(Number(e.target.value)); }
+  });
   Promise.all([Ignis.datos('armeria'), Ignis.datos('armeria-fotos').catch(() => ({})), Ignis.datos('calidad').catch(() => ({}))]).then(([d, fotos, cal]) => {
-    CAL = cal?.planos || {};
+    for (const [k, v] of Object.entries(cal?.planos || {})) CAL[nb(k)] = v;
+    for (const [k, v] of Object.entries(cal?.materiales || {})) MAT[nb(k)] = v;
+    PLANO = new Set([...Object.keys(CAL), ...(cal?.sinEfecto || []).map(nb)]);
     FOTOS = fotos || {};
     D = d;
     d.accesorios = d.accesorios.filter((x) => !esInterno(x.n)); // textos de prueba de CIG
