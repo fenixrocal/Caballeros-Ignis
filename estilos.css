@@ -557,3 +557,9 @@ body.dps-completo { overflow: hidden; }
 @media (min-width: 1900px) {
   main.herramienta > .contenido, body:has(main.herramienta) .cabecera-pagina > .contenido { max-width: min(2300px, 94vw); }
 }
+
+/* 🎄 Tarjeta de Navidad en el inicio */
+.navidad { padding: 1.2rem 0 .4rem; }
+.navidad img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid #7a4b22; box-shadow: 0 10px 40px rgba(230, 126, 34, .18); }
+.navidad-txt { text-align: center; margin: .8rem auto 0; max-width: 70ch; color: var(--suave); }
+.navidad-txt b { color: #ffd27a; }
