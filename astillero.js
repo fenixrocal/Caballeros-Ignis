@@ -763,7 +763,7 @@
       v.a0max && ['⏱️ De 0 a NAV · de NAV a 0', `${num(v.a0max, 1)} s · ${num(v.max0, 1)} s`],
       v.cap && ['🔋 Turbo: capacitor', `${num(v.cap)} · se llena en ${num(v.lleno, 1)} s${v.espera ? ` (empieza a los ${num(v.espera, 1)} s)` : ''}`],
       g.p && ['🔄 Giro (cabeceo · guiñada · alabeo)', `${num(g.p)} · ${num(g.y)} · ${num(g.r)} °/s`],
-      g.pb && [`🔄 Con turbo ${D.curvas ? '<span class="as-medir" title="El juego trae dos multiplicadores de turbo (×1,2 y ×1,15): falta medir cuál usa">por medir</span>' : ''}`, `${num(g.pb)} · ${num(g.yb)} · ${num(g.rb)} °/s`],
+      g.pb && [`🔄 Con turbo <small title="Turbo = ×1,2: lo confirman los datos del juego 5.0 y los del controlador de vuelo en la API de la Star Citizen Wiki (Gladius 68 → 81,6 °/s)">✔ ×1,2</small>`, `${num(g.pb)} · ${num(g.yb)} · ${num(g.rb)} °/s`],
       n.acel && [`🚀 Aceleración adelante ${MEDIDAS[n.id]?.acel ? `<span class="as-medido" title="Medido por la Orden en el juego: ${num(MEDIDAS[n.id].acel.g, 1)} G de promedio hasta el 95 % de la SCM (${MEDIDAS[n.id].acel.veces} pruebas, ${esc(MEDIDAS[n.id].acel.fecha)})">✔ medido ${num(MEDIDAS[n.id].acel.g, 1)} G</span>` : '<small title="Empuje de todos los motores principales entre el peso con el equipo de fábrica">≈ calculada</small>'}`, `${num(n.acel[0], 1)} G`],
       MEDIDAS[n.id]?.acel && ['⏱️ Medido por la Orden: de 0 a la SCM', `${num(MEDIDAS[n.id].acel.t95, 2)} s al 95 % (${num(MEDIDAS[n.id].acel.top)} m/s)`],
       ...(n.prop || []).filter((t) => t.g < 60).map((t) => [`🧭 Propulsores ${({ Main: 'principales', Maneuver: 'de maniobra <span class="as-medir" title="Lateral, arriba y abajo van juntos: el juego no dice hacia dónde apunta cada uno">por medir</span>', Retro: 'de frenado', VTOL: 'VTOL' })[t.t] || t.t}`, `${t.c}× · ${num(t.g, 1)} G`]),
@@ -1060,7 +1060,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271510'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271600'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
