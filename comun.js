@@ -1,65 +1,86 @@
 // Partes comunes de todas las páginas: menú de arriba, pie y funciones de ayuda.
 (function () {
   // Menú agrupado: [emoji, nombre, [[url, emoji, texto, descripción], …]] o una sola página [url, emoji, texto]
+  // Menú (reorganizado el 25 de diciembre de 2026, propuesta del dueño): herramientas del juego, programas, Academia,
+  // Arena, la Orden y recursos, sin mezclarlos. Un grupo con 'cols' se abre como menú ancho por columnas.
   const MENU = [
     ['index.html', '🏠', 'Inicio'],
-    ['🏰', 'La Orden', [
-      ['historia.html', '📜', 'Historia', 'El origen de la Orden en resumen y las Sendas'],
-      ['cronica.html', '📖', 'Crónica: El último del turno', 'La leyenda completa, ilustrada y narrada'],
-      ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
-      ['noticias.html', '📰', 'Noticias de RSI', 'Todo lo que publica RSI, al día'],
-      ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
-      ['fondos.html', '🎁', 'Regalos', 'Fondos para PC y celular, escudo y más'],
-    ]],
-    ['💰', 'Comercio', [
-      ['comercio.html#rutas', '🧮', 'Rutas de comercio', 'La ruta que más gana con tu dinero'],
-      ['comercio.html#precios', '📈', 'Precios', 'Dónde comprar barato y vender caro'],
-      ['equipo.html', '🛒', 'Equipo y armas', 'Dónde comprar cada cosa'],
-    ]],
-    ['📐', 'Crafteo y misiones', [
-      ['crafteo.html#blueprints', '📐', 'Blueprints', 'Recetas, calidad y quién los da'],
-      ['crafteo.html#misiones', '🎯', 'Misiones', 'Paga, reputación, rango y enemigos'],
-      ['crafteo.html#materiales', '🧪', 'Por material', 'Qué se craftea con cada material'],
-      ['wikelo.html', '🦎', 'Wikelo', 'Sus tratos y tus proyectos'],
-    ]],
-    ['⛏️', 'Minería', [
-      ['mineria.html#tabla', '🧪', 'Tabla de minerales', 'Todos los minerales de un vistazo'],
-      ['mineria.html#minerales', '💎', 'Minerales', 'Dónde sale cada uno y cómo romperlo'],
-      ['mineria.html#firmas', '📡', 'Firmas del escáner', 'Qué es cada número del radar'],
-      ['minero.html', '⚙️', 'Configurador minero', 'Arma tu nave minera y mira si rompes la roca'],
-    ]],
-    ['🚀', 'Naves', [
-      ['naves.html', '🚀', 'Naves', 'Ficha y dónde comprarla con aUEC'],
-      ['astillero.html', '⚓', 'Astillero Ignis', 'Ranuras, energía, piezas y compras'],
-      ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'Armas y componentes de tu nave'],
-      ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
-    ]],
+    ['🧰', 'Herramientas', [
+      ['🚀 Naves', [
+        ['naves.html', '🛸', 'Catálogo de naves', 'Ficha y dónde comprarla con aUEC'],
+        ['astillero.html', '⚓', 'Astillero Ignis', 'Ranuras, energía, piezas y compras'],
+        ['astillero.html#vs', '⚔️', 'VS Ignis 3D', 'Pon dos naves a pelear'],
+        ['astillero.html#carga', '📦', 'Carga 3D', 'Acomoda tus cajas y mira en qué nave caben'],
+        ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'De Braisro28: armas y componentes'],
+      ]],
+      ['💰 Industria y comercio', [
+        ['comercio.html#rutas', '🧮', 'Rutas de comercio', 'La ruta que más gana con tu dinero'],
+        ['comercio.html#precios', '📈', 'Precios', 'Dónde comprar barato y vender caro'],
+        ['mineria.html#minerales', '⛏️', 'Minería', 'Dónde sale cada mineral y cómo romperlo'],
+        ['mineria.html#tabla', '🧪', 'Tabla de minerales', 'Todos los minerales de un vistazo'],
+        ['mineria.html#firmas', '📡', 'Firmas del escáner', 'Qué es cada número del radar'],
+        ['minero.html', '⚙️', 'Configurador minero', 'Arma tu nave minera y mira si rompes la roca'],
+      ]],
+      ['🛡️ Equipamiento', [
+        ['equipo.html', '🛒', 'Buscador de equipo', 'Dónde comprar cada arma, armadura y cosa'],
+        ['armeria.html', '🔫', 'Armería Ignis', 'Accesorios, estadísticas y ruta de compras'],
+        ['trajes.html', '🦺', 'Armería de trajes', 'Arma tu traje pieza por pieza'],
+      ]],
+      ['📐 Misiones y fabricación', [
+        ['crafteo.html#blueprints', '📐', 'Blueprints', 'Recetas, calidad y quién los da'],
+        ['crafteo.html#materiales', '🧪', 'Por material', 'Qué se craftea con cada material'],
+        ['crafteo.html#misiones', '🎯', 'Misiones', 'Paga, reputación, rango y enemigos'],
+        ['wikelo.html', '🦎', 'Wikelo', 'Sus tratos y tus proyectos'],
+        ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
+      ]],
+    ], 'cols'],
     ['🛩️', 'Cabina Ignis', [
       ['programas.html#deck', '🎛️', 'Ignis Deck', 'Tu botonera ActionRing / Stream Dock'],
       ['programas.html#glass', '📱', 'Ignis Glass', 'Los paneles de tu nave en el celular'],
       ['programas.html#overlay', '🪟', 'Ignis Overlay', 'Datos, avisos de voz y herramientas sobre el juego'],
       ['mandos.html', '🕹️', 'Configurador de mandos', 'Tus palancas en español y su perfil para el juego'],
-      ['programas.html', '🧰', 'Todos los programas', 'Descargas, verificador y reglas de CIG'],
+      ['programas.html', '⬇️', 'Descargas', 'Todos los programas, verificador y reglas de CIG'],
     ]],
-    ['🔫', 'Armería', [
-      ['armeria.html', '🔫', 'Armería Ignis', 'Accesorios, estadísticas y ruta de compras'],
-      ['trajes.html', '🛡️', 'Armería de trajes', 'Arma tu traje pieza por pieza'],
-      ['cartas.html', '🎴', 'Cartas de la Orden', 'Cartas coleccionables con rarezas del juego'],
-      ['album.html', '💼', 'Mi álbum', 'Tus cartas, tu cartera y tus barajas'],
-      ['ruta-capturas.html', '🗺️', 'Ruta de capturas', 'Qué fotografiar en cada tienda, sin repetir'],
+    ['🎓', 'Academia', [
+      ['academia.html', '🎓', 'Todas las guías', 'Por tema y por nivel'],
+      ['guia-primeros-vuelos.html', '🚀', 'Primeros vuelos', 'Para principiantes: teclas, despegue y mandos'],
+      ['guia-comercio.html', '💰', 'Comercio', 'Tu primera ruta paso a paso'],
+      ['guia-mineria.html', '⛏️', 'Minería', 'De la roca a la refinería'],
+      ['guia-astillero.html', '⚓', 'Armar tu nave', 'Cómo usar el Astillero'],
+    ]],
+    ['🎴', 'Arena del Fénix', [
+      ['cartas.html', '🎴', 'Cartas de la Orden', 'El catálogo con todas las rarezas'],
+      ['album.html', '💼', 'Mi álbum', 'Tus cartas, tus fichas y tus barajas'],
+    ]],
+    ['🔥', 'La Orden', [
+      ['https://discord.gg/hcDkEtE42a', '⚔️', 'Cómo unirse', 'Entra a nuestro Discord'],
+      ['index.html#rangos', '🎖️', 'Rangos', 'Cómo se sube de nivel en la Orden'],
+      ['miembros.html', '👥', 'Miembros', 'Los caballeros de la Orden'],
+      ['tablon.html', '📋', 'Tablón', 'Misiones de la Orden, bitácora y parches'],
+      ['historia.html', '📜', 'Historia', 'El origen de la Orden y las Sendas'],
+      ['cronica.html', '📖', 'Crónicas de Fénix', 'La leyenda ilustrada y narrada'],
+    ]],
+    ['📚', 'Recursos', [
+      ['traduccion.html', '🌎', 'Traducción al español', 'Star Citizen en español latino'],
+      ['noticias.html', '📰', 'Noticias de RSI', 'Todo lo que publica RSI, al día'],
+      ['fondos.html', '🎁', 'Fondos y regalos', 'Fondos para PC y celular, escudo y más'],
+      ['ruta-capturas.html', '🗺️', 'Ruta de capturas', 'Qué fotografiar en cada tienda'],
       ['guia-capturas.html', '📸', 'Guía de capturas', 'Cómo tomar las fotos en el juego'],
     ]],
-    ['academia.html', '🎓', 'Academia'],
-    ['traduccion.html', '🌎', 'Traducción'],
   ];
   const pagina = location.pathname.split('/').pop() || 'index.html';
 
   const paginaDe = (url) => url.split('#')[0];
-  const enlace = ([url, e, t, d]) => `<a href="${url}"><span class="e">${e}</span><span class="t">${t}${d ? `<small>${d}</small>` : ''}</span></a>`;
+  const enlace = ([url, e, t, d]) => `<a href="${url}"${/^https?:/.test(url) ? ' target="_blank" rel="noopener"' : ''}><span class="e">${e}</span><span class="t">${t}${d ? `<small>${d}</small>` : ''}</span></a>`;
   function item(x) {
     if (!Array.isArray(x[2])) return `<a class="menu-solo${x[0] === pagina ? ' activo' : ''}" href="${x[0]}"${x[0] === pagina ? ' aria-current="page"' : ''}><span>${x[1]}</span> ${x[2]}</a>`;
-    const [e, t, hijos] = x;
-    const activo = hijos.some(([url]) => paginaDe(url) === pagina);
+    const [e, t, grupos, cols] = x;
+    const hijos = cols ? grupos.flatMap((g) => g[1]) : grupos;
+    const activo = hijos.some(([url]) => paginaDe(url) === pagina && pagina !== 'index.html');
+    if (cols) return `<div class="menu-grupo menu-ancho${activo ? ' activo' : ''}">
+      <button type="button" class="menu-boton" aria-expanded="false"><span>${e}</span> ${t} <i>▾</i></button>
+      <div class="menu-sub menu-cols">${grupos.map(([tt, l]) => `<div class="menu-col"><b class="menu-col-t">${tt}</b>${l.map(enlace).join('')}</div>`).join('')}</div>
+    </div>`;
     return `<div class="menu-grupo${activo ? ' activo' : ''}">
       <button type="button" class="menu-boton" aria-expanded="false"><span>${e}</span> ${t} <i>▾</i></button>
       <div class="menu-sub">${hijos.map(enlace).join('')}</div>
@@ -74,7 +95,6 @@
       <button class="hamburguesa" aria-label="Abrir menú" aria-expanded="false">☰</button>
       <nav class="menu">
         ${MENU.map(item).join('')}
-        <a class="menu-regalos${pagina === 'fondos.html' ? ' activo' : ''}" href="fondos.html">🎁 Regalos</a>
         <a class="menu-discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Discord</a>
       </nav>`;
     const b = h.querySelector('.hamburguesa');

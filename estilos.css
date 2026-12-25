@@ -563,3 +563,14 @@ body.dps-completo { overflow: hidden; }
 .navidad img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid #7a4b22; box-shadow: 0 10px 40px rgba(230, 126, 34, .18); }
 .navidad-txt { text-align: center; margin: .8rem auto 0; max-width: 70ch; color: var(--suave); }
 .navidad-txt b { color: #ffd27a; }
+
+/* Menú ancho de Herramientas: 4 columnas en PC, una debajo de otra en celular */
+.menu-grupo.menu-ancho { position: static; }
+@media (min-width: 1341px) {
+  .menu-sub.menu-cols { left: 50%; width: min(1180px, 96vw); grid-template-columns: repeat(4, 1fr); gap: .3rem .6rem; padding: .7rem; }
+  .menu-grupo.abierto .menu-sub.menu-cols { display: grid; gap: .3rem .6rem; }
+}
+@media (hover: hover) and (min-width: 1341px) { .menu-grupo.menu-ancho:hover .menu-sub.menu-cols { display: grid; gap: .3rem .6rem; } }
+.menu-col { display: grid; gap: .1rem; align-content: start; }
+.menu-col-t { display: block; padding: .35rem .7rem .25rem; color: var(--principal); font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 1340px) { .menu-sub.menu-cols { display: none; } .menu-grupo.abierto .menu-sub.menu-cols { display: grid; gap: .1rem; } .menu-col + .menu-col { margin-top: .3rem; } }

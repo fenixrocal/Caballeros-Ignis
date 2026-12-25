@@ -1060,7 +1060,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271600'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271700'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1580,6 +1580,10 @@
     if (Object.keys(leerC()).length) crafteo().then(() => pintar(), () => {});
     pintar();
     desdeEnlace();
-    addEventListener('hashchange', () => { if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace(); });
+    addEventListener('hashchange', () => {
+      // Desde el menú (VS Ignis 3D, Carga 3D) estando ya en el Astillero
+      if (location.hash === '#vs' || location.hash === '#carga') { tab = location.hash.slice(1); abierta = null; window.scrollTo(0, 0); return pintar(); }
+      if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace();
+    });
   }).catch((e) => Ignis.error($('as-contenido'), e));
 })();
