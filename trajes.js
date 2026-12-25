@@ -12,7 +12,7 @@
   const ZONAS = { casco: 0.2, torso: 0.3, brazos: 0.2, piernas: 0.25, undersuit: 0.05 }; // lo mismo que la Arena del Fénix
   const PESO = { Light: ['Ligera', 1], Medium: ['Mediana', 2], Heavy: ['Pesada', 3] };
   const GUARDA = 'trajes-conjuntos', ACTUAL = 'trajes-actual';
-  let P = [], CAL = {}, FOTOS = {}, conjunto = {}, calidad = {}, slotAbierto = null;
+  let P = [], CAL = {}, PLANO = new Set(), FOTOS = {}, conjunto = {}, calidad = {}, slotAbierto = null;
   // Fotos de la Star Citizen Wiki con licencia libre (tools/buscar-fotos-wiki.py) o de la Orden: datos/armeria-fotos.json
   const clave = (n) => Ignis.normalizar(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const foto = (x) => (x && FOTOS[clave(x.n)]?.vistas?.length ? `img/armeria/${clave(x.n)}/${FOTOS[clave(x.n)].vistas[0]}-movil.webp` : null);
@@ -22,12 +22,19 @@
   const pieza = (s) => P.find((x) => x.slot === s && x.n === conjunto[s]) || null;
   const barato = (x) => [...(x?.tiendas || [])].sort((a, b) => a.p - b.p)[0] || null;
 
+  // 🛠️ En el juego muchas piezas solo se craftean en algunos colores (Novikov Backpack: Halcyon, Mire y Patina).
+  // colores(n) = los colores con plano; planoDe(n) = su plano, o el de un color (mismos números de la familia).
+  const colores = (n) => [...PLANO].filter((k) => k !== n && k.startsWith(`${n} `)).map((k) => k.slice(n.length + 1));
+  const planoDe = (n) => CAL[n] || colores(n).map((c) => CAL[`${n} ${c}`]).find(Boolean) || null; // solo planos con efecto de calidad
+  const listaColores = (l, max = 3) => l.slice(0, max).map((c) => `«${esc(c)}»`).join(', ') + (l.length > max ? ` y ${l.length - max} más` : '');
+  /** Texto corto de si se craftea: '' (no), 'se craftea' o 'solo en «A», «B»' */
+  const craftea = (n, max) => (PLANO.has(n) ? 'se craftea' : colores(n).length ? `solo en ${listaColores(colores(n), max)}` : '');
   /** La pieza con su calidad de crafteo aplicada (protección y temperatura) */
   function conCalidad(x, s) {
     if (!x) return null;
     const q = calidad[s];
-    if (q == null || !CAL[x.n]) return x;
-    const m = Ignis.multCalidad(CAL[x.n], q);
+    if (q == null || !planoDe(x.n)) return x;
+    const m = Ignis.multCalidad(planoDe(x.n), q);
     return { ...x, dr: x.dr != null ? x.dr * (m.armor_damagemitigation || 1) : x.dr,
       temp: x.temp ? [x.temp[0] * (m.armor_temperaturemin || 1), x.temp[1] * (m.armor_temperaturemax || 1)] : x.temp };
   }
@@ -68,7 +75,7 @@
     const x = pieza(s);
     const q = calidad[s];
     return `<button type="button" class="tr-slot${x ? ' puesto' : ''}${slotAbierto === s ? ' abierto' : ''}" data-abrir="${s}">
-      <span class="ico">${foto(x) ? `<img src="${foto(x)}" alt="" loading="lazy">` : ico}</span><span><small>${t}</small><b>${x ? esc(x.n) : 'Elegir…'}</b>${x ? `<small>${esc(PESO[x.tipo]?.[0] || x.tipo || '')}${x.dr != null ? ` · ${num(conCalidad(x, s).dr, 1)} % de protección` : ''}${q != null ? ` · 🛠️ ${num(q)}` : ''}</small>` : ''}</span></button>`;
+      <span class="ico">${foto(x) ? `<img src="${foto(x)}" alt="" loading="lazy">` : ico}</span><span><small>${t}</small><b>${x ? esc(x.n) : 'Elegir…'}</b>${x ? `<small>${esc(PESO[x.tipo]?.[0] || x.tipo || '')}${x.dr != null ? ` · ${num(conCalidad(x, s).dr, 1)} % de protección` : ''}${q != null ? ` · 🛠️ ${num(q)}` : ''}</small>${craftea(x.n, 2) ? `<small class="tr-craftea">🛠️ ${craftea(x.n, 2)}</small>` : ''}` : ''}</span></button>`;
   }
   function pintar() {
     const t = totales();
@@ -114,7 +121,7 @@
     const lista = P.filter((x) => x.slot === s && (!q || Ignis.normalizar(`${x.n} ${x.fab}`).includes(q)) && (!peso || x.tipo === peso))
       .sort((a, b) => orden === 'precio' ? (barato(a)?.p ?? 1e12) - (barato(b)?.p ?? 1e12) : orden === 'frio' ? (a.temp?.[0] ?? 99) - (b.temp?.[0] ?? 99) : orden === 'calor' ? (b.temp?.[1] ?? -99) - (a.temp?.[1] ?? -99) : orden === 'carga' ? (Number(b.carga) || 0) - (Number(a.carga) || 0) : (b.dr ?? 0) - (a.dr ?? 0));
     const x = pieza(s);
-    const conPlano = x && CAL[x.n];
+    const conPlano = x && planoDe(x.n);
     const filtros = caja.dataset.slot === s && $('tr-q');
     const lugar = filtros ? null : `<div class="tr-el-cab"><h3>${ico} ${t}</h3>${x ? `<button type="button" class="boton secundario chico" data-quitar="${s}">Quitar</button>` : ''}</div>
       <div class="tr-filtros"><input type="search" id="tr-q" placeholder="Busca: Antium, ORC, Pembroke…" aria-label="Buscar pieza">
@@ -122,12 +129,12 @@
       <select id="tr-orden" aria-label="Ordenar"><option value="prot">Más protección</option><option value="frio">Aguanta más frío</option><option value="calor">Aguanta más calor</option><option value="carga">Más capacidad</option><option value="precio">Más barata</option></select></div>
       <div id="tr-craft"></div><div class="tr-lista" id="tr-lista"></div>`;
     if (lugar) { caja.innerHTML = lugar; caja.dataset.slot = s; }
-    $('tr-craft').innerHTML = conPlano ? `<label class="tr-craft"><input type="checkbox" id="tr-craft-c" ${calidad[s] != null ? 'checked' : ''}> 🛠️ <b>La fabriqué</b>${calidad[s] != null ? ` · calidad <b id="tr-cal-v">${num(calidad[s])}</b> <input type="range" id="tr-cal" min="0" max="1000" step="10" value="${calidad[s]}">` : ' <small>(mueve la calidad de los materiales: sube la protección y el rango de temperatura)</small>'}</label>` : '';
+    $('tr-craft').innerHTML = conPlano ? `<label class="tr-craft"><input type="checkbox" id="tr-craft-c" ${calidad[s] != null ? 'checked' : ''}> 🛠️ <b>La fabriqué</b>${!PLANO.has(x.n) && colores(x.n).length ? ` <small>(se craftea solo en ${listaColores(colores(x.n))})</small>` : ''}${calidad[s] != null ? ` · calidad <b id="tr-cal-v">${num(calidad[s])}</b> <input type="range" id="tr-cal" min="0" max="1000" step="10" value="${calidad[s]}">` : ' <small>(mueve la calidad de los materiales: sube la protección y el rango de temperatura)</small>'}</label>` : x && craftea(x.n) ? `<p class="nota tr-craftea">🛠️ ${craftea(x.n).replace(/^se craftea$/, 'Se craftea').replace(/^solo en/, 'Se craftea solo en')}${PLANO.has(x.n) || colores(x.n).length ? ' · la calidad de los materiales no cambia sus números' : ''}</p>` : '';
     $('tr-lista').innerHTML = lista.slice(0, 80).map((y) => {
       const b = barato(y);
       return `<button type="button" class="tr-op${y.n === conjunto[s] ? ' elegida' : ''}${foto(y) ? ' con-foto' : ''}" data-poner="${esc(y.n)}">${foto(y) ? `<img class="tr-op-foto" src="${foto(y)}" alt="" loading="lazy">` : ''}<b>${esc(y.n)}</b><small>${esc(y.fab)}${PESO[y.tipo] ? ` · ${PESO[y.tipo][0]}` : ''}</small>
         <span>${y.dr != null ? `🛡️ ${num(y.dr)} %` : ''}${y.temp ? ` 🌡️ ${num(y.temp[0])}…${num(y.temp[1])} °C` : ''}${y.carga ? ` 🎒 ${num(y.carga, 1)}` : ''}</span>
-        <span class="p">${b ? `${num(b.p)} aUEC` : y.craft ? '🛠️ Crafteo' : '🎁 Botín'}${CAL[y.n] ? ' · 🛠️' : ''}</span></button>`;
+        <span class="p">${b ? `${num(b.p)} aUEC` : PLANO.has(y.n) ? '🛠️ Crafteo' : '🎁 Botín'}${b && PLANO.has(y.n) ? ' · 🛠️' : ''}</span>${!PLANO.has(y.n) && colores(y.n).length ? `<small class="tr-craftea">🛠️ Se craftea solo en ${listaColores(colores(y.n))}</small>` : ''}</button>`;
     }).join('') || '<p class="nota">Ninguna pieza con esos filtros.</p>';
   }
 
@@ -146,7 +153,7 @@
     const a = e.target.closest('[data-abrir], .tr-zona[data-slot]');
     if (a) { slotAbierto = a.dataset.abrir || a.dataset.slot; $('tr-elegir').dataset.slot = ''; if ($('tr-q')) $('tr-q').value = ''; pintar(); if (innerWidth < 1000) $('tr-elegir').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const p = e.target.closest('[data-poner]');
-    if (p) { conjunto[slotAbierto] = p.dataset.poner; if (!CAL[p.dataset.poner]) delete calidad[slotAbierto]; pintar(); return; }
+    if (p) { conjunto[slotAbierto] = p.dataset.poner; if (!planoDe(p.dataset.poner)) delete calidad[slotAbierto]; pintar(); return; }
     const q = e.target.closest('[data-quitar]');
     if (q) { delete conjunto[q.dataset.quitar]; delete calidad[q.dataset.quitar]; pintar(); return; }
     if (e.target.id === 'tr-guardar') {
@@ -175,7 +182,7 @@
     const d = (e.deltaY || e.deltaX) > 0 ? 1 : -1;
     const i = lista.findIndex((x) => x.n === conjunto[s]);
     conjunto[s] = lista[i < 0 ? (d > 0 ? 0 : lista.length - 1) : (i + d + lista.length) % lista.length].n;
-    if (!CAL[conjunto[s]]) delete calidad[s];
+    if (!planoDe(conjunto[s])) delete calidad[s];
     if (slotAbierto !== s) { slotAbierto = s; $('tr-elegir').dataset.slot = ''; }
     pintar();
     document.querySelector(`[data-abrir="${s}"]`)?.focus({ preventScroll: true });
@@ -194,6 +201,7 @@
     FOTOS = f || {};
     P = (d.piezas || []).filter((x) => x.slot !== 'cura');
     CAL = c?.planos || {};
+    PLANO = new Set([...Object.keys(CAL), ...(c?.sinEfecto || [])]); // todo lo que tiene plano, cambie o no con la calidad
     const q = new URLSearchParams(location.search);
     if (SLOTS.some(([s]) => q.get(s))) {
       for (const [s] of SLOTS) { const v = q.get(s); if (!v) continue; const [n, cal] = v.split('@'); if (P.some((x) => x.slot === s && x.n === n)) { conjunto[s] = n; if (cal && CAL[n]) calidad[s] = Number(cal); } }
