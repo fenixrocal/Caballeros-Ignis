@@ -497,12 +497,16 @@
   }
   function aguante(n, cfg = cfgDe(n.id)) { return { esc: totales(n, cfg).escudo, casco: n.vital || n.casco || 0, b: n.blindaje || {} }; }
   function tiempo(at, def, prec) {
+    return (at.lleg || 0) + tiempoSin(at, def, prec);
+  }
+  function tiempoSin(at, def, prec) {
     const x = prec / 100, total = (at.fis + at.ene + at.dis) * x;
     const alCasco = (at.fis * (def.b.fis ?? 1) + at.ene * (def.b.ene ?? 1)) * x;
     if (!total || (!alCasco && def.casco)) return Infinity;
     return def.esc / total + def.casco / alCasco;
   }
   function estado(at, def, prec, t) { // cuánto le queda al otro a los t segundos
+    t = Math.max(0, t - (at.lleg || 0));
     const x = prec / 100, total = (at.fis + at.ene + at.dis) * x, alCasco = (at.fis * (def.b.fis ?? 1) + at.ene * (def.b.ene ?? 1)) * x;
     const tEsc = total ? def.esc / total : Infinity;
     if (t <= tEsc) return { esc: def.esc ? 1 - (total * t) / def.esc : 0, casco: 1 };
@@ -890,13 +894,35 @@
     for (const k of ['a', 'b']) { const X = k === 'a' ? R.B : R.A, Y = k === 'a' ? R.A : R.B, e0 = estado(X.at, Y.def, X.p, t0), e1 = estado(X.at, Y.def, X.p, t1); if (e0.esc > 0 && e1.esc <= 0) sonar('escudo'); }
     if (R.gana && t0 < R.fin && t1 >= R.fin - 0.001) sonar('boom');
   }
-  const VS = { motor: false, a: null, b: null, va: null, vb: null, pa: 60, pb: 60, vel: 1, t: 0, juega: false, raf: 0, ult: 0, balas: [], chispas: [], fin: null };
+  const VS = { motor: false, a: null, b: null, va: null, vb: null, pa: 60, pb: 60, dist: 800, vel: 1, t: 0, juega: false, raf: 0, ult: 0, balas: [], chispas: [], fin: null };
   const COLOR_T = { fis: '#ffb36b', ene: '#8fe3f0', dis: '#c79bff' };
+  // ⏱️ En el VS las balas tardan en llegar: a más distancia y más lenta la bala, más falla contra naves chicas y rápidas.
+  // Aproximado (no es el juego): la nave se mueve mientras la bala vuela; la precisión que eliges es con una bala de 1 400 m/s.
+  const VEL_REF = 1400;
+  function esquiva(rival) { const r = Math.max(4, Math.max(...(rival.dim || [20])) / 2), v = rival.vel?.scm || 150; return v / (r * 20); }
+  function poderVS(n, cfg, rival, dist) {
+    const o = { fis: 0, ene: 0, dis: 0, lleg: 0, armas: [] }, k = esquiva(rival); let peso = 0;
+    for (const [ruta, s] of todas(n.r, '', cfg)) {
+      if (s.t !== 'arma') continue;
+      const p = pz(s, ruta, cfg); if (!p?.dps) continue;
+      const vel = p.vel || VEL_REF, vuelo = dist / vel, fuera = p.alc && p.alc < dist;
+      const f = fuera ? 0 : (1 + k) / (1 + k * (vel ? VEL_REF / vel : 1));
+      o.armas.push({ n: p.n, vel: p.vel, vuelo, f, fuera });
+      const d = p.dano || {}, tot = (d.physical || 0) + (d.energy || 0) + (d.distortion || 0), dps = p.dps * f;
+      if (!dps) continue;
+      peso += dps; o.lleg += vuelo * dps;
+      if (!tot) { if (/laser|energ|plasma|neutron|tachyon/i.test(p.tipo || '')) o.ene += dps; else o.fis += dps; continue; }
+      o.fis += dps * (d.physical || 0) / tot; o.ene += dps * (d.energy || 0) / tot; o.dis += dps * (d.distortion || 0) / tot;
+    }
+    o.lleg = peso ? o.lleg / peso : 0;
+    return o;
+  }
   const lado = (k) => {
     const n = D.naves.find((x) => x.id === VS[k]);
     if (!n) return null;
     const x = versiones(n.id), v = VS['v' + k] ?? x.act, cfg = conCal(v ? { ...(x.v[v] || {}) } : {}, v ? calDe(n.id, v) : {});
-    return { n, v, cfg, at: poder(n, cfg), def: aguante(n, cfg), p: VS['p' + k], nom: nombreV(x, v) };
+    const otro = D.naves.find((x) => x.id === VS[k === 'a' ? 'b' : 'a']) || n;
+    return { n, v, cfg, at: poderVS(n, cfg, otro, VS.dist), def: aguante(n, cfg), p: VS['p' + k], nom: nombreV(x, v) };
   };
   function calcularVS() {
     const A = lado('a'), B = lado('b');
@@ -913,7 +939,7 @@
       for (const [id, p] of Object.entries(D.piezas)) {
         if (p.t !== 'arma' || p.propia || !p.dps || p.tam == null || p.tam < (s.min ?? 0) || p.tam > (s.max ?? 99) || !(p.tiendas?.length || p.craft)) continue;
         if (id === puesta(s, k, X.cfg)) continue;
-        const t = tiempo(poder(X.n, conCal({ ...X.cfg, [k]: id }, X.cfg._q)), Y.def, X.p);
+        const t = tiempo(poderVS(X.n, conCal({ ...X.cfg, [k]: id }, X.cfg._q), Y.n, VS.dist), Y.def, X.p);
         if (t < (mejor?.t ?? X.t) - 0.01) mejor = { t, p, k };
       }
     }
@@ -940,6 +966,7 @@
         <header class="vs-cab"><b>⚔️ VS IGNIS</b><span>Duelo de naves · armas y escudos ${esc(D.parcial || D.version.split('-')[0])}</span><em class="vs-aprox">⚠️ Simulación aproximada: no es el juego</em></header>
         <datalist id="vs-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist>
         <div class="vs-eleccion">${selectorNave('a')}<button type="button" class="boton secundario" data-vs="cambiar" aria-label="Intercambiar">⇄</button>${selectorNave('b')}</div>
+        <label class="vs-dist">📏 Distancia de la pelea <input type="range" min="200" max="6000" step="100" value="${VS.dist}" data-vs-dist="1"> <b>${num(VS.dist)} m</b> <small class="nota">Las balas tardan en llegar: las lentas (railgun, cañones grandes) fallan más contra naves chicas y rápidas, y lo que no alcanza esa distancia no dispara.</small></label>
         ${R ? `
         <div class="vs-arena ${usar3D() ? 'con3d' : ''}" id="vs-arena">
           <div class="vs-nave a"><div class="vs-foto">${foto(R.A)}</div><h3>${esc(R.A.n.n)}</h3><small>${esc(R.A.nom)}</small>
@@ -987,7 +1014,7 @@
       const b = X.n.blindaje || {}, pct = (v) => (v == null ? '—' : `${Math.round(v * 100)} %`);
       const filas = [...armas.values()].sort((a, z) => z.p.dps * z.n - a.p.dps * a.n).map(({ p, n }) => {
         const tipo = Object.entries(p.dano || {}).sort((a, z) => z[1] - a[1])[0]?.[0];
-        return `<tr><td><b>${n}×</b> ${esc(p.n)} <small class="nota">S${p.tam}${p.cal != null ? ` · 🛠️ ${p.cal}` : ''}</small></td><td><span style="color:${COLOR_T[{ physical: 'fis', energy: 'ene', distortion: 'dis' }[tipo]] || 'inherit'}">●</span> ${esc(p.tipo || '')}</td><td class="num">${num(p.alfa, 1)}</td><td class="num">${num(p.dps, 1)}</td><td class="num"><b>${num(p.dps * n)}</b></td></tr>`;
+        return `<tr><td><b>${n}×</b> ${esc(p.n)} <small class="nota">S${p.tam}${p.cal != null ? ` · 🛠️ ${p.cal}` : ''}</small></td><td><span style="color:${COLOR_T[{ physical: 'fis', energy: 'ene', distortion: 'dis' }[tipo]] || 'inherit'}">●</span> ${esc(p.tipo || '')}</td><td class="num">${num(p.alfa, 1)}</td><td class="num">${num(p.dps, 1)}</td><td class="num"><b>${num(p.dps * n)}</b></td>${(() => { const a = X.at.armas?.find((w) => w.n === p.n); return a ? `<td class="num">${p.vel ? num(p.vel) + ' m/s' : '—'}</td><td class="num">${a.fuera ? '<span class="malo">no alcanza</span>' : `${num(a.vuelo, 2)} s · <span class="${a.f < 0.85 ? 'malo' : ''}">${Math.round(a.f * 100)} %</span>`}</td>` : '<td></td><td></td>'; })()}</tr>`;
       }).join('');
       return `<details class="vs-stats" open><summary>📊 Estadísticas y armas</summary>
         <div class="vs-st">
@@ -996,7 +1023,7 @@
           <div><small>Recibe físico / energía</small><b>${pct(b.fis)} / ${pct(b.ene)}</b></div><div><small>🚀 SCM / máx.</small><b>${num(X.n.vel?.scm)} / ${num(X.n.vel?.max)}</b></div>
           <div><small>⚡ Puntos de energía</small><b>${num(t.gen)}</b></div><div><small>🚀 Daño de misiles</small><b>${t.danoMis ? num(t.danoMis) : '—'}</b></div>
         </div>
-        ${filas ? `<div class="as-tabla-caja"><table class="as-tabla vs-armas"><thead><tr><th>Arma</th><th>Tipo</th><th class="num">Por disparo</th><th class="num">DPS c/u</th><th class="num">DPS total</th></tr></thead><tbody>${filas}</tbody></table></div>` : '<p class="nota">Sin armas.</p>'}
+        ${filas ? `<div class="as-tabla-caja"><table class="as-tabla vs-armas"><thead><tr><th>Arma</th><th>Tipo</th><th class="num">Por disparo</th><th class="num">DPS c/u</th><th class="num">DPS total</th><th class="num">Bala</th><th class="num" title="Lo que tarda en llegar a esa distancia y cuánto acierta por ser lenta">Llega · acierta</th></tr></thead><tbody>${filas}</tbody></table></div>` : '<p class="nota">Sin armas.</p>'}
       </details>`;
     };
     const tarjeta = (X, Y, k) => {
@@ -1224,6 +1251,7 @@
     if (id === 'as-q') { filtrosNaves.q = e.target.value; mostrar = 24; const pos = e.target.selectionStart; pintarNaves(); const i = $('as-q'); i.focus(); i.setSelectionRange(pos, pos); }
     if (id === 'as-el-q') { EL.q = e.target.value; return pintarElegir(false); }
     if (e.target.dataset.cal) { const ks = e.target.dataset.cal.split(','), nid = abierta.id, act = versiones(nid).act, q = { ...calDe(nid, act) }; for (const k of ks) q[k] = +e.target.value; ponerCal(nid, act, q); e.target.nextElementSibling.textContent = e.target.value; clearTimeout(EL.esp); EL.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 300); return; }
+    if (e.target.dataset.vsDist) { VS.dist = +e.target.value; e.target.nextElementSibling.textContent = `${num(VS.dist)} m`; clearTimeout(VS.esp); VS.esp = setTimeout(() => { VS.t = 0; pintarVS(); }, 250); return; }
     if (e.target.dataset.vsPrec) { const k = e.target.dataset.vsPrec; VS['p' + k] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(VS.esp); VS.esp = setTimeout(() => { VS.t = 0; pintarVS(); }, 250); return; }
     if (e.target.dataset.vs === 'linea' && VS.R) { VS.juega = false; cancelAnimationFrame(VS.raf); VS.t = (+e.target.value / 1000) * VS.R.dur; VS.balas = []; dibujarVS(); if (VS.t >= VS.R.dur - 1e-3) revelarVS(); const j = document.querySelector('[data-vs="jugar"]'); if (j) j.textContent = '▶ Seguir'; return; }
     if (e.target.dataset.prec) { DUELO[e.target.dataset.prec === 'a' ? 'pa' : 'pb'] = +e.target.value; e.target.nextElementSibling.textContent = `${e.target.value} %`; clearTimeout(DUELO.esp); DUELO.esp = setTimeout(() => { const y = scrollY; pintarFicha(); scrollTo(0, y); }, 250); return; }
