@@ -10,7 +10,7 @@
   const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
   const est = Object.assign({ nave: 'aegs-gladius', h: 25, q: 25, ab: 'misc-starfarer', scu: 100, cobro: null, tipo: HID }, leer('abastecimiento', {}));
   const guardar = () => { try { localStorage.setItem('abastecimiento', JSON.stringify(est)); } catch {} };
-  let NAVES = [], MED = {}, REPOSTAR = [], MERC = {}, TER = new Map();
+  let NAVES = [], MED = {}, REPOSTAR = [], MERC = {}, TER = new Map(), MIS = null;
 
   const nave = (id) => NAVES.find((n) => n.id === id);
   const lugar = (id) => { const t = TER.get(id); return t ? Ignis.donde(t) : ''; };
@@ -98,9 +98,31 @@
     </div>`;
   }
 
+  /** 📋 Misiones de abastecimiento (datos/misiones.json, tipo «Refueling»), juntas por nombre */
+  function misiones() {
+    if (!MIS) return '';
+    const l = MIS.misiones.filter((m) => m.tipo === 'Refueling');
+    if (!l.length) return '';
+    const g = new Map();
+    for (const m of l) {
+      const t = m.t.replace(/^RSI Disc\. Month: /i, '').replace(/\s*\(\(?nave\)?\)\)?/i, '').replace(/[:\s]+$/, '').trim();
+      const k = t.toUpperCase();
+      if (!g.has(k)) g.set(k, { t, n: 0, sis: new Set(), pagas: [], rep: 0, f: new Set(), comp: false });
+      const x = g.get(k); x.n++; (m.sis || []).forEach((s) => x.sis.add(s)); if (m.paga) x.pagas.push(m.paga); x.rep = Math.max(x.rep, ...(m.rep || []).map((r) => r[2] || 0)); if (MIS.facciones[m.f]) x.f.add(MIS.facciones[m.f].n); if (m.comp) x.comp = true;
+    }
+    const filas = [...g.values()].sort((a, b) => Math.max(0, ...b.pagas) - Math.max(0, ...a.pagas));
+    const rango = (p) => (p.length ? (Math.min(...p) === Math.max(...p) ? `${num(p[0])}` : `${num(Math.min(...p))}–${num(Math.max(...p))}`) + ' aUEC' : '—');
+    return `<div class="tarjeta"><h2>📋 Misiones de abastecimiento <small>· ${num(l.length)} en el juego</small></h2>
+      <p>Llamadas de auxilio: aceptas una, vuelas hasta la nave varada y le pasas combustible de nave a nave. Necesitas una nave de abastecimiento como la Starfarer.</p>
+      <div class="ord-tabla"><table><thead><tr><th>Misión</th><th>Quién la da</th><th>Sistemas</th><th>Paga</th><th>Reputación</th></tr></thead><tbody>
+      ${filas.map((x) => `<tr><td><b>${esc(x.t)}</b> <span class="viejo">${x.n > 1 ? `${x.n} versiones` : ''}${x.comp ? ' · se comparte' : ''}</span></td><td>${esc([...x.f].join(', ') || '—')}</td><td>${esc([...x.sis].join(', '))}</td><td><b>${rango(x.pagas)}</b></td><td>${x.rep ? `+${num(x.rep)}` : '—'}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p><a class="boton secundario" href="crafteo.html?tipo=Refueling#misiones">🎯 Verlas todas en Misiones (rango, enemigos y planos) →</a></p></div>`;
+  }
+
   function pintar() {
     $('in-app').innerHTML = `<datalist id="in-naves">${NAVES.filter((n) => n.comb?.h).map((n) => `<option value="${esc(n.n)}">`).join('')}</datalist>
-      <div class="in-rejilla">${llenar()}${negocio()}</div>
+      <div class="in-rejilla">${llenar()}${negocio()}</div>${misiones()}
       <p class="nota ord-centro">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad). Tanques y gasto de la nave: datos del juego en el <a href="astillero.html">Astillero</a>.</p>`;
   }
 
@@ -125,7 +147,9 @@
     Ignis.terminales().catch(() => new Map()),
     merc(HID),
     merc(QT),
-  ]).then(([a, m, rep, ter, h, q]) => {
+    Ignis.datos('misiones').catch(() => null),
+  ]).then(([a, m, rep, ter, h, q, mis]) => {
+    MIS = mis;
     NAVES = (a.naves || []).filter((n) => n.comb).sort((x, y) => x.n.localeCompare(y.n));
     MED = m?.naves || {};
     REPOSTAR = rep;
