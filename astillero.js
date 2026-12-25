@@ -488,19 +488,21 @@
     const fE = nav ? 0 : fr('Shield'), fA = nav ? 0 : fr('WeaponGun'), fQ = nav ? fr('QuantumDrive') : 0;
     const dpsE = P.ene * fA, dpsF = nav ? 0 : P.fis + P.dis; // las balísticas no se cargan de la planta: siguen mientras haya munición
     const pc = (f) => `${Math.round(f * 100)} %`;
-    // Escudos por escalones (datos del juego: cada escudo rinde 70 / 85 / 100 % según sus puntos). Cómo se combinan: por medir.
-    let rA = 0, rB = 0, conEsc = false;
+    // 🛡️ Regeneración medida por la Orden con el Laboratorio (Super Hornet Mk II, 25 de diciembre de 2026: 282 / 744 / 1 173 HP/s con 2 / 4 / 6 puntos):
+    // cada escudo recibe primero su mínimo, el resto llena los escudos en orden; cada uno regenera regen × escalón × (puntos / máximo) × (1 − decae).
+    let rA = 0, conEsc = false;
     if (!nav) {
-      const ea = escudosActivos(n, cfg).activos, g = R.gs.find((y) => y.g === 'Shield'), pts = g ? Math.min(R.puntos[g.k] || 0, g.max || 99) : 0;
-      let iEsc = 0; const base = ea.size ? Math.floor(pts / ea.size) : 0, sobra = ea.size ? pts % ea.size : 0;
-      for (const [k, s] of todas(n.r, '', cfg)) {
-        if (!ea.has(k)) continue; const mios = base + (iEsc++ < sobra ? 1 : 0); const p = pz(s, k, cfg); if (!p?.regen) continue;
-        if (!p.rinde) { rA += p.regen * fE; rB += p.regen * fE; continue; }
-        conEsc = true; const q = Math.min(mios, p.pmax || 99), paso = [...p.rinde].reverse().find(([d]) => q >= d), m = paso ? paso[1] : 0;
-        rA += p.regen * m; rB += p.regen * m * (p.pmax ? q / p.pmax : 1);
+      const ea = escudosActivos(n, cfg).activos, g = R.gs.find((y) => y.g === 'Shield'); let quedan = g ? Math.min(R.puntos[g.k] || 0, g.max || 99) : 0;
+      const L = []; for (const [k, s] of todas(n.r, '', cfg)) { if (!ea.has(k)) continue; const p = pz(s, k, cfg); if (p?.regen) L.push({ p, q: 0 }); }
+      for (const x of L) { const m = Math.min(quedan, x.p.pmin ?? 1); x.q = m; quedan -= m; }
+      for (const x of L) { const m = Math.min(quedan, (x.p.pmax || 99) - x.q); x.q += m; quedan -= m; }
+      for (const { p, q } of L) {
+        if (!p.rinde) { rA += p.regen * fE; continue; }
+        conEsc = true; const paso = [...p.rinde].reverse().find(([d]) => q >= d), m = paso ? paso[1] : 0;
+        rA += p.regen * m * (p.pmax ? q / p.pmax : 1) * (1 - (p.decae ?? 0));
       }
     }
-    const lineaEsc = nav ? 'apagado en cuántico' : conEsc ? `${pc(fE)} · regenera ≈ <b>${num(rA)}/s</b> <span class="as-medir" title="El juego da escalones por puntos (70 / 85 / 100 %). Falta medir si además cuenta los puntos: entonces serían ${num(rB)}/s. Mídelo con el Laboratorio del Overlay.">por medir</span>` : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`;
+    const lineaEsc = nav ? 'apagado en cuántico' : conEsc ? `${pc(fE)} · regenera ≈ <b>${num(rA)}/s</b> <span class="as-medido" title="Fórmula medida en el juego por la Orden con el Laboratorio (error menor al 3 %)">✔ medido</span>` : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`;
     return `<div class="as-oper"><b>⚙️ Con este reparto</b> <small>(aproximado, proporcional a los puntos)</small>
       <div class="as-fila"><span>🛡️ Escudo</span><b>${lineaEsc}</b></div>
       <div class="as-fila"><span>⚔️ Armas de energía</span><b>${nav ? 'apagadas' : P.ene ? `${pc(fA)} · ≈ ${num(dpsE)} DPS <span class="as-medir" title="El juego no dice cuánto se carga el condensador con menos puntos">por medir</span>` : '—'}</b></div>
@@ -620,9 +622,10 @@
   }
   function panelDefensa(n, cfg, t) {
     const regen = regenDe(n, cfg), ea = escudosActivos(n, cfg);
+    let real = 0; for (const [k, s] of todas(n.r, '', cfg)) if (ea.activos.has(k)) { const p = pz(s, k, cfg); if (p?.regen) real += p.regen * (1 - (p.decae ?? 0)); }
     const b = n.blindaje || {}, pct = (x) => (x == null ? 'Sin datos' : `${Math.round(x * 100)} %`);
     return `<section class="as-grupo"><h3>🛡️ Defensa</h3>
-      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b></div></div>${ea.puestos > ea.activos.size ? `
+      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b>${real && Math.abs(real - regen) > 1 ? `<small>en el juego ≈ <b>${num(real)}</b> <span class="as-medido" title="Medido por la Orden con el Laboratorio: con todos los puntos, el escudo sube un 25 % menos que su número de fábrica">✔ medido</span></small>` : ''}</div></div>${ea.puestos > ea.activos.size ? `
       <p class="nota">🛡️ Lleva ${ea.puestos} escudos, pero solo <b>${ea.activos.size}</b> trabajan a la vez; ${ea.puestos - ea.activos.size === 1 ? 'el otro queda' : 'los demás quedan'} de repuesto. Aquí se cuentan los ${ea.activos.size} primeros.</p>` : ''}
       <div class="as-fila"><span>❤️ Vida vital (lo que hay que romper)</span><b>${n.vital ? num(n.vital) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>🧱 Vida de todo el casco</span><b>${n.casco ? num(n.casco) : 'Sin datos'}</b></div>
@@ -1056,7 +1059,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271000'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271100'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
