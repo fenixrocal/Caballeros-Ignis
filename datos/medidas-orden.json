@@ -1,0 +1,9 @@
+{
+  "nota": "Mediciones hechas en el juego por la Orden con el Laboratorio del Overlay (telemetría oficial, solo lectura).",
+  "naves": {
+    "anvl-hornet-f7cm-mk2": {
+      "acel": { "top": 215, "t95": 2.165, "g": 9.63, "veces": 2, "fecha": "2026-12-25", "version": "5.0.0" },
+      "regen": { "puntos": { "2": 282, "4": 744, "6": 1173 }, "espera": [12.1, 15.2, 11.7], "fecha": "2026-12-25", "version": "5.0.0" }
+    }
+  }
+}

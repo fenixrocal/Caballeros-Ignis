@@ -760,12 +760,13 @@
       n.vel?.scm && ['🚀 Velocidad SCM (combate)', `${num(n.vel.scm)} m/s`],
       n.vel?.max && ['🛰️ Velocidad NAV (máxima)', `${num(n.vel.max)} m/s`],
       (v.turbo || n.vel?.boost) && ['🔥 Con turbo hacia delante / atrás', `${num(v.turbo || n.vel.boost)}${v.turboAtras ? ` / ${num(v.turboAtras)}` : ''} m/s`],
-      v.a0scm && ['⏱️ De 0 a SCM · de SCM a 0', `${num(v.a0scm, 2)} s · ${num(v.scm0, 2)} s`],
+      v.a0scm && [`⏱️ De 0 a SCM · de SCM a 0${MEDIDAS[n.id]?.acel && MEDIDAS[n.id].acel.t95 > v.a0scm * 1.05 ? ' <span class="as-medir" title="Dato de la Wiki (4.10.3). En el juego la Orden midió más tiempo: mira la fila «Medido por la Orden»">dato viejo</span>' : ''}`, `${num(v.a0scm, 2)} s · ${num(v.scm0, 2)} s`],
       v.a0max && ['⏱️ De 0 a NAV · de NAV a 0', `${num(v.a0max, 1)} s · ${num(v.max0, 1)} s`],
       v.cap && ['🔋 Turbo: capacitor', `${num(v.cap)} · se llena en ${num(v.lleno, 1)} s${v.espera ? ` (empieza a los ${num(v.espera, 1)} s)` : ''}`],
       g.p && ['🔄 Giro (cabeceo · guiñada · alabeo)', `${num(g.p)} · ${num(g.y)} · ${num(g.r)} °/s`],
       g.pb && [`🔄 Con turbo ${D.curvas ? '<span class="as-medir" title="El juego trae dos multiplicadores de turbo (×1,2 y ×1,15): falta medir cuál usa">por medir</span>' : ''}`, `${num(g.pb)} · ${num(g.yb)} · ${num(g.rb)} °/s`],
-      n.acel && [`🚀 Aceleración adelante <small title="Empuje de todos los motores principales entre el peso con el equipo de fábrica">≈ calculada</small>`, `${num(n.acel[0], 1)} G`],
+      n.acel && [`🚀 Aceleración adelante ${MEDIDAS[n.id]?.acel ? `<span class="as-medido" title="Medido por la Orden en el juego: ${num(MEDIDAS[n.id].acel.g, 1)} G de promedio hasta el 95 % de la SCM (${MEDIDAS[n.id].acel.veces} pruebas, ${esc(MEDIDAS[n.id].acel.fecha)})">✔ medido ${num(MEDIDAS[n.id].acel.g, 1)} G</span>` : '<small title="Empuje de todos los motores principales entre el peso con el equipo de fábrica">≈ calculada</small>'}`, `${num(n.acel[0], 1)} G`],
+      MEDIDAS[n.id]?.acel && ['⏱️ Medido por la Orden: de 0 a la SCM', `${num(MEDIDAS[n.id].acel.t95, 2)} s al 95 % (${num(MEDIDAS[n.id].acel.top)} m/s)`],
       ...(n.prop || []).filter((t) => t.g < 60).map((t) => [`🧭 Propulsores ${({ Main: 'principales', Maneuver: 'de maniobra <span class="as-medir" title="Lateral, arriba y abajo van juntos: el juego no dice hacia dónde apunta cada uno">por medir</span>', Retro: 'de frenado', VTOL: 'VTOL' })[t.t] || t.t}`, `${t.c}× · ${num(t.g, 1)} G`]),
       c.h && ['⛽ Hidrógeno', `${num(c.h, 2)} SCU`],
       c.h && n.hidGasto?.principal && ['⛽ A fondo hacia delante, dura ≈ <span class="as-medir" title="Con el gasto del juego leído como SCU por segundo; la unidad no está escrita en el juego. Mídelo: 5 minutos a fondo.">por medir</span>', `${num(c.h / n.hidGasto.principal / 60)} min`],
@@ -1059,7 +1060,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271100'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271200'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1555,6 +1556,7 @@
   }
   // Versiones de evento o de misión que no se pueden tener (pedido del dueño): no salen
   const NAVES_FUERA = new Set(['aegs-idris-p-fw-25', 'aegs-idris-p-tsg']);
+  let MEDIDAS = {}; Ignis.datos('medidas-orden').then((m) => { MEDIDAS = m?.naves || {}; if (abierta) pintarFicha(); }).catch(() => {});
   Ignis.datos('astillero').then((d) => {
     d.naves = d.naves.filter((n) => !NAVES_FUERA.has(n.id));
     distinguirNombres(d.naves);
