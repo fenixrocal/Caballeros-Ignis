@@ -794,8 +794,9 @@
   // 💰 Dónde se compra y se alquila la nave (aUEC, UEX)
   function dondeNave(n) {
     const l = (x) => `<ul class="as-compras">${x.map((t) => `<li><b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''} <small>(${esc(t.s)})</small>${fechaP(t.d)}</li>`).join('')}</ul>`;
-    if (!n.comprar && !n.alquilar) return '';
-    return `<section class="as-grupo"><h3>💰 Conseguir la nave en el juego</h3>${n.comprar ? `<p><b>Comprarla</b></p>${l(n.comprar)}` : '<p>No se vende en tiendas del juego.</p>'}${n.alquilar ? `<p><b>Alquilarla (por día)</b></p>${l(n.alquilar)}` : ''}<p class="nota">Precios en aUEC reportados por la comunidad en UEX.</p></section>`;
+    if (!n.comprar && !n.alquilar && !n.seg) return '';
+    const min = (m) => { const t = Math.round(m * 60); return `${Math.floor(t / 60)} min${t % 60 ? ` ${t % 60} s` : ''}`; };
+    return `<section class="as-grupo"><h3>💰 Conseguir la nave en el juego</h3>${n.comprar ? `<p><b>Comprarla</b></p>${l(n.comprar)}` : '<p>No se vende en tiendas del juego.</p>'}${n.alquilar ? `<p><b>Alquilarla (por día)</b></p>${l(n.alquilar)}` : ''}${n.seg ? `<p><b>🛟 Si la pierdes (seguro)</b></p><div class="as-fila"><span>Espera normal</span><b>${min(n.seg[0])}</b></div><div class="as-fila"><span>Pagando para apurarla</span><b>${min(n.seg[1])} · ${Ignis.dinero(n.seg[2])}</b></div><p class="nota">Seguro: valores base del juego ${esc(D.juego || '')}; en el juego pueden variar.</p>` : ''}<p class="nota">Precios en aUEC reportados por la comunidad en UEX.</p></section>`;
   }
   // ⚖️ Comparar dos naves (cada una con tu versión guardada)
   const CMP = { ids: null };
@@ -832,6 +833,7 @@
     ['🪨 Blindaje y casco', [
       ['Deflexión física', (x) => x.n.defl?.fis, { ayuda: 'Una bala física que haga menos que esto rebota' }], ['Deflexión de energía', (x) => x.n.defl?.ene, { ayuda: 'Un disparo de energía que haga menos que esto rebota' }],
       ['Vida del blindaje', (x) => x.n.blindaje?.vida], ['Daño físico que recibe', (x) => (x.n.blindaje?.fis != null ? x.n.blindaje.fis * 100 : null), { menos: 1, u: ' %' }], ['Daño de energía que recibe', (x) => (x.n.blindaje?.ene != null ? x.n.blindaje.ene * 100 : null), { menos: 1, u: ' %' }],
+      ['Penetración que llega a componentes', (x) => (x.n.pasa ? x.n.pasa[0] * 100 : null), { menos: 1, u: ' %', ayuda: 'Parte del daño de penetración que reciben escudos, plantas, enfriadores…' }],
       ['Vida vital', (x) => x.n.vital], ['Vida de todo el casco', (x) => x.n.casco]]],
     ['🚀 Velocidad y maniobra', [
       ['Velocidad SCM', (x) => x.n.vel?.scm, { u: ' m/s' }], ['Con turbo', (x) => x.n.vuelo?.turbo || x.n.vel?.boost, { u: ' m/s' }], ['Velocidad NAV', (x) => x.n.vel?.max, { u: ' m/s' }],
@@ -842,7 +844,8 @@
       ['Puntos de energía', (x) => x.t.gen || null], ['Enfriamiento', (x) => x.t.frio || null], ['Velocidad cuántica', (x) => (x.pzs.quantum ? velQ(x) : null), { u: ' Mm/s', d: 1 }], ['Alcance cuántico', (x) => x.al?.a, { u: ' Gm' }],
       ['Firma EM', (x) => x.n.firma?.em, { menos: 1, ayuda: 'De fábrica' }], ['Firma IR', (x) => x.n.firma?.ir, { menos: 1, ayuda: 'De fábrica' }]]],
     ['📦 Uso y precio', [
-      ['Carga', (x) => x.n.scu || null, { u: ' SCU' }], ['Tripulación mínima', (x) => x.n.crew?.[0], { menos: 1 }], ['Precio en el juego', (x) => x.n.precio, { menos: 1, u: ' aUEC' }], ['Alquiler por día', (x) => x.n.alquilar?.[0]?.p, { menos: 1, u: ' aUEC' }]]],
+      ['Carga', (x) => x.n.scu || null, { u: ' SCU' }], ['Tripulación mínima', (x) => x.n.crew?.[0], { menos: 1 }], ['Precio en el juego', (x) => x.n.precio, { menos: 1, u: ' aUEC' }], ['Alquiler por día', (x) => x.n.alquilar?.[0]?.p, { menos: 1, u: ' aUEC' }],
+      ['Seguro: espera', (x) => x.n.seg?.[0], { menos: 1, u: ' min', d: 1 }], ['Seguro: espera pagando', (x) => x.n.seg?.[1], { menos: 1, u: ' min', d: 1 }], ['Seguro: costo de apurarla', (x) => x.n.seg?.[2], { menos: 1, u: ' aUEC' }]]],
   ];
   const velQ = (x) => { for (const [k, s] of todas(x.n.r, '', x.cfg)) if (s.t === 'quantum') return pz(s, k, x.cfg)?.vq; return null; };
   function filaCmp(nombre, vals, o = {}) {
