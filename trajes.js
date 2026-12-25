@@ -204,7 +204,7 @@
       for (const [s] of SLOTS) if (conjunto[s] && !P.some((x) => x.slot === s && x.n === conjunto[s])) delete conjunto[s];
     }
     slotAbierto = 'torso';
-    $('tr-version').textContent = d.version ? `Datos del parche ${d.version}.` : '';
+    $('tr-version').textContent = d.version ? `Datos del parche ${d.version.split('-')[0]}.` : '';
     pintar();
     pintarGuardados();
   }).catch((e) => Ignis.error($('tr-stats'), e));
