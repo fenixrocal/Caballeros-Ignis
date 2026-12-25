@@ -151,9 +151,11 @@
   const energiaDe = (pl) => pl.reduce((a, p) => a + (pl.length > 1 ? Math.round(p.da / pl.length) + (p.tam || 0) * (pl.length - 1) : p.da), 0);
 
   /** Escudos que trabajan a la vez: el juego pone un tope por nave (2) y los demás quedan de repuesto. Devuelve las rutas de los activos. */
+  const todasMapa = (nave, cfg) => Object.fromEntries(todas(nave.r, '', cfg));
   function escudosActivos(nave, cfg = {}) {
     const l = []; for (const [k, s] of todas(nave.r, '', cfg)) if (s.t === 'escudo' && pz(s, k, cfg)?.vida) l.push(k);
-    const tope = nave.pe?.tope?.Shield; return { activos: new Set(tope > 0 ? l.slice(0, tope) : l), puestos: l.length };
+    const tope = nave.pe?.tope?.Shield, nominal = l.reduce((a, k) => a + (pz(todasMapa(nave, cfg)[k], k, cfg)?.vida || 0), 0);
+    return { activos: new Set(tope > 0 ? l.slice(0, tope) : l), puestos: l.length, nominal };
   }
   const regenDe = (nave, cfg) => { const e = escudosActivos(nave, cfg).activos; let r = 0; for (const [k, s] of todas(nave.r, '', cfg)) if (e.has(k)) r += pz(s, k, cfg)?.regen || 0; return r; };
 
@@ -625,7 +627,10 @@
     const b = n.blindaje || {}, pct = (x) => (x == null ? 'Sin datos' : `${Math.round(x * 100)} %`);
     return `<section class="as-grupo"><h3>🛡️ Defensa</h3>
       <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b></div></div>${ea.puestos > ea.activos.size ? `
-      <p class="nota">🛡️ Lleva ${ea.puestos} escudos, pero solo <b>${ea.activos.size}</b> trabajan a la vez; ${ea.puestos - ea.activos.size === 1 ? 'el otro queda' : 'los demás quedan'} de repuesto. Aquí se cuentan los ${ea.activos.size} primeros.</p>` : ''}
+      <div class="as-fila"><span title="La que cuenta en combate: solo trabajan ${ea.activos.size} generadores a la vez">🛡️ Capacidad activa (${ea.activos.size} generadores)</span><b>${num(t.escudo)}</b></div>
+      <div class="as-fila"><span title="La suma de todos los generadores puestos, también los de reserva">📋 Capacidad nominal (${ea.puestos} generadores)</span><b>${num(ea.nominal)}</b></div>
+      <div class="as-fila"><span title="No gasta puntos de energía; entra a trabajar cuando uno de los activos se daña">🔁 De reserva</span><b>${ea.puestos - ea.activos.size}</b></div>
+      <p class="nota">🛡️ En combate se cuenta la capacidad activa (${num(t.escudo)}), no la nominal: ${ea.puestos - ea.activos.size === 1 ? 'el de reserva entra' : 'los de reserva entran'} cuando un generador activo se daña.</p>` : ''}
       <div class="as-fila"><span>❤️ Vida vital (lo que hay que romper)</span><b>${n.vital ? num(n.vital) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>🧱 Vida de todo el casco</span><b>${n.casco ? num(n.casco) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>🛡️ Blindaje</span><b>${b.vida ? num(b.vida) : 'Sin datos'}</b></div>
@@ -1060,7 +1065,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271700'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271800'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
