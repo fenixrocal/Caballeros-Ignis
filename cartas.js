@@ -27,6 +27,11 @@
   const SILUETA_C = '<svg viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="20" y="22" width="90" height="16" rx="8"/><path d="M110 26h18v8h-18M128 30h20M48 22v16M44 30h12"/></svg>';
   const SILUETA_W = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M8 25L22 11L43 32L22 53L8 39L15 32ZM56 25L42 11L21 32L42 53L56 39L49 32Z"/></svg>';
   let D = null, FOTOS = {}, mostrar = 36;
+  /** Crédito completo con enlace, para la ficha de la carta */
+  const creditoLargo = (c) => {
+    const x = !c.img && c.foto && FOTOS[c.foto]?.credito;
+    return x ? `<p class="nota" style="margin:.4rem 0">📷 ${x.nota ? `${esc(x.nota)}. ` : ''}Foto de <a href="${/^https:\/\//.test(x.url || '') ? esc(x.url) : 'https://starcitizen.tools/'}" target="_blank" rel="noopener">${esc(x.autor)}</a> · ${esc(x.licencia)} · ${esc(x.fuente || 'Star Citizen Wiki')} (recortada y convertida)</p>` : '';
+  };
 
   const foto = (c) => {
     // Naves: imagen oficial de RSI enlazada desde sus servidores (no se copia a esta web)
@@ -63,7 +68,7 @@
       <img class="simbolo" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
       <p class="coleccion">${esc(D.colecciones[c.col] || c.col)}</p>
       <p class="numero">${String(c.num).padStart(3, '0')} / ${c.de}</p>
-      <p class="credito">${c.img ? 'Imagen oficial de RSI · Made By The Community · © Cloud Imperium / RSI' : c.foto && FOTOS[c.foto]?.credito ? `Foto: ${esc(FOTOS[c.foto].credito.autor)} (${esc(FOTOS[c.foto].credito.licencia)}) · © CIG / RSI` : 'Made By The Community · © Cloud Imperium / RSI'}</p>
+      <p class="credito">${c.img ? 'Imagen oficial de RSI · Made By The Community · © Cloud Imperium / RSI' : c.foto && FOTOS[c.foto]?.credito ? `${/conjunto/.test(FOTOS[c.foto].credito.nota || '') ? 'Conjunto · ' : FOTOS[c.foto].credito.nota ? 'Variante · ' : ''}Foto: ${esc(FOTOS[c.foto].credito.autor)} (${esc(FOTOS[c.foto].credito.licencia)}) · © CIG / RSI` : 'Made By The Community · © Cloud Imperium / RSI'}</p>
       ${variante === 'ignis' ? '<img class="escudo" src="img/escudo-orden.webp" alt="">' : '<img class="fenix" src="img/cartas/fenix-naranja.webp" alt="">'}
     </div></div>`;
   }
@@ -130,7 +135,7 @@
         ${c.te ? `<p>🎁 Wikelo te da: <b>${esc(c.te)}</b></p>` : ''}
         <p>📍 ${esc(c.proc)}</p>
         <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ['reverso', '↩️ Reverso'], c.cat === 'wikelo' ? ['cumplido', '▶️ ¡Trato cumplido!'] : ['nueva', '▶️ ¡La conseguiste!']].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
-        <p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
+        ${creditoLargo(c)}<p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
         ${c.cat === 'nave' ? `<p><a class="boton secundario chico" href="naves.html">🚀 Ver en Naves</a> ${/^https:\/\/robertsspaceindustries\.com\//.test(c.url || '') ? `<a class="boton secundario chico" href="${esc(c.url)}" target="_blank" rel="noopener">Ficha oficial en RSI ↗</a>` : ''}</p><p class="nota">Imagen oficial de Roberts Space Industries · © Cloud Imperium.</p>` : c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : (c.cat === 'armadura' || c.cat === 'cura' ? `<p><a class="boton secundario chico" href="equipo.html">🛡️ Ver en Equipo</a></p>` : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`)}
       </div>`;
     escalar($('cr-grande'));
