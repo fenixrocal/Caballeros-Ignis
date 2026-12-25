@@ -502,7 +502,7 @@
         rA += p.regen * m * (p.pmax ? q / p.pmax : 1) * (1 - (p.decae ?? 0));
       }
     }
-    const lineaEsc = nav ? 'apagado en cuántico' : conEsc ? `${pc(fE)} · regenera ≈ <b>${num(rA)}/s</b> <span class="as-medido" title="Fórmula medida en el juego por la Orden con el Laboratorio (error menor al 3 %)">✔ medido</span>` : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`;
+    const lineaEsc = nav ? 'apagado en cuántico' : conEsc ? `${pc(fE)} · regenera ≈ <b>${num(rA)}/s</b> <span class="as-medido" title="Fórmula medida en el juego por la Orden con el Laboratorio (error menor al 3 % si la nave llevaba AllStop). Falta confirmar qué escudos tenía: con FR-66 la regeneración real sería un 35 % más baja que esta fórmula.">✔ medido · por confirmar</span>` : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`;
     return `<div class="as-oper"><b>⚙️ Con este reparto</b> <small>(aproximado, proporcional a los puntos)</small>
       <div class="as-fila"><span>🛡️ Escudo</span><b>${lineaEsc}</b></div>
       <div class="as-fila"><span>⚔️ Armas de energía</span><b>${nav ? 'apagadas' : P.ene ? `${pc(fA)} · ≈ ${num(dpsE)} DPS <span class="as-medir" title="El juego no dice cuánto se carga el condensador con menos puntos">por medir</span>` : '—'}</b></div>
@@ -625,7 +625,7 @@
     let real = 0; for (const [k, s] of todas(n.r, '', cfg)) if (ea.activos.has(k)) { const p = pz(s, k, cfg); if (p?.regen) real += p.regen * (1 - (p.decae ?? 0)); }
     const b = n.blindaje || {}, pct = (x) => (x == null ? 'Sin datos' : `${Math.round(x * 100)} %`);
     return `<section class="as-grupo"><h3>🛡️ Defensa</h3>
-      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b>${real && Math.abs(real - regen) > 1 ? `<small>en el juego ≈ <b>${num(real)}</b> <span class="as-medido" title="Medido por la Orden con el Laboratorio: con todos los puntos, el escudo sube un 25 % menos que su número de fábrica">✔ medido</span></small>` : ''}</div></div>${ea.puestos > ea.activos.size ? `
+      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b>${real && Math.abs(real - regen) > 1 ? `<small>en el juego ≈ <b>${num(real)}</b> <span class="as-medido" title="Medido por la Orden con el Laboratorio: con todos los puntos, el escudo sube un 25 % menos que su número de fábrica. Falta confirmar qué escudos llevaba la nave de la prueba.">✔ medido · por confirmar</span></small>` : ''}</div></div>${ea.puestos > ea.activos.size ? `
       <p class="nota">🛡️ Lleva ${ea.puestos} escudos, pero solo <b>${ea.activos.size}</b> trabajan a la vez; ${ea.puestos - ea.activos.size === 1 ? 'el otro queda' : 'los demás quedan'} de repuesto. Aquí se cuentan los ${ea.activos.size} primeros.</p>` : ''}
       <div class="as-fila"><span>❤️ Vida vital (lo que hay que romper)</span><b>${n.vital ? num(n.vital) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>🧱 Vida de todo el casco</span><b>${n.casco ? num(n.casco) : 'Sin datos'}</b></div>
