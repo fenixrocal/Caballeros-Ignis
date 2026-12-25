@@ -507,3 +507,19 @@ body.menu-abierto .as-flota { display: none; }
 .as-kit-t { display: flex; flex-wrap: wrap; }
 
 .as-mosaico > .as-larga { break-inside: auto; } .as-mosaico > .as-larga .as-ranura { break-inside: avoid; }
+
+/* Ficha: foto · información · puntos de energía arriba; luego hangar y versiones; luego la barra de totales y los cálculos */
+.as-cab3 .as-cab-energia > .as-grupo { margin: 0; }
+.as-controles { margin: .2rem 0 .7rem; }
+.as-controles > * { margin-top: .5rem; }
+@media (min-width: 1400px) {
+  .as-ficha-cab.as-cab3 { grid-template-columns: minmax(300px, .9fr) minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+  .as-cab3 .as-ficha-foto { max-height: none; }
+}
+@media (min-width: 901px) and (max-width: 1399px) {
+  .as-ficha-cab.as-cab3 { grid-template-columns: minmax(280px, .9fr) minmax(0, 1fr); }
+  .as-cab3 .as-cab-energia { grid-column: 1 / -1; }
+}
+
+@media (max-width: 1000px) { .as-cab3 .as-cab-energia { order: 0; } }
+@media (min-width: 1400px) { .as-cab3 .as-ficha-foto { position: sticky; top: calc(var(--alto-barra, 70px) + .5rem); } }
