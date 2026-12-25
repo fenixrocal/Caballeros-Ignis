@@ -103,8 +103,12 @@
   function hijos(k, s, cfg = {}) {
     if (cfg[k] === FIJA && s.t === 'soporte') return [{ t: 'arma', min: s.max, max: s.max, e: 1 }];
     const p = cfg[k] && D.piezas[cfg[k]];
-    return p?.hp && MONTURA.has(s.t) ? p.hp : (s.h || []);
+    if (p?.hp && MONTURA.has(s.t)) return p.hp;
+    if (s.h?.length || !MONTURA.has(s.t)) return s.h || [];
+    // Soporte o lanzador vacío de fábrica: las ranuras de dentro existen igual (vacías), para poder ponerle arma o misiles
+    const f = D.piezas[s.s]; return f?.hp ? (VACIAS.get(f) || VACIAS.set(f, f.hp.map((x) => ({ ...x, s: undefined, h: undefined }))).get(f)) : [];
   }
+  const VACIAS = new Map();
   function* todas(r, ruta = '', cfg = {}) {
     for (let i = 0; i < (r || []).length; i++) {
       const s = r[i], k = ruta ? `${ruta}.${i}` : String(i);
@@ -252,8 +256,14 @@
       caja.innerHTML = `<p><b>🧪 Para fabricar lo que no se vende</b> <small class="nota">(primera opción de cada ranura)</small>:</p><ul class="as-compras">${[...suma.values()].sort((a, z) => z.cantidad - a.cantidad).map((o) => `<li>${mat(o)}</li>`).join('')}</ul>${sin.length ? `<p class="nota">Sin blueprint en los datos: ${esc(sin.join(', '))}.</p>` : ''}`;
     } catch { caja.innerHTML = '<p class="nota">No pude cargar los datos de Crafteo.</p>'; }
   }
+  // Secciones muy largas (las Armas de una Idris) se pueden partir entre columnas, para no dejar columnas vacías en monitores anchos
+  function partirLargos() {
+    const m = document.querySelector('.as-mosaico'); if (!m) return;
+    const alto = innerHeight * 1.3;
+    for (const g of m.children) g.classList.toggle('as-larga', g.offsetHeight > alto);
+  }
   function pintarFicha() {
-    setTimeout(() => { materiales(); flotante(); AVISO = ''; }, 0);
+    setTimeout(() => { materiales(); flotante(); AVISO = ''; partirLargos(); }, 0);
     document.body.classList.add('as-en-ficha');
     const n = abierta, cfg = cfgDe(n.id), serie = totales(n), tuya = totales(n, cfg);
     const R = reparto(n, tuya);
@@ -284,6 +294,7 @@
           </div>
           ${barraHangar(n.id)}
           ${barraVersiones(n)}
+          ${kitDe(n)}
           ${AVISO ? `<p class="nota as-aviso-v">💾 ${esc(AVISO)}</p>` : ''}
           <p class="nota">${cambios ? `✎ <b>${esc(nombreV(versiones(n.id), versiones(n.id).act))}</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica. <button type="button" class="boton secundario chico" id="as-reset">↺ Vaciar esta versión</button>` : 'De fábrica. Toca <b>✎ Cambiar</b> en una ranura para armar tu versión.'}</p>
           ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button></p>' : ''}
@@ -299,6 +310,31 @@
       </div>
       <div class="as-anchos">${panelEscudo(n, cfg)}${carga(n)}</div>
       <div class="as-final">${duelo(n)}${comparar(n)}</div>`;
+  }
+  // 🧰 Kit de otra nave: copia su equipo de fábrica a esta versión, por tipo de pieza y tamaño (lo que no cabe se deja)
+  const KIT_T = [['arma', '⚔️ Armas'], ['soporte', '🎯 Torretas y soportes'], ['lanzador', '🚀 Lanzamisiles'], ['misil', '💥 Misiles'], ['escudo', '🛡️ Escudos'], ['planta', '⚡ Plantas'], ['enfriador', '❄️ Enfriadores'], ['quantum', '🌀 Cuántico'], ['radar', '📡 Radar'], ['contramedida', '🎆 Contramedidas']];
+  const KIT = { de: null, tipos: new Set(KIT_T.map(([t]) => t)) };
+  function kitDe(n) {
+    const lista = D.naves.filter((x) => x.id !== n.id && (x.tam === n.tam || x.fab === n.fab)).sort((a, b) => (b.n.split(' ')[0] === n.n.split(' ')[0]) - (a.n.split(' ')[0] === n.n.split(' ')[0]) || a.n.localeCompare(b.n));
+    return `<details class="as-kit"${KIT.de ? ' open' : ''}><summary>🧰 Ponerle el kit de otra nave</summary>
+      <label>Nave <select data-kit-nave="1"><option value="">Elige…</option>${lista.map((x) => `<option value="${esc(x.id)}" ${KIT.de === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>
+      <div class="as-kit-t">${KIT_T.map(([t, nom]) => `<label><input type="checkbox" data-kit-t="${t}" ${KIT.tipos.has(t) ? 'checked' : ''}> ${nom}</label>`).join('')}</div>
+      <button type="button" class="boton chico" data-kit-poner="1" ${KIT.de ? '' : 'disabled'}>✨ Ponerlo en ${esc(nombreV(versiones(n.id), versiones(n.id).act || 1))}</button>
+      <p class="nota">Se copia lo que trae de fábrica esa nave, pieza por pieza del mismo tipo y tamaño. Lo que no cabe en esta nave se deja como está. Puedes deshacerlo con «↺ Vaciar esta versión».</p></details>`;
+  }
+  function ponerKit(n) {
+    const src = D.naves.find((x) => x.id === KIT.de); if (!src) return 0;
+    const fuente = [...todas(src.r, '', {})].filter(([, s]) => s.s && KIT.tipos.has(s.t)).map(([k, s]) => ({ s, usado: false }));
+    const cfg = { ...cfgDe(n.id) }; let puestas = 0;
+    // pasada por niveles: primero lo de afuera (torretas), luego lo de dentro (que aparece con la torreta nueva)
+    for (let vuelta = 0; vuelta < 4; vuelta++) for (const [k, s] of todas(n.r, '', cfg)) {
+      if (!s.e || !KIT.tipos.has(s.t) || cfg[k]) continue;
+      const f = fuente.find((y) => !y.usado && y.s.t === s.t && (D.piezas[y.s.s]?.tam ?? y.s.max) >= (s.min ?? 0) && (D.piezas[y.s.s]?.tam ?? y.s.max) <= (s.max ?? 99));
+      if (!f) continue; f.usado = true;
+      if (f.s.s !== s.s) { cfg[k] = f.s.s; puestas++; }
+    }
+    if (puestas) guardar(n.id, cfg); if (REP[n.id]) REP[n.id].puntos = null;
+    return puestas;
   }
   function barraVersiones(n) {
     const x = versiones(n.id);
@@ -860,8 +896,8 @@
     const s = [...todas(n.r, '', cfg)].find(([kk]) => kk === k)?.[1];
     if (!s) return cerrarElegir();
     const ahora = puesta(s, k, cfg), puestaP = D.piezas[ahora];
-    let ops = Object.entries(D.piezas).filter(([, p]) => p.t === s.t && !p.propia && p.tam != null && p.tam >= (s.min ?? 0) && p.tam <= (s.max ?? 99)
-      && (!MONTURA.has(s.t) || (p.hp && (!s.ct?.length || s.ct.includes(p.sub)) && (p.tiendas?.length || p.craft))));
+    let ops = Object.entries(D.piezas).filter(([, p]) => p.t === s.t && (!p.propia || (MONTURA.has(s.t) && p.vieneEn?.length)) && p.tam != null && p.tam >= (s.min ?? 0) && p.tam <= (s.max ?? 99)
+      && (!MONTURA.has(s.t) || (p.hp && (!s.ct?.length || !p.sub || s.ct.includes(p.sub)) && (p.tiendas?.length || p.craft || p.vieneEn?.length))));
     if (s.s && !ops.some(([id]) => id === s.s) && D.piezas[s.s]) ops.unshift([s.s, D.piezas[s.s]]);
     if (MONTURA.has(s.t)) { const vistos = new Set([D.piezas[s.s]?.n]); ops = ops.filter(([id, p]) => id === s.s || (!vistos.has(p.n) && vistos.add(p.n))); }
     const total = ops.length;
@@ -877,7 +913,7 @@
     const comp = (p, c) => { const a = dato(p, c), b = puestaP ? dato(puestaP, c) : null; if (a == null || b == null || a === b || p === puestaP) return ''; const mejor = MENOS_ES_MEJOR.has(c) ? a < b : a > b; return mejor ? 'mejor' : 'peor'; };
     const th = (c, t, numero = true) => `<th class="${numero ? 'num' : ''} ${orden === c ? `orden ${EL.sube ? 'sube' : ''}` : ''}" data-el-orden="${c}">${t}</th>`;
     const filas = ops.map(([id, p]) => `<tr class="${id === ahora ? 'puesta' : ''}" data-poner="${esc(id)}" tabindex="0">
-        <td><b>${esc(p.n)}</b>${id === ahora ? ' <span class="as-chip-ok">✓ Puesta</span>' : ''}${id === s.s ? ' <span class="as-chip">de fábrica</span>' : ''}${p.hp ? ` <span class="as-chip">lleva ${p.hp.length}× S${p.hp[0].max}</span>` : ''}<br><small class="nota">${p.clase ? `<b class="as-clase">${esc(claseES(p.clase))}</b> · ` : ''}${esc(p.fab)}${p.tipo ? ` · ${esc(p.tipo)}` : ''}${p.tiendas?.length ? ' · 🛒' : ''}${p.craft ? ' · 🛠️ se fabrica' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ' · ⚠️ 4.10.3' : ''}</small></td>
+        <td><b>${esc(p.n)}</b>${id === ahora ? ' <span class="as-chip-ok">✓ Puesta</span>' : ''}${id === s.s ? ' <span class="as-chip">de fábrica</span>' : ''}${p.hp ? ` <span class="as-chip">lleva ${p.hp.length}× S${p.hp[0].max}</span>` : ''}<br><small class="nota">${p.clase ? `<b class="as-clase">${esc(claseES(p.clase))}</b> · ` : ''}${esc(p.fab)}${p.tipo ? ` · ${esc(p.tipo)}` : ''}${p.tiendas?.length ? ' · 🛒' : ''}${p.craft ? ' · 🛠️ se fabrica' : ''}${p.vieneEn?.length && !p.tiendas?.length && !p.craft ? ` · 🚀 viene en ${esc(p.vieneEn.slice(0, 2).join(', '))}${p.vieneEn.length > 2 ? '…' : ''}` : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ' · ⚠️ 4.10.3' : ''}</small></td>
         <td class="num"><span class="as-tam">S${p.tam}</span>${p.grado ? ` <span class="as-grado ${esc(p.grado)}">${esc(p.grado)}</span>` : ''}</td>
         ${cols.map(([c]) => `<td class="num ${comp(p, c)}">${num(dato(p, c), c === 'comb' ? 4 : 1)}</td>`).join('')}
         <td class="num">${p.tiendas?.[0] ? Ignis.dinero(p.tiendas[0].p) : (p.craft ? 'fabricar' : '—')}</td></tr>`).join('');
@@ -1001,7 +1037,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270500'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270700'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1356,6 +1392,7 @@
       ponerCal(id, act, q);
       return crafteo().then(() => pintarFicha(), () => pintarFicha());
     }
+    if (b.dataset.kitPoner) { const c = ponerKit(abierta); pintarFicha(); const nota = document.querySelector('.as-kit .nota'); if (nota) nota.innerHTML = c ? `✅ Listo: ${c} pieza${c > 1 ? 's' : ''} del kit de <b>${esc(D.naves.find((x) => x.id === KIT.de).n)}</b>.` : 'No había nada distinto que se pudiera poner.'; return; }
     if (b.dataset.poner !== undefined) {
       const ks = $('as-el').dataset.k.split(','), n = abierta, cfg = cfgDe(n.id);
       const mapa = new Map([...todas(n.r, '', cfg)].map(([kk, s]) => [kk, s]));
@@ -1438,6 +1475,8 @@
   document.addEventListener('change', (e) => {
     const id = e.target.id, v = e.target.value;
     if (e.target.dataset.defArma) { const id2 = Object.keys(D.piezas).find((k) => `${D.piezas[k].n} S${D.piezas[k].tam}` === v && D.piezas[k].dps); if (id2) { DEF.arma = id2; const y = scrollY; pintarFicha(); scrollTo(0, y); } return; }
+    if (e.target.dataset.kitNave) { KIT.de = v || null; const y = scrollY; pintarFicha(); scrollTo(0, y); return; }
+    if (e.target.dataset.kitT) { e.target.checked ? KIT.tipos.add(e.target.dataset.kitT) : KIT.tipos.delete(e.target.dataset.kitT); return; }
     if (id === 'hg-otra') { const o = D.naves.find((x) => x.n === v); if (o) return abrirNave(o.id); return; }
     if (e.target.dataset.tienda) { ponerTienda(e.target.dataset.tienda, v); abrirCarro(); return pintarFicha(); }
     if (e.target.dataset.vsNave) { const o = D.naves.find((x) => x.n === v); if (o) { alHangar(o.id); VS[e.target.dataset.vsNave] = o.id; VS['v' + e.target.dataset.vsNave] = null; VS.t = 0; pintarVS(); } return; }
@@ -1494,6 +1533,18 @@
   Ignis.datos('astillero').then((d) => {
     d.naves = d.naves.filter((n) => !NAVES_FUERA.has(n.id));
     distinguirNombres(d.naves);
+    // Nombres que el juego deja sin traducir o de prueba: se muestran claros
+    const TIPO_N = { radr: 'Radar', cool: 'Enfriador', shld: 'Escudo', powr: 'Planta', qdrv: 'Motor cuántico' };
+    for (const p of Object.values(d.piezas)) {
+      if (/PLACEHOLDER/i.test(p.n)) p.n = 'Pieza sin nombre (prueba del juego)';
+      const m = /^(radr|cool|shld|powr|qdrv)_/i.exec(p.n); if (m) p.n = `${TIPO_N[m[1].toLowerCase()]} S${p.tam ?? '?'} de fábrica`;
+    }
+    // Torretas, soportes y lanzadores que no se venden pero vienen de fábrica en otra nave: se aprende lo que llevan dentro
+    // (así una Idris-P puede llevar la torreta S7 de la Idris-M). Se marcan con la nave de donde vienen.
+    for (const n of d.naves) {
+      const anda = (r) => { for (const sl of r || []) { const pz0 = d.piezas[sl.s]; if (pz0 && MONTURA.has(sl.t) && sl.h?.length) { if (!pz0.hp) pz0.hp = JSON.parse(JSON.stringify(sl.h)); if (!pz0.tiendas?.length && !pz0.craft) (pz0.vieneEn ||= []).includes(n.n) || pz0.vieneEn.push(n.n); } anda(sl.h); } };
+      anda(n.r);
+    }
     D = d;
     if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; if (t.escudo) n.escudo = t.escudo; }
     $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.juego ? `· armas, escudos, misiles, blindaje y vuelo de la <b>${esc(d.juego)}</b>; la vida del casco y el peso, de la anterior. ` : d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);

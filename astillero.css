@@ -498,3 +498,12 @@ body.menu-abierto .as-flota { display: none; }
 .as-oper { margin-top: .6rem; border: 1px solid #1f5866; background: #0f2226; border-radius: 12px; padding: .5rem .7rem; } .as-oper small { color: var(--suave); }
 
 .as-medir { display: inline-block; font-size: .7rem; font-weight: 700; color: #ffd070; border: 1px dashed #9f651f; border-radius: 6px; padding: 0 .35rem; margin-left: .25rem; vertical-align: middle; cursor: help; }
+
+/* 🧰 Kit de otra nave */
+.as-kit { margin: .5rem 0; border: 1px solid var(--borde); border-radius: 12px; padding: .4rem .7rem; background: var(--fondo2); }
+.as-kit summary { cursor: pointer; font-weight: 800; min-height: 40px; display: flex; align-items: center; }
+.as-kit label { display: inline-flex; gap: .4rem; align-items: center; margin: .25rem .6rem .25rem 0; }
+.as-kit select { min-height: 40px; font-size: 16px; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: 10px; padding: 0 .5rem; max-width: 100%; }
+.as-kit-t { display: flex; flex-wrap: wrap; }
+
+.as-mosaico > .as-larga { break-inside: auto; } .as-mosaico > .as-larga .as-ranura { break-inside: avoid; }

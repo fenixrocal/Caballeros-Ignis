@@ -552,3 +552,8 @@ body.dps-completo { overflow: hidden; }
   .ignis-guardian { min-height: 440px; background-color: var(--fondo);
     background: linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 56%, color-mix(in srgb, var(--fondo) 55%, transparent) 64%, transparent 76%), url(img/ignis-guardian.webp) right center / auto 100% no-repeat, var(--fondo); }
 }
+
+/* 🖥️ Monitores muy anchos (1900 px o más): las herramientas aprovechan casi todo el ancho; los textos largos siguen angostos */
+@media (min-width: 1900px) {
+  main.herramienta > .contenido, body:has(main.herramienta) .cabecera-pagina > .contenido { max-width: min(2300px, 94vw); }
+}
