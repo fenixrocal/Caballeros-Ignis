@@ -1,0 +1,137 @@
+// ⛽ Abastecimiento (Caballeros Ignis, 25 de diciembre de 2026, pedido del dueño)
+// 1) Llenar mi nave: cuánto falta de hidrógeno y cuántico, cuánto cuesta en la estación más barata y cuánto dura el tanque.
+// 2) Vender combustible (abastecedor): dónde comprarlo más barato y cuánto ganas cobrando a otros jugadores.
+// Datos: datos/astillero.json (tanques y gasto, leídos del juego), datos/medidas-orden.json (lo que midió la Orden)
+// y precios de UEX en vivo (fuel_prices_all = repostar en la estación; commodities_prices = comprar y vender la mercancía).
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { num, esc } = Ignis;
+  const HID = 104, QT = 87; // Hydrogen Fuel y Quantum Fuel en UEX
+  const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
+  const est = Object.assign({ nave: 'aegs-gladius', h: 25, q: 25, ab: 'misc-starfarer', scu: 100, cobro: null, tipo: HID }, leer('abastecimiento', {}));
+  const guardar = () => { try { localStorage.setItem('abastecimiento', JSON.stringify(est)); } catch {} };
+  let NAVES = [], MED = {}, REPOSTAR = [], MERC = {}, TER = new Map();
+
+  const nave = (id) => NAVES.find((n) => n.id === id);
+  const lugar = (id) => { const t = TER.get(id); return t ? Ignis.donde(t) : ''; };
+  const hace = (t) => { if (!t) return ''; const d = Math.round((Date.now() / 1000 - t) / 86400); return d <= 0 ? 'hoy' : d === 1 ? 'hace 1 día' : `hace ${d} días`; };
+  /** Estaciones donde se reposta ese combustible, de la más barata a la más cara */
+  // Primero los reportes de los últimos 60 días: los viejos solo si no hay otros (UEX guarda precios de hace meses)
+  const reciente = (t) => t && Date.now() / 1000 - t < 60 * 86400;
+  const frescos = (l, i) => (l.some((f) => reciente(f[i])) ? l.filter((f) => reciente(f[i])) : l);
+  const estaciones = (c) => frescos(REPOSTAR.filter((f) => f[0] === c && f[3] > 0), 4).sort((a, b) => a[3] - b[3]);
+  const promedio = (l) => (l.length ? l.reduce((a, f) => a + f[3], 0) / l.length : 0);
+
+  /** Cuánto dura el tanque: solo acelerando (principal) y volando en atmósfera (medido por la Orden si hay) */
+  function duracion(n) {
+    const h = n.comb?.h, g = n.hidGasto;
+    if (!h || !g?.principal) return null;
+    const med = MED[n.id]?.hid;
+    return {
+      fondo: h / g.principal / 60,
+      atm: med ? h / med.scuMin : g.maniobra ? h / ((g.principal + g.maniobra) / 2) / 60 : null,
+      medido: Boolean(med),
+    };
+  }
+
+  function tablaEst(c, max = 5) {
+    const l = estaciones(c).slice(0, max);
+    if (!l.length) return '<p class="nota">UEX no tiene precios de repostaje de este combustible ahora.</p>';
+    return `<div class="ord-tabla"><table><thead><tr><th>Estación</th><th>Dónde</th><th>Por SCU</th></tr></thead><tbody>${l.map((f, i) => `<tr><td>${i === 0 ? '⭐ ' : ''}${esc(f[2])}</td><td>${esc(lugar(f[1]))}</td><td><b>${num(f[3])} aUEC</b> <span class="viejo">${hace(f[4])}</span></td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function llenar() {
+    const n = nave(est.nave);
+    if (!n) return '<div class="tarjeta"><h2>⛽ Llenar mi nave</h2><p class="nota">Elige una nave.</p></div>';
+    const H = n.comb?.h || 0, Q = n.comb?.q || 0;
+    const fh = H * (1 - est.h / 100), fq = Q * (1 - est.q / 100);
+    const ph = estaciones(HID)[0], pq = estaciones(QT)[0];
+    const ch = ph ? fh * ph[3] : null, cq = pq ? fq * pq[3] : null;
+    const d = duracion(n);
+    return `<div class="tarjeta"><h2>⛽ Llenar mi nave</h2>
+      <label class="in-campo">Tu nave <input list="in-naves" id="in-nave" value="${esc(n.n)}" autocomplete="off"></label>
+      <label class="in-campo">Hidrógeno que te queda: <b>${num(est.h)} %</b> <small>de ${num(H, 1)} SCU</small><input type="range" id="in-h" min="0" max="100" value="${est.h}"></label>
+      <label class="in-campo">Combustible cuántico que te queda: <b>${num(est.q)} %</b> <small>de ${num(Q, 1)} SCU</small><input type="range" id="in-q" min="0" max="100" value="${est.q}"></label>
+      <div class="in-cifras">
+        <div class="in-cifra"><small>Te falta de hidrógeno</small><b>${num(fh, 2)} SCU</b></div>
+        <div class="in-cifra"><small>Te falta de cuántico</small><b>${num(fq, 2)} SCU</b></div>
+        <div class="in-cifra bien"><small>Llenar todo, donde es más barato</small><b>${ch != null || cq != null ? `${num((ch || 0) + (cq || 0))} aUEC` : '—'}</b></div>
+      </div>
+      ${d ? `<h3>⏱️ Cuánto te dura el tanque lleno</h3><div class="in-cifras">
+        <div class="in-cifra"><small>Solo acelerando hacia delante</small><b>${num(d.fondo)} min</b></div>
+        ${d.atm ? `<div class="in-cifra"><small>Volando en atmósfera ${d.medido ? '✔ medido' : '(calculado)'}</small><b>${num(d.atm)} min</b></div>` : ''}
+        ${n.comb?.rango ? `<div class="in-cifra"><small>Alcance cuántico</small><b>${num(n.comb.rango, 1)} Gm</b></div>` : ''}
+      </div><p class="nota">${d.medido ? 'La Orden lo midió en el juego con el Laboratorio del Overlay.' : 'Calculado con lo que gastan los motores según el juego; frenar y maniobrar también gasta.'}</p>` : ''}
+      <h3>💧 Hidrógeno más barato</h3>${tablaEst(HID)}
+      <h3>🌀 Cuántico más barato</h3>${tablaEst(QT)}
+    </div>`;
+  }
+
+  /** Dónde comprar la mercancía (Hydrogen Fuel o Quantum Fuel) para revenderla */
+  function compras(c) { return frescos((MERC[c] || []).filter((f) => f[2] > 0), 5).sort((a, b) => a[2] - b[2]); }
+  function ventas(c) { return frescos((MERC[c] || []).filter((f) => f[3] > 0), 5).sort((a, b) => b[3] - a[3]); }
+
+  function negocio() {
+    const abs = NAVES.filter((n) => /refuel/i.test(n.rol || ''));
+    const c = est.tipo;
+    const compra = compras(c)[0];
+    const venta = ventas(c)[0];
+    const ref = promedio(estaciones(c));
+    const cobro = est.cobro ?? Math.round(ref * 1.25); // de fábrica, un 25 % más que la estación: llevas el combustible hasta donde está el otro
+    const costo = compra ? compra[2] : null;
+    const gana = costo != null ? (cobro - costo) * est.scu : null;
+    return `<div class="tarjeta"><h2>🚚 Vender combustible <small>· abastecedor</small></h2>
+      <p>Si te dedicas a abastecer a otros jugadores (la profesión <b>⛽ Abastecedor</b> de la Orden), aquí ves dónde comprar el combustible y cuánto ganas.</p>
+      <label class="in-campo">Tu nave <select id="in-ab">${abs.map((n) => `<option value="${esc(n.id)}" ${n.id === est.ab ? 'selected' : ''}>${esc(n.n)}</option>`).join('')}</select></label>
+      <label class="in-campo">Combustible <select id="in-tipo"><option value="${HID}" ${c === HID ? 'selected' : ''}>💧 Hidrógeno</option><option value="${QT}" ${c === QT ? 'selected' : ''}>🌀 Cuántico</option></select></label>
+      <label class="in-campo">SCU de combustible que llevas <small>pon lo que caben en los tanques de carga de tu nave en el juego</small><input type="number" id="in-scu" min="1" max="5000" value="${est.scu}"></label>
+      <label class="in-campo">Cuánto cobras por SCU a otros jugadores <small>las estaciones cobran en promedio ${num(ref)} aUEC; tú puedes cobrar más porque llevas el combustible hasta donde está el otro jugador (de fábrica, un 25 % más)</small><input type="number" id="in-cobro" min="0" max="100000" value="${cobro}"></label>
+      <div class="in-cifras">
+        <div class="in-cifra"><small>Comprar todo cuesta</small><b>${costo != null ? `${num(costo * est.scu)} aUEC` : '—'}</b></div>
+        <div class="in-cifra"><small>Cobrando ${num(cobro)} por SCU</small><b>${num(cobro * est.scu)} aUEC</b></div>
+        <div class="in-cifra ${gana != null && gana < 0 ? 'mal' : 'bien'}"><small>Ganas</small><b>${gana != null ? `${num(gana)} aUEC` : '—'}</b></div>
+      </div>
+      <h3>🛒 Dónde comprarlo más barato</h3>
+      ${compras(c).length ? `<div class="ord-tabla"><table><thead><tr><th>Terminal</th><th>Dónde</th><th>Compra</th></tr></thead><tbody>${compras(c).slice(0, 5).map((f, i) => `<tr><td>${i === 0 ? '⭐ ' : ''}${esc(f[1])}</td><td>${esc(lugar(f[0]))}</td><td><b>${num(f[2])} aUEC</b> <span class="viejo">${hace(f[5])}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="nota">UEX no tiene dónde comprarlo ahora.</p>'}
+      ${venta ? `<p class="nota">También se puede vender a una terminal: lo mejor es <b>${esc(venta[1])}</b> (${esc(lugar(venta[0]))}) a ${num(venta[3])} aUEC por SCU.</p>` : ''}
+      <p class="nota">Los precios son los que reporta la comunidad en UEX y cambian. Con <a href="misiones-orden.html">las misiones de la Orden</a> también ganas experiencia y fichas.</p>
+    </div>`;
+  }
+
+  function pintar() {
+    $('in-app').innerHTML = `<datalist id="in-naves">${NAVES.filter((n) => n.comb?.h).map((n) => `<option value="${esc(n.n)}">`).join('')}</datalist>
+      <div class="in-rejilla">${llenar()}${negocio()}</div>
+      <p class="nota ord-centro">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad). Tanques y gasto de la nave: datos del juego en el <a href="astillero.html">Astillero</a>.</p>`;
+  }
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.id === 'in-h' || t.id === 'in-q') { est[t.id.slice(3)] = Number(t.value); guardar(); pintar(); $(t.id)?.focus(); }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'in-nave') { const n = NAVES.find((x) => x.n.toLowerCase() === t.value.trim().toLowerCase()); if (n) { est.nave = n.id; guardar(); pintar(); } }
+    if (t.id === 'in-ab') { est.ab = t.value; guardar(); pintar(); }
+    if (t.id === 'in-tipo') { est.tipo = Number(t.value); est.cobro = null; guardar(); pintar(); }
+    if (t.id === 'in-scu') { est.scu = Math.max(1, Number(t.value) || 1); guardar(); pintar(); }
+    if (t.id === 'in-cobro') { est.cobro = Math.max(0, Number(t.value) || 0); guardar(); pintar(); }
+  });
+
+  const merc = (id) => Ignis.uex(`commodities_prices?id_commodity=${id}`, 15, (d) => d.map((f) => [Number(f.id_terminal), f.terminal_name, Number(f.price_buy) || 0, Number(f.price_sell) || 0, Number(f.scu_sell_stock) || 0, Number(f.date_modified) || 0])).catch(() => []);
+  Promise.all([
+    Ignis.datos('astillero'),
+    Ignis.datos('medidas-orden').catch(() => ({})),
+    Ignis.uex('fuel_prices_all', 15, (d) => d.map((f) => [Number(f.id_commodity), Number(f.id_terminal), f.terminal_name, Number(f.price_buy) || 0, Number(f.date_modified) || 0])).catch(() => []),
+    Ignis.terminales().catch(() => new Map()),
+    merc(HID),
+    merc(QT),
+  ]).then(([a, m, rep, ter, h, q]) => {
+    NAVES = (a.naves || []).filter((n) => n.comb).sort((x, y) => x.n.localeCompare(y.n));
+    MED = m?.naves || {};
+    REPOSTAR = rep;
+    TER = ter;
+    MERC = { [HID]: h, [QT]: q };
+    if (!nave(est.nave)) est.nave = 'aegs-gladius';
+    pintar();
+  }).catch((e) => Ignis.error($('in-app'), e));
+})();

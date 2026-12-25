@@ -22,6 +22,8 @@
         ['mineria.html#tabla', '🧪', 'Tabla de minerales', 'Todos los minerales de un vistazo'],
         ['mineria.html#firmas', '📡', 'Firmas del escáner', 'Qué es cada número del radar'],
         ['minero.html', '⚙️', 'Configurador minero', 'Arma tu nave minera y mira si rompes la roca'],
+        ['abastecimiento.html', '⛽', 'Abastecimiento', 'Llenar tu nave y vender combustible'],
+        ['chatarreria.html', '♻️', 'Chatarrería', 'Cuánto vale tu RMC y CM, y dónde venderlo'],
       ]],
       ['🛡️ Equipamiento', [
         ['equipo.html', '🛒', 'Buscador de equipo', 'Dónde comprar cada arma, armadura y cosa'],
@@ -163,7 +165,7 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'codigo.html': 'historia', 'misiones-orden.html': 'tablon', 'arena-reglas.html': 'tablon', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'mandos.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'astillero.html': 'astillero', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'armeria', 'album.html': 'armeria', 'guia-capturas.html': 'armeria' };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'codigo.html': 'historia', 'misiones-orden.html': 'tablon', 'arena-reglas.html': 'tablon', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'mandos.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'abastecimiento.html': 'comercio', 'chatarreria.html': 'comercio', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'astillero.html': 'astillero', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'armeria', 'album.html': 'armeria', 'guia-capturas.html': 'armeria' };
   const CUANTOS = { taller: 2, armeria: 1, astillero: 1 };
   function banner(el, seccion) {
     if (!el) return;

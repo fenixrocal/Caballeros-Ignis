@@ -1,0 +1,16 @@
+/* ⛽ Abastecimiento y ♻️ Chatarrería */
+.in .in-rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); align-items: start; }
+.in .tarjeta h2 { margin-top: 0; font-size: 1.25rem; }
+.in label.in-campo { display: grid; gap: .3rem; margin: .7rem 0; font-weight: 600; }
+.in label.in-campo small { font-weight: 400; color: var(--suave); }
+.in input[type=range] { width: 100%; }
+.in input[type=number], .in input[list], .in select { width: 100%; }
+.in .in-cifras { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); margin: .8rem 0; }
+.in .in-cifra { padding: .7rem .8rem; border-radius: 12px; border: 1px solid var(--borde); background: color-mix(in srgb, var(--principal) 6%, transparent); }
+.in .in-cifra small { display: block; color: var(--suave); font-size: .82rem; }
+.in .in-cifra b { font-size: 1.35rem; }
+.in .in-cifra.bien b { color: #2ecc71; } .in .in-cifra.mal b { color: #e74c3c; }
+.in .in-barra { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--borde) 70%, transparent); overflow: hidden; }
+.in .in-barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--principal), var(--secundario, #f1c40f)); }
+.in .ord-tabla table { min-width: 420px; }
+.in .viejo { color: var(--suave); font-size: .8rem; }
