@@ -85,7 +85,7 @@
   function detalle(p) {
     if (!p) return '';
     const x = [];
-    if (p.t === 'arma') x.push(p.tipo, p.alfa && `${num(p.alfa, 1)} por disparo`, p.rpm && `${num(p.rpm)}/min`, p.alc && `${num(p.alc)} m`, p.vel && `bala ${num(p.vel)} m/s`);
+    if (p.t === 'arma') x.push(p.tipo, p.alfa && `${num(p.alfa, 1)} por disparo`, p.rpm && `${num(p.rpm)}/min`, p.alc && `${num(p.alc)} m`, p.vel && `bala ${num(p.vel)} m/s`, p.sos && p.sos < p.dps * 0.98 && `sostenido 10 s: ${num(p.sos)} DPS`);
     if (p.t === 'escudo') x.push(p.regen && `regenera ${num(p.regen)}/s`, p.espera && `espera ${num(p.espera, 1)} s`);
     if (p.t === 'quantum') x.push(p.carga && `carga ${num(p.carga, 1)} s`, p.enfria && `espera ${num(p.enfria, 1)} s`);
     if (p.t === 'misil') x.push(p.guia && `guía ${({ Infrared: 'infrarroja', Electromagnetic: 'electromagnética', CrossSection: 'por silueta' })[p.guia] || p.guia}`, p.fija && `fija en ${num(p.fija, 1)} s`, p.alc && `${num(p.alc)} m`);
@@ -121,7 +121,7 @@
   // La pieza puesta, con los efectos de la calidad si está fabricada (usa los efectos de su blueprint en Crafteo)
   let CRAFT_D = null;
   const CAL_MEMO = new Map();
-  const QUE_TOCA = { weapon_damage: ['alfa', 'dps', '*dano'], weapon_firerate: ['rpm', 'dps'], shield_maxhealth: ['vida'], itemresource_powergeneration: ['da'], itemresource_coolantgeneration: ['frio'], quantum_speed: ['vq'], quantum_fuelrequirement: ['comb'] };
+  const QUE_TOCA = { weapon_damage: ['alfa', 'dps', 'sos', '*dano'], weapon_firerate: ['rpm', 'dps', 'sos'], shield_maxhealth: ['vida'], itemresource_powergeneration: ['da'], itemresource_coolantgeneration: ['frio'], quantum_speed: ['vq'], quantum_fuelrequirement: ['comb'] };
   function efectosDe(p) {
     const b = CRAFT_D && CRAFT_D.porNombre.get(Ignis.normalizar(p.n));
     return b ? (b.ingredientes || []).flatMap((i) => (i.efectos || []).map((e) => [e.clave, e.q0, e.q1, e.m0, e.m1])) : null;
@@ -322,7 +322,7 @@
       <div class="as-mosaico">
         ${panelDano(n, cfg, tuya)}${panelDefensa(n, cfg, tuya)}
         ${secciones(n, cfg)}
-        ${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n, cfg)}${compras(n, cfg)}
+        ${dondeNave(n)}${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n, cfg)}${compras(n, cfg)}
       </div>
       <div class="as-anchos">${panelEscudo(n, cfg)}${carga(n)}</div>
       <div class="as-final">${duelo(n)}${comparar(n)}</div>`;
@@ -607,12 +607,12 @@
     const armas = DEF.arma && D.piezas[DEF.arma];
     let calc = '';
     if (armas) {
-      const d = armas.dano || {}, tot = Object.values(d).reduce((a, x) => a + x, 0) || armas.alfa || 0;
+      const d = armas.dano || {}, per = armas.per || 1, tot = (Object.values(d).reduce((a, x) => a + x, 0) * per) || armas.alfa || 0;
       const partes = TIPOS_D.map(([t, nom, en]) => [t, nom, d[en] ?? (!Object.keys(d).length && t === 'ene' ? armas.alfa : 0)]).filter((x) => x[2] > 0);
-      let E = 0, C = 0; const lineas = partes.map(([t, nom, dd]) => { const g = golpe(n, cfg, t, dd, s); E += g.alEscudo; C += g.alCasco;
+      let E = 0, C = 0; const lineas = partes.map(([t, nom, dd]) => { const g = golpe(n, cfg, t, dd, s); E += g.alEscudo * per; C += g.alCasco * per;
         return `<li>${nom}: <b>${num(dd, 1)}</b> por bala → escudo <b>${num(g.alEscudo, 1)}</b> · pasa <b>${num(g.pasa, 1)}</b>${g.rebota ? ` · <span class="malo">🪨 rebota en el blindaje (menos de ${num(g.defl)})</span>` : ` · al casco <b>${num(g.alCasco, 1)}</b>`}</li>`; }).join('');
       const porSeg = armas.rpm ? armas.rpm / 60 : 0;
-      calc = `<div class="as-calc"><p><b>${esc(armas.n)}</b> (S${armas.tam}) · ${num(tot, 1)} por disparo${porSeg ? ` · ${num(armas.rpm)} disparos/min` : ''}</p><ul>${lineas}</ul>
+      calc = `<div class="as-calc"><p><b>${esc(armas.n)}</b> (S${armas.tam}) · ${num(tot, 1)} por disparo${per > 1 ? ` (${per} balas)` : ''}${porSeg ? ` · ${num(armas.rpm)} disparos/min` : ''}</p><ul>${lineas}</ul>
         <p>Por disparo: <b>${num(E, 1)}</b> al escudo y <b>${num(C, 1)}</b> al casco${porSeg ? ` · por segundo: <b>${num(E * porSeg)}</b> y <b>${num(C * porSeg)}</b>` : ''}.</p></div>`;
     }
     return `<section class="as-grupo as-escudo"><h3>🔰 Escudo y blindaje: qué pasa con cada disparo</h3>
@@ -791,28 +791,96 @@
     if (!filas.length) return '';
     return `<section class="as-grupo"><h3>✈️ Vuelo y casco</h3>${filas.map(([a, v]) => `<div class="as-fila"><span>${a}</span><b>${v}</b></div>`).join('')}</section>`;
   }
+  // 💰 Dónde se compra y se alquila la nave (aUEC, UEX)
+  function dondeNave(n) {
+    const l = (x) => `<ul class="as-compras">${x.map((t) => `<li><b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''} <small>(${esc(t.s)})</small>${fechaP(t.d)}</li>`).join('')}</ul>`;
+    if (!n.comprar && !n.alquilar) return '';
+    return `<section class="as-grupo"><h3>💰 Conseguir la nave en el juego</h3>${n.comprar ? `<p><b>Comprarla</b></p>${l(n.comprar)}` : '<p>No se vende en tiendas del juego.</p>'}${n.alquilar ? `<p><b>Alquilarla (por día)</b></p>${l(n.alquilar)}` : ''}<p class="nota">Precios en aUEC reportados por la comunidad en UEX.</p></section>`;
+  }
   // ⚖️ Comparar dos naves (cada una con tu versión guardada)
-  let otra = null;
+  const CMP = { ids: null };
+  const MAX_CMP = 4;
+  const guardaCmp = () => { try { localStorage.setItem('astillero-comparar', JSON.stringify(CMP.ids)); } catch {} };
+  const enlaceCmp = () => history.replaceState(null, '', '#comparar=' + CMP.ids.join(','));
+  const sanos = (l) => [...new Set(Array.isArray(l) ? l : [])].filter((id) => D.naves.some((x) => x.id === id)).slice(0, MAX_CMP);
   function comparar(n) {
-    const lista = D.naves.map((x) => `<option value="${esc(x.n)}">`).join('');
-    let tabla = '';
-    const o = otra && D.naves.find((x) => x.id === otra);
-    if (o) {
-      const a = totales(n, cfgDe(n.id)), b = totales(o, cfgDe(o.id));
-      const filas = [
-        ['⚔️ DPS', a.dps, b.dps], ['💥 Por disparo', a.alfa, b.alfa], ['🚀 Daño de misiles', a.danoMis, b.danoMis], ['🛡️ Escudo', a.escudo, b.escudo],
-        ['🧱 Casco', n.casco, o.casco], ['⚡ Puntos de energía', a.gen, b.gen], ['❄️ Enfriamiento', a.frio, b.frio],
-        ['🚀 Velocidad SCM', n.vel?.scm, o.vel?.scm], ['🔥 Velocidad máx.', n.vel?.max, o.vel?.max], ['🔄 Cabeceo °/s', n.giro?.p, o.giro?.p], ['🔄 Alabeo °/s', n.giro?.r, o.giro?.r],
-        ['📦 Carga SCU', n.scu, o.scu], ['📡 Firma EM', n.firma?.em, o.firma?.em, true], ['🔥 Firma IR', n.firma?.ir, o.firma?.ir, true], ['💰 Precio aUEC', n.precio, o.precio, true],
-      ];
-      const celda = (v, w, menos) => { const gana = v != null && w != null && v !== w && (menos ? v < w : v > w); return `<td class="num ${gana ? 'gana' : ''}">${gana ? '<small>Mejor</small> ' : ''}${v == null ? 'Sin datos' : num(v)}</td>`; };
-      tabla = `<div class="as-tabla-caja"><table class="as-tabla as-comp"><thead><tr><th></th><th class="num">${esc(n.n)}</th><th class="num">${esc(o.n)}</th></tr></thead><tbody>
-        ${filas.map(([e, v, w, menos]) => `<tr><td>${e}</td>${celda(v, w, menos)}${celda(w, v, menos)}</tr>`).join('')}</tbody></table></div>
-        <p class="nota">En verde, la que gana en cada cosa (en firmas y precio gana la más baja). Cada nave con tu versión guardada.</p>`;
+    return '<section class="as-grupo"><h3>⚖️ Comparar con otras naves</h3><p>Pon hasta ' + MAX_CMP + ' naves lado a lado: daño, escudo, deflexión, blindaje, vuelo, componentes y precio.</p><p><button type="button" class="boton chico" data-cmp-mas="' + esc(n.id) + '">⚖️ Comparar la ' + esc(n.n) + '</button></p></section>';
+  }
+  /** Parte del DPS que no rebota en el blindaje del rival (sin escudo y con el blindaje entero) */
+  function pasaBlindaje(X, Y) {
+    const EN = { fis: 'physical', ene: 'energy' }; let tot = 0, pasa = 0;
+    for (const [k, s] of todas(X.n.r, '', X.cfg)) {
+      if (s.t !== 'arma') continue; const p = pz(s, k, X.cfg), d = p?.dano, uno = d && Object.values(d).reduce((a, b) => a + b, 0); if (!p?.dps || !uno) continue;
+      for (const [t, en] of Object.entries(EN)) { if (!d[en]) continue; const x = p.dps * d[en] / uno; tot += x; if (!golpe(Y.n, Y.cfg, t, d[en], 0, 100).rebota) pasa += x; }
     }
-    return `<section class="as-grupo"><h3>⚖️ Comparar con otra nave</h3>
-      <div class="as-filtros"><input id="as-otra" list="as-naves-lista" placeholder="Escribe otra nave: Arrow, Hornet, Sabre…" value="${o ? esc(o.n) : ''}"><datalist id="as-naves-lista">${lista}</datalist></div>
-      ${tabla}</section>`;
+    return tot ? { pasa, pct: pasa / tot } : null;
+  }
+  function datosCmp(id) {
+    const n = D.naves.find((x) => x.id === id), cfg = cfgDe(id), t = totales(n, cfg), ea = escudosActivos(n, cfg), A = absDe(n, cfg); const pzs = {};
+    for (const [k, s] of todas(n.r, '', cfg)) { const p = pz(s, k, cfg); if (!p) continue; if (['escudo', 'planta', 'enfriador', 'quantum', 'radar'].includes(s.t)) { const g = (pzs[s.t] ||= new Map()); g.set(p.n, (g.get(p.n) || 0) + 1); } }
+    return { n, cfg, t, ea, A, pzs, regen: regenDe(n, cfg), al: alcanceQ(n, cfg), v: versiones(id) };
+  }
+  // [nombre, valor, { menos: gana el menor, u: unidad, d: decimales, ayuda }]
+  const FILAS_CMP = [
+    ['⚔️ Ataque', [
+      ['DPS de todas las armas', (x) => x.t.dps || null],
+      ['Daño por disparo', (x) => x.t.alfa || null], ['Daño de misiles', (x) => x.t.danoMis || null], ['Misiles', (x) => x.t.misiles || null]]],
+    ['🛡️ Escudo', [
+      ['Capacidad activa', (x) => x.t.escudo || null, { ayuda: 'La de los generadores que trabajan a la vez' }], ['Capacidad nominal (todos los generadores)', (x) => x.ea.nominal || null], ['Regenera por segundo', (x) => x.regen || null],
+      ['Segundos para llenarse', (x) => (x.regen && x.t.escudo ? x.t.escudo / x.regen : null), { menos: 1, d: 1, u: ' s' }],
+      ['Resiste físico (escudo lleno)', (x) => (x.t.escudo && x.A.res.fis ? x.A.res.fis[1] * 100 : null), { u: ' %' }], ['Resiste energía (escudo lleno)', (x) => (x.t.escudo && x.A.res.ene ? x.A.res.ene[1] * 100 : null), { u: ' %' }]]],
+    ['🪨 Blindaje y casco', [
+      ['Deflexión física', (x) => x.n.defl?.fis, { ayuda: 'Una bala física que haga menos que esto rebota' }], ['Deflexión de energía', (x) => x.n.defl?.ene, { ayuda: 'Un disparo de energía que haga menos que esto rebota' }],
+      ['Vida del blindaje', (x) => x.n.blindaje?.vida], ['Daño físico que recibe', (x) => (x.n.blindaje?.fis != null ? x.n.blindaje.fis * 100 : null), { menos: 1, u: ' %' }], ['Daño de energía que recibe', (x) => (x.n.blindaje?.ene != null ? x.n.blindaje.ene * 100 : null), { menos: 1, u: ' %' }],
+      ['Vida vital', (x) => x.n.vital], ['Vida de todo el casco', (x) => x.n.casco]]],
+    ['🚀 Velocidad y maniobra', [
+      ['Velocidad SCM', (x) => x.n.vel?.scm, { u: ' m/s' }], ['Con turbo', (x) => x.n.vuelo?.turbo || x.n.vel?.boost, { u: ' m/s' }], ['Velocidad NAV', (x) => x.n.vel?.max, { u: ' m/s' }],
+      ['Cabeceo', (x) => x.n.giro?.p, { u: ' °/s' }], ['Guiñada', (x) => x.n.giro?.y, { u: ' °/s' }], ['Alabeo', (x) => x.n.giro?.r, { u: ' °/s' }], ['Cabeceo con turbo', (x) => x.n.giro?.pb, { u: ' °/s' }],
+      ['Aceleración adelante', (x) => x.n.acel?.[0], { u: ' G', d: 1 }], ['Peso', (x) => (x.n.masa ? x.n.masa / 1000 : null), { menos: 1, u: ' t', d: 1 }]]],
+    ['⚙️ Componentes', [
+      ['Escudos', (x) => x.pzs.escudo], ['Planta', (x) => x.pzs.planta], ['Enfriadores', (x) => x.pzs.enfriador], ['Motor cuántico', (x) => x.pzs.quantum], ['Radar', (x) => x.pzs.radar],
+      ['Puntos de energía', (x) => x.t.gen || null], ['Enfriamiento', (x) => x.t.frio || null], ['Velocidad cuántica', (x) => (x.pzs.quantum ? velQ(x) : null), { u: ' Mm/s', d: 1 }], ['Alcance cuántico', (x) => x.al?.a, { u: ' Gm' }],
+      ['Firma EM', (x) => x.n.firma?.em, { menos: 1, ayuda: 'De fábrica' }], ['Firma IR', (x) => x.n.firma?.ir, { menos: 1, ayuda: 'De fábrica' }]]],
+    ['📦 Uso y precio', [
+      ['Carga', (x) => x.n.scu || null, { u: ' SCU' }], ['Tripulación mínima', (x) => x.n.crew?.[0], { menos: 1 }], ['Precio en el juego', (x) => x.n.precio, { menos: 1, u: ' aUEC' }], ['Alquiler por día', (x) => x.n.alquilar?.[0]?.p, { menos: 1, u: ' aUEC' }]]],
+  ];
+  const velQ = (x) => { for (const [k, s] of todas(x.n.r, '', x.cfg)) if (s.t === 'quantum') return pz(s, k, x.cfg)?.vq; return null; };
+  function filaCmp(nombre, vals, o = {}) {
+    if (vals.every((v) => v == null)) return '';
+    vals = vals.map((v) => (typeof v === 'number' ? +v.toFixed(o.d || 0) : v));
+    const nums = o.sin ? [] : vals.filter((v) => typeof v === 'number'), mejor = nums.length > 1 && Math.min(...nums) !== Math.max(...nums) ? (o.menos ? Math.min(...nums) : Math.max(...nums)) : null;
+    return '<tr><th scope="row"' + (o.ayuda ? ' title="' + esc(o.ayuda) + '"' : '') + '>' + nombre + (o.ayuda ? ' <small>ℹ️</small>' : '') + '</th>' + vals.map((v) => {
+      if (v instanceof Map) return '<td class="num">' + [...v].map(([n, c]) => (c > 1 ? '<b>' + c + '×</b> ' : '') + esc(n)).join('<br>') + '</td>';
+      if (v == null) return '<td class="num nota">—</td>';
+      const g = mejor != null && v === mejor; return '<td class="num ' + (g ? 'gana' : '') + '">' + (g ? '<small>Mejor</small> ' : '') + num(v, o.d || 0) + (o.u || '') + '</td>';
+    }).join('') + '</tr>';
+  }
+  function pintarComparar() {
+    $('as-flota')?.remove(); document.body.classList.remove('as-en-ficha');
+    if (!CMP.ids) { let g = null; try { g = JSON.parse(localStorage.getItem('astillero-comparar')); } catch {} CMP.ids = sanos(g); if (!CMP.ids.length) CMP.ids = sanos(hangar()); if (!CMP.ids.length) CMP.ids = sanos(['aegs-gladius', 'anvl-hornet-f7cm-mk2']); }
+    enlaceCmp(); guardaCmp();
+    const X = CMP.ids.map(datosCmp), N = X.length;
+    const cab = X.map((x) => '<th class="num">' + (x.n.img ? '<img src="' + esc(x.n.img) + '" alt="" loading="lazy">' : '') + '<b>' + esc(x.n.n) + '</b><small>' + esc(nombreV(x.v, x.v.act)) + '</small><span class="as-cmp-b"><button type="button" class="boton secundario chico" data-cmp-abrir="' + esc(x.n.id) + '">✎ Armar</button><button type="button" class="boton secundario chico" data-cmp-quitar="' + esc(x.n.id) + '" aria-label="Quitar ' + esc(x.n.n) + '">✕</button></span></th>').join('');
+    const cuerpo = FILAS_CMP.map(([g, fs]) => '<tr class="as-cmp-g"><th colspan="' + (N + 1) + '">' + g + '</th></tr>' + fs.map(([e, f, o]) => filaCmp(e, X.map((x) => f(x) ?? null), o)).join('')).join('');
+    const cruce = N > 1 ? '<section class="as-grupo"><h3>🎯 ¿Mis armas atraviesan su blindaje?</h3><div class="as-tabla-caja"><table class="as-tabla as-cmp"><thead><tr><th>Dispara ↓ · Recibe →</th>' + X.map((x) => '<th class="num">' + esc(x.n.n) + '</th>').join('') + '</tr></thead><tbody>'
+      + X.map((a) => '<tr><th scope="row">' + esc(a.n.n) + '</th>' + X.map((b) => { if (a === b) return '<td class="num nota">·</td>'; if (!b.n.defl) return '<td class="num nota">Sin datos</td>'; const r = pasaBlindaje(a, b); return !r ? '<td class="num nota">Sin armas</td>' : '<td class="num ' + (r.pct > 0.99 ? 'gana' : r.pct < 0.01 ? 'pierde' : '') + '">' + Math.round(r.pct * 100) + ' % <small>' + num(r.pasa) + ' DPS</small></td>'; }).join('') + '</tr>').join('')
+      + '</tbody></table></div><p class="nota">Parte del DPS que no rebota, ya sin escudo y con el blindaje entero. Compara el daño de cada bala con la deflexión. Los misiles y la distorsión no cuentan aquí.</p></section>' : '';
+    const suma = (f) => X.reduce((a, x) => a + (f(x) || 0), 0), crew = suma((x) => x.n.crew?.[0]), faltaP = X.filter((x) => !x.n.precio);
+    const flota = N > 1 ? '<section class="as-grupo"><h3>🛩️ Las ' + N + ' juntas, como flota</h3><div class="as-cifras">' + cifra('⚔️ DPS', suma((x) => x.t.dps)) + cifra('🛡️ Escudo activo', suma((x) => x.t.escudo)) + cifra('📦 Carga', suma((x) => x.n.scu), null, 0, ' SCU') + cifra('👥 Tripulación mínima', crew) + cifra('💰 Comprarlas', suma((x) => x.n.precio), null, 0, ' aUEC') + '</div>' + (faltaP.length ? '<p class="nota">Sin precio en tiendas del juego: ' + esc(faltaP.map((x) => x.n.n).join(', ')) + '.</p>' : '') + '</section>' : '';
+    $('as-contenido').innerHTML = '<div class="as-filtros">' + (N < MAX_CMP ? '<input id="cmp-nueva" list="cmp-lista" placeholder="➕ Agrega una nave: Arrow, Sabre, Carrack…" aria-label="Agregar una nave"><datalist id="cmp-lista">' + D.naves.filter((x) => !CMP.ids.includes(x.id)).map((x) => '<option value="' + esc(x.n) + '">').join('') + '</datalist>' : '<span class="nota">Ya hay ' + MAX_CMP + ' naves: quita una para poner otra.</span>') + '<button type="button" class="boton secundario chico" data-cmp-copiar="1">🔗 Copiar enlace</button></div>'
+      + (N ? '<div class="as-tabla-caja"><table class="as-tabla as-cmp"><thead><tr><th></th>' + cab + '</tr></thead><tbody>' + cuerpo + '</tbody></table></div><p class="nota">En verde, la mejor de cada fila (en firmas, peso y precio gana la más baja). Cada nave sale con la versión que tienes puesta en el Astillero; el enlace que copias lleva las naves, no tus versiones. Vida del casco y peso: ' + esc(D.version.split('-')[0]) + '; lo demás, ' + esc(D.juego || D.version.split('-')[0]) + '.</p>' : '<p>Agrega una nave para empezar.</p>') + cruce + flota;
+  }
+  // ⚖️ Comparar piezas del mismo tipo (en el Buscador)
+  const CP = { t: null, ids: [] };
+  const FILAS_P = [['Tamaño', 'tam', 0], ['DPS', 'dps', 1], ['DPS sostenido (10 s)', 'sos', 1], ['Daño por disparo', 'alfa', 1], ['Daño por bala', 'bala', 1], ['Disparos por minuto', 'rpm', 1], ['Alcance (m)', 'alc', 1], ['Velocidad (m/s)', 'vel', 1], ['Penetración (m)', 'pen', 1, 2], ['Balas', 'mun', 1], ['Disparos del condensador', 'cap', 1], ['Recarga (disparos/s)', 'rec', 1, 1],
+    ['Daño', 'danoT', 1], ['Fijar (s)', 'fija', -1, 1], ['Vida del escudo', 'vida', 1], ['Regenera por segundo', 'regen', 1], ['Espera tras un golpe (s)', 'espera', -1, 1], ['Espera si se cae (s)', 'caida', -1, 1], ['Puntos que da', 'da', 1], ['Frío', 'frio', 1], ['Velocidad (Mm/s)', 'vq', 1, 1], ['Carga (s)', 'carga', -1, 1], ['Enfría (s)', 'enfria', -1, 1], ['Combustible por Gm', 'combGm', -1, 3], ['Sensibilidad', 'sens', 1, 2], ['Ayuda de puntería (m)', 'ayuda', 1], ['Potencia', 'poderMax', 1],
+    ['🔋 Energía que pide', 'usa', -1, 1], ['Firma EM', 'em', -1], ['Firma IR', 'ir', -1], ['❤️ Vida del componente', 'cv', 1], ['🟣 Distorsión que aguanta', 'dx', 1], ['💰 Precio más bajo', 'precio', -1]];
+  function cmpPiezas() {
+    if (CP.t !== fp.t) { CP.t = fp.t; CP.ids = []; }
+    if (!CP.ids.length) return '<p class="nota">⚖️ Toca «Comparar» en hasta ' + MAX_CMP + ' piezas para verlas lado a lado.</p>';
+    const P = CP.ids.map((id) => D.piezas[id]), v = (p, k) => { const x = k === 'danoT' && p.t !== 'misil' ? null : k === 'precio' ? p.tiendas?.[0]?.p : k === 'bala' ? (p.per ? p.alfa / p.per : p.alfa) : dato(p, k); return typeof x === 'number' && !(x === 0 && ['mun', 'cap'].includes(k)) ? x : null; };
+    return '<section class="as-grupo"><h3>⚖️ Comparando ' + P.length + ' de ' + MAX_CMP + '</h3><div class="as-tabla-caja"><table class="as-tabla as-cmp"><thead><tr><th></th>' + P.map((p, i) => '<th class="num"><b>' + esc(p.n) + '</b><small>S' + (p.tam ?? '?') + (p.grado ? ' · ' + esc(claseES(p.clase)) + ' ' + esc(p.grado) : '') + '</small><span class="as-cmp-b"><button type="button" class="boton secundario chico" data-info="' + esc(CP.ids[i]) + '">📋 Ficha</button><button type="button" class="boton secundario chico" data-cmp-pieza="' + esc(CP.ids[i]) + '" aria-label="Quitar ' + esc(p.n) + '">✕</button></span></th>').join('') + '</tr></thead><tbody>'
+      + FILAS_P.map(([e, k, g, d]) => filaCmp(e, P.map((p) => v(p, k)), g === 0 ? { sin: 1 } : { menos: g < 0, d: d || 0 })).join('') + '</tbody></table></div><p class="nota">DPS sostenido: promedio de los primeros 10 segundos con recarga y calor, con el condensador normal del arma; en naves grandes puede rendir más.</p></section>';
   }
   // ❄️ Enfriamiento: lo que dan los enfriadores contra lo que pide la nave
   function frio(n, t) {
@@ -975,18 +1043,25 @@
   const mat = (o) => (o.recurso
     ? `<b>${num(o.cantidad, 2)} SCU</b> de ⛏️ <a href="crafteo.html?material=${encodeURIComponent(o.nombre)}">${esc(o.nombre)}</a>`
     : `<b>${num(o.cantidad)} ×</b> 📦 ${esc(o.nombre)}`) + (o.calidad > 1 ? ` <small>(calidad ≥ ${num(o.calidad)})</small>` : '');
+  // Fecha del reporte de un precio de UEX; si es vieja, se avisa
+  const viejoP = (d) => d && (Date.now() - Date.parse(d)) / 864e5 > 60;
+  const fechaP = (d) => (d ? ` <small class="nota" title="Fecha del último reporte en UEX">${viejoP(d) ? '⚠️ ' : ''}${esc(d.split('-').reverse().join('/'))}</small>` : '');
   async function ficha(id) {
     const p = D.piezas[id];
     if (!p) return;
     const cl = CLAVE[p.t], v = valor(p, p.t), det = detalle(p);
-    const tiendas = (p.tiendas || []).map((t) => `<li><button type="button" class="boton secundario chico" data-carro-en="${esc(id)}§${esc(claveT(t))}" aria-label="Agregar comprada en ${esc(t.t)}">＋ aquí</button> <b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}${t.s && !`${t.t} ${t.l}`.includes(t.s) ? ` <small>(${esc(t.s)})</small>` : ''}</li>`).join('');
+    const donde = (t) => `<b>${Ignis.dinero(t.p)}</b> · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}${t.s && !`${t.t} ${t.l}`.includes(t.s) ? ` <small>(${esc(t.s)})</small>` : ''}${fechaP(t.d)}`;
+    const lis = (p.tiendas || []).map((t) => `<li><button type="button" class="boton secundario chico" data-carro-en="${esc(id)}§${esc(claveT(t))}" aria-label="Agregar comprada en ${esc(t.t)}">＋ aquí</button> ${donde(t)}</li>`);
+    const tiendas = lis.slice(0, 6).join('') + (lis.length > 6 ? `</ul><details class="as-mas-t"><summary>Ver las ${lis.length} tiendas</summary><ul class="as-compras">${lis.slice(6).join('')}</ul></details><ul class="as-compras">` : '');
+    const extra = [p.sos && ['<span title="Promedio de los primeros 10 segundos, contando la recarga del condensador y el sobrecalentamiento, con el condensador normal del arma. En naves grandes el condensador puede rendir más">⏳ DPS sostenido (10 s) ℹ️</span>', num(p.sos)], p.alfa && p.per && ['🎯 Por bala', `${num(p.alfa / p.per, 1)} × ${p.per}`], p.pen && ['📌 Penetración', `${num(p.pen, 2)} m`], p.cap && ['🔋 Disparos del condensador', `${num(p.cap)} · recarga ${num(p.rec, 1)}/s`], p.mun && ['📦 Balas', num(p.mun)], p.caida && ['🛡️ Espera si se cae', `${num(p.caida, 1)} s`], p.cv && ['❤️ Vida del componente', num(p.cv)], p.dx && ['🟣 Distorsión que aguanta', `${num(p.dx)}${p.dxr ? ` · baja ${num(p.dxr)}/s` : ''}`]].filter(Boolean).map(([a, b]) => `<div class="as-fila"><span>${a}</span><b>${b}</b></div>`).join('');
     document.body.insertAdjacentHTML('beforeend', `<div class="as-elegir-fondo" id="as-el-fondo"></div>
       <div class="as-elegir as-ficha" id="as-el" role="dialog" aria-label="Ficha de ${esc(p.n)}"><header>${ico(p.t)}<h3>${esc(p.n)} <small class="nota">${TIPO[p.t] || ''} · S${p.tam ?? '?'}${p.grado ? ` · ${esc(claseES(p.clase))} ${esc(p.grado)}` : ''}</small></h3>
       <button type="button" class="boton secundario chico" id="as-el-cerrar">✕</button></header><div class="lista">
         <p class="nota">${esc(p.fab || '')}</p>
         ${v != null && cl ? `<div class="as-dos"><div class="as-cifra destacada"><small>${cl[1]}</small><b>${num(v, 1)}</b></div>${p.usa ? `<div class="as-cifra"><small>🔋 Energía que pide</small><b>${num(p.usa, 1)}</b></div>` : ''}</div>` : ''}
-        ${det ? `<p>${det}</p>` : ''}
-        <section class="as-grupo"><h3>🛒 Dónde se compra</h3>${tiendas ? `<ul class="as-compras">${tiendas}</ul><p class="nota">Las ${p.tiendas.length > 1 ? 'tiendas más baratas' : 'tienda'} según UEX (la comunidad reporta los precios).</p>` : '<p>No se vende en tiendas: se consigue como botín, en misiones o fabricándola.</p>'}
+        ${det ? `<p>${det}</p>` : ''}${extra}
+        <section class="as-grupo"><h3>🛒 Dónde se compra</h3>${tiendas ? `<ul class="as-compras">${tiendas}</ul><p class="nota">De la más barata a la más cara, según UEX (la comunidad reporta los precios). ⚠️ = el reporte tiene más de 60 días: confírmalo en el juego.</p>` : '<p>No se vende en tiendas: se consigue como botín, en misiones o fabricándola.</p>'}
+          ${p.vende?.length ? `<p><b>💵 Dónde te la compran</b></p><ul class="as-compras">${p.vende.slice(0, 6).map((t) => `<li>${donde(t)}</li>`).join('')}</ul>` : ''}
           <p><a class="boton secundario chico" href="equipo.html?q=${encodeURIComponent(p.n)}">🔎 Verla en Equipo</a> <button type="button" class="boton secundario chico" data-carro="${esc(id)}" data-cerrar="1">${carro().includes(id) ? '✕ Quitar de' : '🛒 Agregar a'} mi lista</button></p></section>
         <section class="as-grupo" id="as-ficha-bp"><h3>🧪 Fabricarla</h3><p class="nota">${p.craft ? 'Buscando su blueprint…' : 'Esta pieza no se fabrica.'}</p></section>
       </div></div>`);
@@ -1010,7 +1085,7 @@
   // ===== 🔎 Buscador de piezas =====
   const fp = { t: 'arma', tam: '', grado: '', clase: '', q: '', orden: '', sube: false, solo: 'jugador' };
   const COLS = {
-    arma: [['dps', 'DPS'], ['alfa', 'Por disparo'], ['rpm', 'Disparos/min'], ['alc', 'Alcance (m)'], ['vel', 'Vel. bala'], ['usa', '🔋']],
+    arma: [['dps', 'DPS'], ['sos', 'DPS 10 s'], ['alfa', 'Por disparo'], ['rpm', 'Disparos/min'], ['alc', 'Alcance (m)'], ['vel', 'Vel. bala'], ['usa', '🔋']],
     escudo: [['vida', 'Vida'], ['regen', 'Regeneración'], ['espera', 'Espera (s)'], ['usa', '🔋'], ['em', 'Firma EM']],
     planta: [['da', 'Puntos'], ['em', 'Firma EM']],
     enfriador: [['frio', 'Frío'], ['usa', '🔋'], ['ir', 'Firma IR'], ['em', 'Firma EM']],
@@ -1044,10 +1119,11 @@
         <select id="fp-clase" aria-label="Clase"><option value="">Todas las clases</option>${clases.map((c) => `<option value="${esc(c)}" ${fp.clase === c ? 'selected' : ''}>${esc(claseES(c))}</option>`).join('')}</select>
         <select id="fp-solo" aria-label="Cómo se consigue"><option value="jugador" ${fp.solo === 'jugador' ? 'selected' : ''}>🧑‍🚀 Se venden o craftean</option><option value="" ${fp.solo === '' ? 'selected' : ''}>Todas (también botín y NPC)</option><option value="venta" ${fp.solo === 'venta' ? 'selected' : ''}>💰 Se venden</option><option value="craft" ${fp.solo === 'craft' ? 'selected' : ''}>🛠️ Se craftean</option></select>
       </div>
+      ${cmpPiezas()}
       <p class="nota">${lista.length} piezas. Toca un encabezado para ordenar (otra vez, al revés).</p>
       <div class="as-tabla-caja"><table class="as-tabla">
         <thead><tr>${th('n', 'Pieza', false)}<th class="num">Tam.</th><th>Grado</th>${cols.map(([k, t]) => th(k, t)).join('')}${th('precio', 'Precio más bajo')}</tr></thead>
-        <tbody>${lista.slice(0, 300).map(([, p]) => `<tr><td><b>${esc(p.n)}</b><br><small class="nota">${esc(p.fab)}${p.craft ? ' · 🛠️ se craftea' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ` · ⚠️ medida de la ${D.version.split('-')[0]}` : ''}</small></td>
+        <tbody>${lista.slice(0, 300).map(([id, p]) => `<tr><td><button type="button" class="as-pz-n" data-info="${esc(id)}">${esc(p.n)}</button> <button type="button" class="boton secundario chico ${CP.ids.includes(id) ? 'activo' : ''}" data-cmp-pieza="${esc(id)}" aria-pressed="${CP.ids.includes(id)}">⚖️ ${CP.ids.includes(id) ? 'Quitar' : 'Comparar'}</button><br><small class="nota">${esc(p.fab)}${p.craft ? ' · 🛠️ se craftea' : ''}${D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial ? ` · ⚠️ medida de la ${D.version.split('-')[0]}` : ''}</small></td>
           <td class="num">S${p.tam ?? '?'}</td><td>${p.grado ? `<span class="as-grado ${esc(p.grado)}">${esc(p.grado)}</span> <small>${esc(claseES(p.clase))}</small>` : '—'}</td>
           ${cols.map(([k]) => `<td class="num">${num(dato(p, k), k === 'comb' ? 4 : 1)}</td>`).join('')}
           <td class="num">${p.tiendas?.[0] ? `${Ignis.dinero(p.tiendas[0].p)}<br><small class="nota">${esc(p.tiendas[0].l || p.tiendas[0].t)}</small>` : '—'}</td></tr>`).join('')}</tbody>
@@ -1143,7 +1219,7 @@
       if (!dps) continue;
       peso += dps; o.lleg += vuelo * dps;
       // por bala: escudo a la mitad mientras dura (promedio), luego casco sin escudo; la deflexión mira cada bala
-      const balas = p.alfa ? p.dps / p.alfa : 1, partes = tot ? Object.entries(EN).map(([t, en]) => [t, d[en] || 0]) : [[/laser|energ|plasma|neutron|tachyon/i.test(p.tipo || '') ? 'ene' : 'fis', p.alfa || p.dps]];
+      const balas = tot ? p.dps / tot : p.alfa ? p.dps / p.alfa : 1, partes = tot ? Object.entries(EN).map(([t, en]) => [t, d[en] || 0]) : [[/laser|energ|plasma|neutron|tachyon/i.test(p.tipo || '') ? 'ene' : 'fis', p.alfa || p.dps]];
       let pasaDis = false;
       for (const [t, dd] of partes) {
         if (!dd) continue;
@@ -1395,6 +1471,7 @@
     if (tab === 'piezas') return pintarPiezas();
     if (tab === 'vs') return pintarVS();
     if (tab === 'carga') return pintarCarga();
+    if (tab === 'comparar') return pintarComparar();
     if (abierta) return pintarFicha();
     pintarNaves();
   }
@@ -1407,6 +1484,11 @@
     if (b.dataset.hgQuitar) { const l = hangar().filter((x) => x !== b.dataset.hgQuitar); ponerHangar(l); if (abierta?.id === b.dataset.hgQuitar) { if (l[0]) return abrirNave(l[0]); abierta = null; history.replaceState(null, '', location.pathname); return pintar(); } return pintarFicha(); }
     if (b.dataset.hgVs) { const l = hangar(); VS.a = l[0]; VS.b = l[1]; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
     if (b.dataset.vs) return accionVS(b);
+    if (b.dataset.cmpMas) { const de = b.dataset.cmpMas; CMP.ids = sanos([de, ...(CMP.ids || hangar()).filter((x) => x !== de)]); tab = 'comparar'; abierta = null; scrollTo(0, 0); return pintar(); }
+    if (b.dataset.cmpQuitar) { CMP.ids = CMP.ids.filter((x) => x !== b.dataset.cmpQuitar); return pintarComparar(); }
+    if (b.dataset.cmpAbrir) { tab = 'naves'; document.querySelectorAll('#as-tabs button').forEach((x) => x.classList.toggle('activa', x.dataset.tab === tab)); return abrirNave(b.dataset.cmpAbrir); }
+    if (b.dataset.cmpCopiar) { navigator.clipboard?.writeText(location.href).then(() => { b.textContent = '✅ Copiado'; }, () => {}); return; }
+    if (b.dataset.cmpPieza) { const x = b.dataset.cmpPieza, y = scrollY; CP.ids = CP.ids.includes(x) ? CP.ids.filter((i) => i !== x) : CP.ids.length < MAX_CMP ? [...CP.ids, x] : CP.ids; pintarPiezas(); scrollTo(0, y); return; }
     if (b.dataset.carga3d) { CG.a = b.dataset.carga3d; CG.b = null; tab = 'carga'; abierta = null; scrollTo(0, 0); return pintar(); }
     if (b.dataset.vsAbrir) { VS.a = abierta.id; VS.b = b.dataset.vsAbrir; VS.pa = DUELO.pa; VS.pb = DUELO.pb; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
     if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'naves') { abierta = null; history.replaceState(null, '', location.pathname); } return pintar(); }
@@ -1517,7 +1599,7 @@
     if (e.target.dataset.vsVersion) { VS['v' + e.target.dataset.vsVersion] = +v; VS.t = 0; return pintarVS(); }
     if (e.target.dataset.vs === 'vel') { VS.vel = +v; return; }
     if (id === 'as-rival') { const o = D.naves.find((x) => x.n === v); DUELO.rival = o ? o.id : null; return pintarFicha(); }
-    if (id === 'as-otra') { const o = D.naves.find((x) => x.n === v); otra = o ? o.id : null; return pintarFicha(); }
+    if (id === 'cmp-nueva') { const o = D.naves.find((x) => x.n === v); if (o) { CMP.ids = sanos([...CMP.ids, o.id]); pintarComparar(); } return; }
     if (id === 'as-tam') filtrosNaves.tam = v; else if (id === 'as-fab') filtrosNaves.fab = v; else if (id === 'as-orden') filtrosNaves.orden = v;
     else if (id === 'fp-t') { fp.t = v; fp.orden = ''; fp.sube = false; fp.clase = ''; fp.tam = ''; }
     else if (id === 'fp-tam') fp.tam = v; else if (id === 'fp-grado') fp.grado = v; else if (id === 'fp-clase') fp.clase = v; else if (id === 'fp-solo') fp.solo = v;
@@ -1584,6 +1666,8 @@
     if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; if (t.escudo) n.escudo = t.escudo; }
     $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.juego ? `· armas, escudos, misiles, blindaje y vuelo de la <b>${esc(d.juego)}</b>; la vida del casco y el peso, de la anterior. ` : d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
     if (location.hash.startsWith('#vs')) tab = 'vs';
+    const deCmp = () => { tab = 'comparar'; const l = sanos(decodeURIComponent(location.hash.split('=')[1] || '').split(',')); if (l.length) CMP.ids = l; };
+    if (location.hash.startsWith('#comparar')) deCmp();
     if (location.hash.startsWith('#carga')) { tab = 'carga'; [CG.a, CG.b] = decodeURIComponent(location.hash.split('=')[1] || '').split(','); }
     if (Object.keys(leerC()).length) crafteo().then(() => pintar(), () => {});
     pintar();
@@ -1591,6 +1675,7 @@
     addEventListener('hashchange', () => {
       // Desde el menú (VS Ignis 3D, Carga 3D) estando ya en el Astillero
       if (location.hash === '#vs' || location.hash === '#carga') { tab = location.hash.slice(1); abierta = null; window.scrollTo(0, 0); return pintar(); }
+      if (location.hash.startsWith('#comparar')) { deCmp(); abierta = null; scrollTo(0, 0); return pintar(); }
       if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace();
     });
   }).catch((e) => Ignis.error($('as-contenido'), e));

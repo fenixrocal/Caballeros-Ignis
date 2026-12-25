@@ -9,6 +9,7 @@
       ['🚀 Naves', [
         ['naves.html', '🛸', 'Catálogo de naves', 'Ficha y dónde comprarla con aUEC'],
         ['astillero.html', '⚓', 'Astillero Ignis', 'Ranuras, energía, piezas y compras'],
+        ['astillero.html#comparar', '⚖️', 'Comparar naves', 'Escudo, deflexión, vuelo y componentes'],
         ['astillero.html#vs', '⚔️', 'VS Ignis 3D', 'Pon dos naves a pelear'],
         ['astillero.html#carga', '📦', 'Carga 3D', 'Acomoda tus cajas y mira en qué nave caben'],
         ['dps.html', '🛠️', 'Taller (ProteoDPS)', 'De Braisro28: armas y componentes'],

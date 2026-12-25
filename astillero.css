@@ -555,3 +555,16 @@ body.menu-abierto .as-flota { display: none; }
 
 .as-medido { display: inline-block; font-size: .7rem; font-weight: 700; color: #7ee2a8; border: 1px solid #2d7a50; border-radius: 6px; padding: 0 .35rem; margin-left: .25rem; vertical-align: middle; cursor: help; }
 .as-ranura.as-extra{border:1px dashed color-mix(in srgb,var(--principal) 70%,transparent);background:color-mix(in srgb,var(--principal) 9%,transparent)}
+
+/* ⚖️ Comparador de naves y piezas */
+.as-cmp th { cursor: default; } .as-cmp td, .as-cmp thead th { white-space: normal; min-width: 8.5rem; vertical-align: top; }
+.as-cmp tbody th { font-weight: 500; color: var(--suave); position: sticky; left: 0; top: auto; z-index: 1; white-space: normal; min-width: 8rem; }
+.as-cmp thead th img { display: block; width: 100%; max-width: 11rem; height: 5rem; object-fit: cover; border-radius: 10px; margin: 0 0 .35rem auto; }
+.as-cmp thead th b, .as-cmp thead th small { display: block; } .as-cmp thead th small { color: var(--suave); font-weight: 400; }
+.as-cmp-b { display: flex; gap: .3rem; justify-content: flex-end; margin-top: .35rem; }
+.as-cmp .as-cmp-g th { color: var(--principal); font-weight: 800; background: var(--fondo2); }
+.as-cmp td.gana { color: #72d99a; font-weight: 800; } .as-cmp td.gana small { font-size: .7rem; border: 1px solid #2f7a4b; border-radius: 5px; padding: 0 .3rem; }
+.as-cmp td.pierde { color: #ff9c90; }
+.as-pz-n { background: none; border: 0; padding: .2rem 0; font: inherit; font-weight: 800; color: var(--texto); cursor: pointer; text-align: left; text-decoration: underline dotted; }
+.as-mas-t summary { cursor: pointer; padding: .4rem 0; color: var(--principal); }
+@media (max-width: 700px) { .as-cmp td, .as-cmp thead th { min-width: 7rem; padding: .45rem .5rem; } .as-cmp tbody th { min-width: 6.5rem; max-width: 7.5rem; font-size: .82rem; } }
