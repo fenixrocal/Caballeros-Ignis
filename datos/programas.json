@@ -1,40 +1,40 @@
 {
-  "version": "2026-12-25d",
+  "version": "2026-12-25e",
   "archivos": [
     {
       "n": "IgnisDeck.exe",
       "prog": "Ignis Deck",
-      "sha256": "fdec0c4eae24fb20895feabfe9c041d2f36a549b430e7c57ec3694cbb8514870"
+      "sha256": "804614a8922e95ba947c7894493e112fd949c7734a7b23694b120b6371d20640"
     },
     {
       "n": "IgnisGlass.exe",
       "prog": "Ignis Glass",
-      "sha256": "23a03d85e12afa3310839a2bc9da0c1349df22c5e2c24f52e8c7fa1d2f773a1b"
+      "sha256": "3a7442cd46e24272f906aeffcd1db4dbfa758a36d49a74dd1b2a50457a4da280"
     },
     {
       "n": "IgnisOverlay.exe",
       "prog": "Ignis Overlay",
-      "sha256": "76b7b895e43e2d4620a8a53a794a507b475c5e4e0b0c8122ddbb1463135b71f0"
+      "sha256": "9ea6b18c706b2489ecff7db9bc5fc334a5d5cab1fce2ffd9526a3544ccc5bbdc"
     },
     {
       "n": "IgnisDeck.zip",
       "prog": "Ignis Deck (ZIP)",
-      "sha256": "f79665b03f4b4de36bd1bd53e88fee8f7efa70f47335daa62fd0012688f77784"
+      "sha256": "8be822203afaa262222fe415d66b6932c7fb0bc3ff19856b13566fc9e44d4203"
     },
     {
       "n": "IgnisGlass.zip",
       "prog": "Ignis Glass (ZIP)",
-      "sha256": "495806c5cad0a4e8ddee61515d0faf1fc36f7f5595fd2e443eff7d15fbfc975a"
+      "sha256": "fc26e98ae28ff6a497c37b8db75b37466f3a137550b51bb84e96fec37ca15e00"
     },
     {
       "n": "IgnisOverlay.zip",
       "prog": "Ignis Overlay (ZIP)",
-      "sha256": "a66b5202897896959aef4cf460022545ea4af1fa1b889699e3b9aa231afbf847"
+      "sha256": "4e411e025f5d8497fda8dc8ca18f496551211ae7b0fbb2f17ec33ebf5e863d69"
     },
     {
       "n": "Ignis-codigo-fuente.zip",
       "prog": "Código fuente",
-      "sha256": "32865721d3d89cc4a8263d262b37f967b4eb05f45925a1ef2bd0f9e4f80589d3"
+      "sha256": "42705112affff0e39c9b887630b9fef8244952e01abedc6209337a42314868dc"
     }
   ]
 }
