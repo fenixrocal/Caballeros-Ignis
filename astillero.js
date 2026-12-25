@@ -658,33 +658,46 @@
     return o;
   }
   function aguante(n, cfg = cfgDe(n.id)) { return { esc: totales(n, cfg).escudo, casco: n.vital || n.casco || 0, b: n.blindaje || {} }; }
-  function tiempo(at, def, prec) {
-    return (at.lleg || 0) + tiempoSin(at, def, prec);
-  }
-  function tiempoSin(at, def, prec) {
-    if (at.av) { // VS: con absorción del escudo, lo que pasa al casco y la deflexión
-      const x = prec / 100, S = at.av.S * x, H1 = at.av.H1 * x, H2 = at.av.H2 * x;
-      const t1 = def.esc ? (S ? def.esc / S : Infinity) : 0;
-      if (H1 && H1 * t1 >= def.casco) return def.casco / H1;
-      if (!Number.isFinite(t1)) return Infinity;
-      const queda = def.casco - H1 * t1; return queda <= 0 ? t1 : H2 ? t1 + queda / H2 : Infinity;
+  // ⏱️ La pelea paso a paso: la bala reparte su daño entre escudo y blindaje; lo que pasa gasta el blindaje, y con él baja la deflexión.
+  // Si lo que pasa de cada bala no supera la deflexión de ese momento, rebota: gasta blindaje pero no toca la vida vital.
+  // Ojo: el juego da la deflexión y la vida del blindaje, pero no la curva entre las dos; aquí baja en proporción (aproximado).
+  const MAX_PELEA = 1800;
+  function pelea(at, def, prec) {
+    const clave = `${prec}|${def.esc}|${def.casco}`, memo = (at.memo ||= new Map());
+    if (memo.has(clave)) return memo.get(clave);
+    const x = prec / 100, S0 = def.esc || 0, V0 = def.casco || 0, B0 = def.b.vida || 0, { gr = [], abs = {}, res = {}, defl = {}, b = {} } = at.sim || {}, gasto = { fis: b.gFis ?? 1, ene: b.gEne ?? 1, dis: 0 };
+    let t = 0, e = S0, a = B0, v = V0, tEsc = S0 ? null : 0, tPasa = null, tBli = null;
+    const p = { t: [0], e: [S0 ? 1 : 0], a: [1], v: [1], fin: Infinity };
+    for (let i = 0; i < 4000 && t < MAX_PELEA && x > 0 && V0; i++) {
+      const s = S0 ? e / S0 : 0, vida = B0 ? a / B0 : 1; let dE = 0, dA = 0, dV = 0, corte = Infinity;
+      for (const g of gr) {
+        const lleno = !g.raf || t < g.raf[0] - 1e-9, bal = g.balas * x * (lleno ? 1 : g.raf[0] / (g.raf[0] + g.raf[1]));
+        if (g.raf && lleno) corte = Math.min(corte, g.raf[0] - t);
+        const ab = s > 0 ? entre(abs[g.t], s) ?? 1 : 0, re = s > 0 ? entre(res[g.t], s) ?? 0 : 0, pasa = g.d * (1 - ab);
+        dE += bal * g.d * ab * (1 - re);
+        if (g.t === 'dis' || pasa <= 0) continue; // la distorsión no daña el casco
+        dA += bal * pasa * gasto[g.t];
+        if (pasa >= (defl[g.t] || 0) * vida) dV += bal * pasa * (b[g.t] ?? 1);
+      }
+      if (!(dE > 0 && e > 0) && !(dA > 0 && a > 0) && !dV) break; // ya nada cambia: no lo destruye
+      if (dV && tPasa == null) tPasa = t;
+      let dt = Math.min(corte, 5, e > 0 && dE ? 0.02 * S0 / dE : 5, a > 0 && dA ? 0.02 * B0 / dA : 5, dV ? 0.02 * V0 / dV : 5);
+      dt = Math.max(dt, 0.002); if (dV) dt = Math.min(dt, v / dV);
+      t += dt; e = Math.max(0, e - dE * dt); if (e < 0.005 * S0) e = 0; a = Math.max(0, a - dA * dt); v -= dV * dt;
+      if (!e && tEsc == null) tEsc = t;
+      if (!a && B0 && tBli == null) tBli = t;
+      const ya = v <= 1e-6 * V0; p.t.push(t); p.e.push(S0 ? e / S0 : 0); p.a.push(B0 ? a / B0 : 1); p.v.push(ya ? 0 : v / V0);
+      if (ya) { p.fin = t; break; }
     }
-    const x = prec / 100, total = (at.fis + at.ene + at.dis) * x;
-    const alCasco = (at.fis * (def.b.fis ?? 1) + at.ene * (def.b.ene ?? 1)) * x;
-    if (!total || (!alCasco && def.casco)) return Infinity;
-    return def.esc / total + def.casco / alCasco;
+    Object.assign(p, { tEsc, tPasa, tBli }); memo.set(clave, p); return p;
   }
+  function tiempo(at, def, prec) { return (at.lleg || 0) + pelea(at, def, prec).fin; }
   function estado(at, def, prec, t) { // cuánto le queda al otro a los t segundos
-    t = Math.max(0, t - (at.lleg || 0));
-    if (at.av) {
-      const x = prec / 100, S = at.av.S * x, H1 = at.av.H1 * x, H2 = at.av.H2 * x, t1 = def.esc ? (S ? def.esc / S : Infinity) : 0;
-      if (t <= t1) return { esc: def.esc ? Math.max(0, 1 - (S * t) / def.esc) : 0, casco: def.casco ? Math.max(0, 1 - (H1 * t) / def.casco) : 0 };
-      const c1 = H1 * t1; return { esc: 0, casco: def.casco ? Math.max(0, 1 - (c1 + H2 * (t - t1)) / def.casco) : 0 };
-    }
-    const x = prec / 100, total = (at.fis + at.ene + at.dis) * x, alCasco = (at.fis * (def.b.fis ?? 1) + at.ene * (def.b.ene ?? 1)) * x;
-    const tEsc = total ? def.esc / total : Infinity;
-    if (t <= tEsc) return { esc: def.esc ? 1 - (total * t) / def.esc : 0, casco: 1 };
-    return { esc: 0, casco: def.casco ? Math.max(0, 1 - (alCasco * (t - tEsc)) / def.casco) : 0 };
+    const p = pelea(at, def, prec), T = p.t, n = T.length - 1; t = Math.max(0, t - (at.lleg || 0));
+    if (t >= T[n] - 1e-6) return { esc: p.e[n], bli: p.a[n], casco: p.v[n] };
+    let i = 0, j = n; while (j - i > 1) { const m = (i + j) >> 1; if (T[m] <= t) i = m; else j = m; }
+    const f = (t - T[i]) / (T[j] - T[i]), y = (l) => l[i] + (l[j] - l[i]) * f;
+    return { esc: y(p.e), bli: y(p.a), casco: y(p.v) };
   }
   const seg = (t) => (Number.isFinite(t) ? `${num(t, 2)} s` : 'no lo destruye');
   function duelo(n) {
@@ -692,25 +705,25 @@
     const o = DUELO.rival && D.naves.find((x) => x.id === DUELO.rival);
     let html = '';
     if (o) {
-      const A = { n, at: poder(n), def: aguante(n), p: DUELO.pa }, B = { n: o, at: poder(o), def: aguante(o), p: DUELO.pb };
+      const cA = cfgDe(n.id), cB = cfgDe(o.id), A = { n, at: poderVS(n, cA, o, VS.dist, cB), def: aguante(n, cA), p: DUELO.pa }, B = { n: o, at: poderVS(o, cB, n, VS.dist, cA), def: aguante(o, cB), p: DUELO.pb };
       A.t = tiempo(A.at, B.def, A.p); B.t = tiempo(B.at, A.def, B.p);
       const fin = Math.min(A.t, B.t), empate = Math.abs(A.t - B.t) < 0.05;
       const gana = !Number.isFinite(fin) ? null : empate ? null : (A.t < B.t ? A : B);
       const titulo = !Number.isFinite(fin) ? 'Ninguna destruye a la otra' : empate ? `Empate en ${seg(fin)}` : `Gana ${gana.n.n} en ${seg(fin)}`;
       const minimo = (X, Y) => { for (let i = 1; i <= 100; i++) if (tiempo(X.at, Y.def, i) < Y.t - 0.05) return `${i} %`; return 'no alcanza con esta configuración'; };
       const tarjeta = (X, Y, lado) => {
-        const e = Number.isFinite(fin) ? estado(Y.at, X.def, Y.p, fin) : { esc: 1, casco: 1 };
+        const e = Number.isFinite(fin) ? estado(Y.at, X.def, Y.p, fin) : { esc: 1, bli: 1, casco: 1 };
         const dps = X.at.fis + X.at.ene + X.at.dis;
         return `<article class="as-vs ${lado} ${gana === X ? 'gana' : ''}"><h4>${esc(X.n.n)}</h4>
           <p>${num(dps)} DPS · <label>precisión <input type="range" min="0" max="100" value="${X.p}" data-prec="${lado}" aria-label="Precisión de ${esc(X.n.n)}"> <b>${X.p} %</b></label></p>
-          <p class="estado">Escudo ${Math.round(e.esc * 100)} % · Casco ${Math.round(e.casco * 100)} %</p>
+          <p class="estado">Escudo ${Math.round(e.esc * 100)} % · Blindaje ${Math.round(e.bli * 100)} % · Casco ${Math.round(e.casco * 100)} %</p>
           <p>Tiempo para destruir al rival: <b>${seg(X.t)}</b></p><p>Mínimo para ganar: <b>${minimo(X, Y)}</b></p>
           <small>Físico ${num(X.at.fis)} · energía ${num(X.at.ene)} · distorsión ${num(X.at.dis)} por segundo</small></article>`;
       };
       DUELO.texto = [`⚔️ Duelo · Astillero Ignis`, titulo, `${n.n}: ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${o.n}: ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Datos ${D.version.split('-')[0]}${D.parcial ? ` (armas y escudos ${D.parcial})` : ''} · simulación simple`].join('\n');
       html = `<h2 class="as-vs-titulo">${esc(titulo)}</h2><div class="as-vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
         <p><button type="button" class="boton chico" data-vs-abrir="${esc(o.id)}">⚔️ Verlo en VS Ignis</button> <button type="button" class="boton secundario chico" id="as-vs-copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" id="as-vs-cambiar">⇄ Intercambiar</button></p>
-        <p class="nota">${D.juego ? '' : D.parcial ? `<b>⚠️ Ojo:</b> las armas y los escudos ya son de la ${esc(D.parcial)}, pero el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}. El tiempo real puede ser mayor. ` : ''}Simulación simple de la Orden: todas las armas disparando, primero se baja el escudo y luego la vida vital del casco (con su blindaje). No cuenta penetración, calor, munición, regeneración ni misiles. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
+        <p class="nota">${D.juego ? '' : D.parcial ? `<b>⚠️ Ojo:</b> las armas y los escudos ya son de la ${esc(D.parcial)}, pero el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}. El tiempo real puede ser mayor. ` : ''}Es la misma cuenta del VS Ignis, a ${num(VS.dist)} m: escudo con su absorción, deflexión y blindaje que se gasta, y armas que recargan o se calientan. No cuenta munición ni misiles, y es aproximada. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
     }
     return `<section class="as-grupo as-duelo"><h3>⚔️ Duelo</h3>
       <div class="as-filtros"><input id="as-rival" list="as-naves-lista2" placeholder="¿Contra qué nave? Sabre, Arrow, Hornet…" value="${o ? esc(o.n) : ''}"><datalist id="as-naves-lista2">${lista}</datalist></div>${html}</section>`;
@@ -1210,7 +1223,7 @@
   const VEL_REF = 1400;
   function esquiva(rival) { const r = Math.max(4, Math.max(...(rival.dim || [20])) / 2), v = rival.vel?.scm || 150; return v / (r * 20); }
   function poderVS(n, cfg, rival, dist, cfgR = {}) {
-    const o = { fis: 0, ene: 0, dis: 0, lleg: 0, armas: [], av: { S: 0, H1: 0, H2: 0 } }, k = esquiva(rival); let peso = 0;
+    const AB = absDe(rival, cfgR), defl = rival.defl || {}, o = { fis: 0, ene: 0, dis: 0, lleg: 0, armas: [], sim: { gr: [], abs: AB.abs, res: AB.res, defl, b: rival.blindaje || {} } }, k = esquiva(rival), grupos = new Map(); let peso = 0;
     const EN = { fis: 'physical', ene: 'energy', dis: 'distortion' };
     for (const [ruta, s] of todas(n.r, '', cfg)) {
       if (s.t !== 'arma') continue;
@@ -1221,20 +1234,19 @@
       const d = p.dano || {}, tot = (d.physical || 0) + (d.energy || 0) + (d.distortion || 0), dps = p.dps * f;
       if (!dps) continue;
       peso += dps; o.lleg += vuelo * dps;
-      // por bala: escudo a la mitad mientras dura (promedio), luego casco sin escudo; la deflexión mira cada bala
+      // por bala: se juntan las armas iguales; la pelea paso a paso reparte cada bala entre escudo, blindaje y casco
       const balas = tot ? p.dps / tot : p.alfa ? p.dps / p.alfa : 1, partes = tot ? Object.entries(EN).map(([t, en]) => [t, d[en] || 0]) : [[/laser|energ|plasma|neutron|tachyon/i.test(p.tipo || '') ? 'ene' : 'fis', p.alfa || p.dps]];
-      let pasaDis = false;
+      let desde = null; // con cuánto blindaje empieza a pasar su bala (1 = desde el principio)
       for (const [t, dd] of partes) {
         if (!dd) continue;
-        const g1 = golpe(rival, cfgR, t, dd, 0.5, 100), g2 = golpe(rival, cfgR, t, dd, 0, 100);
-        o.av.S += balas * g1.alEscudo * f; o.av.H1 += balas * (t === 'dis' ? 0 : g1.alCasco) * f; o.av.H2 += balas * (t === 'dis' ? 0 : g2.alCasco) * f;
-        if (g2.rebota) pasaDis = true;
+        const kk = `${t}|${dd}|${p.raf || ''}`, y = grupos.get(kk) || { t, d: dd, balas: 0, raf: p.raf || null }; y.balas += balas * f; grupos.set(kk, y);
+        if (t !== 'dis') desde = Math.max(desde ?? 0, defl[t] ? Math.min(1, dd / defl[t]) : 1);
       }
-      o.armas[o.armas.length - 1].rebota = pasaDis;
+      o.armas[o.armas.length - 1].desde = desde;
       if (!tot) { if (/laser|energ|plasma|neutron|tachyon/i.test(p.tipo || '')) o.ene += dps; else o.fis += dps; continue; }
       o.fis += dps * (d.physical || 0) / tot; o.ene += dps * (d.energy || 0) / tot; o.dis += dps * (d.distortion || 0) / tot;
     }
-    o.lleg = peso ? o.lleg / peso : 0;
+    o.lleg = peso ? o.lleg / peso : 0; o.sim.gr = [...grupos.values()];
     return o;
   }
   const lado = (k) => {
@@ -1290,10 +1302,10 @@
         ${R ? `
         <div class="vs-arena ${usar3D() ? 'con3d' : ''}" id="vs-arena">
           <div class="vs-nave a"><div class="vs-foto">${foto(R.A)}</div><h3>${esc(R.A.n.n)}</h3><small>${esc(R.A.nom)}</small>
-            <div class="vs-barra esc"><i id="vs-esc-a"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-a"></i><span>Casco</span></div></div>
+            <div class="vs-barra esc"><i id="vs-esc-a"></i><span>Escudo</span></div><div class="vs-barra bli"><i id="vs-bli-a"></i><span>Blindaje</span></div><div class="vs-barra cas"><i id="vs-cas-a"></i><span>Casco</span></div></div>
           <canvas id="vs-lienzo" aria-hidden="true"></canvas><div class="vs-3d" id="vs-3d" hidden></div><div class="vs-zoom"><button type="button" data-vs="acercar" aria-label="Acercar">＋</button><button type="button" data-vs="alejar" aria-label="Alejar">−</button><button type="button" data-vs="centrar" aria-label="Vista inicial" title="Vista inicial (o doble clic)">⟲</button></div>
           <div class="vs-nave b"><div class="vs-foto">${foto(R.B)}</div><h3>${esc(R.B.n.n)}</h3><small>${esc(R.B.nom)}</small>
-            <div class="vs-barra esc"><i id="vs-esc-b"></i><span>Escudo</span></div><div class="vs-barra cas"><i id="vs-cas-b"></i><span>Casco</span></div></div>
+            <div class="vs-barra esc"><i id="vs-esc-b"></i><span>Escudo</span></div><div class="vs-barra bli"><i id="vs-bli-b"></i><span>Blindaje</span></div><div class="vs-barra cas"><i id="vs-cas-b"></i><span>Casco</span></div></div>
           <div class="vs-reloj" id="vs-reloj">0.00 s</div>
         </div>
         <div class="vs-mando">
@@ -1319,6 +1331,14 @@
     if (!ok) { caja.hidden = true; return; }
     VS.motor = true; $('vs-arena')?.classList.add('en3d'); dibujarVS();
   }
+  function pasosVS(X, Y) { // cuándo pasa cada cosa si esta nave dispara sola
+    const p = pelea(X.at, Y.def, X.p), T = (t) => `<b>${num(t + (X.at.lleg || 0), 1)} s</b>`, l = [];
+    if (!X.at.sim.gr.length || !X.p) return '🕊️ sin armas que alcancen a esa distancia';
+    if (Y.def.esc) l.push(p.tEsc != null ? `🛡️ le tumba el escudo a los ${T(p.tEsc)}` : Number.isFinite(p.fin) ? '🛡️ lo destruye antes de tumbarle el escudo' : '🛡️ no llega a tumbarle el escudo');
+    l.push(p.tPasa != null ? `🪨 sus balas dañan el casco desde los ${T(p.tPasa)}` : p.tEsc == null && Y.def.esc ? '🪨 nada llega al casco' : '🪨 sus balas no pasan el blindaje');
+    if (p.tBli != null) l.push(`🧱 le acaba el blindaje a los ${T(p.tBli)}`);
+    return l.join(' · ');
+  }
   function informeVS(R) {
     const { A, B } = R;
     const titulo = !Number.isFinite(R.fin) ? 'Ninguna destruye a la otra (se muestran 30 s)' : R.empate ? `Empate en ${seg(R.fin)}` : `Gana ${R[R.gana === 'a' ? 'A' : 'B'].n.n} en ${seg(R.fin)}`;
@@ -1333,13 +1353,13 @@
       const b = X.n.blindaje || {}, pct = (v) => (v == null ? '—' : `${Math.round(v * 100)} %`);
       const filas = [...armas.values()].sort((a, z) => z.p.dps * z.n - a.p.dps * a.n).map(({ p, n }) => {
         const tipo = Object.entries(p.dano || {}).sort((a, z) => z[1] - a[1])[0]?.[0];
-        return `<tr><td><b>${n}×</b> ${esc(p.n)} <small class="nota">S${p.tam}${p.cal != null ? ` · 🛠️ ${p.cal}` : ''}</small></td><td><span style="color:${COLOR_T[{ physical: 'fis', energy: 'ene', distortion: 'dis' }[tipo]] || 'inherit'}">●</span> ${esc(p.tipo || '')}</td><td class="num">${num(p.alfa, 1)}</td><td class="num">${num(p.dps, 1)}</td><td class="num"><b>${num(p.dps * n)}</b></td>${(() => { const a = X.at.armas?.find((w) => w.n === p.n); return a ? `<td class="num">${p.vel ? num(p.vel) + ' m/s' : '—'}</td><td class="num">${a.fuera ? '<span class="malo">no alcanza</span>' : `${num(a.vuelo, 2)} s · <span class="${a.f < 0.85 ? 'malo' : ''}">${Math.round(a.f * 100)} %</span>${a.rebota ? ' · <span class="malo" title="Su bala no pasa la deflexión del blindaje del rival">🪨 rebota en el casco</span>' : ''}`}</td>` : '<td></td><td></td>'; })()}</tr>`;
+        return `<tr><td><b>${n}×</b> ${esc(p.n)} <small class="nota">S${p.tam}${p.cal != null ? ` · 🛠️ ${p.cal}` : ''}</small></td><td><span style="color:${COLOR_T[{ physical: 'fis', energy: 'ene', distortion: 'dis' }[tipo]] || 'inherit'}">●</span> ${esc(p.tipo || '')}</td><td class="num">${num(p.alfa, 1)}</td><td class="num">${num(p.dps, 1)}</td><td class="num"><b>${num(p.dps * n)}</b></td>${(() => { const a = X.at.armas?.find((w) => w.n === p.n); return a ? `<td class="num">${p.vel ? num(p.vel) + ' m/s' : '—'}</td><td class="num">${a.fuera ? '<span class="malo">no alcanza</span>' : `${num(a.vuelo, 2)} s · <span class="${a.f < 0.85 ? 'malo' : ''}">${Math.round(a.f * 100)} %</span>${a.desde != null && a.desde < 1 ? ` · <span class="malo" title="Cada bala hace menos que la deflexión del rival: rebota hasta que su blindaje se gaste">🪨 rebota hasta dejarle el blindaje al ${Math.floor(a.desde * 100)} %</span>` : ''}${p.raf ? ` · <small class="nota" title="Dispara seguido y luego descansa (condensador o calor)">🔥 ${num(p.raf[0], 1)} s + ${num(p.raf[1], 1)} s</small>` : ''}`}</td>` : '<td></td><td></td>'; })()}</tr>`;
       }).join('');
       return `<details class="vs-stats" open><summary>📊 Estadísticas y armas</summary>
         <div class="vs-st">
           <div><small>🛡️ Escudo</small><b>${num(t.escudo)}</b></div><div><small>♻️ Regenera</small><b>${regen ? num(regen) + '/s' : '—'}</b></div>
           <div><small>❤️ Vida vital</small><b>${num(X.n.vital || X.n.casco)}</b></div><div><small>🧱 Blindaje</small><b>${b.vida ? num(b.vida) : '—'}</b></div>
-          <div><small>Recibe físico / energía</small><b>${pct(b.fis)} / ${pct(b.ene)}</b></div><div><small>🚀 SCM / máx.</small><b>${num(X.n.vel?.scm)} / ${num(X.n.vel?.max)}</b></div>
+          <div title="Una bala que haga menos que esto rebota"><small>🪨 Deflexión física / energía</small><b>${X.n.defl ? `${num(X.n.defl.fis)} / ${num(X.n.defl.ene)}` : '—'}</b></div><div title="Cuánta vida pierde el blindaje por cada punto de daño"><small>🔨 Blindaje se gasta</small><b>${pct(b.gFis)} / ${pct(b.gEne)}</b></div><div><small>Recibe físico / energía</small><b>${pct(b.fis)} / ${pct(b.ene)}</b></div>${X.n.pasa ? `<div title="Parte del daño de penetración que llega a escudos, plantas, enfriadores…"><small>🔧 Llega a componentes</small><b>${pct(X.n.pasa[0])}</b></div>` : ''}<div><small>🚀 SCM / máx.</small><b>${num(X.n.vel?.scm)} / ${num(X.n.vel?.max)}</b></div>
           <div><small>⚡ Puntos de energía</small><b>${num(t.gen)}</b></div><div><small>🚀 Daño de misiles</small><b>${t.danoMis ? num(t.danoMis) : '—'}</b></div>
         </div>
         ${filas ? `<div class="as-tabla-caja"><table class="as-tabla vs-armas"><thead><tr><th>Arma</th><th>Tipo</th><th class="num">Por disparo</th><th class="num">DPS c/u</th><th class="num">DPS total</th><th class="num">Bala</th><th class="num" title="Lo que tarda en llegar a esa distancia y cuánto acierta por ser lenta">Llega · acierta</th></tr></thead><tbody>${filas}</tbody></table></div>` : '<p class="nota">Sin armas.</p>'}
@@ -1348,8 +1368,8 @@
     const tarjeta = (X, Y, k) => {
       const e = estado(Y.at, X.def, Y.p, R.dur), dps = X.at.fis + X.at.ene + X.at.dis;
       return `<article class="vs-ficha ${k} ${R.gana === k ? 'gana' : ''}"><h4>${esc(X.n.n)}</h4>
-        <p>${num(dps)} DPS · ${X.p} % de precisión</p><p class="fin res">Escudo ${Math.round(e.esc * 100)} % · Casco ${Math.round(e.casco * 100)} %</p>
-        <p class="res">Tiempo para destruir al rival: <b>${seg(X.t)}</b></p><p class="res">Mínimo para ganar: <b>${minimoVS(X, Y)}</b></p>
+        <p>${num(dps)} DPS · ${X.p} % de precisión</p><p class="fin res">Escudo ${Math.round(e.esc * 100)} % · Blindaje ${Math.round(e.bli * 100)} % · Casco ${Math.round(e.casco * 100)} %</p>
+        <p class="res">Tiempo para destruir al rival: <b>${seg(X.t)}</b></p><p class="res">${pasosVS(X, Y)}</p><p class="res">Mínimo para ganar: <b>${minimoVS(X, Y)}</b></p>
         <p class="tipos"><span style="color:${COLOR_T.fis}">● físico ${num(X.at.fis)}</span> <span style="color:${COLOR_T.ene}">● energía ${num(X.at.ene)}</span> <span style="color:${COLOR_T.dis}">● distorsión ${num(X.at.dis)}</span></p>
         <p class="alt res" data-vs-alt="${k}">💡 Buscando el mejor cambio…</p>${ficha(X)}</article>`;
     };
@@ -1363,7 +1383,7 @@
     }, 30);
     return `<h2 class="vs-titulo">${esc(titulo)}</h2><div class="vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
       <p><button type="button" class="boton secundario chico" data-vs="copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" data-vs="png">🖼️ Tarjeta PNG</button></p>
-      <p class="nota">Simulación de la Orden: todas las armas disparando; mientras hay escudo, cada bala se reparte entre el escudo y el casco según la <b>absorción</b> del escudo del rival (el físico pasa más), las balas que no pasan la <b>deflexión</b> del blindaje rebotan, y la distancia hace que las balas tarden y fallen. No cuenta penetración, calor, munición, regeneración ni misiles${D.parcial ? `; el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}` : ''}. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>. El blindaje también se va gastando en el juego y aquí no se cuenta: contra naves grandes, una pelea larga puede acabar distinto.</p>`;
+      <p class="nota">Simulación de la Orden, paso a paso, con los datos del juego${D.juego ? ` ${esc(D.juego)}` : ''}: cada bala se reparte entre el escudo y el blindaje según la <b>absorción</b> del escudo en ese momento. Lo que pasa y no supera la <b>deflexión</b> rebota, pero <b>gasta el blindaje</b>, y con menos blindaje la deflexión baja. Las armas disparan en ráfagas y descansan cuando se vacía el condensador o se calientan. La distancia hace que las balas tarden y fallen. <b>Aproximado:</b> la deflexión baja en proporción al blindaje y las balas que rebotan lo gastan igual que las que pasan; el juego no publica esas dos reglas. No cuenta munición, misiles, daño a componentes, generadores de reserva ni regeneración del escudo (bajo fuego seguido no regenera). La vida del casco es de la ${esc(D.version.split('-')[0])}. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
   }
   // Dibujo: escudos de hexágonos, disparos por tipo de daño, chispas y la explosión final (sin librerías)
   function dibujarVS() {
@@ -1375,7 +1395,7 @@
     const W = caja.width, H = caja.height, xa = W * 0.08, xb = W * 0.92, y = H * 0.5;
     const ea = estado(R.B.at, R.A.def, R.B.p, VS.t), eb = estado(R.A.at, R.B.def, R.A.p, VS.t);
     const barra = (id, v) => { const el = $(id); if (!el) return; el.style.width = `${Math.max(0, v) * 100}%`; const t = el.nextElementSibling; if (t) t.textContent = `${t.dataset.n || (t.dataset.n = t.textContent)} ${Math.max(0, Math.round(v * 100))} %`; };
-    barra('vs-esc-a', ea.esc); barra('vs-cas-a', ea.casco); barra('vs-esc-b', eb.esc); barra('vs-cas-b', eb.casco);
+    barra('vs-esc-a', ea.esc); barra('vs-bli-a', ea.bli); barra('vs-cas-a', ea.casco); barra('vs-esc-b', eb.esc); barra('vs-bli-b', eb.bli); barra('vs-cas-b', eb.casco);
     const reloj = $('vs-reloj'); if (reloj) reloj.textContent = `${num(VS.t, 2)} s`;
     if (VS.motor) { // el motor 3D dibuja; aquí solo le contamos qué pasa
       const lado3 = (X, de) => { const tot = X.at.fis + X.at.ene + X.at.dis; return { de, porSeg: tot && X.p ? Math.min(14, 3 + Math.log10(1 + tot) * 2.5) : 0, fis: tot ? X.at.fis / tot : 0, ene: tot ? X.at.ene / tot : 0, precision: X.p / 100 }; };

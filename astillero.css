@@ -332,7 +332,7 @@ body.menu-abierto .as-flota { display: none; }
 .vs-nave.b .vs-foto img { transform: scaleX(-1); }
 .vs-barra { position: relative; height: 16px; border-radius: 99px; background: #1a1411; border: 1px solid var(--borde); overflow: hidden; margin-top: .3rem; }
 .vs-barra i { position: absolute; inset: 0 auto 0 0; width: 100%; transition: width .08s linear; }
-.vs-barra.esc i { background: linear-gradient(90deg, #2bb6c9, #8fe3f0); } .vs-barra.cas i { background: linear-gradient(90deg, #9b4515, #e67e22); }
+.vs-barra.esc i { background: linear-gradient(90deg, #2bb6c9, #8fe3f0); } .vs-barra.bli i { background: linear-gradient(90deg, #6b7480, #b9c2c9); } .vs-barra.cas i { background: linear-gradient(90deg, #9b4515, #e67e22); }
 .vs-barra span { position: relative; font-size: .66rem; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
 .vs-reloj { position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); font: 800 1.1rem ui-monospace, monospace; color: #ffd27a; background: rgba(0, 0, 0, .55); padding: .1rem .6rem; border-radius: 8px; }
 .vs-mando { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: .5rem; align-items: center; }

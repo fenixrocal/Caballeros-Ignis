@@ -8,6 +8,7 @@
     ['🧰', 'Herramientas', [
       ['🚀 Naves', [
         ['naves.html', '🛸', 'Catálogo de naves', 'Ficha y dónde comprarla con aUEC'],
+        ['comprador.html', '🛒', 'Comprador de naves', 'Qué vende cada ciudad y tu lista'],
         ['astillero.html', '⚓', 'Astillero Ignis', 'Ranuras, energía, piezas y compras'],
         ['astillero.html#comparar', '⚖️', 'Comparar naves', 'Escudo, deflexión, vuelo y componentes'],
         ['astillero.html#vs', '⚔️', 'VS Ignis 3D', 'Pon dos naves a pelear'],
@@ -32,7 +33,7 @@
         ['crafteo.html#materiales', '🧪', 'Por material', 'Qué se craftea con cada material'],
         ['crafteo.html#misiones', '🎯', 'Misiones', 'Paga, reputación, rango y enemigos'],
         ['wikelo.html', '🦎', 'Wikelo', 'Sus tratos y tus proyectos'],
-        ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre y las zonas'],
+        ['hangar.html', '🏛️', 'Executive Hangar', 'Cuándo abre, naves y zonas'],
       ]],
     ], 'cols'],
     ['🛩️', 'Cabina Ignis', [
@@ -261,6 +262,10 @@
     return new Map(lista.map(([id, sistema, lugar, est, nombre]) => [id, { sistema, lugar, estacion: Boolean(est), nombre }]));
   };
   W.donde = (f) => [f.sistema, f.lugar && f.lugar !== f.sistema ? (f.estacion ? `órbita de ${f.lugar}` : f.lugar) : ''].filter(Boolean).join(' · ');
+  /** Venta y renta de naves: [id de la nave, id de la terminal, tienda, precio, fecha del reporte] */
+  const filasNaves = (campo) => (d) => d.map((f) => [Number(f.id_vehicle), Number(f.id_terminal), f.terminal_name, Number(f[campo]) || 0, Number(f.date_modified) || 0]);
+  W.comprasNaves = () => W.uex('vehicles_purchases_prices_all', 360, filasNaves('price_buy'));
+  W.rentasNaves = () => W.uex('vehicles_rentals_prices_all', 360, filasNaves('price_rent'));
   /** Naves de UEX (nombre, bodega, foto, datos) */
   W.naves = () => W.uex('vehicles', 720, (d) => d.map((v) => {
     let fotos = v.url_photos;

@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612272100">
-  <script src="ajustes.js?v=202612272100"></script>
-  <script src="comun.js?v=202612272100"></script>
-  <script src="aplicar.js?v=202612272100"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612272200">
+  <script src="ajustes.js?v=202612272200"></script>
+  <script src="comun.js?v=202612272200"></script>
+  <script src="aplicar.js?v=202612272200"></script>
   <style>
     .holo-escena { --holo: #5ff5ff; --estado: #5ff5ff; position: relative; display: grid; place-items: center; padding: 2rem 1rem 1rem; overflow: hidden; }
     .holo-escena.abierto { --estado: #3dff9a; }
@@ -87,6 +87,11 @@
     .zt-botones { display: flex; justify-content: center; gap: .25rem; }
     .zt-botones button { min-width: 30px; padding: .2rem .35rem; border-radius: 8px; border: 1px solid var(--borde); background: transparent; color: var(--suave); cursor: pointer; font: inherit; font-size: .75rem; }
     .zt-botones button:hover { border-color: var(--color); color: var(--texto); }
+    .hn-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: .9rem; }
+    .hn-nave { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
+    .hn-nave img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--fondo2); } .hn-nave > div { padding: .7rem .9rem .9rem; display: grid; gap: .3rem; }
+    .hn-nave h3 { margin: 0; font-size: 1.05rem; } .hn-nave small { color: var(--suave); } .hn-nave .chip { font-size: .78rem; } .hn-acc { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
+    .hn-piezas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: .8rem; } .hn-piezas h4 { margin: 0 0 .2rem; } .hn-piezas p { margin: 0; }
     @media (max-width: 560px) { .cb-fila { grid-template-columns: repeat(4, 1fr); } .zonas-rejilla { grid-template-columns: 1fr; } }
     .linea-tiempo { position: relative; height: 16px; border-radius: 999px; overflow: hidden; background: #ff4d5e33; border: 1px solid var(--borde); }
     .linea-tiempo .ab { position: absolute; top: 0; bottom: 0; left: 0; background: #3dff9a55; }
@@ -186,6 +191,10 @@
       </div>
       <p class="nota">El hangar abre y cierra en un ciclo fijo. Ciclo y referencia de la comunidad (<a href="https://github.com/Igloo526/Exec_Hangar" target="_blank" rel="noopener">Exec_Hangar</a>). Si CIG lo cambia con un parche, el staff lo calibra y se corrige aquí solo. Si en el juego ves otra cosa, avísanos en el Discord.</p>
 
+      <div class="zonas-cabeza" id="naves"><div><h2>🚀 Naves que te pueden salir</h2><p>Al abrir el hangar con las 7 compboards te llevas <b>una</b> de estas naves. Queda ligada a la cuenta de quien la reclama en la terminal.</p></div></div>
+      <div class="hn-rejilla" id="hn-naves"></div>
+      <div class="tarjeta" style="margin-top:1rem"><h3>🎁 Piezas de grado A que aparecen dentro</h3><div class="hn-piezas" id="hn-piezas"></div><p class="nota">Leídas del juego 5.0.0. No salen todas a la vez. También hay armas de mano raras: lleva una nave con bodega.</p></div>
+
       <div class="zonas-cabeza">
         <div>
           <h2>⏱️ Zonas disputadas</h2>
@@ -213,7 +222,8 @@
       <p class="nota">Tiempos y ubicaciones según la <a href="https://starcitizen.tools/Guide:Executive_Hangars" target="_blank" rel="noopener">Star Citizen Wiki</a> (CC BY-SA 4.0). Los relojes del juego a veces fallan: si ves otro tiempo, ajústalo con −1 / +1 y avísanos en el Discord.</p>
     </div>
   </main>
-  <script src="hangar.js?v=202612272100"></script>
-  <script src="zonas.js?v=202612272100"></script>
+  <script src="hangar.js?v=202612272200"></script>
+  <script src="hangar-naves.js?v=202612272200"></script>
+  <script src="zonas.js?v=202612272200"></script>
 </body>
 </html>

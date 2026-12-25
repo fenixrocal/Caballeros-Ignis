@@ -5,8 +5,8 @@ let N = null;
 async function cargar() {
   const [naves, compras, rentas, terminales] = await Promise.all([
     Ignis.naves(),
-    Ignis.uex('vehicles_purchases_prices_all', 360, (d) => d.map((f) => [Number(f.id_vehicle), Number(f.id_terminal), f.terminal_name, Number(f.price_buy) || 0])),
-    Ignis.uex('vehicles_rentals_prices_all', 360, (d) => d.map((f) => [Number(f.id_vehicle), Number(f.id_terminal), f.terminal_name, Number(f.price_rent) || 0])).catch(() => []),
+    Ignis.comprasNaves(),
+    Ignis.rentasNaves().catch(() => []),
     Ignis.terminales(),
   ]);
   const agrupar = (lista) => {
