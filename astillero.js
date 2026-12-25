@@ -768,7 +768,8 @@
       MEDIDAS[n.id]?.acel && ['⏱️ Medido por la Orden: de 0 a la SCM', `${num(MEDIDAS[n.id].acel.t95, 2)} s al 95 % (${num(MEDIDAS[n.id].acel.top)} m/s)`],
       ...(n.prop || []).filter((t) => t.g < 60).map((t) => [`🧭 Propulsores ${({ Main: 'principales', Maneuver: 'de maniobra <span class="as-medir" title="Lateral, arriba y abajo van juntos: el juego no dice hacia dónde apunta cada uno">por medir</span>', Retro: 'de frenado', VTOL: 'VTOL' })[t.t] || t.t}`, `${t.c}× · ${num(t.g, 1)} G`]),
       c.h && ['⛽ Hidrógeno', `${num(c.h, 2)} SCU`],
-      c.h && n.hidGasto?.principal && ['⛽ A fondo hacia delante, dura ≈ <span class="as-medir" title="Con el gasto del juego leído como SCU por segundo; la unidad no está escrita en el juego. Mídelo: 5 minutos a fondo.">por medir</span>', `${num(c.h / n.hidGasto.principal / 60)} min`],
+      c.h && n.hidGasto?.principal && ['⛽ Solo acelerando hacia delante, dura ≈', `${num(c.h / n.hidGasto.principal / 60)} min`],
+      c.h && n.hidGasto?.maniobra && [`⛽ Acelerando y frenando sin parar, dura ≈ ${MEDIDAS[n.id]?.hid ? `<span class="as-medido" title="Medido por la Orden en el juego (${esc(MEDIDAS[n.id].hid.modo)}, ${num(MEDIDAS[n.id].hid.segundos)} s, ${esc(MEDIDAS[n.id].hid.fecha)}). Frenar usa los propulsores de maniobra, que gastan más.">✔ medido</span>` : '<small title="Cálculo con lo que gastan el principal y los de maniobra (la mitad del tiempo cada uno), comprobado por la Orden con la Gladius (−9 %)">≈ calculado</small>'}`, `${num(MEDIDAS[n.id]?.hid ? c.h / MEDIDAS[n.id].hid.scuMin : c.h / ((n.hidGasto.principal + n.hidGasto.maniobra) / 2) / 60)} min`],
       c.q && ['🌀 Combustible cuántico', `${num(c.q, 2)} SCU`],
       al?.a && [`📏 Alcance cuántico${al.motor ? ` con ${esc(al.motor)}` : ''}${al.b ? ` <small title="Se calcula con el gasto del motor mientras viaja. El juego guarda otro dato, más antiguo, que daría ${num(al.b, 1)} Gm.">≈ calculado</small>` : ''}`, `${num(al.a, 1)} Gm`],
       q.vel && ['🌀 Salto cuántico', `${num(q.vel)} km/s · carga en ${num(q.carga, 1)} s`],
@@ -1059,7 +1060,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271300'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271400'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;

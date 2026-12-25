@@ -32,6 +32,18 @@
         "version": "5.0.0",
         "nota": "Los 3 escudos suman vida; los puntos (máx. 6) solo llegan a 2 escudos."
       }
+    },
+    "aegs-gladius": {
+      "hid": {
+        "porMinuto": 0.609,
+        "scuMin": 0.0098,
+        "segundos": 626,
+        "modo": "acelerar y frenar sin parar",
+        "equipo": "de fábrica",
+        "fecha": "2026-12-25",
+        "version": "5.0.0",
+        "nota": "Frenar usa maniobra y retro: gasta más que acelerar en línea recta. Cuadra (−9 %) con (principal + maniobra) / 2."
+      }
     }
   }
 }
