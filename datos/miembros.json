@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-25T19:54:38.342Z",
+ "actualizado": "2026-12-25T20:02:36.557Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -208,7 +208,8 @@
     "c": {
      "wikelo-special-idris-for-killing": {
       "ignis": 1,
-      "holo": 1
+      "holo": 1,
+      "normal": 1
      }
     },
     "fichas": 100,
