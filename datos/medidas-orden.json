@@ -38,11 +38,11 @@
         "porMinuto": 0.609,
         "scuMin": 0.0098,
         "segundos": 626,
-        "modo": "acelerar y frenar sin parar",
+        "modo": "volando en la atmósfera de microTech",
         "equipo": "de fábrica",
         "fecha": "2026-12-25",
         "version": "5.0.0",
-        "nota": "Frenar usa maniobra y retro: gasta más que acelerar en línea recta. Cuadra (−9 %) con (principal + maniobra) / 2."
+        "nota": "En atmósfera el aire frena y la gravedad jala: principal y maniobra trabajan casi todo el tiempo. Cuadra (−9 %) con (principal + maniobra) / 2."
       }
     }
   }
