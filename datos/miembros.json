@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-25T18:47:08.495Z",
+ "actualizado": "2026-12-25T19:54:38.342Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -204,7 +204,25 @@
    "bps": [
     "7CA 'Nargun'"
    ],
-   "album": null,
+   "album": {
+    "c": {
+     "wikelo-special-idris-for-killing": {
+      "ignis": 1,
+      "holo": 1
+     }
+    },
+    "fichas": 100,
+    "ins": [
+     "primera-carta",
+     "alquimista-holo"
+    ],
+    "pj": [],
+    "barajas": [],
+    "duelo": {
+     "v": 0,
+     "campeon": 0
+    }
+   },
    "desde": "2026-08"
   }
  ]
