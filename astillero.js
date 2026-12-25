@@ -438,9 +438,22 @@
     const fE = nav ? 0 : fr('Shield'), fA = nav ? 0 : fr('WeaponGun'), fQ = nav ? fr('QuantumDrive') : 0;
     const dpsE = P.ene * fA, dpsF = nav ? 0 : P.fis + P.dis; // las balísticas no se cargan de la planta: siguen mientras haya munición
     const pc = (f) => `${Math.round(f * 100)} %`;
+    // Escudos por escalones (datos del juego: cada escudo rinde 70 / 85 / 100 % según sus puntos). Cómo se combinan: por medir.
+    let rA = 0, rB = 0, conEsc = false;
+    if (!nav) {
+      const ea = escudosActivos(n, cfg).activos, g = R.gs.find((y) => y.g === 'Shield'), pts = g ? Math.min(R.puntos[g.k] || 0, g.max || 99) : 0;
+      let iEsc = 0; const base = ea.size ? Math.floor(pts / ea.size) : 0, sobra = ea.size ? pts % ea.size : 0;
+      for (const [k, s] of todas(n.r, '', cfg)) {
+        if (!ea.has(k)) continue; const mios = base + (iEsc++ < sobra ? 1 : 0); const p = pz(s, k, cfg); if (!p?.regen) continue;
+        if (!p.rinde) { rA += p.regen * fE; rB += p.regen * fE; continue; }
+        conEsc = true; const q = Math.min(mios, p.pmax || 99), paso = [...p.rinde].reverse().find(([d]) => q >= d), m = paso ? paso[1] : 0;
+        rA += p.regen * m; rB += p.regen * m * (p.pmax ? q / p.pmax : 1);
+      }
+    }
+    const lineaEsc = nav ? 'apagado en cuántico' : conEsc ? `${pc(fE)} · regenera ≈ <b>${num(rA)}/s</b> <span class="as-medir" title="El juego da escalones por puntos (70 / 85 / 100 %). Falta medir si además cuenta los puntos: entonces serían ${num(rB)}/s. Mídelo con el Laboratorio del Overlay.">por medir</span>` : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`;
     return `<div class="as-oper"><b>⚙️ Con este reparto</b> <small>(aproximado, proporcional a los puntos)</small>
-      <div class="as-fila"><span>🛡️ Escudo</span><b>${nav ? 'apagado en cuántico' : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`}</b></div>
-      <div class="as-fila"><span>⚔️ Armas de energía</span><b>${nav ? 'apagadas' : P.ene ? `${pc(fA)} · ≈ ${num(dpsE)} DPS` : '—'}</b></div>
+      <div class="as-fila"><span>🛡️ Escudo</span><b>${lineaEsc}</b></div>
+      <div class="as-fila"><span>⚔️ Armas de energía</span><b>${nav ? 'apagadas' : P.ene ? `${pc(fA)} · ≈ ${num(dpsE)} DPS <span class="as-medir" title="El juego no dice cuánto se carga el condensador con menos puntos">por medir</span>` : '—'}</b></div>
       <div class="as-fila"><span>🟠 Balísticas</span><b>${nav ? 'apagadas' : P.fis ? `${num(dpsF)} DPS (mientras haya munición)` : '—'}</b></div>
       <div class="as-fila"><span>🌀 Motor cuántico</span><b>${nav ? `listo (${pc(fQ)})` : 'apagado en combate'}</b></div>
       <p class="nota">La ficha de arriba sigue mostrando lo de fábrica (${num(t.dps)} DPS, escudo ${num(t.escudo)}). No se cuenta el calor ni la recarga del condensador de cada arma: el juego no los publica.</p></div>`;
@@ -697,10 +710,11 @@
       v.a0max && ['⏱️ De 0 a NAV · de NAV a 0', `${num(v.a0max, 1)} s · ${num(v.max0, 1)} s`],
       v.cap && ['🔋 Turbo: capacitor', `${num(v.cap)} · se llena en ${num(v.lleno, 1)} s${v.espera ? ` (empieza a los ${num(v.espera, 1)} s)` : ''}`],
       g.p && ['🔄 Giro (cabeceo · guiñada · alabeo)', `${num(g.p)} · ${num(g.y)} · ${num(g.r)} °/s`],
-      g.pb && ['🔄 Con boost', `${num(g.pb)} · ${num(g.yb)} · ${num(g.rb)} °/s`],
+      g.pb && [`🔄 Con turbo ${D.curvas ? '<span class="as-medir" title="El juego trae dos multiplicadores de turbo (×1,2 y ×1,15): falta medir cuál usa">por medir</span>' : ''}`, `${num(g.pb)} · ${num(g.yb)} · ${num(g.rb)} °/s`],
       n.acel && [`🚀 Aceleración adelante <small title="Empuje de todos los motores principales entre el peso con el equipo de fábrica">≈ calculada</small>`, `${num(n.acel[0], 1)} G`],
-      ...(n.prop || []).filter((t) => t.g < 60).map((t) => [`🧭 Propulsores ${({ Main: 'principales', Maneuver: 'de maniobra', Retro: 'de frenado', VTOL: 'VTOL' })[t.t] || t.t}`, `${t.c}× · ${num(t.g, 1)} G`]),
+      ...(n.prop || []).filter((t) => t.g < 60).map((t) => [`🧭 Propulsores ${({ Main: 'principales', Maneuver: 'de maniobra <span class="as-medir" title="Lateral, arriba y abajo van juntos: el juego no dice hacia dónde apunta cada uno">por medir</span>', Retro: 'de frenado', VTOL: 'VTOL' })[t.t] || t.t}`, `${t.c}× · ${num(t.g, 1)} G`]),
       c.h && ['⛽ Hidrógeno', `${num(c.h, 2)} SCU`],
+      c.h && n.hidGasto?.principal && ['⛽ A fondo hacia delante, dura ≈ <span class="as-medir" title="Con el gasto del juego leído como SCU por segundo; la unidad no está escrita en el juego. Mídelo: 5 minutos a fondo.">por medir</span>', `${num(c.h / n.hidGasto.principal / 60)} min`],
       c.q && ['🌀 Combustible cuántico', `${num(c.q, 2)} SCU`],
       al?.a && [`📏 Alcance cuántico${al.motor ? ` con ${esc(al.motor)}` : ''}${al.b ? ` <small title="Se calcula con el gasto del motor mientras viaja. El juego guarda otro dato, más antiguo, que daría ${num(al.b, 1)} Gm.">≈ calculado</small>` : ''}`, `${num(al.a, 1)} Gm`],
       q.vel && ['🌀 Salto cuántico', `${num(q.vel)} km/s · carga en ${num(q.carga, 1)} s`],
@@ -987,7 +1001,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270400'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270500'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;

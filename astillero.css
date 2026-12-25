@@ -496,3 +496,5 @@ body.menu-abierto .as-flota { display: none; }
 .c3-donde-l { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; } .c3-donde-l button { min-height: 44px; border: 1px solid var(--borde-campo); background: var(--fondo2); color: var(--texto); border-radius: 10px; padding: .25rem .7rem; cursor: pointer; font: inherit; text-align: left; } .c3-donde-l button small { display: block; color: var(--suave); font-size: .75rem; } .c3-donde-l button:hover { border-color: #e67e22; }
 
 .as-oper { margin-top: .6rem; border: 1px solid #1f5866; background: #0f2226; border-radius: 12px; padding: .5rem .7rem; } .as-oper small { color: var(--suave); }
+
+.as-medir { display: inline-block; font-size: .7rem; font-weight: 700; color: #ffd070; border: 1px dashed #9f651f; border-radius: 6px; padding: 0 .35rem; margin-left: .25rem; vertical-align: middle; cursor: help; }
