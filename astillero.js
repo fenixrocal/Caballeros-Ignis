@@ -1264,7 +1264,26 @@
     abrirNave(id, false);
   }
 
+  // Naves que la Wiki llama igual (Idris-P, Carrack…): se les agrega de qué versión son, sacado de su clase del juego
+  const PALABRA_VERSION = { Display: 'de exhibición', BIS2950: 'BIS 2950', FW: 'Fleet Week', TSG: 'TSG', GS: 'GS', Plat: 'Platinum', Military: 'militar', Stealth: 'sigilo', StealthIndustrial: 'sigilo industrial', Indust: 'industrial', Collector: 'Wikelo', BALLISTIC: 'balística', Boarded: 'abordada', ShatteredBlade: 'Shattered Blade', TEMP: '', Cargo: 'carga', Medical: 'médica', Exec: '' };
+  function distinguirNombres(naves) {
+    const grupos = new Map();
+    for (const n of naves) grupos.set(n.n, [...(grupos.get(n.n) || []), n]);
+    for (const g of grupos.values()) {
+      if (g.length < 2) continue;
+      const partes = g.map((n) => (n.clase || '').split('_'));
+      let comun = 0; while (partes.every((p) => p[comun] !== undefined && p[comun] === partes[0][comun])) comun++;
+      const vistos = new Map();
+      g.forEach((n, i) => {
+        const extra = partes[i].slice(comun).filter((x) => !/^(Exec|Mk\d|\w{4}$)$/.test(x) || PALABRA_VERSION[x] !== undefined).map((x) => PALABRA_VERSION[x] ?? x).filter(Boolean).join(' ');
+        let et = extra || (g.some((o, j) => j !== i && partes[j].length > partes[i].length) ? '' : 'variante');
+        const k = et; vistos.set(k, (vistos.get(k) || 0) + 1); if (vistos.get(k) > 1) et = `${et ? et + ' ' : ''}${vistos.get(k)}`.trim();
+        if (et) { n.nBase = n.n; n.n = `${n.n} (${et})`; }
+      });
+    }
+  }
   Ignis.datos('astillero').then((d) => {
+    distinguirNombres(d.naves);
     D = d;
     if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; }
     $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
