@@ -157,6 +157,8 @@
   }
   const regenDe = (nave, cfg) => { const e = escudosActivos(nave, cfg).activos; let r = 0; for (const [k, s] of todas(nave.r, '', cfg)) if (e.has(k)) r += pz(s, k, cfg)?.regen || 0; return r; };
 
+  // Piezas que la Wiki trae sin sus puntos: medido en el panel de energía de la nave
+  const USA_FALTA = { Frontline: 6 };
   /** Totales de una nave con una configuración (cfg vacía = de fábrica) */
   function totales(nave, cfg = {}) {
     const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, inst: [], misiles: 0, danoMis: 0, q: 0, precio: 0 }, plantas = [], esc2 = escudosActivos(nave, cfg);
@@ -169,7 +171,7 @@
       if (s.t === 'planta' && p.da) plantas.push(p);
       if (s.t === 'enfriador') t.frio += p.frio || 0;
       if (s.t === 'misil') { t.misiles++; t.danoMis += valor(p, 'misil') || 0; }
-      if (s.t === 'quantum') t.q += p.usa || 0;
+      if (s.t === 'quantum') { t.q += p.usa ?? USA_FALTA[p.n] ?? 0; t.conQ = true; }
       const g = DE_TIPO[s.t];
       if (g && g !== 'QuantumDrive' && p.usa) t.pide[g] = (t.pide[g] || 0) + p.usa;
       // Como en el juego: cada enfriador tiene su propia barra de puntos; lo demás va en una barra por grupo
@@ -177,6 +179,15 @@
     }
     // Lo que no son piezas cambiables (motores, soporte vital, tractor…) sale de la ficha de la nave
     for (const [g, v] of Object.entries(nave.pe?.pide || {})) if (!(g in t.pide) && !Object.values(DE_TIPO).includes(g)) t.pide[g] = v;
+    // Piezas propias sin sus puntos en los datos (el radar de la Idris, los enfriadores y escudos de la Javelin): vale el total de la ficha
+    for (const g of ['Radar', 'Shield', 'WeaponGun', 'Cooler']) {
+      const v = nave.pe?.pide?.[g]; if (!v || g in t.pide) continue;
+      t.pide[g] = v;
+      if (g === 'Cooler') { const ks = [...todas(nave.r, '', cfg)].filter(([, s]) => s.t === 'enfriador').map(([k]) => k); for (const k of ks.length ? ks : ['0']) t.inst.push({ k: `Cooler#${k}`, g, pide: v / (ks.length || 1) }); }
+    }
+    // Las armas comparten una reserva fija por nave: aunque los cañones gasten más, no acepta más puntos que ese tope
+    const reserva = nave.pe?.tope?.WeaponGun;
+    if (reserva > 0 && t.pide.WeaponGun) t.pide.WeaponGun = Math.min(t.pide.WeaponGun, reserva);
     t.gen = energiaDe(plantas) || nave.pe?.gen || 0;
     t.pideTotal = Object.values(t.pide).reduce((a, b) => a + b, 0);
     return t;
@@ -431,16 +442,14 @@
   const REP = {}; // por nave: { modo, puntos: {grupo: n} | null (auto) }
   function grupos(n, t, modo) {
     const tope = n.pe?.tope || {}, lista = [];
-    for (const x of t.inst) {
-      if (x.g === 'QuantumDrive' && modo !== 'nav') continue;
-      if (x.g === 'Shield' && modo === 'nav') continue;
-      lista.push({ ...x });
-    }
-    if (modo !== 'nav' && t.pide.WeaponGun) lista.push({ k: 'WeaponGun', g: 'WeaponGun', pide: t.pide.WeaponGun, max: Math.ceil(Math.max(t.pide.WeaponGun, tope.WeaponGun || 0)) });
-    if (modo !== 'nav' && t.pide.Shield) lista.push({ k: 'Shield', g: 'Shield', pide: t.pide.Shield });
+    // Siempre las mismas barras en los dos modos; las que el modo no usa salen apagadas (off)
+    const nav = modo === 'nav';
+    for (const x of t.inst) lista.push({ ...x });
+    if (t.pide.WeaponGun) lista.push({ k: 'WeaponGun', g: 'WeaponGun', pide: t.pide.WeaponGun, max: Math.ceil(tope.WeaponGun || t.pide.WeaponGun), off: nav });
+    if (t.pide.Shield) lista.push({ k: 'Shield', g: 'Shield', pide: t.pide.Shield, off: nav });
     for (const g of ['Radar', 'WeaponMining']) if (t.pide[g]) lista.push({ k: g, g, pide: t.pide[g] });
     for (const [g, v] of Object.entries(t.pide)) if (!Object.values(DE_TIPO).includes(g)) lista.push({ k: g, g, pide: v });
-    if (modo === 'nav' && !lista.some((x) => x.g === 'QuantumDrive')) lista.push({ k: 'QuantumDrive', g: 'QuantumDrive', pide: Math.max(t.q, 1) });
+    if (t.conQ) lista.push({ k: 'QuantumDrive', g: 'QuantumDrive', pide: Math.max(t.q, 1), off: !nav });
     lista.sort((a, b) => ORDEN_AUTO.indexOf(a.g) - ORDEN_AUTO.indexOf(b.g));
     const cuenta = {}, vistos = {};
     for (const x of lista) cuenta[x.g] = (cuenta[x.g] || 0) + 1;
@@ -456,17 +465,19 @@
   function reparto(n, t) {
     const r = (REP[n.id] ||= { modo: 'scm', puntos: null });
     const gs = grupos(n, t, r.modo), gen = Math.floor(t.gen);
+    // En cuántico, el motor cuántico va primero
+    const act = gs.filter((g) => !g.off).sort((a, b) => (b.g === 'QuantumDrive') - (a.g === 'QuantumDrive'));
     let puntos = r.puntos;
     if (!puntos) { // Auto: reparte en proporción a lo que pide cada grupo; lo que sobra, por prioridad
       puntos = {};
       const quiere = (g) => Math.min(g.max, Math.ceil(g.pide));
-      const total = gs.reduce((a, g) => a + quiere(g), 0) || 1;
+      const total = act.reduce((a, g) => a + quiere(g), 0) || 1;
       const f = Math.min(1, gen / total);
       let quedan = gen;
-      for (const g of gs) { const v = Math.min(quiere(g), Math.max(1, Math.floor(quiere(g) * f)), quedan); puntos[g.k] = v; quedan -= v; }
-      for (const g of gs) { while (quedan > 0 && puntos[g.k] < quiere(g)) { puntos[g.k]++; quedan--; } }
+      for (const g of act) { const v = Math.min(quiere(g), g.g === 'QuantumDrive' ? quiere(g) : Math.max(1, Math.floor(quiere(g) * f)), quedan); puntos[g.k] = v; quedan -= v; }
+      for (const g of act) { while (quedan > 0 && puntos[g.k] < quiere(g)) { puntos[g.k]++; quedan--; } }
     }
-    const usados = gs.reduce((a, g) => a + Math.min(puntos[g.k] || 0, g.max), 0);
+    const usados = act.reduce((a, g) => a + Math.min(puntos[g.k] || 0, g.max), 0);
     return { modo: r.modo, auto: !r.puntos, gs, puntos, usados, gen };
   }
   /** ⚙️ Lo que la nave puede hacer con este reparto (aproximado: proporcional a los puntos; el juego usa sus propias curvas).
@@ -494,20 +505,20 @@
       <div class="as-fila"><span>🛡️ Escudo</span><b>${lineaEsc}</b></div>
       <div class="as-fila"><span>⚔️ Armas de energía</span><b>${nav ? 'apagadas' : P.ene ? `${pc(fA)} · ≈ ${num(dpsE)} DPS <span class="as-medir" title="El juego no dice cuánto se carga el condensador con menos puntos">por medir</span>` : '—'}</b></div>
       <div class="as-fila"><span>🟠 Balísticas</span><b>${nav ? 'apagadas' : P.fis ? `${num(dpsF)} DPS (mientras haya munición)` : '—'}</b></div>
-      <div class="as-fila"><span>🌀 Motor cuántico</span><b>${nav ? `listo (${pc(fQ)})` : 'apagado en combate'}</b></div>
+      <div class="as-fila"><span>🌀 Motor cuántico</span><b>${!t.conQ ? 'no tiene' : nav ? `listo (${pc(fQ)})` : 'apagado en combate'}</b></div>
       <p class="nota">La ficha de arriba sigue mostrando lo de fábrica (${num(t.dps)} DPS, escudo ${num(t.escudo)}). No se cuenta el calor ni la recarga del condensador de cada arma: el juego no los publica.</p></div>`;
   }
   function energia(n, t, serie, R) {
     const quedan = R.gen - R.usados;
     const cols = R.gs.map((g) => {
-      const v = Math.min(R.puntos[g.k] || 0, g.max);
+      const v = g.off ? 0 : Math.min(R.puntos[g.k] || 0, g.max);
       let celdas = '';
-      for (let i = g.max - 1; i >= 0; i--) celdas += `<button type="button" class="${i < v ? 'on' : ''}" data-punto="${g.k}:${i + 1}" aria-label="${esc(g.nom)}: ${i + 1} puntos"></button>`;
-      const req = Math.min(g.max, Math.ceil(g.pide)), falta = v < req;
+      for (let i = g.max - 1; i >= 0; i--) celdas += `<button type="button" class="${i < v ? 'on' : ''}" data-punto="${g.k}:${i + 1}" ${g.off ? 'disabled' : ''} aria-label="${esc(g.nom)}: ${i + 1} puntos"></button>`;
+      const req = Math.min(g.max, Math.ceil(g.pide)), falta = !g.off && v < req;
       const nombre = g.nom;
-      return `<div class="as-col ${falta ? 'corto' : ''}" title="${esc(nombre)}: pide ${num(g.pide, 1)}"><b>${v}/${req}</b><div class="celdas">${celdas}</div>
-        <span>${icoE(g.g) || (GRUPO[g.g] || '').split(' ')[0]}</span><small>${esc(nombre)}</small>${falta ? `<em>Faltan ${req - v}</em>` : ''}
-        <span class="masmenos"><button type="button" data-menos="${g.k}" aria-label="Quitar un punto a ${esc(nombre)}">−</button><button type="button" data-mas="${g.k}" aria-label="Dar un punto a ${esc(nombre)}">+</button></span></div>`;
+      return `<div class="as-col ${falta ? 'corto' : ''} ${g.off ? 'apagada' : ''}" title="${esc(nombre)}: pide ${num(g.pide, 1)}"><b>${g.off ? '–' : v}/${req}</b><div class="celdas">${celdas}</div>
+        <span>${icoE(g.g) || (GRUPO[g.g] || '').split(' ')[0]}</span><small>${esc(nombre)}</small>${falta ? `<em>Faltan ${req - v}</em>` : g.off ? '<em>Apagado</em>' : '<em></em>'}
+        <span class="masmenos"><button type="button" ${g.off ? 'disabled' : ''} data-menos="${g.k}" aria-label="Quitar un punto a ${esc(nombre)}">−</button><button type="button" ${g.off ? 'disabled' : ''} data-mas="${g.k}" aria-label="Dar un punto a ${esc(nombre)}">+</button></span></div>`;
     }).join('');
     const pasa = t.pideTotal > t.gen + 0.01;
     return `<section class="as-grupo">
