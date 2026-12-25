@@ -488,8 +488,8 @@
     const fE = nav ? 0 : fr('Shield'), fA = nav ? 0 : fr('WeaponGun'), fQ = nav ? fr('QuantumDrive') : 0;
     const dpsE = P.ene * fA, dpsF = nav ? 0 : P.fis + P.dis; // las balísticas no se cargan de la planta: siguen mientras haya munición
     const pc = (f) => `${Math.round(f * 100)} %`;
-    // 🛡️ Regeneración medida por la Orden con el Laboratorio (Super Hornet Mk II, 25 de diciembre de 2026: 282 / 744 / 1 173 HP/s con 2 / 4 / 6 puntos):
-    // cada escudo recibe primero su mínimo, el resto llena los escudos en orden; cada uno regenera regen × escalón × (puntos / máximo) × (1 − decae).
+    // 🛡️ Regeneración medida por la Orden con el Laboratorio (Super Hornet Mk II con 3 FR-66, 25 de diciembre de 2026: 423 / 1 112 / 1 757 HP/s con 2 / 4 / 6 puntos):
+    // cada escudo recibe primero su mínimo, el resto llena los escudos en orden; cada uno regenera regen × escalón × (puntos / máximo). Error ≤ 3 %.
     let rA = 0, conEsc = false;
     if (!nav) {
       const ea = escudosActivos(n, cfg).activos, g = R.gs.find((y) => y.g === 'Shield'); let quedan = g ? Math.min(R.puntos[g.k] || 0, g.max || 99) : 0;
@@ -499,10 +499,10 @@
       for (const { p, q } of L) {
         if (!p.rinde) { rA += p.regen * fE; continue; }
         conEsc = true; const paso = [...p.rinde].reverse().find(([d]) => q >= d), m = paso ? paso[1] : 0;
-        rA += p.regen * m * (p.pmax ? q / p.pmax : 1) * (1 - (p.decae ?? 0));
+        rA += p.regen * m * (p.pmax ? q / p.pmax : 1);
       }
     }
-    const lineaEsc = nav ? 'apagado en cuántico' : conEsc ? `${pc(fE)} · regenera ≈ <b>${num(rA)}/s</b> <span class="as-medido" title="Fórmula medida en el juego por la Orden con el Laboratorio (error menor al 3 % si la nave llevaba AllStop). Falta confirmar qué escudos tenía: con FR-66 la regeneración real sería un 35 % más baja que esta fórmula.">✔ medido · por confirmar</span>` : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`;
+    const lineaEsc = nav ? 'apagado en cuántico' : conEsc ? `${pc(fE)} · regenera ≈ <b>${num(rA)}/s</b> <span class="as-medido" title="Fórmula medida en el juego por la Orden con el Laboratorio (Super Hornet Mk II con 3 FR-66): error de 3 % o menos">✔ medido</span>` : `${pc(fE)} · regenera ≈ ${num(regen * fE)}/s`;
     return `<div class="as-oper"><b>⚙️ Con este reparto</b> <small>(aproximado, proporcional a los puntos)</small>
       <div class="as-fila"><span>🛡️ Escudo</span><b>${lineaEsc}</b></div>
       <div class="as-fila"><span>⚔️ Armas de energía</span><b>${nav ? 'apagadas' : P.ene ? `${pc(fA)} · ≈ ${num(dpsE)} DPS <span class="as-medir" title="El juego no dice cuánto se carga el condensador con menos puntos">por medir</span>` : '—'}</b></div>
@@ -622,10 +622,9 @@
   }
   function panelDefensa(n, cfg, t) {
     const regen = regenDe(n, cfg), ea = escudosActivos(n, cfg);
-    let real = 0; for (const [k, s] of todas(n.r, '', cfg)) if (ea.activos.has(k)) { const p = pz(s, k, cfg); if (p?.regen) real += p.regen * (1 - (p.decae ?? 0)); }
     const b = n.blindaje || {}, pct = (x) => (x == null ? 'Sin datos' : `${Math.round(x * 100)} %`);
     return `<section class="as-grupo"><h3>🛡️ Defensa</h3>
-      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b>${real && Math.abs(real - regen) > 1 ? `<small>en el juego ≈ <b>${num(real)}</b> <span class="as-medido" title="Medido por la Orden con el Laboratorio: con todos los puntos, el escudo sube un 25 % menos que su número de fábrica. Falta confirmar qué escudos llevaba la nave de la prueba.">✔ medido · por confirmar</span></small>` : ''}</div></div>${ea.puestos > ea.activos.size ? `
+      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b></div></div>${ea.puestos > ea.activos.size ? `
       <p class="nota">🛡️ Lleva ${ea.puestos} escudos, pero solo <b>${ea.activos.size}</b> trabajan a la vez; ${ea.puestos - ea.activos.size === 1 ? 'el otro queda' : 'los demás quedan'} de repuesto. Aquí se cuentan los ${ea.activos.size} primeros.</p>` : ''}
       <div class="as-fila"><span>❤️ Vida vital (lo que hay que romper)</span><b>${n.vital ? num(n.vital) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>🧱 Vida de todo el casco</span><b>${n.casco ? num(n.casco) : 'Sin datos'}</b></div>
@@ -1060,7 +1059,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271200'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271300'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;

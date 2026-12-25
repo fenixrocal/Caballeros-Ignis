@@ -11,11 +11,18 @@
         "version": "5.0.0"
       },
       "regen": {
+        "escudos": "3× FR-66 (sin craftear) + planta JS-400",
         "puntos": {
-          "2": 282,
-          "4": 744,
-          "6": 1173
+          "2": 423,
+          "4": 1112,
+          "6": 1757
         },
+        "porSegundo": {
+          "2": 3.8,
+          "4": 10.0,
+          "6": 15.8
+        },
+        "vidaTotal": 11121,
         "espera": [
           12.1,
           15.2,
@@ -23,7 +30,7 @@
         ],
         "fecha": "2026-12-25",
         "version": "5.0.0",
-        "escudos": "por confirmar: AllStop (de fábrica, cuadra con decae 0,25) o FR-66 sin craftear (quedaría un factor de 0,65 sin explicar)"
+        "nota": "Los 3 escudos suman vida; los puntos (máx. 6) solo llegan a 2 escudos."
       }
     }
   }
