@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-25T20:02:36.557Z",
+ "actualizado": "2026-12-25T21:01:36.589Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -150,9 +150,18 @@
      },
      "wikelo-noxy-mod": {
       "normal": 1
+     },
+     "arma-c54-smg": {
+      "normal": 1
+     },
+     "arma-killshot-rifle": {
+      "normal": 1
+     },
+     "casco-the-butcher-helmet": {
+      "normal": 1
      }
     },
-    "fichas": 120,
+    "fichas": 10,
     "ins": [
      "primera-carta",
      "trato-cumplido"
