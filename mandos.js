@@ -551,6 +551,7 @@
     const d = new DOMParser().parseFromString(texto, 'application/xml');
     if (d.querySelector('parsererror') || !d.querySelector('ActionMaps, ActionProfiles, actionmap')) throw new Error('Ese archivo no parece un actionmaps.xml de Star Citizen.');
     doc = d; productos = {}; original = null;
+    document.dispatchEvent(new CustomEvent('mandos:xml', { detail: d })); // ⌨️ teclado.js dibuja el teclado y el ratón con este mismo archivo
     for (const o of d.querySelectorAll('options[type="joystick"]')) productos[o.getAttribute('instance')] = (o.getAttribute('Product') || '').replace(/\s*\{[^}]*\}\s*$/, '').trim();
     let n = 0, maxB = {}, maxH = {};
     est.asig = {}; extra = []; aprendido = {}; // manda lo que ya tienes en el juego; «Rellenar lo que falta» completa el resto
