@@ -285,16 +285,17 @@
             ${cifra('🔥 Velocidad máxima', n.vel?.max, null, 0, ' m/s')}
             ${n.precio ? cifra('💰 Nave en el juego', n.precio, null, 0, ' aUEC') : ''}
           </div>
-          <div class="as-controles">
+          ${operativo(n, tuya, R)}
+        </div>
+        <div class="as-energia as-cab-energia">${energia(n, tuya, serie, R)}</div>
+      </div>
+      <div class="as-controles">
           ${barraHangar(n.id)}
           ${barraVersiones(n)}
           ${kitDe(n)}
           ${AVISO ? `<p class="nota as-aviso-v">💾 ${esc(AVISO)}</p>` : ''}
           <p class="nota">${cambios ? `✎ <b>${esc(nombreV(versiones(n.id), versiones(n.id).act))}</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica. <button type="button" class="boton secundario chico" id="as-reset">↺ Vaciar esta versión</button>` : 'De fábrica. Toca <b>✎ Cambiar</b> en una ranura para armar tu versión.'}</p>
           ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button></p>' : ''}
-          </div>
-        </div>
-        <div class="as-energia as-cab-energia">${energia(n, tuya, serie, R)}</div>
       </div>
       <div class="as-resumen" aria-label="Resumen de tu versión" data-version="${D.juego ? `Datos ${esc(D.juego)}` : D.parcial ? `Armas y escudos ${esc(D.parcial)}` : `Datos ${esc(D.version.split('-')[0])}`}">
         <span title="Suma de todas las armas, torretas incluidas">${ico('arma')}<small>DPS</small><b>${num(tuya.dps)}</b></span>
@@ -518,10 +519,11 @@
       </div>
       <p style="margin:.5rem 0 .2rem">Usas <b>${R.usados}</b> de <b>${R.gen}</b> puntos de la planta${serie && Math.abs(serie.gen - t.gen) > 0.05 ? ` (de fábrica ${num(serie.gen, 1)})` : ''}. ${quedan > 0 ? `Te quedan <b>${quedan}</b>.` : ''}</p>
       <div class="as-cols">${cols}</div>
-      ${operativo(n, t, R)}
+      <details class="as-e-notas"><summary>ℹ️ Cómo funciona</summary>
       <p class="nota" style="margin:.4rem 0">Toca un cuadrito para darle o quitarle puntos a ese grupo. Las columnas en naranja tienen menos puntos de los que piden: funcionan más lento o más débiles.</p>
       <p class="nota" style="margin:.2rem 0">${pasa ? `⚠️ Con todo encendido pide <b>${num(t.pideTotal, 1)}</b> y la planta da <b>${num(t.gen, 1)}</b>: en el juego hay que repartir según lo que hagas.` : '✅ La planta alcanza para tener todo encendido.'}${n.pe?.cuantico ? ` En cuántico la nave pide ${num(n.pe.cuantico, 1)} (escudos y armas se apagan).` : ''}</p>
       <p class="nota" style="margin:.2rem 0">Aproximado con los números del juego (versión ${esc(D.version.split('-')[0])}): el juego reparte por pieza.</p>
+      </details>
     </section>`;
   }
   // ⚔️ Daño por fuente: piloto, torretas tripuladas, remotas y defensa de punto
@@ -809,7 +811,6 @@
   const ponerTienda = (id, k) => { const x = leerT(); if (k) x[id] = k; else delete x[id]; try { localStorage.setItem(TIENDA, JSON.stringify(x)); } catch {} };
   function itemsCarro() {
     const m = new Map(), suma = (id, campo) => { if (!D.piezas[id]) return; const x = m.get(id) || { id, auto: 0, mano: 0 }; x[campo]++; m.set(id, x); };
-    if (abierta) for (const id of Object.values(cfgDe(abierta.id))) suma(id, 'auto');
     for (const id of carro()) suma(id, 'mano');
     return [...m.values()].map((x) => ({ ...x, n: x.auto + x.mano, p: D.piezas[x.id], t: tiendaDe(x.id) }));
   }
@@ -833,7 +834,7 @@
     const fila = (x) => {
       const sub = (x.t?.p || 0) * x.n; total += sub; piezas += x.n;
       const opciones = (x.p.tiendas || []).map((t) => `<option value="${esc(claveT(t))}" ${x.t && claveT(t) === claveT(x.t) ? 'selected' : ''}>${Ignis.dinero(t.p)} · ${esc(t.t)}${t.l && !t.t.includes(t.l) ? ` · ${esc(t.l)}` : ''}</option>`).join('');
-      return `<div class="cr-item">${ico(x.p.t)}<div class="cr-nom"><b>${esc(x.p.n)}</b><small>S${x.p.tam ?? '?'} · ${x.auto ? `${x.auto} de tu versión` : 'agregada a mano'}</small>
+      return `<div class="cr-item">${ico(x.p.t)}<div class="cr-nom"><b>${esc(x.p.n)}</b><small>S${x.p.tam ?? '?'} · ${x.n > 1 ? `${x.n} piezas` : '1 pieza'}</small>
         ${opciones ? '' : `<small>${x.p.craft ? '🛠️ No se vende: se fabrica' : 'No se vende en tiendas'}</small>`}</div>
         <div class="cr-cant"><button type="button" data-cmenos="${esc(x.id)}" ${x.mano ? '' : 'disabled'} aria-label="Una menos">−</button><b>${x.n}</b><button type="button" data-cmas="${esc(x.id)}" aria-label="Una más">+</button></div>
         <div class="cr-sub">${x.t ? Ignis.dinero(sub) : '—'}</div>
@@ -848,9 +849,9 @@
         ${paradas.size ? `<section class="cr-ruta"><h4>🗺️ Ruta de compra · ${paradas.size} parada${paradas.size > 1 ? 's' : ''}</h4><ol>${[...paradas.values()].map((g) => `<li>${esc(g.s)} › ${esc(g.l)}</li>`).join('')}</ol>
           <button type="button" class="boton secundario chico" data-carro-ruta="1">🧭 Menos paradas</button> <button type="button" class="boton secundario chico" data-carro-barato="1">💰 Lo más barato</button></section>` : ''}
         <p class="cr-total"><span>${piezas} pieza${piezas !== 1 ? 's' : ''} · total</span><b>${Ignis.dinero(total)}</b></p>
-        <p class="nota">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>, que reporta la comunidad. Las piezas «de tu versión» salen solas de lo que cambiaste en la nave; las demás las agregas con 🛒.</p>`
+        <p class="nota">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a>, que reporta la comunidad. Solo entra lo que agregas tú con 🛒. Con «➕ Las de mi versión» agregas de una vez las piezas que cambiaste en tu nave.</p>`
       : '<p>Tu carrito está vacío. Cambia piezas de tu nave o agrégalas con 🛒.</p>'}</div>
-      <footer><button type="button" class="boton secundario chico" data-carro-copiar="1">📋 Copiar la lista</button><button type="button" class="boton secundario chico as-quitar" data-carro-vaciar="1">🗑️ Vaciar lo agregado</button></footer></aside>`);
+      <footer><button type="button" class="boton secundario chico" data-carro-copiar="1">📋 Copiar la lista</button><button type="button" class="boton secundario chico" data-carro-version="1" ${abierta && Object.keys(cfgDe(abierta.id)).length ? '' : 'disabled'}>➕ Las de mi versión</button><button type="button" class="boton secundario chico as-quitar" data-carro-vaciar="1">🗑️ Vaciar lo agregado</button></footer></aside>`);
     document.body.classList.add('menu-abierto');
     CARRO_TXT = [`🛒 ${abierta ? abierta.n + ' — ' : ''}lista de compras (Astillero Ignis)`, ...[...paradas.values()].flatMap((g, i) => [`${i + 1}. ${g.s} › ${g.l}`, ...[...g.tiendas].flatMap(([t, xs]) => xs.map((x) => `   • ${x.n}× ${x.p.n} — ${Ignis.dinero(x.t.p * x.n)} en ${t}`))]), ...sinTienda.map((x) => `   • ${x.n}× ${x.p.n} — no se vende${x.p.craft ? ' (se fabrica)' : ''}`), `Total: ${Ignis.dinero(total)}`].join('\n');
   }
@@ -864,7 +865,7 @@
   }
   function compras(n, cfg) {
     CARRO_RES = null;
-    const ids = [...Object.values(cfg), ...carro()];
+    const ids = carro(); // solo lo que agregaste con 🛒 (cambiar una pieza ya no la mete sola)
     const lista = ids.map((id) => ({ id, p: D.piezas[id] })).filter((x) => x.p);
     if (!lista.length) return '';
     let total = 0;
@@ -1044,7 +1045,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270800'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270900'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1375,6 +1376,8 @@
     pintarNaves();
   }
   document.addEventListener('click', (e) => {
+    const fila = !e.target.closest('button, a, input, select, label, summary') && e.target.closest('.as-ranura');
+    if (fila) { const c = fila.querySelector('[data-cambiar]'); if (c) { c.click(); return; } }
     const b = e.target.closest('button, th[data-orden], th[data-el-orden], tr[data-poner]');
     if (!b) { if (e.target.id === 'as-el-fondo') cerrarElegir(); return; }
     if (b.dataset.vsHg) { const [k, id] = b.dataset.vsHg.split('§'); VS[k] = id; VS['v' + k] = null; VS.t = 0; VS.juega = false; cancelAnimationFrame(VS.raf); return pintarVS(); }
@@ -1432,6 +1435,7 @@
     if (b.dataset.carroRuta) { menosParadas(); abrirCarro(); return pintarFicha(); }
     if (b.dataset.carroBarato) { try { localStorage.removeItem(TIENDA); } catch {} abrirCarro(); return pintarFicha(); }
     if (b.dataset.carroVaciar) { ponCarro([]); abrirCarro(); return pintarFicha(); }
+    if (b.dataset.carroVersion && abierta) { const l = carro(); for (const id of Object.values(cfgDe(abierta.id))) if (D.piezas[id]) l.push(id); ponCarro(l); abrirCarro(); return pintarFicha(); }
     if (b.dataset.carroCopiar) { navigator.clipboard?.writeText(CARRO_TXT).then(() => { b.textContent = '✅ Copiada'; }); return; }
     if (b.dataset.carroEn) { const [id, k] = b.dataset.carroEn.split('§'); ponerTienda(id, k); const l = carro(); l.push(id); ponCarro(l); b.textContent = '✅ Agregada'; b.disabled = true; return; }
     if (b.dataset.info) { cerrarElegir(); return ficha(b.dataset.info); }
