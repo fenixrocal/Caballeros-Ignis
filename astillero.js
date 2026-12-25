@@ -90,6 +90,7 @@
     if (p.t === 'quantum') x.push(p.carga && `carga ${num(p.carga, 1)} s`, p.enfria && `espera ${num(p.enfria, 1)} s`);
     if (p.t === 'misil') x.push(p.guia && `guía ${({ Infrared: 'infrarroja', Electromagnetic: 'electromagnética', CrossSection: 'por silueta' })[p.guia] || p.guia}`, p.fija && `fija en ${num(p.fija, 1)} s`, p.alc && `${num(p.alc)} m`);
     if (p.t === 'mineria') x.push(p.poder && `${num(p.poder[0])}–${num(p.poder[1])}`, p.alc && `${num(p.alc)} m`);
+    if (p.t === 'radar') x.push(p.ayuda && `ayuda de puntería hasta ${num(p.ayuda)} m`);
     if (D.parcial && (p.t === 'arma' || p.t === 'escudo') && p.v !== D.parcial) x.push(`⚠️ medida de la ${D.version.split('-')[0]}`);
     if (p.em) x.push(`EM ${num(p.em)}`);
     if (p.ir) x.push(`IR ${num(p.ir)}`);
@@ -141,15 +142,27 @@
   }
   const pz = (s, k, cfg) => conCalidad(puesta(s, k, cfg), cfg?._q?.[k]);
 
+  /** Energía de varias plantas juntas. En el juego no se suman tal cual: cada una da su parte (energía ÷ plantas) más su tamaño por cada planta extra.
+      Comprobado contra el total del juego en todas las naves de fábrica (302 de 302; 99 llevan 2 o más plantas). */
+  const energiaDe = (pl) => pl.reduce((a, p) => a + (pl.length > 1 ? Math.round(p.da / pl.length) + (p.tam || 0) * (pl.length - 1) : p.da), 0);
+
+  /** Escudos que trabajan a la vez: el juego pone un tope por nave (2) y los demás quedan de repuesto. Devuelve las rutas de los activos. */
+  function escudosActivos(nave, cfg = {}) {
+    const l = []; for (const [k, s] of todas(nave.r, '', cfg)) if (s.t === 'escudo' && pz(s, k, cfg)?.vida) l.push(k);
+    const tope = nave.pe?.tope?.Shield; return { activos: new Set(tope > 0 ? l.slice(0, tope) : l), puestos: l.length };
+  }
+  const regenDe = (nave, cfg) => { const e = escudosActivos(nave, cfg).activos; let r = 0; for (const [k, s] of todas(nave.r, '', cfg)) if (e.has(k)) r += pz(s, k, cfg)?.regen || 0; return r; };
+
   /** Totales de una nave con una configuración (cfg vacía = de fábrica) */
   function totales(nave, cfg = {}) {
-    const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, inst: [], misiles: 0, danoMis: 0, q: 0, precio: 0 };
+    const t = { dps: 0, alfa: 0, escudo: 0, gen: 0, frio: 0, pide: {}, inst: [], misiles: 0, danoMis: 0, q: 0, precio: 0 }, plantas = [], esc2 = escudosActivos(nave, cfg);
     for (const [k, s] of todas(nave.r, '', cfg)) {
       const p = pz(s, k, cfg);
       if (!p) continue;
+      if (s.t === 'escudo' && !esc2.activos.has(k)) continue; // de repuesto: ni da vida ni pide energía
       if (s.t === 'arma') { t.dps += p.dps || 0; t.alfa += p.alfa || 0; }
       if (s.t === 'escudo') t.escudo += p.vida || 0;
-      if (s.t === 'planta') t.gen += p.da || 0;
+      if (s.t === 'planta' && p.da) plantas.push(p);
       if (s.t === 'enfriador') t.frio += p.frio || 0;
       if (s.t === 'misil') { t.misiles++; t.danoMis += valor(p, 'misil') || 0; }
       if (s.t === 'quantum') t.q += p.usa || 0;
@@ -160,7 +173,7 @@
     }
     // Lo que no son piezas cambiables (motores, soporte vital, tractor…) sale de la ficha de la nave
     for (const [g, v] of Object.entries(nave.pe?.pide || {})) if (!(g in t.pide) && !Object.values(DE_TIPO).includes(g)) t.pide[g] = v;
-    if (!t.gen) t.gen = nave.pe?.gen || 0;
+    t.gen = energiaDe(plantas) || nave.pe?.gen || 0;
     t.pideTotal = Object.values(t.pide).reduce((a, b) => a + b, 0);
     return t;
   }
@@ -247,7 +260,7 @@
     const cambios = Object.keys(cfg).length;
     $('as-contenido').innerHTML = `
       <button type="button" class="boton secundario chico as-volver" id="as-volver">← Todas las naves</button>
-      <div class="as-resumen" aria-label="Resumen de tu versión" data-version="${D.parcial ? `Armas y escudos ${esc(D.parcial)}` : `Datos ${esc(D.version.split('-')[0])}`}">
+      <div class="as-resumen" aria-label="Resumen de tu versión" data-version="${D.juego ? `Datos ${esc(D.juego)}` : D.parcial ? `Armas y escudos ${esc(D.parcial)}` : `Datos ${esc(D.version.split('-')[0])}`}">
         <span title="Suma de todas las armas, torretas incluidas">${ico('arma')}<small>DPS</small><b>${num(tuya.dps)}</b></span>
         <span>${ico('fija')}<small>Por disparo</small><b>${num(tuya.alfa)}</b></span>
         <span>${ico('misil')}<small>Misiles</small><b>${tuya.danoMis ? num(tuya.danoMis) : '—'}</b></span>
@@ -257,7 +270,7 @@
       <div class="as-ficha-cab">
         <div class="as-ficha-foto">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}"><span class="credito">Imagen oficial de RSI</span>` : (n.tierra ? '🚙' : '🚀')}</div>
         <div>
-          <h2 style="margin:.2rem 0">${esc(n.n)} <span class="as-version" title="${D.parcial ? `Armas y escudos de la ${esc(D.parcial)} (de SCMDB); casco, blindaje y misiles de la ${esc(D.version.split('-')[0])} hasta que la Star Citizen Wiki suba la 5.0` : 'La Star Citizen Wiki todavía no publica los datos de la 5.0: los números son de esta versión'}">${D.parcial ? `Armas y escudos ${esc(D.parcial)} · resto ${esc(D.version.split('-')[0])}` : `Datos ${esc(D.version.split('-')[0])}`}</span></h2>
+          <h2 style="margin:.2rem 0">${esc(n.n)} <span class="as-version" title="${D.juego ? `Armas, escudos, misiles, blindaje, deflexión y vuelo de la ${esc(D.juego)}. La vida del casco y el peso siguen en la ${esc(D.version.split('-')[0])}` : D.parcial ? `Armas y escudos de la ${esc(D.parcial)} (de SCMDB); casco, blindaje y misiles de la ${esc(D.version.split('-')[0])} hasta que la Star Citizen Wiki suba la 5.0` : 'La Star Citizen Wiki todavía no publica los datos de la 5.0: los números son de esta versión'}">${D.juego ? `Datos ${esc(D.juego)} · casco y peso ${esc(D.version.split('-')[0])}` : D.parcial ? `Armas y escudos ${esc(D.parcial)} · resto ${esc(D.version.split('-')[0])}` : `Datos ${esc(D.version.split('-')[0])}`}</span></h2>
           <p class="nota" style="margin:0">${esc(n.fab)}</p>
           <div class="as-etiquetas">${n.tam ? `<span>Tamaño ${n.tam}</span>` : ''}${n.rol ? `<span>${esc(n.rol)}</span>` : ''}${n.crew?.[0] ? `<span>👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}</span>` : ''}${n.scu ? `<span class="verde">📦 ${num(n.scu)} SCU</span>` : ''}${n.tierra ? '<span>🚙 Terrestre</span>' : ''}</div>
           <div class="as-cifras">
@@ -282,7 +295,7 @@
         ${panelDano(n, cfg, tuya)}${panelDefensa(n, cfg, tuya)}
         <div class="as-energia">${energia(n, tuya, serie, R)}</div>
         ${secciones(n, cfg)}
-        ${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n)}${compras(n, cfg)}
+        ${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n, cfg)}${compras(n, cfg)}
       </div>
       <div class="as-anchos">${panelEscudo(n, cfg)}${carga(n)}</div>
       <div class="as-final">${duelo(n)}${comparar(n)}</div>`;
@@ -491,12 +504,18 @@
     return { abs, res, alEscudo, pasa, rebota, alCasco, defl };
   }
   const DEF = { esc: 100, arma: null };
+  /** El mismo cálculo en palabras, con un disparo de 100 */
+  function ejemploEscudo(A, s) {
+    const v = (t) => { const a = s > 0 ? entre(A.abs[t], s) ?? 1 : 0, r = s > 0 ? entre(A.res[t], s) ?? 0 : 0; return [100 * a * (1 - r), 100 * (1 - a)]; }, f = v('fis'), e = v('ene');
+    if (!s) return '💡 Sin escudo, todo el disparo llega al casco.';
+    return `💡 Un disparo de <b>100</b> con el escudo al ${Math.round(s * 100)} %: el <b>balístico</b> le baja <b>${num(f[0], 0)}</b> al escudo y <b>${num(f[1], 0)}</b> siguen hacia el casco; el de <b>energía</b> le baja <b>${num(e[0], 0)}</b> y ${e[1] > 0.5 ? `pasan ${num(e[1], 0)}` : 'no pasa nada al casco'}.`;
+  }
   function panelEscudo(n, cfg) {
     const A = absDe(n, cfg), s = DEF.esc / 100, b = n.blindaje || {}, pc = (x) => (x == null ? '—' : `${Math.round(x * 100)} %`);
     if (!Object.keys(A.abs).length && !n.defl) return '';
     const filas = TIPOS_D.map(([t, nom]) => {
       const abs = entre(A.abs[t], s), res = entre(A.res[t], s);
-      return `<tr><td>${nom}</td><td class="num">${s ? pc(abs) : '0 %'}</td><td class="num">${s ? pc(abs == null ? null : 1 - abs) : '100 %'}</td><td class="num">${s ? pc(res) : '—'}</td><td class="num">${pc(b[t])}</td><td class="num">${n.defl?.[t] ? num(n.defl[t]) : '—'}</td></tr>`;
+      return `<tr><td>${nom}</td><td class="num">${s ? pc(abs) : '0 %'}</td><td class="num">${s ? pc(abs == null ? null : 1 - abs) : '100 %'}</td><td class="num">${s ? pc(res) : '—'}</td><td class="num"><b>${s && abs != null ? `× ${num(abs * (1 - (res || 0)), 2)}` : '—'}</b></td><td class="num">${pc(b[t])}</td><td class="num">${n.defl?.[t] ? num(n.defl[t]) : '—'}</td></tr>`;
     }).join('');
     const armas = DEF.arma && D.piezas[DEF.arma];
     let calc = '';
@@ -511,23 +530,26 @@
     }
     return `<section class="as-grupo as-escudo"><h3>🔰 Escudo y blindaje: qué pasa con cada disparo</h3>
       <label class="as-esc-pct">Escudo al <input type="range" min="0" max="100" step="5" value="${DEF.esc}" data-def-esc="1"> <b>${DEF.esc} %</b></label>
-      <div class="as-tabla-caja"><table class="as-tabla"><thead><tr><th>Daño</th><th class="num" title="Absorción: la parte del daño que se queda en el escudo">Al escudo</th><th class="num">Pasa al casco</th><th class="num" title="Resistencia del escudo: cuánto menos vida pierde el escudo">Resiste</th><th class="num" title="Lo que recibe el casco por su blindaje">Blindaje</th><th class="num" title="Deflexión: si lo que pasa de una bala es menos que esto, rebota">Rebota bajo</th></tr></thead><tbody>${filas}</tbody></table></div>
-      <p class="nota">Fórmula del juego: al escudo va <b>daño × absorción × (1 − resistencia)</b> y al casco <b>daño × (1 − absorción) × lo que recibe el blindaje</b>. La absorción y la resistencia van del mínimo (escudo vacío) al máximo (lleno). Si lo que pasa de una bala es menor que la <b>deflexión</b>, rebota sin hacer daño. Datos de la Star Citizen Wiki.</p>
+      <div class="as-tabla-caja"><table class="as-tabla"><thead><tr><th>Daño</th><th class="num" title="Absorción: la parte del daño que se queda en el escudo">Al escudo</th><th class="num">Pasa al casco</th><th class="num" title="Resistencia del escudo: cuánto menos vida pierde el escudo">Resiste</th><th class="num" title="Absorción × (1 − resistencia): por cada punto de daño del arma, cuánta vida pierde el escudo">Baja al escudo</th><th class="num" title="Lo que recibe el casco por su blindaje">Blindaje</th><th class="num" title="Deflexión: si lo que pasa de una bala es menos que esto, rebota">Rebota bajo</th></tr></thead><tbody>${filas}</tbody></table></div>
+      <p class="nota">Fórmula del juego: al escudo va <b>daño × absorción × (1 − resistencia)</b> y al casco <b>daño × (1 − absorción) × lo que recibe el blindaje</b>. La absorción y la resistencia van del mínimo (escudo vacío) al máximo (lleno). Si lo que pasa de una bala es menor que la <b>deflexión</b>, rebota sin hacer daño.</p>
+      <p class="nota">${ejemploEscudo(A, s)}</p>
+      <p class="nota">📦 Absorción y resistencia: ${D.absorcion ? `<b>${esc(D.absorcion)}</b> (SCMDB; iguales en todos los escudos)` : `${esc(D.version.split('-')[0])} (Star Citizen Wiki)`}. ${D.juego ? `Blindaje y deflexión: <b>${esc(D.juego)}</b> (medidas del juego).` : D.absorcion && !D.version.startsWith(D.absorcion) ? `⚠️ Blindaje y <b>deflexión</b>: todavía de la ${esc(D.version.split('-')[0])}. En la ${esc(D.absorcion)} la deflexión cambió y puede ser más alta: más balas pueden rebotar de las que salen aquí.` : ''}</p>
       <label class="as-calc-arma">🎯 ¿Qué le hace esta arma? <input list="as-armas-lista" data-def-arma="1" placeholder="Escribe un arma: Attrition-5, Deadbolt…" value="${armas ? esc(armas.n) + ' S' + armas.tam : ''}"></label>
       <datalist id="as-armas-lista">${Object.values(D.piezas).filter((p) => p.t === 'arma' && p.dps && !p.propia).map((p) => `<option value="${esc(p.n)} S${p.tam}">`).join('')}</datalist>${calc}</section>`;
   }
   function panelDefensa(n, cfg, t) {
-    let regen = 0;
-    for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'escudo') regen += pz(s, k, cfg)?.regen || 0;
+    const regen = regenDe(n, cfg), ea = escudosActivos(n, cfg);
     const b = n.blindaje || {}, pct = (x) => (x == null ? 'Sin datos' : `${Math.round(x * 100)} %`);
     return `<section class="as-grupo"><h3>🛡️ Defensa</h3>
-      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b></div></div>
+      <div class="as-dos"><div class="as-cifra"><small>Escudo</small><b>${num(t.escudo)}</b></div><div class="as-cifra destacada"><small>Regenera por segundo</small><b>${regen ? num(regen) : '—'}</b></div></div>${ea.puestos > ea.activos.size ? `
+      <p class="nota">🛡️ Lleva ${ea.puestos} escudos, pero solo <b>${ea.activos.size}</b> trabajan a la vez; ${ea.puestos - ea.activos.size === 1 ? 'el otro queda' : 'los demás quedan'} de repuesto. Aquí se cuentan los ${ea.activos.size} primeros.</p>` : ''}
       <div class="as-fila"><span>❤️ Vida vital (lo que hay que romper)</span><b>${n.vital ? num(n.vital) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>🧱 Vida de todo el casco</span><b>${n.casco ? num(n.casco) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>🛡️ Blindaje</span><b>${b.vida ? num(b.vida) : 'Sin datos'}</b></div>
       <div class="as-fila"><span>Recibe del daño físico</span><b>${pct(b.fis)}</b></div>
       <div class="as-fila"><span>Recibe del daño de energía</span><b>${pct(b.ene)}</b></div>
-      <div class="as-fila"><span>Recibe de distorsión</span><b>${pct(b.dis)}</b></div></section>`;
+      <div class="as-fila"><span>Recibe de distorsión</span><b>${pct(b.dis)}</b></div>${b.gFis ? `
+      <div class="as-fila"><span title="Por cada punto de daño que recibe el blindaje, cuánta de su vida pierde">🔨 El blindaje se gasta (físico · energía)</span><b>${pct(b.gFis)} · ${pct(b.gEne)}</b></div>` : ''}</section>`;
   }
 
   // ⚔️ Duelo: simulación simple hecha por la Orden (el cálculo completo es ProteoDPS de Braisro28)
@@ -597,7 +619,7 @@
       DUELO.texto = [`⚔️ Duelo · Astillero Ignis`, titulo, `${n.n}: ${num(A.at.fis + A.at.ene + A.at.dis)} DPS al ${A.p} % → ${seg(A.t)}`, `${o.n}: ${num(B.at.fis + B.at.ene + B.at.dis)} DPS al ${B.p} % → ${seg(B.t)}`, `Datos ${D.version.split('-')[0]}${D.parcial ? ` (armas y escudos ${D.parcial})` : ''} · simulación simple`].join('\n');
       html = `<h2 class="as-vs-titulo">${esc(titulo)}</h2><div class="as-vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
         <p><button type="button" class="boton chico" data-vs-abrir="${esc(o.id)}">⚔️ Verlo en VS Ignis</button> <button type="button" class="boton secundario chico" id="as-vs-copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" id="as-vs-cambiar">⇄ Intercambiar</button></p>
-        <p class="nota">${D.parcial ? `<b>⚠️ Ojo:</b> las armas y los escudos ya son de la ${esc(D.parcial)}, pero el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}. El tiempo real puede ser mayor. ` : ''}Simulación simple de la Orden: todas las armas disparando, primero se baja el escudo y luego la vida vital del casco (con su blindaje). No cuenta penetración, calor, munición, regeneración ni misiles. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
+        <p class="nota">${D.juego ? '' : D.parcial ? `<b>⚠️ Ojo:</b> las armas y los escudos ya son de la ${esc(D.parcial)}, pero el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}. El tiempo real puede ser mayor. ` : ''}Simulación simple de la Orden: todas las armas disparando, primero se baja el escudo y luego la vida vital del casco (con su blindaje). No cuenta penetración, calor, munición, regeneración ni misiles. Cada nave con tu versión guardada. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
     }
     return `<section class="as-grupo as-duelo"><h3>⚔️ Duelo</h3>
       <div class="as-filtros"><input id="as-rival" list="as-naves-lista2" placeholder="¿Contra qué nave? Sabre, Arrow, Hornet…" value="${o ? esc(o.n) : ''}"><datalist id="as-naves-lista2">${lista}</datalist></div>${html}</section>`;
@@ -637,12 +659,19 @@
     };
     return `<section class="as-grupo as-carga"><h3>📦 Carga: ${num(tot)} SCU en ${g.length} rejilla${g.length > 1 ? 's' : ''}</h3>
       <div class="cg-lista">${g.slice(0, 24).map(caja).join('')}</div>${g.length > 24 ? `<p class="nota">Y ${g.length - 24} rejillas más.</p>` : ''}
-      <p class="nota">Cada cuadrito es una caja de 1 SCU (1,25 m). La caja más grande que cabe la pone el juego por rejilla${n.caja ? ` (en esta nave, hasta ${num(n.caja)} SCU)` : ''}. Medidas de la Star Citizen Wiki.</p></section>`;
+      <p class="nota">Cada cuadrito es una caja de 1 SCU (1,25 m). La caja más grande que cabe la pone el juego por rejilla${n.caja ? ` (en esta nave, hasta ${num(n.caja)} SCU)` : ''}. Medidas del juego.</p>
+      <p><button type="button" class="boton chico" data-carga3d="${esc(n.id)}">📦 Acomodar cajas en 3D</button></p></section>`;
   }
   // ✈️ Vuelo, combustible y blindaje
-  function vuelo(n) {
+  /** Alcance cuántico (Gm) con el motor de tu versión: a = lo que gasta el motor viajando (red de recursos del juego); b = el dato antiguo, que da más. */
+  function alcanceQ(n, cfg = cfgDe(n.id)) {
+    const q = n.comb?.q || n.qt?.comb; if (!q) return null;
+    for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'quantum') { const p = pz(s, k, cfg); if (!p) return null; return { motor: p.n, propio: p !== D.piezas[s.s], a: p.combGm ? q / p.combGm : p === D.piezas[s.s] && n.comb?.rango ? n.comb.rango : p.comb ? q / p.comb : null, b: p.combGm && p.comb ? q / p.comb : null }; }
+    return n.comb?.rango ? { a: n.comb.rango, b: null } : null;
+  }
+  function vuelo(n, cfg) {
     const g = n.giro || {}, c = n.comb || {}, b = n.blindaje || {}, v = n.vuelo || {}, q = n.qt || {};
-    const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)} %`), dur = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${num(s, 1)} s`);
+    const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)} %`), al = alcanceQ(n, cfg), dur = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${num(s, 1)} s`);
     const filas = [
       n.vel?.scm && ['🚀 Velocidad SCM (combate)', `${num(n.vel.scm)} m/s`],
       n.vel?.max && ['🛰️ Velocidad NAV (máxima)', `${num(n.vel.max)} m/s`],
@@ -652,13 +681,15 @@
       v.cap && ['🔋 Turbo: capacitor', `${num(v.cap)} · se llena en ${num(v.lleno, 1)} s${v.espera ? ` (empieza a los ${num(v.espera, 1)} s)` : ''}`],
       g.p && ['🔄 Giro (cabeceo · guiñada · alabeo)', `${num(g.p)} · ${num(g.y)} · ${num(g.r)} °/s`],
       g.pb && ['🔄 Con boost', `${num(g.pb)} · ${num(g.yb)} · ${num(g.rb)} °/s`],
-      ...(n.prop || []).map((t) => [`🧭 Propulsores ${({ Main: 'principales', Maneuver: 'de maniobra', Retro: 'de frenado', VTOL: 'VTOL' })[t.t] || t.t}`, `${t.c}× · ${num(t.g, 1)} G`]),
+      n.acel && [`🚀 Aceleración adelante <small title="Empuje de todos los motores principales entre el peso con el equipo de fábrica">≈ calculada</small>`, `${num(n.acel[0], 1)} G`],
+      ...(n.prop || []).filter((t) => t.g < 60).map((t) => [`🧭 Propulsores ${({ Main: 'principales', Maneuver: 'de maniobra', Retro: 'de frenado', VTOL: 'VTOL' })[t.t] || t.t}`, `${t.c}× · ${num(t.g, 1)} G`]),
       c.h && ['⛽ Hidrógeno', `${num(c.h, 2)} SCU`],
-      c.q && ['🌀 Combustible cuántico', `${num(c.q, 2)} SCU${c.rango ? ` · alcance ${num(c.rango, 1)} Gm` : ''}`],
+      c.q && ['🌀 Combustible cuántico', `${num(c.q, 2)} SCU`],
+      al?.a && [`📏 Alcance cuántico${al.motor ? ` con ${esc(al.motor)}` : ''}${al.b ? ` <small title="Se calcula con el gasto del motor mientras viaja. El juego guarda otro dato, más antiguo, que daría ${num(al.b, 1)} Gm.">≈ calculado</small>` : ''}`, `${num(al.a, 1)} Gm`],
       q.vel && ['🌀 Salto cuántico', `${num(q.vel)} km/s · carga en ${num(q.carga, 1)} s`],
-      q.viaje && ['🌀 Ejemplo: Port Olisar → ArcCorp', `${dur(q.viaje)} · ${num(q.viajeComb, 1)} de combustible`],
+      q.viaje && ['🌀 Ejemplo: Port Olisar → ArcCorp', dur(q.viaje)],
       v.vtol && ['🛬 Aceleración VTOL', `${num(v.vtol, 1)} m/s²`],
-      n.defl && ['🪨 Deflexión del blindaje (físico · energía)', `${num(n.defl.fis)} · ${num(n.defl.ene)} por bala`],
+      n.defl && [`🪨 Deflexión del blindaje (físico · energía)${!D.juego && D.absorcion && !D.version.startsWith(D.absorcion) ? ` <small>⚠️ de la ${esc(D.version.split('-')[0])}</small>` : ''}`, `${num(n.defl.fis)} · ${num(n.defl.ene)} por bala`],
       n.casco && ['🧱 Vida del casco', num(n.casco)],
       b.vida && ['🛡️ Blindaje', `${num(b.vida)} · recibe ${pct(b.fis)} físico, ${pct(b.ene)} energía`],
       n.dim && ['📏 Medidas', `${n.dim.map((x) => num(x, 1)).join(' × ')} m${n.masa ? ` · ${num(n.masa / 1000, 1)} t` : ''}`],
@@ -936,6 +967,17 @@
     if (window.IgnisVS3D) return ok(true);
     const sc = document.createElement('script'); sc.src = 'vs3d.js?v=202612262200'; sc.onload = () => ok(!!window.IgnisVS3D); sc.onerror = () => ok(false); document.head.append(sc);
   }));
+  // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
+  const CG = { a: null, b: null };
+  let C3 = null;
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612270200'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
+  async function pintarCarga() {
+    const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
+    c.innerHTML = '<p class="nota">Abriendo la bodega…</p>'; enlaceCarga();
+    const bien = await cargarC3(); if (tab !== 'carga') return;
+    if (!bien || !window.IgnisCarga.montar(c, { naves: D.naves, a: CG.a, b: CG.b, alCambiar: (a, b) => { CG.a = a; CG.b = b || null; enlaceCarga(); } })) c.innerHTML = carga(D.naves.find((n) => n.id === CG.a)) + '<p class="nota">Este navegador no pudo abrir el 3D; aquí van las bodegas en dibujo.</p>';
+  }
   const apagar3D = () => { if (VS.motor) { try { window.IgnisVS3D.destruir(); } catch {} VS.motor = false; } };
   const azarF = (n) => { const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
   // Disparos e impactos calculados por fórmula: el mismo segundo da siempre los mismos (para saltar en la línea de tiempo)
@@ -1105,10 +1147,9 @@
     const titulo = !Number.isFinite(R.fin) ? 'Ninguna destruye a la otra (se muestran 30 s)' : R.empate ? `Empate en ${seg(R.fin)}` : `Gana ${R[R.gana === 'a' ? 'A' : 'B'].n.n} en ${seg(R.fin)}`;
     const ficha = (X) => { // estadísticas de la nave y el daño de cada arma (con su versión y la calidad de lo fabricado)
       const t = totales(X.n, X.cfg), armas = new Map();
-      let regen = 0;
+      const regen = regenDe(X.n, X.cfg);
       for (const [k, s] of todas(X.n.r, '', X.cfg)) {
         const p = pz(s, k, X.cfg); if (!p) continue;
-        if (s.t === 'escudo') regen += p.regen || 0;
         if (s.t !== 'arma' || !p.dps) continue;
         const clave = `${p.n}|${p.cal ?? ''}`, a = armas.get(clave) || { p, n: 0 }; a.n++; armas.set(clave, a);
       }
@@ -1145,7 +1186,7 @@
     }, 30);
     return `<h2 class="vs-titulo">${esc(titulo)}</h2><div class="vs-par">${tarjeta(A, B, 'a')}${tarjeta(B, A, 'b')}</div>
       <p><button type="button" class="boton secundario chico" data-vs="copiar">📋 Copiar para Discord</button> <button type="button" class="boton secundario chico" data-vs="png">🖼️ Tarjeta PNG</button></p>
-      <p class="nota">Simulación de la Orden: todas las armas disparando; mientras hay escudo, cada bala se reparte entre el escudo y el casco según la <b>absorción</b> del escudo del rival (el físico pasa más), las balas que no pasan la <b>deflexión</b> del blindaje rebotan, y la distancia hace que las balas tarden y fallen. No cuenta penetración, calor, munición, regeneración ni misiles${D.parcial ? `; el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}` : ''}. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>.</p>`;
+      <p class="nota">Simulación de la Orden: todas las armas disparando; mientras hay escudo, cada bala se reparte entre el escudo y el casco según la <b>absorción</b> del escudo del rival (el físico pasa más), las balas que no pasan la <b>deflexión</b> del blindaje rebotan, y la distancia hace que las balas tarden y fallen. No cuenta penetración, calor, munición, regeneración ni misiles${D.parcial ? `; el casco y el blindaje siguen en la ${esc(D.version.split('-')[0])}` : ''}. Para el cálculo completo usa <a href="dps.html">ProteoDPS de Braisro28</a>. El blindaje también se va gastando en el juego y aquí no se cuenta: contra naves grandes, una pelea larga puede acabar distinto.</p>`;
   }
   // Dibujo: escudos de hexágonos, disparos por tipo de daño, chispas y la explosión final (sin librerías)
   function dibujarVS() {
@@ -1250,10 +1291,12 @@
 
   // ===== Eventos =====
   function pintar() {
+    window.IgnisCarga?.destruir();
     if (tab !== 'vs') { apagar3D(); VS.juega = false; cancelAnimationFrame(VS.raf); }
     document.querySelectorAll('#as-tabs button').forEach((b) => b.classList.toggle('activa', b.dataset.tab === tab));
     if (tab === 'piezas') return pintarPiezas();
     if (tab === 'vs') return pintarVS();
+    if (tab === 'carga') return pintarCarga();
     if (abierta) return pintarFicha();
     pintarNaves();
   }
@@ -1264,6 +1307,7 @@
     if (b.dataset.hgQuitar) { const l = hangar().filter((x) => x !== b.dataset.hgQuitar); ponerHangar(l); if (abierta?.id === b.dataset.hgQuitar) { if (l[0]) return abrirNave(l[0]); abierta = null; history.replaceState(null, '', location.pathname); return pintar(); } return pintarFicha(); }
     if (b.dataset.hgVs) { const l = hangar(); VS.a = l[0]; VS.b = l[1]; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
     if (b.dataset.vs) return accionVS(b);
+    if (b.dataset.carga3d) { CG.a = b.dataset.carga3d; CG.b = null; tab = 'carga'; abierta = null; scrollTo(0, 0); return pintar(); }
     if (b.dataset.vsAbrir) { VS.a = abierta.id; VS.b = b.dataset.vsAbrir; VS.pa = DUELO.pa; VS.pb = DUELO.pb; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
     if (b.dataset.tab) { tab = b.dataset.tab; if (tab === 'naves') { abierta = null; history.replaceState(null, '', location.pathname); } return pintar(); }
     if (b.dataset.nave) return abrirNave(b.dataset.nave);
@@ -1419,9 +1463,10 @@
     d.naves = d.naves.filter((n) => !NAVES_FUERA.has(n.id));
     distinguirNombres(d.naves);
     D = d;
-    if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; }
-    $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
+    if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; if (t.escudo) n.escudo = t.escudo; }
+    $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.juego ? `· armas, escudos, misiles, blindaje y vuelo de la <b>${esc(d.juego)}</b>; la vida del casco y el peso, de la anterior. ` : d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
     if (location.hash.startsWith('#vs')) tab = 'vs';
+    if (location.hash.startsWith('#carga')) { tab = 'carga'; [CG.a, CG.b] = decodeURIComponent(location.hash.split('=')[1] || '').split(','); }
     if (Object.keys(leerC()).length) crafteo().then(() => pintar(), () => {});
     pintar();
     desdeEnlace();
