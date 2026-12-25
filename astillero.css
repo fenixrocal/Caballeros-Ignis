@@ -554,3 +554,4 @@ body.menu-abierto .as-flota { display: none; }
 @media (pointer: coarse) { .as-cab-energia .as-cols { grid-template-columns: repeat(auto-fit, minmax(2.9rem, 1fr)); } }
 
 .as-medido { display: inline-block; font-size: .7rem; font-weight: 700; color: #7ee2a8; border: 1px solid #2d7a50; border-radius: 6px; padding: 0 .35rem; margin-left: .25rem; vertical-align: middle; cursor: help; }
+.as-ranura.as-extra{border:1px dashed color-mix(in srgb,var(--principal) 70%,transparent);background:color-mix(in srgb,var(--principal) 9%,transparent)}

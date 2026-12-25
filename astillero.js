@@ -372,6 +372,7 @@
         const f = firma(k, s, cfg), g = grupos.find((x) => x.f === f);
         if (g) g.ks.push(k); else grupos.push({ f, s, ks: [k] });
       }
+      grupos.sort((a, b) => (b.s.pn ? 1 : 0) - (a.s.pn ? 1 : 0));
       const html = [];
       const sep = SEP[n.id] ||= new Set(), todoSep = sep.has(`*${tipos[0]}`);
       let hayGrupos = false;
@@ -419,6 +420,8 @@
     const hay = SECCION.filter(([, ts]) => ts.some((t) => tipos.has(t)));
     return `<nav class="as-saltos" aria-label="Secciones">${hay.map(([t, ts]) => `<a href="#sec-${ts[0]}">${esc(t.replace(/^\S+\s/, ''))}</a>`).join('')}</nav>`;
   }
+  // Nombres de las ranuras que el juego trae vacías y sin tipo (las agrega puertosVacios() del exportador)
+  const PUERTO = { hardpoint_nose_railgun: '💥 Cañón de nariz (railgun)' };
   function ranura(ks, s, cfg, nivel) {
     const k = ks[0], id = puesta(s, k, cfg), v0 = id === FIJA ? { n: '🔒 Arma fija (sin gimbal)', t: 'soporte' } : null, p = v0 || pz(s, k, cfg), v = valor(p, s.t), cl = CLAVE[s.t];
     const q = cfg._q?.[k], fab = p && !v0 && p.craft && !MONTURA.has(s.t);
@@ -426,10 +429,10 @@
     const puede = s.e && CAMBIABLE.has(s.t);
     const enCarro = id && carro().includes(id);
     const det = detalle(p);
-    return `<div class="as-ranura ${nivel ? 'hijo' : ''} ${cfg[k] ? 'cambiada' : ''}" style="--nivel:${nivel}">
+    return `<div class="as-ranura ${nivel ? 'hijo' : ''} ${cfg[k] ? 'cambiada' : ''}${s.pn && !p ? ' as-extra' : ''}" style="--nivel:${nivel}">
       ${ico(id === FIJA ? 'fija' : s.t)}
       <span class="as-tam" title="Tamaño que acepta">${ks.length > 1 ? `<i>${ks.length}×</i>` : ''}${tam}</span>
-      <span class="nom">${cfg[k] ? '<em class="as-cambiada">Cambiada</em>' : ''}<b>${p ? esc(p.n) : `<i>Vacía</i>${puede ? ' <small>— toca ✎ para ponerle algo</small>' : ''}`}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(claseES(p.clase))} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}${fab && q != null ? `<span class="as-cal">🛠️ Fabricada · calidad <input type="range" min="0" max="1000" step="25" value="${q}" data-cal="${ks.join(',')}" aria-label="Calidad de los materiales"> <b>${q}</b>${!CRAFT_D ? ' <small>(cargando efectos…)</small>' : p.mult ? ` <small>${Object.entries(p.mult).filter(([e, m]) => QUE_TOCA[e] && m !== 1).map(([e, m]) => `${({ weapon_damage: 'daño', weapon_firerate: 'cadencia', shield_maxhealth: 'escudo', itemresource_powergeneration: 'puntos', itemresource_coolantgeneration: 'frío', quantum_speed: 'velocidad', quantum_fuelrequirement: 'combustible' })[e]} ×${num(m, 2)}`).join(' · ') || 'sin cambio (la mitad: ×1,00)'}</small>` : ''}</span>` : ''}</span>
+      <span class="nom">${cfg[k] ? '<em class="as-cambiada">Cambiada</em>' : ''}<b>${p ? esc(p.n) : s.pn ? `${PUERTO[s.pn] || '💥 Ranura extra'} <i>· vacía de fábrica</i>${puede ? ` <small>— toca ✎: ${s.alt?.includes('lanzador') ? 'arma fija o lanzador' : 'ponle un arma'}</small>` : ''}` : `<i>Vacía</i>${puede ? ' <small>— toca ✎ para ponerle algo</small>' : ''}`}</b><small>${TIPO[s.t] || esc(s.t)}${p?.grado ? ` · ${esc(claseES(p.clase))} ${esc(p.grado)}` : ''}${v != null && cl ? ` · <b>${num(v, 1)}</b> ${cl[1]}` : ''}${p?.usa ? ` · 🔋 ${num(p.usa, 1)}` : ''}${p?.craft ? ' · 🛠️ se craftea' : ''}</small>${det ? `<small class="det">${det}</small>` : ''}${fab && q != null ? `<span class="as-cal">🛠️ Fabricada · calidad <input type="range" min="0" max="1000" step="25" value="${q}" data-cal="${ks.join(',')}" aria-label="Calidad de los materiales"> <b>${q}</b>${!CRAFT_D ? ' <small>(cargando efectos…)</small>' : p.mult ? ` <small>${Object.entries(p.mult).filter(([e, m]) => QUE_TOCA[e] && m !== 1).map(([e, m]) => `${({ weapon_damage: 'daño', weapon_firerate: 'cadencia', shield_maxhealth: 'escudo', itemresource_powergeneration: 'puntos', itemresource_coolantgeneration: 'frío', quantum_speed: 'velocidad', quantum_fuelrequirement: 'combustible' })[e]} ×${num(m, 2)}`).join(' · ') || 'sin cambio (la mitad: ×1,00)'}</small>` : ''}</span>` : ''}</span>
       <span class="acc">${p && !v0 ? `<button type="button" class="boton secundario chico" data-info="${esc(id)}" aria-label="Ficha de ${esc(p.n)}" title="Ficha: tiendas, blueprint y materiales">📋</button>` : ''}${p && !v0 && (p.tiendas?.length || p.craft) ? `<button type="button" class="boton secundario chico ${enCarro ? 'activo' : ''}" data-carro="${esc(id)}" aria-label="Agregar a la lista de compras" title="${enCarro ? 'Quitar de' : 'Agregar a'} la lista de compras">🛒</button>` : ''}${fab ? `<button type="button" class="boton secundario chico ${q != null ? 'activo' : ''}" data-fab="${ks.join(',')}" title="${q != null ? 'Quitar: comprada en tienda' : 'La fabriqué: elegir la calidad de los materiales'}" aria-label="Fabricada">🛠️</button>` : ''}${puede ? `<button type="button" class="boton secundario chico" data-cambiar="${ks.join(',')}" aria-label="Cambiar">✎<span class="txt-cambiar"> Cambiar${ks.length > 1 ? ` las ${ks.length}` : ''}</span></button>` : `<span class="as-candado" title="${s.e ? 'Por ahora no se cambia aquí' : 'Viene fija en la nave'}">🔒 Fija</span>`}</span>
     </div>`;
   }
@@ -1065,7 +1068,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271800'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612271900'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
