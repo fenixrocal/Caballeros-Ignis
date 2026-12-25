@@ -1282,7 +1282,10 @@
       });
     }
   }
+  // Versiones de evento o de misión que no se pueden tener (pedido del dueño): no salen
+  const NAVES_FUERA = new Set(['aegs-idris-p-fw-25', 'aegs-idris-p-tsg']);
   Ignis.datos('astillero').then((d) => {
+    d.naves = d.naves.filter((n) => !NAVES_FUERA.has(n.id));
     distinguirNombres(d.naves);
     D = d;
     if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; }
