@@ -209,7 +209,7 @@ function verBlueprint(b) {
       ${conEfectos.length ? `<div class="tarjeta"><h3>📈 Calidad de tus materiales</h3><p class="nota" style="margin-top:0">Mueve la barra a la calidad que tienes (se ve al escanear). ×1 = normal · 🟢 mejora · 🔴 empeora.</p><div id="calidades">${pintarCalidad()}</div></div>` : ''}
     </div>
     <div class="tarjeta"><h3>👥 Quién de la Orden lo tiene (${deOrden(b).length})</h3>${deOrden(b).length ? `<p>${deOrden(b).map(esc).join(' · ')}</p><p class="nota">Pídele en el Discord que te lo fabrique.</p>` : '<p class="nota">Nadie lo ha anotado todavía. Si lo tienes, anótalo en Discord con <b>/misbp tengo</b>.</p>'}</div>
-    <div class="tarjeta"><h3>🎯 Qué misiones lo dan (${b.misiones.length})</h3><div id="lista-m">${misiones()}</div></div>`;
+    <div class="tarjeta"><h3>🎯 Qué misiones lo dan (${b.misiones.length})</h3><p class="nota">🎲 El % es la probabilidad de que la misión te dé este plano, según los datos de SCMDB: es posible, no garantizado.</p><div id="lista-m">${misiones()}</div></div>`;
   salida.querySelectorAll('input[type=range]').forEach((r) => r.addEventListener('input', () => {
     const n = Number(r.dataset.n);
     calidades[n] = Number(r.value);

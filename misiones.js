@@ -57,7 +57,7 @@
       <div class="chips">${chips}</div>
       <ul class="ms-datos">${filas}</ul>
       ${riv.length ? `<p class="ms-aviso">⚔️ Rivales de ${esc(f.n)}: ${riv.map((r) => esc(r.con)).join(', ')}</p>` : ''}
-      ${m.bps.length ? `<h4>📐 Puede darte</h4><ul class="ms-bps">${m.bps.slice(0, 6).map(([n, p]) => `<li><a href="crafteo.html?bp=${encodeURIComponent(n)}">${esc(n)}</a><span>🎲 ${Math.round(p * 1000) / 10} %</span></li>`).join('')}${m.bps.length > 6 ? `<li><span>…y ${m.bps.length - 6} más</span></li>` : ''}</ul>` : ''}
+      ${m.bps.length ? `<h4>📐 Puede darte <small title="El % es la probabilidad de cada plano dentro de los premios de la misión, según los datos de SCMDB. Terminar la misión no garantiza un plano." style="font-weight:400;color:var(--suave)">· posible, no garantizado</small></h4><ul class="ms-bps">${m.bps.slice(0, 6).map(([n, p]) => `<li><a href="crafteo.html?bp=${encodeURIComponent(n)}">${esc(n)}</a><span>🎲 ${Math.round(p * 1000) / 10} %</span></li>`).join('')}${m.bps.length > 6 ? `<li><span>…y ${m.bps.length - 6} más</span></li>` : ''}</ul>` : ''}
     </article>`;
   }
 
