@@ -20,7 +20,9 @@
         <ul class="cm-datos"><li><small>Nivel</small><b>${num(r.nivel)}</b></li><li><small>Experiencia total</small><b>${num(r.xp)} XP</b></li><li><small>Mensajes, más o menos</small><b>≈ ${num(Math.ceil(r.xp / 10))}</b></li></ul>
         <p class="nota">Unos ${num(Math.ceil(r.xp / 10))} minutos con mensajes (10 XP de promedio, uno por minuto). Las misiones y eventos de la Orden también dan experiencia.</p>
         ${falta > 0 ? `<p>📈 Desde tu nivel ${num(mio)} te faltan <b>${num(falta)} XP</b> (≈ ${num(Math.ceil(falta / 10))} mensajes).</p>` : mio != null ? '<p>✅ Ya llegaste a este rango.</p>' : ''}
-        ${sig ? `<p class="nota">Lo siguiente: <b>${esc(sig.nombre)}</b> en el nivel ${num(sig.nivel)}.</p>` : '<p class="nota">🔥 El rango más alto de la Orden.</p>'}</div></div>`;
+        ${sig ? `<p class="nota">Lo siguiente: <b>${esc(sig.nombre)}</b> en el nivel ${num(sig.nivel)}.</p>` : '<p class="nota">🔥 El rango más alto de la Orden.</p>'}</div></div>
+      <div class="cm-armadura"><h3>🛡️ Su armadura</h3><p class="nota">Ignis te la entrega en Discord cuando llegas a este rango.</p>
+        <div class="cm-arm-fotos"><img src="img/rangos/personaje-${r.i + 1}.webp?v=1" alt="El Caballero con la armadura de ${esc(r.nombre)}" loading="lazy"><img src="img/rangos/armadura-${r.i + 1}.webp?v=1" alt="Las piezas de la armadura de ${esc(r.nombre)}" loading="lazy"></div></div>`;
   }
 
   function html() {
