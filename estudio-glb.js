@@ -1,9 +1,10 @@
 // ✨ Estudio Ignis · modelo detallado (26 de diciembre de 2026): lee img/estudio/caballero.glb (el Caballero que hizo el dueño
 // con Tripo, convertido a un glTF simple: una malla, color, relieve y metal/aspereza) y lo dibuja con WebGL2 propio, sin
-// librerías ni internet. No trae esqueleto: gira, acerca y saca fotos; las poses son del Caballero hecho con código.
+// librerías ni internet. Desde el 26 de diciembre trae el esqueleto de Tripo (65 huesos con nombres de Mixamo): las poses
+// se hacen aquí girando huesos (POSES_MX), con la piel calculada en la tarjeta de video (matrices de los huesos en una textura).
 (() => {
   'use strict';
-  const URL_GLB = 'img/estudio/caballero.glb?v=1';
+  const URL_GLB = 'img/estudio/caballero.glb?v=2';
   const rad = Math.PI / 180;
   const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const por = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let f = 0; f < 4; f++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + f] * b[c * 4 + k]; o[c * 4 + f] = s; } return o; };
@@ -18,19 +19,42 @@
     const jl = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, jl)));
     if ((j.extensionsRequired || []).length) throw new Error('El modelo pide extensiones que este lector no tiene: ' + j.extensionsRequired.join(', '));
     const bin = 20 + jl + 8, vista = (i) => { const v = j.bufferViews[i]; return new Uint8Array(b, bin + (v.byteOffset || 0), v.byteLength); };
-    const TIPO = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    const TIPO = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
     const acc = (i) => { const a = j.accessors[i], v = vista(a.bufferView), T = TIPO[a.componentType]; return new T(v.buffer, v.byteOffset + (a.byteOffset || 0), a.count * N[a.type]); };
     const p = j.meshes[0].primitives[0], m = j.materials[p.material || 0], pbr = m.pbrMetallicRoughness || {};
     const img = async (t) => { if (!t) return null; const im = j.images[j.textures[t.index].source]; return createImageBitmap(new Blob([vista(im.bufferView)], { type: im.mimeType })); };
     const [color, relieve, metal] = await Promise.all([img(pbr.baseColorTexture), img(m.normalTexture), img(pbr.metallicRoughnessTexture)]);
-    const pos = acc(p.attributes.POSITION), a = j.accessors[p.attributes.POSITION];
-    return { pos, nor: acc(p.attributes.NORMAL), uv: acc(p.attributes.TEXCOORD_0), tan: p.attributes.TANGENT !== undefined ? acc(p.attributes.TANGENT) : null, idx: acc(p.indices), min: a.min, max: a.max, color, relieve, metal, dobles: !!m.doubleSided };
+    const pos = acc(p.attributes.POSITION), a = j.accessors[p.attributes.POSITION], nor = acc(p.attributes.NORMAL), uv = acc(p.attributes.TEXCOORD_0), idx = acc(p.indices);
+    const tan = p.attributes.TANGENT !== undefined ? acc(p.attributes.TANGENT) : tangentes(pos, nor, uv, idx);
+    // 🦴 esqueleto (si lo trae): huesos con su padre y su pose de reposo, y la piel de cada vértice
+    let piel = null;
+    if (j.skins?.length && p.attributes.JOINTS_0 !== undefined) {
+      const sk = j.skins[0], padre = new Map();
+      j.nodes.forEach((n, i) => (n.children || []).forEach((c) => padre.set(c, i)));
+      const orden = []; const visitar = (i) => { orden.push(i); (j.nodes[i].children || []).forEach(visitar); }; (j.scenes[j.scene || 0].nodes).forEach(visitar);
+      piel = { huesos: sk.joints, ibm: acc(sk.inverseBindMatrices), padre, orden, nodos: j.nodes.map((n) => ({ nombre: (n.name || '').replace(/^mixamorig:/, ''), t: n.translation || [0, 0, 0], r: n.rotation || [0, 0, 0, 1], s: n.scale || [1, 1, 1] })),
+        jo: Float32Array.from(acc(p.attributes.JOINTS_0)), pe: Float32Array.from(acc(p.attributes.WEIGHTS_0)) };
+    }
+    return { pos, nor, uv, tan, idx, min: a.min, max: a.max, color, relieve, metal, dobles: !!m.doubleSided, piel };
+  }
+  // tangentes para el relieve cuando el archivo no las trae
+  function tangentes(P, N, U, I) {
+    const t = new Float32Array(P.length / 3 * 4), acu = new Float32Array(P.length);
+    for (let k = 0; k < I.length; k += 3) {
+      const [a, b, c] = [I[k], I[k + 1], I[k + 2]], e1 = [0, 1, 2].map((i) => P[b * 3 + i] - P[a * 3 + i]), e2 = [0, 1, 2].map((i) => P[c * 3 + i] - P[a * 3 + i]);
+      const du1 = U[b * 2] - U[a * 2], dv1 = U[b * 2 + 1] - U[a * 2 + 1], du2 = U[c * 2] - U[a * 2], dv2 = U[c * 2 + 1] - U[a * 2 + 1], f = 1 / ((du1 * dv2 - du2 * dv1) || 1e-9);
+      const T = [0, 1, 2].map((i) => f * (dv2 * e1[i] - dv1 * e2[i])); for (const v of [a, b, c]) for (let i = 0; i < 3; i++) acu[v * 3 + i] += T[i];
+    }
+    for (let v = 0; v < P.length / 3; v++) { const n = [N[v * 3], N[v * 3 + 1], N[v * 3 + 2]], x = [acu[v * 3], acu[v * 3 + 1], acu[v * 3 + 2]], d = punto(n, x), o = norm(x.map((q, i) => q - n[i] * d)); t.set([...o, 1], v * 4); }
+    return t;
   }
 
   const VS = `#version 300 es
-  layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 t; layout(location=3) in vec4 g;
-  uniform mat4 uV, uM; out vec3 vP, vN; out vec2 vT; out vec4 vG;
-  void main(){ vec4 w = uM * vec4(p, 1.); vP = w.xyz; vN = mat3(uM) * n; vG = vec4(mat3(uM) * g.xyz, g.w); vT = t; gl_Position = uV * w; }`;
+  layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 t; layout(location=3) in vec4 g; layout(location=4) in vec4 jo; layout(location=5) in vec4 pe;
+  uniform mat4 uV, uM; uniform float uPiel; uniform highp sampler2D uJ; out vec3 vP, vN; out vec2 vT; out vec4 vG;
+  mat4 hueso(float i){ int k = int(i); return mat4(texelFetch(uJ, ivec2(0, k), 0), texelFetch(uJ, ivec2(1, k), 0), texelFetch(uJ, ivec2(2, k), 0), texelFetch(uJ, ivec2(3, k), 0)); }
+  void main(){ mat4 S = mat4(1.); if (uPiel > .5) S = hueso(jo.x) * pe.x + hueso(jo.y) * pe.y + hueso(jo.z) * pe.z + hueso(jo.w) * pe.w;
+    mat4 W = uM * S; vec4 w = W * vec4(p, 1.); vP = w.xyz; vN = mat3(W) * n; vG = vec4(mat3(W) * g.xyz, g.w); vT = t; gl_Position = uV * w; }`;
   const FS = `#version 300 es
   precision highp float; in vec3 vP, vN; in vec2 vT; in vec4 vG; uniform sampler2D uC, uR, uMR; uniform vec3 uOjo, uL; uniform float uTan, uSuelo, uModo, uT; uniform vec3 uTinte; out vec4 o;
   vec3 cielo(vec3 d, float r){ vec3 c = mix(vec3(.05,.05,.06), vec3(.42,.40,.38), smoothstep(-.3, 1., d.y));
@@ -55,6 +79,23 @@
   }`;
 
   const GIRO = (() => { const c = Math.cos(-Math.PI / 2), n = Math.sin(-Math.PI / 2); return [c, 0, -n, 0, 0, 1, 0, 0, n, 0, c, 0, 0, 0, 0, 1]; })(); // −90° en Y
+  // ---------- 🦴 poses con el esqueleto (giros en ejes del mundo: x a la izquierda del Caballero, y arriba, z hacia el frente) ----------
+  const TRS = (t, q, e) => { const [x, y, z, w] = q, xx = x * x, yy = y * y, zz = z * z, xy = x * y, xz = x * z, yz = y * z, wx = w * x, wy = w * y, wz = w * z;
+    return [(1 - 2 * (yy + zz)) * e[0], 2 * (xy + wz) * e[0], 2 * (xz - wy) * e[0], 0, 2 * (xy - wz) * e[1], (1 - 2 * (xx + zz)) * e[1], 2 * (yz + wx) * e[1], 0, 2 * (xz + wy) * e[2], 2 * (yz - wx) * e[2], (1 - 2 * (xx + yy)) * e[2], 0, t[0], t[1], t[2], 1]; };
+  const RXm = (a) => { const c = Math.cos(a), n = Math.sin(a); return [1, 0, 0, 0, 0, c, n, 0, 0, -n, c, 0, 0, 0, 0, 1]; }, RYm = (a) => { const c = Math.cos(a), n = Math.sin(a); return [c, 0, -n, 0, 0, 1, 0, 0, n, 0, c, 0, 0, 0, 0, 1]; }, RZm = (a) => { const c = Math.cos(a), n = Math.sin(a); return [c, n, 0, 0, -n, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
+  const Tm = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+  // [x, y, z] en grados por hueso; se aplican X, luego Y, luego Z, en ejes del mundo y sobre su articulación
+  const POSES_MX = {
+    firme: {},
+    descanso: { Spine: [0, 6, 0], Head: [-4, 10, 0], LeftArm: [-4, 0, 8], RightArm: [6, 0, -6], LeftUpLeg: [-3, 0, 4], RightUpLeg: [3, 0, -2] },
+    saludo: { RightArm: [-22, 0, -78], RightForeArm: [0, -18, -118], RightHand: [0, 0, -10], Head: [-4, 0, 0] },
+    cruzados: { LeftArm: [-18, 0, -6], LeftForeArm: [-96, -78, 0], RightArm: [-24, 0, 6], RightForeArm: [-92, 80, 0], Head: [-5, 0, 0] },
+    senalar: { Spine: [0, -12, 0], RightArm: [-86, 0, -4], RightForeArm: [-4, 0, 0], Head: [3, -14, 0] },
+    victoria: { RightArm: [0, 0, -165], RightForeArm: [0, 0, -12], LeftArm: [0, 0, 10], Head: [-14, 0, 0] },
+    guardia: { Spine: [10, -16, 0], LeftArm: [-52, 0, -8], LeftForeArm: [-108, -20, 0], RightArm: [-44, 0, 8], RightForeArm: [-112, 24, 0], LeftUpLeg: [-18, 0, 10], LeftLeg: [24, 0, 0], RightUpLeg: [12, 0, -10], RightLeg: [10, 0, 0], Head: [-6, 14, 0] },
+    reverencia: { Spine: [26, 0, 0], Spine1: [10, 0, 0], Head: [18, 0, 0], RightArm: [-30, 0, 8], RightForeArm: [-104, 64, 0], LeftArm: [16, 0, 4] },
+  };
+  const ANGULOS = new Set(Object.values(POSES_MX).flatMap((x) => Object.keys(x)).concat(['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Spine']));
   let S = null;
   async function montar(caja, { tinte = [1, .45, .1] } = {}) {
     if (S) { S.cv.hidden = false; return S; }
@@ -68,6 +109,12 @@
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     const buf = (data, loc, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); };
     buf(m.pos, 0, 3); buf(m.nor, 1, 3); buf(m.uv, 2, 2); if (m.tan) buf(m.tan, 3, 4); else gl.vertexAttrib4f(3, 1, 0, 0, 1);
+    if (m.piel) { buf(m.piel.jo, 4, 4); buf(m.piel.pe, 5, 4); } else { gl.vertexAttrib4f(4, 0, 0, 0, 0); gl.vertexAttrib4f(5, 1, 0, 0, 0); }
+    // matrices de los huesos en una textura de 4 × N (una fila por hueso)
+    const texJ = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texJ);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    const nH = m.piel ? m.piel.huesos.length : 1, datosJ = new Float32Array(nH * 16);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, nH, 0, gl.RGBA, gl.FLOAT, datosJ);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
     const tipoI = m.idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
     const tex = (im, i, srgb) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(srgb ? [200, 200, 200, 255] : [128, 128, 255, 255]));
@@ -78,15 +125,16 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, y0, -.5, .5, y0, -.5, .5, y0, .5, -.5, y0, -.5, .5, y0, .5, -.5, y0, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttrib3f(1, 0, 1, 0); gl.vertexAttrib2f(2, 0, 0); gl.vertexAttrib4f(3, 1, 0, 0, 1);
     const alto = m.max[1] - m.min[1], centro = [(m.min[0] + m.max[0]) / 2, m.min[1] + alto * .49, (m.min[2] + m.max[2]) / 2];
-    S = { cv, gl, cam: { gir: 0, alt: 6, zoom: 1, meta: { gir: 0, alt: 6, zoom: 1 } }, girar: false, tinte, modo: 0, antes: 0, pedido: 0,
+    S = { cv, gl, cam: { gir: 0, alt: 6, zoom: 1, meta: { gir: 0, alt: 6, zoom: 1 } }, girar: false, grabando: false, tinte, modo: 0, antes: 0, pedido: 0,
       dibujar() {
         const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const e = Math.min(2, devicePixelRatio || 1);
         if (cv.width !== Math.round(w * e) || cv.height !== Math.round(h * e)) { cv.width = Math.round(w * e); cv.height = Math.round(h * e); }
         gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
         const c = S.cam, D = alto * 2.3 * c.zoom, g = c.gir * rad, t = c.alt * rad, ojo = [centro[0] + Math.sin(g) * Math.cos(t) * D, centro[1] + Math.sin(t) * D, centro[2] + Math.cos(g) * Math.cos(t) * D];
-        const V = por(persp(30 * rad, cv.width / cv.height, alto * .1, alto * 12), mirar(ojo, centro)), M = GIRO; // el modelo viene mirando a +x: se gira para que mire a la cámara
+        const V = por(persp(30 * rad, cv.width / cv.height, alto * .1, alto * 12), mirar(ojo, centro)), M = (m.max[0] - m.min[0]) < (m.max[2] - m.min[2]) ? GIRO : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; // si viene mirando a +x, se gira para que mire a la cámara
         gl.useProgram(prog); gl.uniformMatrix4fv(u('uV'), false, V); gl.uniformMatrix4fv(u('uM'), false, M); gl.uniform3fv(u('uOjo'), ojo); gl.uniform3fv(u('uL'), norm([-.45, .8, .55])); gl.uniform3fv(u('uTinte'), S.tinte);
-        gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uR'), 1); gl.uniform1i(u('uMR'), 2); gl.uniform1f(u('uTan'), m.tan && m.relieve ? 1 : 0);
+        if (m.piel) S.huesos();
+        gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uR'), 1); gl.uniform1i(u('uMR'), 2); gl.uniform1i(u('uJ'), 3); gl.uniform1f(u('uPiel'), m.piel ? 1 : 0); gl.uniform1f(u('uTan'), m.tan && m.relieve ? 1 : 0);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform1f(u('uSuelo'), 1); gl.bindVertexArray(piso); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
         gl.uniform1f(u('uModo'), S.modo); gl.uniform1f(u('uT'), performance.now() / 1000);
@@ -94,10 +142,32 @@
         gl.uniform1f(u('uSuelo'), 0); gl.bindVertexArray(vao); if (m.dobles) gl.disable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, m.idx.length, tipoI, 0); gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       },
       pedir() { if (!S.pedido) S.pedido = requestAnimationFrame(S.paso); },
+      piel: !!m.piel, ang: {}, meta: {}, caminar: false, tiempo: 0,
+      pose(n) { if (!POSES_MX[n]) return; S.meta = JSON.parse(JSON.stringify(POSES_MX[n])); S.pedir(); },
+      // calcula la matriz de cada hueso: reposo × giros (con los del padre) × matriz inversa de unión
+      huesos() {
+        const P = m.piel, G = new Map(), cam = S.caminar ? Math.sin(S.tiempo * 5.2) : 0, ida = S.caminar ? Math.max(0, Math.sin(S.tiempo * 5.2)) : 0, vuelta = S.caminar ? Math.max(0, -Math.sin(S.tiempo * 5.2)) : 0;
+        const extra = S.caminar ? { LeftUpLeg: [-26 * cam, 0, 0], RightUpLeg: [26 * cam, 0, 0], LeftLeg: [40 * vuelta, 0, 0], RightLeg: [40 * ida, 0, 0], LeftArm: [20 * cam, 0, 0], RightArm: [-20 * cam, 0, 0] } : {};
+        for (const i of P.orden) {
+          const n = P.nodos[i], L = TRS(n.t, n.r, n.s), pa = P.padre.has(i) ? G.get(P.padre.get(i)) : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+          let g = por(pa, L);
+          const a = S.ang[n.nombre], e = extra[n.nombre];
+          if (a || e) { const x = (a?.[0] || 0) + (e?.[0] || 0), y = (a?.[1] || 0) + (e?.[1] || 0), z = (a?.[2] || 0) + (e?.[2] || 0), q = [g[12], g[13], g[14]];
+            g = por(Tm(q[0], q[1], q[2]), por(RZm(z * rad), por(RYm(y * rad), por(RXm(x * rad), por(Tm(-q[0], -q[1], -q[2]), g))))); }
+          G.set(i, g);
+        }
+        P.huesos.forEach((h, k) => datosJ.set(por(G.get(h), Array.from(P.ibm.subarray(k * 16, k * 16 + 16))), k * 16));
+        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texJ); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, nH, gl.RGBA, gl.FLOAT, datosJ);
+      },
       paso(t) {
         S.pedido = 0; const dt = Math.min(60, t - (S.antes || t)); S.antes = t; const c = S.cam, k = 1 - Math.exp(-dt / 120); let sigue = false;
         if (S.girar) { c.meta.gir -= dt * .02; sigue = true; }
+        if (S.grabando) sigue = true; // grabando video: dibujar cada cuadro
         if (S.modo === 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) sigue = true; // el holograma se mueve
+        if (m.piel) { // los huesos van suaves hacia la pose elegida
+          for (const h of ANGULOS) { const a = S.ang[h] || [0, 0, 0], b = S.meta[h] || [0, 0, 0], n = a.map((v, i) => v + (b[i] - v) * k); if (n.some((v, i) => Math.abs(b[i] - v) > .05)) sigue = true; S.ang[h] = n; }
+          if (S.caminar) { S.tiempo += dt / 1000; sigue = true; }
+        }
         for (const x of ['gir', 'alt', 'zoom']) { const d = c.meta[x] - c[x]; if (Math.abs(d) > 1e-3) { c[x] += d * k; sigue = true; } else c[x] = c.meta[x]; }
         S.dibujar(); if (sigue) S.pedir(); else S.antes = 0;
       },

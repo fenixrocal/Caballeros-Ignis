@@ -180,8 +180,11 @@
     }
     const det = est.modelo === 'detallado' && G;
     V.canvas.hidden = !!det; if (G) G.cv.hidden = !det;
-    document.querySelectorAll('[data-pose], #es-caminar').forEach((b) => { b.disabled = !!det || (b.id === 'es-caminar' && quieto); });
-    $('es-poses-nota').hidden = !det;
+    const sinHuesos = det && !G.piel;
+    document.querySelectorAll('[data-pose], #es-caminar').forEach((b) => { b.disabled = sinHuesos || (b.id === 'es-caminar' && quieto) || (b.dataset.pose === 'reverencia' && !det); });
+    $('es-poses-nota').hidden = !sinHuesos;
+    if (det && G.piel) { G.pose(est.pose in { firme: 1, descanso: 1, saludo: 1, cruzados: 1, senalar: 1, victoria: 1, guardia: 1, reverencia: 1 } ? est.pose : 'firme'); G.caminar = est.caminar && !quieto; }
+    if (!det && est.pose === 'reverencia') elegirPose('firme');
     estilo();
     if (!det) animar();
   }
@@ -197,7 +200,8 @@
     document.querySelectorAll('[data-fondo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fondo === est.fondo)));
   }
   function elegirPose(n) {
-    if (!POSES[n]) return; est.pose = n; Object.assign(meta, clon(POSES[n])); guardar(); animar();
+    if (detallado() && G.piel) { est.pose = n; G.pose(n); guardar(); } // 🦴 el detallado con esqueleto (estudio-glb.js)
+    else { if (!POSES[n]) return; est.pose = n; Object.assign(meta, clon(POSES[n])); guardar(); animar(); }
     document.querySelectorAll('[data-pose]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pose === n)));
   }
   // animación: va hacia la pose elegida, respira, camina o gira
@@ -230,15 +234,49 @@
   V.canvas.style.touchAction = 'none';
 
   // 🖼️ Guardar foto (PNG del tamaño de la vista ×2, con el fondo elegido o transparente)
+  // fondo + Caballero + firma en un lienzo (lo usan la foto y el video); `encaja` = cubrir un formato distinto al de la pantalla
+  function componer(x, c, fuente, encaja) {
+    const f = FONDOS[est.fondo];
+    if (f) { const g = x.createRadialGradient(c.width / 2, c.height * .38, 0, c.width / 2, c.height * .38, Math.max(c.width, c.height) * .75); g.addColorStop(0, f[0]); g.addColorStop(1, f[1]); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
+    else x.clearRect(0, 0, c.width, c.height);
+    if (encaja) { const e = Math.max(c.width / fuente.width, c.height / fuente.height) * (c.height > c.width ? .78 : 1), w = fuente.width * e, h = fuente.height * e; x.drawImage(fuente, (c.width - w) / 2, (c.height - h) / 2 + (c.height > c.width ? c.height * .02 : 0), w, h); }
+    else x.drawImage(fuente, 0, 0);
+    x.font = `700 ${Math.round(Math.min(c.width, c.height) * .035)}px system-ui, sans-serif`; x.fillStyle = 'rgba(255,210,122,.85)'; x.textAlign = 'right';
+    x.fillText('🔥 Caballeros Ignis', c.width - c.height * .03, c.height - c.height * .03);
+  }
+  // 🎥 Video: graba el Estudio en MP4 (o WebM si el navegador no tiene MP4), horizontal 1280 × 720 o vertical 720 × 1280
+  let grab = null;
+  function video(formato) {
+    if (grab) { grab.parar(); return; }
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { alert('Tu navegador no puede grabar video. Prueba con Chrome, Edge u Opera GX en la PC.'); return; }
+    const c = document.createElement('canvas'); [c.width, c.height] = formato === 'vertical' ? [720, 1280] : [1280, 720];
+    const x = c.getContext('2d'), tipo = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 8e6 }), partes = [];
+    const show = $('es-show').getAttribute('aria-pressed') === 'true', poses = ['firme', 'saludo', 'cruzados', 'victoria', 'guardia', 'reverencia', 'senalar', 'descanso'].filter((n) => document.querySelector(`[data-pose="${n}"]:not(:disabled)`));
+    const seg = Number($('es-duracion').value) || 10, t0 = performance.now(); let paso = -1, cuadro = 0;
+    rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
+    rec.onstop = () => { const b = new Blob(partes, { type: tipo.split(';')[0] || 'video/webm' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `caballero-ignis-${formato}.${/mp4/.test(tipo) ? 'mp4' : 'webm'}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); };
+    const boton = $('es-video-' + formato), texto = boton.textContent;
+    const fin = () => { cancelAnimationFrame(cuadro); if (G) G.grabando = false; if (rec.state !== 'inactive') rec.stop(); boton.textContent = texto; document.querySelectorAll('[id^="es-video-"]').forEach((b) => { b.disabled = false; }); grab = null; };
+    const dibuja = (t) => {
+      const pasados = (t - t0) / 1000;
+      if (show && poses.length) { const n = Math.floor(pasados / 2.2) % poses.length; if (n !== paso) { paso = n; elegirPose(poses[n]); } }
+      const fuente = detallado() ? G.cv : V.canvas; if (!detallado()) V.pedir();
+      if (fuente.width) componer(x, c, fuente, true);
+      boton.textContent = `⏺️ Grabando… ${Math.max(0, Math.ceil(seg - pasados))} s (toca para parar)`;
+      if (pasados >= seg) fin(); else cuadro = requestAnimationFrame(dibuja);
+    };
+    grab = { parar: fin };
+    document.querySelectorAll('[id^="es-video-"]').forEach((b) => { b.disabled = b !== boton; });
+    if (G) { G.grabando = true; G.pedir(); }
+    rec.start(500); cuadro = requestAnimationFrame(dibuja);
+  }
   function foto() {
     const fuente = detallado() ? G.cv : V.canvas;
     const sacar = () => {
       V.alDibujar = null;
-      const c = document.createElement('canvas'); c.width = fuente.width; c.height = fuente.height; const x = c.getContext('2d'), f = FONDOS[est.fondo];
-      if (f) { const g = x.createRadialGradient(c.width / 2, c.height * .38, 0, c.width / 2, c.height * .38, Math.max(c.width, c.height) * .75); g.addColorStop(0, f[0]); g.addColorStop(1, f[1]); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
-      x.drawImage(fuente, 0, 0);
-      x.font = `700 ${Math.round(c.height * .03)}px system-ui, sans-serif`; x.fillStyle = 'rgba(255,210,122,.85)'; x.textAlign = 'right';
-      x.fillText('🔥 Caballeros Ignis', c.width - c.height * .03, c.height - c.height * .03);
+      const c = document.createElement('canvas'); c.width = fuente.width; c.height = fuente.height; const x = c.getContext('2d');
+      componer(x, c, fuente, false);
       c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `caballero-ignis-${detallado() ? 'detallado' : est.pose}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
     };
     if (detallado()) { G.dibujar(); sacar(); } else { V.alDibujar = sacar; V.pedir(); }
@@ -253,8 +291,10 @@
     else if (b.dataset.vista) { if (detallado()) G.vista(b.dataset.vista); else { V.camara(b.dataset.vista); animar(); } }
     else if (b.dataset.zoom) { if (detallado()) G.acercar(Number(b.dataset.zoom)); else acercar(Number(b.dataset.zoom)); }
     else if (b.id === 'es-girar') { est.girar = !est.girar; b.setAttribute('aria-pressed', String(est.girar)); guardar(); if (G) { G.girar = est.girar && !quieto; G.pedir(); } animar(); }
-    else if (b.id === 'es-caminar') { est.caminar = !est.caminar; b.setAttribute('aria-pressed', String(est.caminar)); guardar(); animar(); }
+    else if (b.id === 'es-caminar') { est.caminar = !est.caminar; b.setAttribute('aria-pressed', String(est.caminar)); guardar(); if (G) { G.caminar = est.caminar && !quieto && detallado(); G.pedir(); } animar(); }
     else if (b.id === 'es-foto') foto();
+    else if (b.id === 'es-video-horizontal' || b.id === 'es-video-vertical') video(b.id.slice(9));
+    else if (b.id === 'es-show') b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
   });
   fondo(); MOD.lejos = 120 * est.zoom;
   $('es-girar').setAttribute('aria-pressed', String(est.girar)); $('es-caminar').setAttribute('aria-pressed', String(est.caminar));
