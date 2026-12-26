@@ -1,0 +1,6 @@
+Versión puente de los programas de la Orden (2026-12-26b). NO SE CAMBIA.
+
+Las versiones viejas de Ignis Deck, Glass y Overlay se actualizan bajando estos ZIP (la dirección está dentro de su .exe).
+Esta versión puente ya sabe bajar las siguientes del Release «descargas» del repositorio:
+https://github.com/fenixrocal/Caballeros-Ignis/releases/tag/descargas
+Así el repositorio deja de crecer con cada versión. Las versiones nuevas se suben solo al Release y a "rel" de datos/programas.json.
