@@ -52,6 +52,7 @@
       ['guia-comercio.html', '💰', 'Comercio', 'Tu primera ruta paso a paso'],
       ['guia-mineria.html', '⛏️', 'Minería', 'De la roca a la refinería'],
       ['guia-astillero.html', '⚓', 'Armar tu nave', 'Cómo usar el Astillero'],
+      ['guia-valakkar.html', '🦖', 'El Apex Valakkar', 'Farro, Lázaro y el jefe de Pyro I'],
     ]],
     ['🎴', 'Arena del Fénix', [
       ['cartas.html', '🎴', 'Cartas de la Orden', 'El catálogo con todas las rarezas'],

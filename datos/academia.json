@@ -157,6 +157,12 @@
      "url": "guia-astillero.html",
      "nivel": "Intermedio",
      "resumen": "Ranuras y tamaños, cambiar y comparar piezas, guardar versiones, repartir la energía y dónde comprar o fabricar cada pieza."
+    },
+    {
+     "titulo": "El Apex Valakkar",
+     "url": "guia-valakkar.html",
+     "nivel": "Avanzado",
+     "resumen": "De los Centros de Datos Farro (Pyro IV) a los Complejos Lázaro y la pelea contra el Apex en Pyro I, con mapas."
     }
    ]
   },
