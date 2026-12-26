@@ -55,12 +55,60 @@ async function verObjeto(x) {
   history.replaceState(null, '', `?q=${encodeURIComponent(x.nombre)}`);
 }
 
+const fichasEq = new Map();
+let fotosEq = {};
+const slugEq = n => normalizar(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function imagenEq(n){
+  const k=slugEq(n), f=fotosEq[k];
+  if(!f?.vistas?.length||!f.credito?.url?.startsWith('https://'))return '<span class="eq-sin">◇ Sin imagen</span>';
+  const c=f.credito;
+  return `<img loading="lazy" alt="${esc(n)}" src="img/armeria/${esc(k)}/${esc(f.vistas[0])}${f.movil?'-movil':''}.webp">${c?`<small>Referencia visual · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.autor)} · ${esc(c.licencia)}</a></small>`:''}`;
+}
 function porCategoria(id) {
-  const salida = document.getElementById('r-obj');
-  const de = lista.filter((x) => (x.idCat ? String(x.idCat) === id : id === 'bp'));
-  salida.innerHTML = `<button type="button" class="boton secundario" data-portada style="margin-bottom:1rem">⬅️ Ver todas las categorías</button>
-    <h2>${esc(id === 'bp' ? '📐 Solo se craftea' : catTexto(O.categorias[id]))} (${de.length})</h2>
-    <div class="tarjeta"><ul class="lista-limpia">${de.map((x, i) => `<li><a href="#" data-i="${lista.indexOf(x)}"><b>${esc(x.nombre)}</b></a>${x.bp || C?.porNombre.has(normalizar(x.nombre)) ? ' · 📐' : ''}</li>`).join('')}</ul></div>`;
+  const de = lista.filter(x=>x.idCat?String(x.idCat)===id:id==='bp');
+  const nombres=new Set(de.map(x=>x.nombre));
+  const opciones=de.map(x=>{
+    const bp=x.bp??C?.porNombre.get(normalizar(x.nombre)), ficha=fichasEq.get(normalizar(x.nombre));
+    const precio=Math.min(...(ficha?.tiendas||[]).map(t=>t.p).filter(p=>p>0));
+    const vias=[isFinite(precio)&&'Tienda',bp&&'Crafteo',bp?.misiones.length&&'Misión de plano',ficha?.loot&&'Botín'].filter(Boolean);
+    let base=x.nombre;
+    if(x.cat?.[0]==='Armor'){
+      const prefix=x.nombre.match(/^(.+? (?:Helmet|Core|Arms|Legs|Backpack)) /)?.[1];
+      if(prefix&&nombres.has(prefix))base=prefix;
+    }
+    const fab=ficha?.fab||bp?.fabricante||fichasEq.get(normalizar(base))?.fab||'Sin fabricante confirmado';
+    return {x,base,fab,precio,vias,i:lista.indexOf(x)};
+  });
+  salida.innerHTML=`<button type="button" class="boton secundario" data-portada>← Categorías</button>
+    <h2>${esc(catTexto(de[0]?.cat))} · ${de.length}</h2>
+    <div class="eq-filtros"><input type="search" id="eq-texto" aria-label="Filtrar categoría" placeholder="Buscar en esta categoría">
+    <select id="eq-fab" aria-label="Fabricante"><option value="">Fabricantes</option>${[...new Set(opciones.map(o=>o.fab))].sort().map(f=>`<option>${esc(f)}</option>`).join('')}</select>
+    <select id="eq-via" aria-label="Obtención"><option value="">Todas las vías</option><option>Tienda</option><option>Misión de plano</option><option>Botín</option><option>Crafteo</option></select>
+    <label><input type="checkbox" id="eq-lista"> Lista compacta</label></div>
+    <p id="eq-total" aria-live="polite"></p><div id="eq-grid"></div><div class="eq-filtros"><button class="boton secundario" id="eq-ant">Anterior</button><button class="boton" id="eq-sig">Siguiente</button></div>`;
+  const el=id=>document.getElementById('eq-'+id);
+  let pag=0;
+  const detalle=({x,i,fab,vias,precio})=>`${imagenEq(x.nombre)}<b>${esc(x.nombre)}</b><small>${esc(fab)} · ${esc(catTexto(x.cat))}</small>
+    <span>${isFinite(precio)?'Desde '+num(precio)+' aUEC':'Sin precio local'} · ${vias.join(' / ')||'Obtención por confirmar'}</span>
+    <a href="?q=${encodeURIComponent(x.nombre)}" data-i="${i}">Ver ficha ↗</a>`;
+  function render(){
+    const q=normalizar(el('texto').value), grupos=new Map();
+    let count=0;
+    for(const o of opciones){
+      if(!normalizar(o.x.nombre).includes(q)||(el('fab').value&&o.fab!==el('fab').value)||(el('via').value&&!o.vias.includes(el('via').value)))continue;
+      if(!grupos.has(o.base))grupos.set(o.base,[]);
+      grupos.get(o.base).push(o);count++;
+    }
+    const pages=Math.max(1,Math.ceil(grupos.size/24));
+    el('total').textContent=`${count} objetos · ${grupos.size} grupos · Página ${pag+1} de ${pages}`;
+    el('ant').disabled=pag===0;el('sig').disabled=pag+1>=pages;
+    el('grid').className=el('lista').checked?'compacto':'';
+    el('grid').innerHTML=[...grupos.values()].slice(pag*24,pag*24+24).map(g=>`<article class="tarjeta">${g.length>1?`<label>${g.length} acabados<select data-variante>${g.map(o=>`<option value="${o.i}">${esc(o.x.nombre)}</option>`).join('')}</select></label>`:''}<div>${detalle(g[0])}</div></article>`).join('');
+  }
+  el('grid').onchange=e=>{if(e.target.matches('[data-variante]'))e.target.closest('article').querySelector('div').innerHTML=detalle(opciones.find(o=>o.i===Number(e.target.value)))};
+  for(const key of ['texto','fab','via','lista'])el(key).oninput=()=>{pag=0;render()};
+  for(const key of ['ant','sig'])el(key).onclick=()=>{pag+=key==='sig'?1:-1;render();el('total').scrollIntoView({block:'center'})};
+  render();
 }
 
 // Lo que se ve al entrar: todas las categorías con cuántos objetos tiene cada una
@@ -76,7 +124,7 @@ function portada() {
   }
   const orden = Object.keys(SECCION);
   const bloques = [...grupos].sort((a, b) => (orden.indexOf(a[0]) + 99 * (orden.indexOf(a[0]) < 0)) - (orden.indexOf(b[0]) + 99 * (orden.indexOf(b[0]) < 0)))
-    .map(([sec, cats]) => `<div class="tarjeta eq-grupo"><h3>${esc(SECCION[sec] ?? sec)}</h3><div class="chips">${cats.sort((a, b) => b[2] - a[2]).map(([id, n, c]) => `<button type="button" class="chip" data-cat="${id}">${esc(n)} <b>${num(c)}</b></button>`).join('')}</div></div>`);
+    .map(([sec, cats]) => `<div class="tarjeta eq-grupo"><h3>${esc(SECCION[sec] ?? sec)}</h3>${imagenEq(lista.find(x=>x.cat?.[0]===sec && fotosEq[slugEq(x.nombre)]?.vistas?.length)?.nombre||'')}<div class="chips">${cats.sort((a, b) => b[2] - a[2]).map(([id, n, c]) => `<button type="button" class="chip" data-cat="${id}">${esc(n)} <b>${num(c)}</b></button>`).join('')}</div></div>`);
   if (cuenta.get('bp')) bloques.push(`<div class="tarjeta eq-grupo"><h3>📐 Solo se craftea</h3><div class="chips"><button type="button" class="chip" data-cat="bp">No se vende en tiendas <b>${num(cuenta.get('bp'))}</b></button></div></div>`);
   salida.innerHTML = `<p class="nota" style="margin-top:0">${num(lista.length)} objetos. Busca uno arriba o elige una categoría:</p><div class="eq-grupos">${bloques.join('')}</div>`;
   document.getElementById('cat').value = '';
@@ -87,7 +135,10 @@ const salida = document.getElementById('r-obj');
 Ignis.cargando(salida, 'Cargando objetos…');
 // El enlace directo (?q=) se lee antes de pintar la portada, que limpia la dirección
 const pedido = new URLSearchParams(location.search).get('q');
-Promise.all([Ignis.datos('objetos'), Ignis.datos('crafteo').catch(() => null)]).then(([o, c]) => {
+Promise.all([Ignis.datos('objetos'), Ignis.datos('crafteo').catch(() => null)]).then(async ([o, c]) => {
+  const [tr,ar,imgs]=await Promise.all(['equipo','armeria','armeria-fotos'].map(k=>Ignis.datos(k).catch(()=>null)));
+  fotosEq=imgs||{};
+  for(const item of [...(tr?.piezas||[]),...(ar?.armas||[]),...(ar?.accesorios||[])])if(item.n)fichasEq.set(normalizar(item.n),item);
   O = o;
   if (c) {
     const porNombre = new Map();

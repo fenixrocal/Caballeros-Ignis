@@ -214,13 +214,24 @@ function verFirma() {
       : `<div class="tarjeta">😕 ${num(valor)} no se parece a ninguna firma conocida. Puede ser otra cosa (nave, chatarra, señal de misión).</div>`;
 }
 function tablaFirmas() {
-  let filas = '', cat = null;
-  for (const m of F.minerales) {
-    if (m.categoria !== cat) { cat = m.categoria; filas += `<tr><th colspan="5">${esc(cat)}</th></tr>`; }
-    filas += `<tr><td><b>${esc(m.nombre)}</b></td>${[1, 2, 3, 4].map((n) => `<td class="n">${num(m.base * n)}</td>`).join('')}</tr>`;
+  const caja = document.getElementById('tabla-firmas');
+  caja.innerHTML = '<label>Filtrar por mineral <input type="search" id="ig-mineral"></label><table><thead><tr><th>Mineral</th><th>1 roca</th><th>2</th><th>3</th><th>4</th></tr></thead></table>';
+  const table = caja.querySelector('table'), cerradas = new Set();
+  const grupos = [...new Set(F.minerales.map(m=>m.categoria)), 'Otras'];
+  function render(){
+    table.querySelectorAll('tbody').forEach(b=>b.remove());
+    const q=Ignis.normalizar(caja.querySelector('input').value);
+    grupos.forEach((cat,i)=>{
+      const ms=(cat==='Otras'?F.otras:F.minerales.filter(m=>m.categoria===cat)).filter(m=>Ignis.normalizar(m.nombre).includes(q));
+      if(!ms.length)return;
+      const abierto=!cerradas.has(i);
+      table.createTBody().innerHTML=`<tr><th colspan="5"><button type="button" class="chip" data-grupo="${i}" aria-expanded="${!!abierto}">${abierto?'−':'+'} ${esc(cat)} · ${ms.length}</button></th></tr>`+(abierto?ms.map(m=>`<tr><td>${esc(m.nombre)}</td>${cat==='Otras'?`<td colspan="4">Múltiplos de ${num(m.base)}</td>`:[1,2,3,4].map(n=>`<td class="n">${num(m.base*n)}</td>`).join('')}</tr>`).join(''):'');
+    });
+    if(!table.tBodies.length)table.createTBody().innerHTML='<tr><td colspan="5">Sin coincidencias</td></tr>';
   }
-  filas += `<tr><th colspan="5">Otras (múltiplos exactos)</th></tr>` + F.otras.map((o) => `<tr><td><b>${esc(o.nombre)}</b></td><td class="n" colspan="4">múltiplos de ${num(o.base)}</td></tr>`).join('');
-  document.getElementById('tabla-firmas').innerHTML = `<table><thead><tr><th>Mineral</th><th class="n">1 roca</th><th class="n">2</th><th class="n">3</th><th class="n">4</th></tr></thead><tbody>${filas}</tbody></table>`;
+  caja.oninput=()=>{cerradas.clear();render()};
+  caja.onclick=e=>{const b=e.target.closest('[data-grupo]');if(!b)return;const n=Number(b.dataset.grupo);if(cerradas.has(n))cerradas.delete(n);else cerradas.add(n);render()};
+  render();
 }
 
 // ---------- Tabla de minerales (diseño propio de Ignis) ----------

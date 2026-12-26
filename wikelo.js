@@ -84,8 +84,10 @@
       <h4>🎁 Te da</h4>
       <ul class="wk-lista wk-da">${da}</ul>
       ${t.planos.length ? `<h4>📐 Al aceptar te da el plano de</h4><ul class="wk-lista wk-da">${t.planos.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul>` : ''}
-      <h4>📦 Le llevas</h4>
-      <ul class="wk-lista wk-pide">${t.pide.map((x) => `<li><div class="wk-fila"><button type="button" data-buscar="${esc(x.n)}">${esc(x.n)}</button><b>${cant(x)}</b></div>${bloqueReceta(x.n, x.c || 1)}${bloqueDonde(x.n, t)}</li>`).join('')}</ul>
+      <button type="button" class="boton secundario" data-pide="${esc(t.id)}">Ver requisitos · ${t.pide.length} tipos</button>
+      ${p ? `<progress max="100" value="${avance(t,p).pct}" aria-label="Materiales reunidos"></progress>` : ''}
+      <template>      <ul class="wk-lista wk-pide">${t.pide.map((x) => `<li><div class="wk-fila"><button type="button" data-buscar="${esc(x.n)}">${esc(x.n)}</button><b>${cant(x)}</b></div>${bloqueReceta(x.n, x.c || 1)}${bloqueDonde(x.n, t)}</li>`).join('')}</ul>
+      </template>
       ${p
         ? `<button type="button" class="boton secundario wk-accion" data-abrir="${esc(t.id)}">🛠️ Ver mi proyecto (${avance(t, p).pct} %)</button>`
         : `<button type="button" class="boton wk-accion" data-crear="${esc(t.id)}">➕ Crear proyecto</button>`}
@@ -208,6 +210,17 @@
   }
 
   document.addEventListener('click', (e) => {
+    const panel = $('wk-panel');
+    const ver = e.target.closest('[data-pide]');
+    if (ver) {
+      const card = ver.closest('article');
+      panel.querySelector('h2').textContent = card.querySelector('h3').textContent;
+      panel.querySelector('section').replaceChildren(card.querySelector('template').content.cloneNode(true), card.querySelector('.wk-accion').cloneNode(true));
+      panel.showModal();
+      panel.scrollTop = 0;
+      return;
+    }
+    if(panel.open && e.target.closest('[data-crear],[data-abrir],[data-buscar]')) panel.close();
     const rc = e.target.closest('[data-reclamar]');
     if (rc) {
       const texto = `/carta reclamar trato:${rc.dataset.reclamar}`;

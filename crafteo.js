@@ -235,7 +235,7 @@ function verMaterial(nombre) {
   document.getElementById('cf-lista-mat').classList.add('oculto');
   history.replaceState(null, '', `?material=${encodeURIComponent(nombre)}#materiales`);
   salida.innerHTML = `<button type="button" class="boton secundario cf-volver" data-volver="mat">⬅️ Volver a todos los materiales</button>
-    <h2>🧪 Se craftea con ${esc(nombre)} (${usan.length})</h2>
+    <a href="explorador.html${clavesMat.has(q)?'?mineral='+encodeURIComponent(clavesMat.get(q)):''}">Explorador${clavesMat.has(q)?' · Ver ubicaciones':''} ↗</a><h2>🧪 Se craftea con ${esc(nombre)} (${usan.length})</h2>
     <div class="cf-rejilla">${usan.map(tarjetaBp).join('') || '<p class="nota">Nada usa este material.</p>'}</div>`;
   salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -270,6 +270,7 @@ function pintarBps() {
   mas.classList.toggle('oculto', lista.length <= mostrarBp);
   mas.textContent = `Ver más (${num(lista.length - mostrarBp)} más)`;
 }
+const clavesMat = new Map(), tiposMat = new Map(), rarezasMat = new Map();
 function pintarMateriales() {
   const q = normalizar(document.getElementById('q-material').value);
   const cuenta = new Map(), esRecurso = new Set();
@@ -278,9 +279,14 @@ function pintarMateriales() {
     for (const i of b.ingredientes) for (const o of i.opciones) { usados.add(o.nombre); if (o.recurso) esRecurso.add(o.nombre); }
     for (const n of usados) cuenta.set(n, (cuenta.get(n) || 0) + 1);
   }
-  const lista = [...cuenta].filter(([n]) => !q || normalizar(n).includes(q)).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const bloque = (titulo, filas) => (filas.length ? `<h3 class="cf-mat-grupo">${titulo} (${filas.length})</h3><div class="cf-materiales">${filas.map(([n, c]) => `<button type="button" class="cf-mat" data-material="${esc(n)}"><b>${esc(n)}</b><small>${c} blueprints</small></button>`).join('')}</div>` : '');
-  document.getElementById('rejilla-mat').innerHTML = (bloque('⛏️ Minerales y recursos', lista.filter(([n]) => esRecurso.has(n))) + bloque('📦 Objetos', lista.filter(([n]) => !esRecurso.has(n)))) || '<div class="vacio"><div class="emoji">🧪</div>No hay materiales con ese nombre.</div>';
+  const tipo = n=>tiposMat.get(normalizar(n)) || (esRecurso.has(n)?'Otros recursos':'Objetos y piezas');
+  const rar = n=>rarezasMat.get(normalizar(n)) || 'Sin rareza verificada';
+  const [grupo,rareza,orden]=['tipo-mat','rar-mat','orden-mat'].map(id=>document.getElementById(id).value);
+  const lista=[...cuenta].filter(([n])=>(!q||normalizar(n).includes(q))&&(!grupo||tipo(n)===grupo)&&(!rareza||rar(n)===rareza));
+  const ranking=[...new Set(rarezasMat.values()),'Sin rareza verificada'];
+  lista.sort(([a,x],[b,y])=>(orden==='rareza'?ranking.indexOf(rar(a))-ranking.indexOf(rar(b)):orden==='cantidad'?y-x:0)||a.localeCompare(b));
+  document.getElementById('rejilla-mat').innerHTML=lista.length?`<div class="cf-materiales">${lista.map(([n,c])=>`<button class="cf-mat" type="button" data-material="${esc(n)}"><small>${tipo(n)} · ${rar(n)}</small><b>◇ ${esc(n)}</b><strong>${c} ${c===1?'plano':'planos'}</strong></button>`).join('')}</div>`:'Sin coincidencias';
+
 }
 
 // ---------- Inicio ----------
@@ -346,6 +352,22 @@ Ignis.datos('crafteo').then(async (d) => {
   document.getElementById('q-material').addEventListener('input', pintarMateriales);
   pintarBps();
   pintarMateriales();
+  for(const id of ['orden-mat','tipo-mat','rar-mat'])document.getElementById(id).onchange=pintarMateriales;
+  Promise.all([Ignis.datos('mineria').catch(()=>null),Ignis.datos('firmas').catch(()=>null)]).then(([m,f])=>{
+    for(const x of m?.minerales||[]){
+      const l=x.lugares;
+      for(const nombre of [x.nombre,x.material].filter(Boolean)){
+        const k=normalizar(nombre);
+        clavesMat.set(k,x.clave);
+        if(l.nave?.length||l.mano?.length||l.roc?.length)tiposMat.set(k,l.nave?.length?'Minería de nave':'Gemas · mano o ROC');
+        const cat=f?.minerales.find(r=>normalizar(r.nombre)===normalizar(x.nombre))?.categoria;
+        if(cat)rarezasMat.set(k,cat);
+      }
+    }
+    for(const x of f?.minerales||[])rarezasMat.set(normalizar(x.nombre),x.categoria);
+    for(const r of new Set(rarezasMat.values()))document.getElementById('rar-mat').add(new Option(r,r));
+    pintarMateriales();
+  });
   // Enlaces entre pestañas
   document.addEventListener('click', (e) => {
     const v = e.target.closest('[data-volver]');

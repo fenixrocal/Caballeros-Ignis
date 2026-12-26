@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612290702">
-  <script src="ajustes.js?v=202612290702"></script>
-  <script src="comun.js?v=202612290702"></script>
-  <script src="aplicar.js?v=202612290702"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612290703">
+  <script src="ajustes.js?v=202612290703"></script>
+  <script src="comun.js?v=202612290703"></script>
+  <script src="aplicar.js?v=202612290703"></script>
   <style>
     .holo-escena { --holo: #5ff5ff; --estado: #5ff5ff; position: relative; display: grid; place-items: center; padding: 2rem 1rem 1rem; overflow: hidden; }
     .holo-escena.abierto { --estado: #3dff9a; }
@@ -116,7 +116,7 @@
     @media (prefers-reduced-motion: reduce) { #fx-llama, .fx-chispas i { animation: none; } .fx-b { display: none; } .fx-a { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .gira1, .gira2, .gira3, .holo-escena::before, .holo-centro > div { animation: none; } }
   </style>
-</head>
+<style>.ig-reloj{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ig-reloj>:last-child{grid-column:1/-1}@media(max-width:780px){.ig-reloj{grid-template-columns:minmax(0,1fr)}}</style></head>
 <body>
   <div class="cabecera-pagina">
     <div class="contenido">
@@ -126,6 +126,7 @@
   </div>
   <main class="herramienta">
     <div class="contenido">
+      <div class="ig-reloj">
       <div class="tarjeta holo-escena" id="escena">
         <div class="holo">
           <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -173,8 +174,10 @@
         <p class="nota" style="margin:.2rem 0 0;text-align:center" id="hora-cambio"></p>
         <p class="nota fx-leyenda" id="fx-leyenda" style="margin:.2rem 0 0;text-align:center"></p>
       </div>
-
-      <div class="dos-columnas" style="margin-top:1rem">
+        <div class="tarjeta">
+          <h3>📅 Próximas aperturas (tu hora)</h3>
+          <ul class="lista-limpia" id="proximas"></ul>
+        </div>
         <div class="tarjeta">
           <h3>🕒 Este ciclo</h3>
           <div class="linea-tiempo"><div class="ab" id="lt-ab"></div><div class="marca" id="lt-marca"></div></div>
@@ -183,10 +186,6 @@
             <button class="boton" id="avisar">🔔 Avísame 10 min antes</button>
           </div>
           <p class="nota" id="aviso-estado">Te avisa este navegador mientras tengas la página abierta. En el Discord, Ignis avisa siempre en el canal del hangar.</p>
-        </div>
-        <div class="tarjeta">
-          <h3>📅 Próximas aperturas (tu hora)</h3>
-          <ul class="lista-limpia" id="proximas"></ul>
         </div>
       </div>
       <p class="nota">El hangar abre y cierra en un ciclo fijo. Ciclo y referencia de la comunidad (<a href="https://github.com/Igloo526/Exec_Hangar" target="_blank" rel="noopener">Exec_Hangar</a>). Si CIG lo cambia con un parche, el staff lo calibra y se corrige aquí solo. Si en el juego ves otra cosa, avísanos en el Discord.</p>
@@ -222,8 +221,8 @@
       <p class="nota">Tiempos y ubicaciones según la <a href="https://starcitizen.tools/Guide:Executive_Hangars" target="_blank" rel="noopener">Star Citizen Wiki</a> (CC BY-SA 4.0). Los relojes del juego a veces fallan: si ves otro tiempo, ajústalo con −1 / +1 y avísanos en el Discord.</p>
     </div>
   </main>
-  <script src="hangar.js?v=202612290702"></script>
-  <script src="hangar-naves.js?v=202612290702"></script>
-  <script src="zonas.js?v=202612290702"></script>
+  <script src="hangar.js?v=202612290703"></script>
+  <script src="hangar-naves.js?v=202612290703"></script>
+  <script src="zonas.js?v=202612290703"></script>
 </body>
 </html>

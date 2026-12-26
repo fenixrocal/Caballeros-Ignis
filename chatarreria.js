@@ -36,11 +36,12 @@
       const scu = est.c?.[id] || 0, p = mejor(id);
       return { id, corto, largo, ico, scu, p, total: scu * p, r: repartir(id, scu) };
     });
-    const total = filas.reduce((a, f) => a + f.total, 0), real = filas.reduce((a, f) => a + f.r.total, 0);
+    const real = filas.reduce((a, f) => a + f.r.total, 0);
     VENTA = real;
     return `<div class="tarjeta"><h2>💰 ¿Cuánto vale lo que raspé?</h2>
-      ${filas.map((f) => `<label class="in-campo">${f.ico} ${f.largo}${f.corto !== f.largo ? ` (${f.corto})` : ''} <small>SCU que llevas · se paga hasta ${num(f.p)} aUEC por SCU</small><input type="number" min="0" max="100000" step="0.1" data-scu="${f.id}" value="${f.scu}"></label>`).join('')}
-      <div class="in-cifras">${filas.map((f) => `<div class="in-cifra"><small>${f.corto} al mejor precio</small><b>${num(f.total)} aUEC</b></div>`).join('')}<div class="in-cifra"><small>Todo junto, si una terminal te comprara todo</small><b>${num(total)} aUEC</b></div><div class="in-cifra bien"><small>Todo junto, repartido según lo que acepta cada terminal</small><b>${num(real)} aUEC</b></div></div>
+      ${filas.map((f) => `<label class="in-campo">${f.ico} ${f.largo}${f.corto !== f.largo ? ` (${f.corto})` : ''} <small>SCU que llevas · ${f.p?'hasta '+num(f.p)+' aUEC por SCU':'Sin cotización'}</small><input type="number" min="0" max="100000" step="0.1" data-scu="${f.id}" value="${f.scu}"><strong>${f.p?'Estimado · '+num(f.r.total)+' aUEC':'No incluido en el total'}</strong></label>`).join('')}
+      <p class="nota">Máximos por SCU según reportes de la comunidad. El resumen aplica los topes de compra registrados.</p>
+    </div><div class="tarjeta ch-plan"><h2>Plan de venta</h2>
       ${filas.filter((f) => f.scu > 0 && f.r.pasos.length).map((f) => `<p class="nota">${f.ico} <b>${f.corto}</b>: ${f.r.pasos.map((x) => `${num(x.scu, 1)} SCU en <b>${esc(x.f[1])}</b> a ${num(x.f[2])}${x.sinTope ? ' <span class="viejo">(no se sabe cuánto acepta)</span>' : ''}`).join(' + ')} = <b>${num(f.r.total)} aUEC</b>${f.r.sobra ? ` · ⚠️ sobran ${num(f.r.sobra, 1)} SCU que ninguna terminal reportada acepta` : ''}</p>`).join('')}
       <p class="nota">Son estimaciones con los últimos reportes, antes de gastos y viajes: el precio y lo que acepta cada terminal cambian.</p>
       ${MAT.map(([id, corto, largo, ico]) => `<h3>${ico} Dónde vender ${corto}</h3>${porSistema(id).length > 1 ? `<p class="nota">Lo mejor en cada sistema: ${porSistema(id).map(([s, f]) => `<b>${esc(s)}</b> ${num(f[2])} aUEC en ${esc(f[1])}`).join(' · ')}</p>` : ''}${ventas(id).length ? `<div class="ord-tabla"><table><thead><tr><th>Terminal</th><th>Dónde</th><th>Paga por SCU</th><th>Compra hasta</th></tr></thead><tbody>${ventas(id).slice(0, 5).map((f, i) => `<tr><td>${i === 0 ? '⭐ ' : ''}${esc(f[1])}</td><td>${esc(lugar(f[0]))}</td><td><b>${num(f[2])} aUEC</b> <span class="viejo">${hace(f[4])}</span></td><td>${f[3] ? `${num(f[3])} SCU` : '—'}</td></tr>`).join('')}</tbody></table></div>` : `<p class="nota">UEX no tiene dónde vender ${esc(largo)} ahora.</p>`}`).join('')}
@@ -63,6 +64,7 @@
         ${MAT.map(([id, corto]) => `<div class="in-cifra bien"><small>Bodega llena de ${corto}</small><b>${num(cap * mejor(id))} aUEC</b></div>`).join('')}
       </div>
       ${cap ? `<div class="in-barra" title="Lo que llevas de la bodega"><i style="width:${Math.min(100, (lleva / cap) * 100)}%"></i></div><p class="nota">Llevas ${num(lleva, 1)} de ${num(cap)} SCU (${num((lleva / cap) * 100)} %)${lleva > cap ? `: sobran ${num(lleva - cap, 1)} SCU, no te cabe todo en un viaje` : ''}. Es la bodega del juego; lo que puedes llevar de verdad puede cambiar (cajas, rejilla, lo que llevas fuera).</p>` : ''}
+    <p class="nota">La capacidad indicada corresponde a la bodega. Buffer y carga fuera de la rejilla pendientes de verificación.</p></div><div class="tarjeta ch-fin"><a href="crafteo.html#misiones">Consultar misiones</a>
       <h3>🔥 Para la Orden</h3>
       <p>Entregando chatarra en un ticket ganas experiencia y <b>Fichas de la Orden</b>: RMC 8 fichas (12 refinado) y CM 10 fichas (15 refinado). Mira <a href="misiones-orden.html#chatarra">las misiones de la Orden</a>.</p>
       <p class="nota">En el celular, el <a href="programas.html#glass">Ignis Glass</a> tiene el panel de chatarrería con los botones del haz, el modo y la potencia.</p>
@@ -82,7 +84,7 @@
   const filtroSis = () => `<div class="in-sis" role="group" aria-label="Sistema donde vendes">${[['', 'Todos los sistemas'], ['Stanton', 'Stanton'], ['Pyro', 'Pyro'], ['Nyx', 'Nyx']].map(([k, t]) => `<button type="button" data-sis="${k}" aria-pressed="${est.sis === k}" class="${est.sis === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 
   function pintar() {
-    Ignis.dibujar($('in-app'), `${filtroSis()}<div class="in-rejilla">${valor()}${nave()}${hora()}</div>
+    Ignis.dibujar($('in-app'), `${filtroSis()}<div class="ch-grid">${nave()}${valor()}${hora()}</div>
       <p class="nota ord-centro">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad y cambian). Bodegas de las naves: datos del juego en el <a href="astillero.html">Astillero</a>.</p>`);
   }
 

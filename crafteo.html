@@ -15,10 +15,10 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612290702">
-  <script src="ajustes.js?v=202612290702"></script>
-  <script src="comun.js?v=202612290702"></script>
-  <script src="aplicar.js?v=202612290702"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612290703">
+  <script src="ajustes.js?v=202612290703"></script>
+  <script src="comun.js?v=202612290703"></script>
+  <script src="aplicar.js?v=202612290703"></script>
   <style>
     .ms-filtros { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); align-items: end; margin-bottom: .8rem; }
     .ms-filtros label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
@@ -116,7 +116,7 @@
   @media (max-width:600px){.or-resumen{display:none}.or-rejilla{grid-template-columns:1fr}}
   </style>
   <style>.or-buscar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:0 1.1rem .8rem}.or-buscar input{flex:1 1 240px;max-width:460px}.or-q-cuenta{color:var(--tierra);font-weight:700}.or-nada{margin:0 1.1rem 1rem}</style>
-</head>
+<style>.ig-mats{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}.ig-mats select{max-width:100%}#rejilla-mat .cf-mat{flex-direction:column;align-items:start;gap:.65rem;overflow-wrap:anywhere}#rejilla-mat small{white-space:normal}#rejilla-mat strong{color:#7fd1c7}</style></head>
 <body>
   <div class="cabecera-pagina">
     <div class="contenido">
@@ -218,14 +218,15 @@
         <div id="r-material" class="resultado"></div>
         <div id="cf-lista-mat">
           <div class="buscador-grande"><input type="search" id="q-material" placeholder="🔎 Filtra los materiales: Taranite, Copper, Quantanium…" autocomplete="off"></div>
+          <div class="ig-mats"><select aria-label="Tipo de material" id="tipo-mat"><option value="">Todos los tipos</option><option>Minería de nave</option><option>Gemas · mano o ROC</option><option>Otros recursos</option><option>Objetos y piezas</option></select><select aria-label="Rareza" id="rar-mat"><option value="">Todas las rarezas</option><option>Sin rareza verificada</option></select><select aria-label="Orden" id="orden-mat"><option value="cantidad">Más planos</option><option value="nombre">Nombre</option><option value="rareza">Rareza</option></select></div>
           <div id="rejilla-mat"></div>
         </div>
       </div>
       <p class="nota" id="nota-bp">Datos del juego vía <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a>. Los nombres van en inglés, como salen en el juego. La probabilidad 🎲 es la de que esa misión te dé ese blueprint.</p>
     </div>
   </main>
-  <script src="importar-bp.js?v=202612290702"></script>
-  <script src="crafteo.js?v=202612290702"></script>
-  <script src="misiones.js?v=202612290702"></script>
+  <script src="importar-bp.js?v=202612290703"></script>
+  <script src="crafteo.js?v=202612290703"></script>
+  <script src="misiones.js?v=202612290703"></script>
 </body>
 </html>
