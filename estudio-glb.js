@@ -32,7 +32,7 @@
   uniform mat4 uV, uM; out vec3 vP, vN; out vec2 vT; out vec4 vG;
   void main(){ vec4 w = uM * vec4(p, 1.); vP = w.xyz; vN = mat3(uM) * n; vG = vec4(mat3(uM) * g.xyz, g.w); vT = t; gl_Position = uV * w; }`;
   const FS = `#version 300 es
-  precision highp float; in vec3 vP, vN; in vec2 vT; in vec4 vG; uniform sampler2D uC, uR, uMR; uniform vec3 uOjo, uL; uniform float uTan, uSuelo; uniform vec3 uTinte; out vec4 o;
+  precision highp float; in vec3 vP, vN; in vec2 vT; in vec4 vG; uniform sampler2D uC, uR, uMR; uniform vec3 uOjo, uL; uniform float uTan, uSuelo, uModo, uT; uniform vec3 uTinte; out vec4 o;
   vec3 cielo(vec3 d, float r){ vec3 c = mix(vec3(.05,.05,.06), vec3(.42,.40,.38), smoothstep(-.3, 1., d.y));
     c += vec3(1.5,1.4,1.3) * smoothstep(.82 - r * .5, .9, dot(d, normalize(vec3(-.3,.9,.4)))); c += uTinte * smoothstep(.6 - r * .4, .85, dot(d, normalize(vec3(.8,.2,-.6)))); return c; }
   void main(){
@@ -47,6 +47,11 @@
     vec3 col = base * (1. - me) * (amb + vec3(1.7,1.62,1.52) * nl) + cielo(reflect(-V, N), r) * F * mix(.9, .35, r) + D * G * F0 * nl * 2.2;
     col += uTinte * pow(1. - nv, 3.) * .35; // borde con la luz del fondo
     col = (col * (2.51 * col + .03)) / (col * (2.43 * col + .59) + .14); o = vec4(pow(clamp(col, 0., 1.), vec3(1. / 2.2)), 1.);
+    if (uModo > 1.5) { o = vec4(texture(uC, vT).rgb, 1.); return; } // ☀️ sin luces: el color tal cual
+    if (uModo > .5) { // 🔷 holograma: cian, bordes que brillan, líneas que suben y un parpadeo suave
+      float l = dot(texture(uC, vT).rgb, vec3(.3, .59, .11)), fr = pow(1. - nv, 2.2), lin = .55 + .45 * sin(vP.y * 900. - uT * 4.), bar = smoothstep(.0, .02, fract(vP.y * 6. - uT * .35)) * .25 + .75;
+      vec3 c = vec3(.25, .9, 1.) * (.35 + l * .9) * lin * bar + vec3(.6, 1., 1.) * fr * 1.4;
+      o = vec4(c * (.92 + .08 * sin(uT * 23.)), clamp(.28 + fr * .7 + l * .25, 0., 1.)); }
   }`;
 
   const GIRO = (() => { const c = Math.cos(-Math.PI / 2), n = Math.sin(-Math.PI / 2); return [c, 0, -n, 0, 0, 1, 0, 0, n, 0, c, 0, 0, 0, 0, 1]; })(); // −90° en Y
@@ -73,7 +78,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, y0, -.5, .5, y0, -.5, .5, y0, .5, -.5, y0, -.5, .5, y0, .5, -.5, y0, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttrib3f(1, 0, 1, 0); gl.vertexAttrib2f(2, 0, 0); gl.vertexAttrib4f(3, 1, 0, 0, 1);
     const alto = m.max[1] - m.min[1], centro = [(m.min[0] + m.max[0]) / 2, m.min[1] + alto * .49, (m.min[2] + m.max[2]) / 2];
-    S = { cv, gl, cam: { gir: 0, alt: 6, zoom: 1, meta: { gir: 0, alt: 6, zoom: 1 } }, girar: false, tinte, antes: 0, pedido: 0,
+    S = { cv, gl, cam: { gir: 0, alt: 6, zoom: 1, meta: { gir: 0, alt: 6, zoom: 1 } }, girar: false, tinte, modo: 0, antes: 0, pedido: 0,
       dibujar() {
         const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const e = Math.min(2, devicePixelRatio || 1);
         if (cv.width !== Math.round(w * e) || cv.height !== Math.round(h * e)) { cv.width = Math.round(w * e); cv.height = Math.round(h * e); }
@@ -84,12 +89,15 @@
         gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uR'), 1); gl.uniform1i(u('uMR'), 2); gl.uniform1f(u('uTan'), m.tan && m.relieve ? 1 : 0);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform1f(u('uSuelo'), 1); gl.bindVertexArray(piso); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
-        gl.uniform1f(u('uSuelo'), 0); gl.bindVertexArray(vao); if (m.dobles) gl.disable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, m.idx.length, tipoI, 0);
+        gl.uniform1f(u('uModo'), S.modo); gl.uniform1f(u('uT'), performance.now() / 1000);
+        if (S.modo === 1) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false); }
+        gl.uniform1f(u('uSuelo'), 0); gl.bindVertexArray(vao); if (m.dobles) gl.disable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, m.idx.length, tipoI, 0); gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       },
       pedir() { if (!S.pedido) S.pedido = requestAnimationFrame(S.paso); },
       paso(t) {
         S.pedido = 0; const dt = Math.min(60, t - (S.antes || t)); S.antes = t; const c = S.cam, k = 1 - Math.exp(-dt / 120); let sigue = false;
         if (S.girar) { c.meta.gir -= dt * .02; sigue = true; }
+        if (S.modo === 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) sigue = true; // el holograma se mueve
         for (const x of ['gir', 'alt', 'zoom']) { const d = c.meta[x] - c[x]; if (Math.abs(d) > 1e-3) { c[x] += d * k; sigue = true; } else c[x] = c.meta[x]; }
         S.dibujar(); if (sigue) S.pedir(); else S.antes = 0;
       },

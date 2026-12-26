@@ -182,7 +182,13 @@
     V.canvas.hidden = !!det; if (G) G.cv.hidden = !det;
     document.querySelectorAll('[data-pose], #es-caminar').forEach((b) => { b.disabled = !!det || (b.id === 'es-caminar' && quieto); });
     $('es-poses-nota').hidden = !det;
+    estilo();
     if (!det) animar();
+  }
+  // estilo del Caballero detallado: 0 = real, 1 = 🔷 holograma, 2 = ☀️ sin luces
+  function estilo() {
+    if (G) { G.modo = est.estilo || 0; G.pedir(); }
+    document.querySelectorAll('[data-estilo]').forEach((b) => { b.setAttribute('aria-pressed', String(Number(b.dataset.estilo) === (est.estilo || 0))); b.disabled = !detallado(); });
   }
   function fondo() {
     const f = FONDOS[est.fondo];
@@ -240,7 +246,8 @@
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.modelo) usarModelo(b.dataset.modelo);
+    if (b.dataset.estilo) { est.estilo = Number(b.dataset.estilo); guardar(); estilo(); }
+    else if (b.dataset.modelo) usarModelo(b.dataset.modelo);
     else if (b.dataset.pose) elegirPose(b.dataset.pose);
     else if (b.dataset.fondo) { est.fondo = b.dataset.fondo; guardar(); fondo(); }
     else if (b.dataset.vista) { if (detallado()) G.vista(b.dataset.vista); else { V.camara(b.dataset.vista); animar(); } }
