@@ -115,10 +115,10 @@
   const POSES_MX = {
     firme: {},
     descanso: { Spine: [0, 6, 0], Head: [-4, 10, 0], LeftArm: [-4, 0, 8], RightArm: [6, 0, -6], LeftUpLeg: [-3, 0, 4], RightUpLeg: [3, 0, -2] },
-    saludo: { RightArm: [-22, 0, -78], RightForeArm: [0, -18, -118], RightHand: [0, 0, -10], Head: [-4, 0, 0] },
+    saludo: { RightShoulder: [0, 0, -16], RightArm: [-16, 0, -60], RightForeArm: [0, -6, -92], RightHand: [0, 0, -8], Head: [-4, 0, 0] }, // el hombro sube un poco: la hombrera acompaña al brazo
     cruzados: { LeftArm: [-18, 0, -6], LeftForeArm: [-96, -78, 0], RightArm: [-24, 0, 6], RightForeArm: [-92, 80, 0], Head: [-5, 0, 0] },
     senalar: { Spine: [0, -12, 0], RightArm: [-86, 0, -4], RightForeArm: [-4, 0, 0], Head: [3, -14, 0] },
-    victoria: { RightArm: [0, 0, -165], RightForeArm: [0, 0, -12], LeftArm: [0, 0, 10], Head: [-14, 0, 0] },
+    victoria: { RightShoulder: [0, 0, -30], RightArm: [0, 0, -124], RightForeArm: [0, 0, -10], LeftArm: [0, 0, 10], Head: [-14, 0, 0] },
     guardia: { Spine: [10, -16, 0], LeftArm: [-52, 0, -8], LeftForeArm: [-108, -20, 0], RightArm: [-44, 0, 8], RightForeArm: [-112, 24, 0], LeftUpLeg: [-18, 0, 10], LeftLeg: [24, 0, 0], RightUpLeg: [12, 0, -10], RightLeg: [10, 0, 0], Head: [-6, 14, 0] },
     reverencia: { Spine: [26, 0, 0], Spine1: [10, 0, 0], Head: [18, 0, 0], RightArm: [-30, 0, 8], RightForeArm: [-104, 64, 0], LeftArm: [16, 0, 4] },
   };
