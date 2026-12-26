@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estudio Ignis · Caballeros Ignis</title>
+  <meta name="description" content="El Caballero Ignis en 3D: gíralo, ponle poses, cambia el fondo y guarda su retrato. Diseño propio de la Orden.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Estudio Ignis · el Caballero en 3D">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612310500">
+  <script src="ajustes.js?v=202612310500"></script>
+  <script src="comun.js?v=202612310500"></script>
+  <script src="aplicar.js?v=202612310500"></script>
+  <style>
+    .es { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; margin-top: 1rem; }
+    @media (max-width: 900px) { .es { grid-template-columns: 1fr; } }
+    #es-escena { position: relative; height: min(78vh, 760px); min-height: 420px; border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; }
+    #es-escena canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #es-escena canvas:active { cursor: grabbing; }
+    .es-zoom { position: absolute; right: .6rem; top: .6rem; display: flex; gap: .3rem; }
+    .es-zoom button { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid #ffffff33; background: #000a; color: #fff; font-size: 1.1rem; }
+    .es-panel { display: grid; gap: .8rem; }
+    .es-panel section { border: 1px solid var(--borde); border-radius: 14px; padding: .7rem .8rem; background: var(--tarjeta); }
+    .es-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
+    .es-bot { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .es-bot button { min-height: 44px; padding: .3rem .8rem; border-radius: 10px; border: 1px solid var(--borde-campo); background: transparent; color: inherit; font-weight: 600; }
+    .es-bot button[aria-pressed=true] { border-color: var(--principal); color: var(--principal); background: color-mix(in srgb, var(--principal) 12%, transparent); }
+    .es-bot button:disabled { opacity: .5; }
+    .es-nota { color: var(--suave); font-size: .88rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🛡️ Estudio Ignis</h1>
+      <p>El Caballero Ignis en 3D. Gíralo, ponle una pose, elige el fondo y guarda su retrato.</p>
+    </div>
+  </div>
+  <main>
+    <div class="contenido">
+      <div class="es">
+        <div id="es-escena">
+          <div class="es-zoom"><button type="button" data-zoom="0.88" aria-label="Acercar">＋</button><button type="button" data-zoom="1.14" aria-label="Alejar">−</button></div>
+        </div>
+        <div class="es-panel">
+          <section><h3>🧍 Pose</h3><div class="es-bot">
+            <button type="button" data-pose="firme">Firme</button><button type="button" data-pose="saludo">🫡 Saludo</button><button type="button" data-pose="cruzados">Brazos cruzados</button>
+            <button type="button" data-pose="senalar">👉 Señalar</button><button type="button" data-pose="victoria">🙌 Victoria</button><button type="button" data-pose="guardia">⚔️ En guardia</button><button type="button" data-pose="descanso">Descanso</button>
+          </div></section>
+          <section><h3>🎥 Cámara</h3><div class="es-bot">
+            <button type="button" data-vista="frente">Frente</button><button type="button" data-vista="lado">Lado</button><button type="button" data-vista="atras">Atrás</button>
+            <button type="button" id="es-girar" aria-pressed="false">🔄 Girar solo</button><button type="button" id="es-caminar" aria-pressed="false">🚶 Caminar</button>
+          </div><p class="es-nota">Arrastra para girar · rueda o dos dedos para acercar · doble clic para volver.</p><p class="es-nota" id="es-quieto" hidden>Tienes «reducir movimiento» activado: el Caballero se queda quieto.</p></section>
+          <section><h3>🌄 Fondo</h3><div class="es-bot">
+            <button type="button" data-fondo="fuego">🔥 Fuego</button><button type="button" data-fondo="noche">🌌 Noche</button><button type="button" data-fondo="salon">🏰 Salón</button><button type="button" data-fondo="estudio">⬜ Estudio</button><button type="button" data-fondo="vacio">Sin fondo</button>
+          </div></section>
+          <section><h3>🖼️ Retrato</h3><div class="es-bot"><button type="button" id="es-foto">💾 Guardar foto (PNG)</button></div>
+            <p class="es-nota">«Sin fondo» la guarda transparente, para tu perfil o un banner.</p></section>
+          <p class="es-nota">🛡️ Diseño propio de la Orden, armado con código pieza por pieza: no sale de imágenes de IA, capturas ni modelos de ningún juego.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="solr3d.js?v=202612310500"></script>
+  <script src="estudio.js?v=202612310500"></script>
+</body>
+</html>
