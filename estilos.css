@@ -615,3 +615,5 @@ a.tarea.con-img p, a.tarea.con-img small { text-shadow: 0 1px 6px #000, 0 0 2px 
 .cz-mapas-l { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
 .cz-mapas figure { margin: 0; } .cz-mapas img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--borde); background: #0b0d14; }
 .cz-mapas figcaption { margin-top: .35rem; } .cz-mapas figcaption small { color: var(--suave); }
+/* ⛏️ Tabla Base / Crafteado / Equipado del configurador minero: los números no se parten */
+#mn-etapas table { font-size: .88rem; } #mn-etapas td { white-space: nowrap; padding-left: .4rem; } #mn-etapas th[scope=row] { font-size: .82rem; text-align: left; }

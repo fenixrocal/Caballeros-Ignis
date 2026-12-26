@@ -65,10 +65,13 @@
         res: factor(todo, 'res'),
         inst: factor(todo, 'inst'),
         ven: factor(todo, 'ven'),
+        // Datos del juego (SCMDB 5.0) que se suman igual que los otros: sobrecarga, velocidad de carga óptima,
+        // filtro de inertes, daño al romper y agrupación de fragmentos
+        sob: factor(todo, 'sob'), vca: factor(todo, 'vca'), fil: factor(todo, 'fil'), rot: factor(todo, 'rot'), agr: factor(todo, 'agr'),
       };
     }).filter(Boolean).slice(0, Math.max(1, gente));
     const prom = (k) => cabs.reduce((s, x) => s + x[k], 0) / Math.max(1, cabs.length);
-    return { cabs, pot: cabs.reduce((s, x) => s + x.pot, 0), ext: cabs.reduce((s, x) => s + x.ext, 0), res: prom('res'), inst: prom('inst'), ven: prom('ven') };
+    return { cabs, pot: cabs.reduce((s, x) => s + x.pot, 0), ext: cabs.reduce((s, x) => s + x.ext, 0), res: prom('res'), inst: prom('inst'), ven: prom('ven'), sob: prom('sob'), vca: prom('vca'), fil: prom('fil'), rot: prom('rot'), agr: prom('agr') };
   }
   /** Masa máxima que rompen todos los cabezales juntos en una roca con esa resistencia (0–1) */
   const alcance = (r, res) => r.cabs.reduce((s, x) => s + Math.max(0, x.pot * (1 - res * x.res)), 0) / DECAE_POR_MASA;
@@ -173,6 +176,11 @@
     x.res ? [x.res < 0, `${x.res > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.res), 1)} % resistencia`] : null,
     x.inst ? [x.inst < 0, `${x.inst > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.inst), 1)} % inestabilidad`] : null,
     x.ven ? [x.ven > 0, `${x.ven > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.ven), 1)} % ventana`] : null,
+    x.sob ? [x.sob < 0, `${x.sob > 0 ? '⚠️ ▲ +' : '▼ −'}${num(Math.abs(x.sob), 1)} % sobrecarga`] : null,
+    x.vca ? [x.vca > 0, `${x.vca > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.vca), 1)} % carga óptima`] : null,
+    x.fil ? [x.fil > 0, `${x.fil > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.fil), 1)} % filtro de inertes`] : null,
+    x.rot ? [x.rot < 0, `${x.rot > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.rot), 1)} % daño al romper`] : null,
+    x.agr ? [x.agr > 0, `${x.agr > 0 ? '▲ +' : '▼ −'}${num(Math.abs(x.agr), 1)} % agrupación`] : null,
   ].filter(Boolean).map(([bien, t]) => `<span class="${bien ? 'mn-sube' : 'mn-baja'}">${t}</span>`).join(' · ') || '<span>Sin efectos de estadística</span>';
   const calTexto = (h) => {
     const mc = Ignis.multCalidad(CAL[h.laser], h.cal);
@@ -228,7 +236,7 @@
     const limpio = {...cfg, gadget:null, cabezales:cfg.cabezales.map(h=>({...h,mods:[]}))};
     const serie = calcular({...limpio,cabezales:limpio.cabezales.map(h=>({...h,cal:null}))});
     const fabricado = calcular(limpio);
-    const filas = [['pot','Fractura ↑'],['ext','Extracción ↑'],['res','Resistencia ↓'],['inst','Inestabilidad ↓'],['ven','Ventana óptima ↑']];
+    const filas = [['pot','Fractura ↑'],['ext','Extracción ↑'],['res','Resistencia ↓'],['inst','Inestabilidad ↓'],['ven','Ventana óptima ↑'],['vca','Velocidad de carga óptima ↑'],['sob','Sobrecarga ↓'],['fil','Filtro de inertes ↑'],['rot','Daño al romper ↓'],['agr','Agrupación de fragmentos ↑']];
     $('mn-etapas').innerHTML = `<table style="width:100%;font-variant-numeric:tabular-nums;text-align:right">
       <caption>Los mismos cabezales en tres etapas</caption>
       <thead><tr><th>Medida</th><th>Base</th><th>Crafteado</th><th>Equipado</th></tr></thead>
@@ -237,7 +245,7 @@
         const max=Math.max(...valores,0.001);
         return `<tr><th scope="row">${n}</th>${valores.map(v=>`<td>${i<2?num(v,2):num((v-1)*100,2)+' %'}<i style="display:block;height:3px;background:#7fd1c7;width:${100*v/max}%"></i></td>`).join('')}</tr>`;
       }).join('')}</tbody></table>
-      <p class="nota">↑ Conviene subir · ↓ Conviene bajar. Fractura y extracción en unidades del juego. Los porcentajes expresan cambios respecto al factor neutro. Las barras comparan factores por fila. Equipado incluye módulos habilitados y gadget seleccionado. Fuente local de Minería. Sin datos de sobrecarga ni restricciones por modelo de módulo.</p>`;
+      <p class="nota">↑ Conviene subir · ↓ Conviene bajar. Fractura y extracción en unidades del juego. Los porcentajes expresan cambios respecto al factor neutro. Las barras comparan factores por fila. Equipado incluye módulos habilitados y gadget seleccionado. Datos del juego 5.0 (SCMDB). La sobrecarga es la velocidad con la que la carga se vuelve peligrosa: ⚠️ algunos módulos la suben. Todos los módulos del juego son de tamaño 1 y caben en cualquier láser que tenga ranuras; los activos solo cuentan mientras están encendidos.</p>`;
     anterior = { pot: r.pot, res: r.res, inst: r.inst, ext: r.ext };
   }
   // Ventana óptima como un arco: la zona verde crece o se achica con el equipo
