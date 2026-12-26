@@ -121,14 +121,16 @@
   }
 
   function pintar() {
-    $('in-app').innerHTML = `<datalist id="in-naves">${NAVES.filter((n) => n.comb?.h).map((n) => `<option value="${esc(n.n)}">`).join('')}</datalist>
+    Ignis.dibujar($('in-app'), `<datalist id="in-naves">${NAVES.filter((n) => n.comb?.h).map((n) => `<option value="${esc(n.n)}">`).join('')}</datalist>
       <div class="in-rejilla">${llenar()}${negocio()}</div>${misiones()}
-      <p class="nota ord-centro">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad). Tanques y gasto de la nave: datos del juego en el <a href="astillero.html">Astillero</a>.</p>`;
+      <p class="nota ord-centro">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad). Tanques y gasto de la nave: datos del juego en el <a href="astillero.html">Astillero</a>.</p>`);
   }
 
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (t.id === 'in-h' || t.id === 'in-q') { est[t.id.slice(3)] = Number(t.value); guardar(); pintar(); $(t.id)?.focus(); }
+    if (t.id === 'in-scu' && t.value !== '') { est.scu = Math.max(1, Number(t.value) || 1); guardar(); pintar(); }
+    if (t.id === 'in-cobro' && t.value !== '') { est.cobro = Math.max(0, Number(t.value) || 0); guardar(); pintar(); }
   });
   document.addEventListener('change', (e) => {
     const t = e.target;

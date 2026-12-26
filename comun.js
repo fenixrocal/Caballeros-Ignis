@@ -316,41 +316,133 @@
     return mostrar;
   };
 
-  /** Buscador con sugerencias: escribe y elige de la lista. */
-  W.sugerir = (input, opciones, alElegir, { max = 12, etiqueta = (x) => x.nombre, extra = () => '' } = {}) => {
+  /** Buscador con lista desplegable (combobox): al tocarlo muestra todas las opciones, filtra mientras escribes,
+   *  flechas/Enter/Escape, y no borra lo que ya tenías. `abrir: false` = solo sugiere al escribir (buscador global). */
+  let sugN = 0, sugElegido = 0; // sugElegido: cuándo se eligió algo (la página puede redibujar y volver a enfocar el campo)
+  W.sugerir = (input, opciones, alElegir, { max = 12, abierta = 80, abrir = true, etiqueta = (x) => x.nombre, extra = () => '' } = {}) => {
+    if (input.dataset.sugerir) return; // ya tiene su lista
+    input.dataset.sugerir = '1';
     const caja = document.createElement('div');
     caja.className = 'sugerencias oculto';
-    input.parentElement.style.position = 'relative';
+    caja.id = `sug-${++sugN}`;
+    caja.setAttribute('role', 'listbox');
+    if (getComputedStyle(input.parentElement).position === 'static') input.parentElement.style.position = 'relative';
     input.after(caja);
-    let lista = [];
-    let sel = -1;
-    const pintar = () => {
-      caja.innerHTML = lista.map((x, i) => `<button type="button" class="${i === sel ? 'sel' : ''}" data-i="${i}"><span>${W.esc(etiqueta(x))}</span><small>${extra(x)}</small></button>`).join('');
-      caja.classList.toggle('oculto', !lista.length);
-    };
-    const elegir = (x) => { input.value = etiqueta(x); caja.classList.add('oculto'); lista = []; alElegir(x); };
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', caja.id);
+    input.setAttribute('aria-expanded', 'false');
     input.setAttribute('autocomplete', 'off');
-    input.addEventListener('input', () => {
-      const todas = typeof opciones === 'function' ? opciones() : opciones;
-      lista = input.value.trim() ? W.buscar(todas, input.value, etiqueta).slice(0, max) : [];
-      sel = -1;
+    if (abrir) input.classList.add('con-lista');
+    let lista = [], sel = -1, total = 0, escrito = false;
+    const todas = () => (typeof opciones === 'function' ? opciones() : opciones) || [];
+    const cerrar = () => { caja.classList.add('oculto'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const pintar = () => {
+      const actual = W.normalizar(input.value.trim());
+      caja.innerHTML = lista.map((x, i) => `<button type="button" role="option" id="${caja.id}-${i}" aria-selected="${i === sel}" tabindex="-1" class="${i === sel ? 'sel' : ''}${actual && W.normalizar(etiqueta(x)) === actual ? ' actual' : ''}" data-i="${i}"><span>${W.esc(etiqueta(x))}</span><small>${extra(x)}</small></button>`).join('')
+        + (total > lista.length ? `<div class="sug-nota">…y ${W.num(total - lista.length)} más: escribe para buscar</div>` : '')
+        + (!lista.length && escrito ? '<div class="sug-nota">Sin resultados con eso. Prueba con otra palabra.</div>' : '');
+      const ver = !!lista.length || escrito;
+      caja.classList.toggle('oculto', !ver || (!lista.length && !abrir));
+      input.setAttribute('aria-expanded', String(ver));
+      if (sel >= 0) { input.setAttribute('aria-activedescendant', `${caja.id}-${sel}`); caja.querySelector('.sel')?.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+      // Que la lista quepa sobre el teclado del celular
+      const vv = window.visualViewport, alto = vv ? vv.height : innerHeight;
+      const r = input.getBoundingClientRect();
+      caja.style.maxHeight = `${Math.max(180, Math.min(360, alto - r.bottom - 12))}px`;
+    };
+    const llenar = (filtrar) => {
+      const t = todas();
+      escrito = filtrar && !!input.value.trim();
+      const l = escrito ? W.buscar(t, input.value, etiqueta) : abrir ? t : [];
+      total = l.length;
+      const actual = W.normalizar(input.value.trim());
+      const pos = escrito || !actual ? -1 : l.findIndex((x) => W.normalizar(etiqueta(x)) === actual);
+      const desde = pos >= abierta ? Math.max(0, pos - 20) : 0; // que se vea la que ya tienes
+      lista = l.slice(desde, desde + (escrito ? Math.max(max, 30) : abierta));
+      sel = escrito ? -1 : lista.findIndex((x) => W.normalizar(etiqueta(x)) === actual);
       pintar();
+    };
+    let eligiendo = false;
+    const elegir = (x) => { input.value = etiqueta(x); cerrar(); lista = []; sugElegido = Date.now(); eligiendo = true; try { alElegir(x); } finally { eligiendo = false; } };
+    input.addEventListener('input', () => { if (!eligiendo) llenar(true); });
+    let recien = false; // acaba de recibir el foco: el primer toque selecciona el texto (escribir lo reemplaza; no escribir lo deja)
+    input.addEventListener('focus', () => { if (abrir && Date.now() - sugElegido > 600) { recien = true; llenar(false); if (input.value) input.select(); } });
+    input.addEventListener('click', () => {
+      if (!abrir) return;
+      if (recien && input.value) input.select();
+      recien = false;
+      if (caja.classList.contains('oculto')) llenar(false);
     });
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') { sel = Math.min(lista.length - 1, sel + 1); pintar(); e.preventDefault(); }
-      else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); pintar(); e.preventDefault(); }
+      const abiertaYa = !caja.classList.contains('oculto');
+      if (e.key === 'ArrowDown') { if (!abiertaYa) llenar(false); else { sel = Math.min(lista.length - 1, sel + 1); pintar(); } e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { if (abiertaYa) { sel = Math.max(0, sel - 1); pintar(); } e.preventDefault(); }
       else if (e.key === 'Enter') {
-        const todas = typeof opciones === 'function' ? opciones() : opciones;
-        const x = lista[sel] ?? lista[0] ?? W.buscar(todas, input.value, etiqueta)[0];
-        if (x) elegir(x);
-        e.preventDefault();
-      } else if (e.key === 'Escape') caja.classList.add('oculto');
+        if (!abiertaYa && !input.value.trim()) return;
+        const x = (sel >= 0 && lista[sel]) || (escrito ? lista[0] : null) || W.buscar(todas(), input.value, etiqueta)[0];
+        if (x) { elegir(x); e.preventDefault(); }
+      } else if (e.key === 'Escape') { if (abiertaYa) { cerrar(); e.preventDefault(); e.stopPropagation(); } }
+      else if (e.key === 'Tab') cerrar();
     });
-    caja.addEventListener('mousedown', (e) => {
-      const b = e.target.closest('button');
-      if (b) { e.preventDefault(); elegir(lista[Number(b.dataset.i)]); }
-    });
-    input.addEventListener('blur', () => setTimeout(() => caja.classList.add('oculto'), 150));
+    caja.addEventListener('mousedown', (e) => e.preventDefault()); // que no se pierda el foco al tocar la lista
+    caja.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) elegir(lista[Number(b.dataset.i)]); });
+    input.addEventListener('blur', () => setTimeout(cerrar, 150));
+  };
+
+  /** Los campos con <datalist> pasan solos a la lista desplegable de arriba (Safari y Chrome solo la muestran al escribir).
+   *  Al elegir avisa con los eventos «input» y «change», como si lo hubieras escrito, así cada página sigue igual. */
+  W.conLista = (input) => {
+    const id = input.getAttribute('list');
+    if (!id || input.dataset.sugerir) return;
+    input.removeAttribute('list');
+    input.dataset.lista = id;
+    const opciones = () => [...(document.getElementById(id)?.options || [])].map((o) => ({ nombre: o.value, extra: o.label && o.label !== o.value ? o.label : '' }));
+    W.sugerir(input, opciones, () => {
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (input.isConnected) input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, { extra: (x) => W.esc(x.extra) });
+  };
+  const mejorarListas = (raiz) => raiz.querySelectorAll?.('input[list]').forEach(W.conLista);
+  const arrancarListas = () => {
+    mejorarListas(document);
+    new MutationObserver((cambios) => { for (const c of cambios) for (const n of c.addedNodes) if (n.nodeType === 1) { if (n.matches('input[list]')) W.conLista(n); else mejorarListas(n); } })
+      .observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) arrancarListas(); else document.addEventListener('DOMContentLoaded', arrancarListas);
+
+  /** Redibuja `el` con `html` cambiando solo lo distinto: el campo donde escribes no se toca (no se pierde el teclado
+   *  ni el cursor) y las cuentas cambian al instante. Las listas desplegables (Ignis.sugerir) se respetan. */
+  const igualar = (a, b) => {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+    if (a.nodeType !== 1) return;
+    const campo = /^(INPUT|SELECT|TEXTAREA)$/.test(a.nodeName);
+    if (!(campo && a.dataset.sugerir)) {
+      for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+      for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+    }
+    if (campo) {
+      if (a.nodeName === 'SELECT' && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+      if (a !== document.activeElement) { if ('checked' in b && /checkbox|radio/.test(b.type)) a.checked = b.checked; a.value = b.value; }
+      return;
+    }
+    hijos(a, b);
+  };
+  const hijos = (a, b) => {
+    const ac = [...a.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains('sugerencias')));
+    const bc = [...b.childNodes];
+    for (let i = 0; i < Math.max(ac.length, bc.length); i++) {
+      if (!ac[i]) a.append(bc[i]);
+      else if (!bc[i]) ac[i].remove();
+      else igualar(ac[i], bc[i]);
+    }
+  };
+  W.dibujar = (el, html) => {
+    if (!el.firstChild) { el.innerHTML = html; return; }
+    const t = document.createElement(el.nodeName === 'TBODY' ? 'tbody' : 'div');
+    t.innerHTML = html;
+    hijos(el, t);
   };
 
   W.cargando = (el, texto = 'Cargando datos…') => { el.innerHTML = `<p class="nota">⏳ ${texto}</p>`; };

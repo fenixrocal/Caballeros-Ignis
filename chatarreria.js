@@ -56,10 +56,15 @@
   }
 
   function pintar() {
-    $('in-app').innerHTML = `<div class="in-rejilla">${valor()}${nave()}</div>
-      <p class="nota ord-centro">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad y cambian). Bodegas de las naves: datos del juego en el <a href="astillero.html">Astillero</a>.</p>`;
+    Ignis.dibujar($('in-app'), `<div class="in-rejilla">${valor()}${nave()}</div>
+      <p class="nota ord-centro">Precios de <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (los reporta la comunidad y cambian). Bodegas de las naves: datos del juego en el <a href="astillero.html">Astillero</a>.</p>`);
   }
 
+  // Las cuentas cambian mientras escribes (sin esperar a salir del campo)
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset.scu) { est.c[t.dataset.scu] = Math.max(0, Number(t.value) || 0); guardar(); pintar(); }
+  });
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.dataset.scu) { est.c[t.dataset.scu] = Math.max(0, Number(t.value) || 0); guardar(); pintar(); }

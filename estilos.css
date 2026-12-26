@@ -165,7 +165,7 @@ footer p { margin: .3rem 0; }
 .formulario { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); align-items: end; margin-bottom: 1.2rem; }
 .formulario label { display: grid; gap: .3rem; font-weight: 700; font-size: .9rem; }
 .formulario label small { font-weight: 400; color: var(--suave); }
-input[type=text], input[type=number], input[type=search], input[type=password], select, textarea {
+input:not([type]), input[type=text], input[type=number], input[type=search], input[type=password], select, textarea {
   width: 100%; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: .7rem .9rem; font: inherit; font-size: 1rem;
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--principal) 60%, transparent); outline-offset: 1px; }
@@ -433,8 +433,8 @@ html { scroll-padding-top: calc(var(--alto-barra, 100px) + 16px); }
 :target { scroll-margin-top: calc(var(--alto-barra, 100px) + 16px); }
 
 /* Campos: borde visible, texto de ayuda legible y etiquetas claras */
-input[type=text], input[type=number], input[type=search], input[type=password], select, textarea { border-color: var(--borde-campo); }
-input[type=text]:hover, input[type=number]:hover, input[type=search]:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--principal) 55%, var(--borde-campo)); }
+input:not([type]), input[type=text], input[type=number], input[type=search], input[type=password], select, textarea { border-color: var(--borde-campo); }
+input:not([type]):hover, input[type=text]:hover, input[type=number]:hover, input[type=search]:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--principal) 55%, var(--borde-campo)); }
 ::placeholder { color: color-mix(in srgb, var(--suave) 78%, transparent); opacity: 1; }
 label { color: var(--texto); }
 .menu-sub a small { font-size: .84rem; }
@@ -473,9 +473,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .pestanas button { min-height: 44px; display: inline-flex; align-items: center; }
   summary { min-height: 44px; padding-top: .55rem; padding-bottom: .55rem; box-sizing: border-box; }
   .ms-marcas label { min-height: 44px; }
-  select, input[type=text], input[type=number], input[type=search], input[type=password], textarea { min-height: 44px; }
+  select, input:not([type]), input[type=text], input[type=number], input[type=search], input[type=password], textarea { min-height: 44px; }
   /* Safari hace zoom si el texto de un campo es menor de 16 px */
-  input[type=text], input[type=number], input[type=search], input[type=password], input[type=email], select, textarea { font-size: max(16px, 1rem); }
+  input:not([type]), input[type=text], input[type=number], input[type=search], input[type=password], input[type=email], select, textarea { font-size: max(16px, 1rem); }
   /* Taller: el marco se ajusta a la pantalla */
   .marco-dps { height: max(320px, calc(100svh - var(--alto-barra, 64px) - 1.5rem)); min-height: 0; }
 }
@@ -574,3 +574,11 @@ body.dps-completo { overflow: hidden; }
 .menu-col { display: grid; gap: .1rem; align-content: start; }
 .menu-col-t { display: block; padding: .35rem .7rem .25rem; color: var(--principal); font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; }
 @media (max-width: 1340px) { .menu-sub.menu-cols { display: none; } .menu-grupo.abierto .menu-sub.menu-cols { display: grid; gap: .1rem; } .menu-col + .menu-col { margin-top: .3rem; } }
+
+/* Desplegable buscable (Ignis.sugerir / campos con lista): tema oscuro, toque cómodo */
+.sugerencias { overscroll-behavior: contain; }
+.sugerencias button { min-height: 44px; align-items: center; cursor: pointer; }
+.sugerencias button.actual span::before { content: '✓ '; color: var(--principal); }
+.sugerencias .sug-nota { padding: .45rem .8rem; font-size: .8rem; color: var(--suave); }
+input.con-lista { padding-right: 2.2rem; background-image: linear-gradient(45deg, transparent 50%, var(--suave) 50%), linear-gradient(135deg, var(--suave) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+input[type=range] { accent-color: var(--principal); min-height: 32px; }

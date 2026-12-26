@@ -113,7 +113,7 @@
   };
   if (input) {
     input.addEventListener('focus', cargar, { once: true });
-    Ignis.sugerir(input, () => TODO, (x) => { location.href = x.url; }, { max: 10, extra: (x) => `${x.emoji} ${Ignis.esc(x.tipo)}` });
+    Ignis.sugerir(input, () => TODO, (x) => { location.href = x.url; }, { max: 10, abrir: false, extra: (x) => `${x.emoji} ${Ignis.esc(x.tipo)}` });
   }
 
   // ---------- Aparecer al bajar ----------
