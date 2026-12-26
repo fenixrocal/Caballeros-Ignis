@@ -595,3 +595,18 @@ a.tarea.con-img p, a.tarea.con-img small { text-shadow: 0 1px 6px #000, 0 0 2px 
 .rc-copiar { min-width: 36px; min-height: 36px; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo2); color: var(--texto); cursor: pointer; vertical-align: middle; }
 .rc-copiar:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
 .rc-acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+/* 🚪 Rutas a cada compboard (zonas.js) */
+.cz-rutas { margin-top: 1rem; } .cz-rutas h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin: 0 0 .8rem; } .cz-rutas h3 small { color: var(--suave); font-weight: 600; }
+.cz-placas { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.cz-placa { border: 1px solid var(--borde); border-radius: 14px; padding: .8rem; background: var(--fondo2); }
+.cz-placa.tengo { opacity: .55; } .cz-placa header { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.cz-placa header b { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 8px; background: #2bb6c9; color: #0f0c0a; font-size: 1.2rem; }
+.cz-placa header em { margin-left: auto; color: #2ecc71; font-style: normal; font-size: .85rem; }
+.cz-camino { margin: .4rem 0 .2rem; font-size: .8rem; color: var(--suave); }
+.cz-ruta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.cz-p { display: grid; justify-items: center; min-width: 58px; padding: .3rem .4rem; border-radius: 10px; border: 2px solid var(--borde); font-size: 1.15rem; line-height: 1.1; }
+.cz-p small { font-size: .68rem; color: var(--suave); }
+.cz-p.fus { border-color: #e67e22; } .cz-p.roj { border-color: #e05252; } .cz-p.azu { border-color: #3d8bff; } .cz-p.tem { border-color: #ffd27a; } .cz-p.cry { border-color: #2ecc71; } .cz-p.meta { border-color: #2bb6c9; background: color-mix(in srgb, #2bb6c9 15%, transparent); }
+.cz-flecha { color: var(--suave); }
+.cz-llevar { margin-top: 1rem; } .cz-llevar summary { font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; } .cz-llevar ul { display: grid; gap: .45rem; padding-left: 1.2rem; }
