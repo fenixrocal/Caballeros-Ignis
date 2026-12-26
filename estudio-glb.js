@@ -51,16 +51,17 @@
 
   const VS = `#version 300 es
   layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 t; layout(location=3) in vec4 g; layout(location=4) in vec4 jo; layout(location=5) in vec4 pe;
-  uniform mat4 uV, uM; uniform float uPiel, uMasc, uTm; uniform vec4 uAni; uniform vec4 uCaja; uniform highp sampler2D uJ; out vec3 vP, vN; out vec2 vT; out vec4 vG;
+  uniform mat4 uV, uM; uniform float uPiel, uMasc, uTm; uniform vec4 uAni; uniform vec4 uCaja; uniform sampler2D uCv; uniform highp sampler2D uJ; out vec3 vP, vN; out vec2 vT; out vec4 vG;
   // 🐣 mascota sin esqueleto (uAni = aletear, flotar, saltito, cola/copete); uCaja = ancho medio, piso, alto, hombro x
   mat3 rotZ(float a){ float c = cos(a), s = sin(a); return mat3(c, s, 0., -s, c, 0., 0., 0., 1.); }
   mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0., -s, 0., 1., 0., s, 0., c); }
-  void mascota(inout vec3 q, inout vec3 nn, inout vec3 gg){
+  void mascota(inout vec3 q, inout vec3 nn, inout vec3 gg, vec2 uvv){
     vec3 q0 = q, n0 = nn; float h = (q.y - uCaja.y) / uCaja.z, ax = abs(q.x), lado = sign(q.x), t = uTm;
     float suelo = 1. - step(.085, h); // el anillo holográfico del piso no se mueve
     // alas: desde el hombro, más giro cuanto más lejos (se doblan como plumas)
-    float ala = smoothstep(uCaja.w * .8, uCaja.w * 1.9, ax) * (1. - smoothstep(.12, .3, h)) ;
-    float aleteo = uAni.x * (sin(t * 9.) * .55 + .12) + uAni.z * .35 * max(0., sin(t * 5.03));
+    float ala = smoothstep(uCaja.w * .8, uCaja.w * 1.9, ax) * smoothstep(.26, .36, h) * (1. - smoothstep(.66, .72, h) * (1. - smoothstep(uCaja.w * 1.45, uCaja.w * 1.75, ax)));
+    vec3 col = textureLod(uCv, uvv, 0.).rgb; ala *= 1. - smoothstep(.0, .18, col.r - col.b); // alas = lo azul; el copete dorado se queda
+    float aleteo = uAni.x * (sin(t * 9.) * .38 + .06) + uAni.z * .35 * max(0., sin(t * 5.03));
     vec3 hombro = vec3(lado * uCaja.w, uCaja.y + uCaja.z * .5, 0.);
     mat3 R = rotZ(lado * aleteo * ala * (.6 + .6 * smoothstep(uCaja.w, uCaja.x, ax))) * rotY(-lado * uAni.x * .18 * ala * cos(t * 9.));
     q = mix(q, hombro + R * (q - hombro), step(.001, ala)); nn = mix(nn, R * nn, step(.001, ala)); gg = mix(gg, R * gg, step(.001, ala));
@@ -79,7 +80,7 @@
   }
   mat4 hueso(float i){ int k = int(i); return mat4(texelFetch(uJ, ivec2(0, k), 0), texelFetch(uJ, ivec2(1, k), 0), texelFetch(uJ, ivec2(2, k), 0), texelFetch(uJ, ivec2(3, k), 0)); }
   void main(){ mat4 S = mat4(1.); if (uPiel > .5) S = hueso(jo.x) * pe.x + hueso(jo.y) * pe.y + hueso(jo.z) * pe.z + hueso(jo.w) * pe.w;
-    vec3 q = p, nn = n, gg = g.xyz; if (uMasc > .5) mascota(q, nn, gg);
+    vec3 q = p, nn = n, gg = g.xyz; if (uMasc > .5) mascota(q, nn, gg, t);
     mat4 W = uM * S; vec4 w = W * vec4(q, 1.); vP = w.xyz; vN = mat3(W) * nn; vG = vec4(mat3(W) * gg, g.w); vT = t; gl_Position = uV * w; }`;
   const FS = `#version 300 es
   precision highp float; in vec3 vP, vN; in vec2 vT; in vec4 vG; uniform sampler2D uC, uR, uMR; uniform vec3 uOjo, uL; uniform float uTan, uSuelo, uModo, uT; uniform vec3 uTinte; out vec4 o;
@@ -165,7 +166,7 @@
         const V = por(persp(30 * rad, cv.width / cv.height, alto * .1, alto * 12), mirar(ojo, centro)), M = (m.max[0] - m.min[0]) < (m.max[2] - m.min[2]) ? GIRO : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; // si viene mirando a +x, se gira para que mire a la cámara
         gl.useProgram(prog); gl.uniformMatrix4fv(u('uV'), false, V); gl.uniformMatrix4fv(u('uM'), false, M); gl.uniform3fv(u('uOjo'), ojo); gl.uniform3fv(u('uL'), norm([-.45, .8, .55])); gl.uniform3fv(u('uTinte'), S.tinte);
         if (m.piel) S.huesos();
-        gl.useProgram(prog); gl.uniform1f(u('uMasc'), S.mascota ? 1 : 0); gl.uniform1f(u('uTm'), performance.now() / 1000); gl.uniform4fv(u('uAni'), S.ani); gl.uniform4f(u('uCaja'), m.max[0], m.min[1], alto, m.max[0] * .4);
+        gl.useProgram(prog); gl.uniform1f(u('uMasc'), S.mascota ? 1 : 0); gl.uniform1f(u('uTm'), performance.now() / 1000); gl.uniform4fv(u('uAni'), S.ani); gl.uniform1i(u('uCv'), 0); gl.uniform4f(u('uCaja'), m.max[0], m.min[1], alto, m.max[0] * .4);
         gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uR'), 1); gl.uniform1i(u('uMR'), 2); gl.uniform1i(u('uJ'), 3); gl.uniform1f(u('uPiel'), m.piel ? 1 : 0); gl.uniform1f(u('uTan'), m.tan && m.relieve ? 1 : 0);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform1f(u('uSuelo'), 1); gl.bindVertexArray(piso); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
