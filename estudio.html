@@ -9,10 +9,10 @@
   <meta property="og:site_name" content="Caballeros Ignis">
   <meta property="og:title" content="Estudio Ignis · el Caballero en 3D">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612311300">
-  <script src="ajustes.js?v=202612311300"></script>
-  <script src="comun.js?v=202612311300"></script>
-  <script src="aplicar.js?v=202612311300"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612311400">
+  <script src="ajustes.js?v=202612311400"></script>
+  <script src="comun.js?v=202612311400"></script>
+  <script src="aplicar.js?v=202612311400"></script>
   <style>
     .es { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; margin-top: 1rem; }
     @media (max-width: 900px) { .es { grid-template-columns: 1fr; } }
@@ -28,6 +28,7 @@
     .es-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
     .es-bot { display: flex; flex-wrap: wrap; gap: .4rem; }
     .es-bot button { min-height: 44px; padding: .3rem .8rem; border-radius: 10px; border: 1px solid var(--borde-campo); background: transparent; color: inherit; font-weight: 600; }
+    .es-sub { margin: .5rem 0 .3rem; font-size: .85rem; font-weight: 700; color: var(--suave); }
     .es-bot button[aria-pressed=true] { border-color: var(--principal); color: var(--principal); background: color-mix(in srgb, var(--principal) 12%, transparent); }
     .es-bot button:disabled { opacity: .5; }
     .es-nota { color: var(--suave); font-size: .88rem; }
@@ -48,13 +49,15 @@
           <div class="es-zoom"><button type="button" data-zoom="0.88" aria-label="Acercar">＋</button><button type="button" data-zoom="1.14" aria-label="Alejar">−</button></div>
         </div>
         <div class="es-panel">
-          <section><h3>🛡️ Caballero</h3><div class="es-bot">
-            <button type="button" data-modelo="detallado" aria-pressed="true">✨ Detallado</button><button type="button" data-modelo="codigo" aria-pressed="false">🧍 Con poses</button><button type="button" data-modelo="mascota" aria-pressed="false">🐣 Ignis, la mascota</button>
-          </div><div class="es-bot" style="margin-top:.4rem"><button type="button" data-estilo="0" aria-pressed="true">🛡️ Real</button><button type="button" data-estilo="1" aria-pressed="false">🔷 Holograma</button><button type="button" data-estilo="2" aria-pressed="false">☀️ Sin luces</button></div><p class="es-nota">✨ El Caballero detallado lo diseñó el líder de la Orden. 🧍 «Con poses» es una figura más simple que se mueve.</p></section>
-          <section id="es-mascota" hidden><h3>🐣 Ignis</h3><div class="es-bot">
+          <section><h3>👤 Personaje</h3>
+            <p class="es-sub">🛡️ Caballero</p><div class="es-bot"><button type="button" data-modelo="detallado" aria-pressed="true">✨ Detallado</button><button type="button" data-modelo="codigo" aria-pressed="false">🧍 Con poses</button></div>
+            <p class="es-sub">🐣 Mascota</p><div class="es-bot"><button type="button" data-modelo="mascota" aria-pressed="false">🐣 Ignis, el fénix</button></div>
+            <p class="es-nota">El Caballero detallado y la mascota Ignis los diseñó el líder de la Orden. 🧍 «Con poses» es una figura más simple hecha con código.</p></section>
+          <section><h3>🎨 Estilo</h3><div class="es-bot"><button type="button" data-estilo="0" aria-pressed="true">🛡️ Real</button><button type="button" data-estilo="1" aria-pressed="false">🔷 Holograma</button><button type="button" data-estilo="2" aria-pressed="false">☀️ Sin luces</button></div></section>
+          <section id="es-mascota" hidden><h3>🐣 Movimientos de Ignis</h3><div class="es-bot">
             <button type="button" data-ani="0" aria-pressed="true">🪽 Aletear</button><button type="button" data-ani="1" aria-pressed="true">🎈 Flotar</button><button type="button" data-ani="2" aria-pressed="false">🎉 Saltitos</button><button type="button" data-ani="3" aria-pressed="true">🌬️ Cola y copete</button>
           </div><p class="es-nota">Ignis, el pollito fénix de la Orden, lo diseñó el líder con Tripo. Se mueve solo; prueba el 🔷 Holograma con el fondo Noche.</p></section>
-          <section><h3>🧍 Pose</h3><p class="es-nota" id="es-poses-nota" hidden>Este modelo no tiene esqueleto: las poses son del Caballero «🧍 Con poses».</p><div class="es-bot">
+          <section id="es-poses"><h3>🧍 Pose</h3><p class="es-nota" id="es-poses-nota" hidden>Este modelo no tiene esqueleto: las poses son del Caballero «🧍 Con poses».</p><div class="es-bot">
             <button type="button" data-pose="firme">Firme</button><button type="button" data-pose="saludo">🫡 Saludo</button><button type="button" data-pose="cruzados">Brazos cruzados</button>
             <button type="button" data-pose="senalar">👉 Señalar</button><button type="button" data-pose="victoria">🙌 Victoria</button><button type="button" data-pose="guardia">⚔️ En guardia</button><button type="button" data-pose="descanso">Descanso</button><button type="button" data-pose="reverencia" title="Solo con el Caballero detallado">🙇 Reverencia</button>
           </div></section>
@@ -72,13 +75,13 @@
             <label style="display:flex;gap:.4rem;align-items:center">⏱️ <select id="es-duracion"><option value="6">6 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
           </div><p class="es-nota">Graba lo que ves con el fondo elegido; se baja solo al terminar. Prende «🔄 Girar solo» para que dé vueltas. En iPhone, mejor grábalo desde la PC.</p>
             <p class="es-nota">«Sin fondo» la guarda transparente, para tu perfil o un banner.</p></section>
-          <p class="es-nota">🛡️ Diseños propios de la Orden: el detallado lo hizo el líder de la Orden con Tripo (plan de pago) y el de poses está armado con código. Ninguno sale de capturas ni modelos de ningún juego.</p>
+          <p class="es-nota">🛡️ Diseños propios de la Orden: el Caballero detallado y la mascota Ignis los hizo el líder de la Orden con Tripo (plan de pago) y el de poses está armado con código. Ninguno sale de capturas ni modelos de ningún juego.</p>
         </div>
       </div>
     </div>
   </main>
-  <script src="solr3d.js?v=202612311300"></script>
-  <script src="estudio-glb.js?v=202612311300"></script>
-  <script src="estudio.js?v=202612311300"></script>
+  <script src="solr3d.js?v=202612311400"></script>
+  <script src="estudio-glb.js?v=202612311400"></script>
+  <script src="estudio.js?v=202612311400"></script>
 </body>
 </html>

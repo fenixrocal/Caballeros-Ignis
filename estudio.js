@@ -183,6 +183,7 @@
     const det = detallado();
     V.canvas.hidden = !!det; if (G) G.cv.hidden = !det;
     $('es-mascota').hidden = !(det && G.mascota);
+    $('es-poses').hidden = !!(det && G.mascota); // la mascota no tiene poses: se esconde la sección
     const sinHuesos = det && !G.piel;
     document.querySelectorAll('[data-pose], #es-caminar').forEach((b) => { b.disabled = sinHuesos || (b.id === 'es-caminar' && quieto) || (b.dataset.pose === 'reverencia' && !det); });
     $('es-poses-nota').hidden = !sinHuesos;
