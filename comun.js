@@ -511,3 +511,16 @@
   W.cargando = (el, texto = 'Cargando datos…') => { el.innerHTML = `<p class="nota">⏳ ${texto}</p>`; };
   W.error = (el, e) => { el.innerHTML = `<div class="tarjeta aviso-mal">❌ ${W.esc(e.message || e)}. Prueba de nuevo en unos minutos.</div>`; };
 })();
+
+// 🔥 Easter egg: a veces el fénix azul cruza la pantalla (ignis-vuela.js, se baja solo si le toca). Una vez por visita, ~1 de cada 6 páginas,
+// después de 20 a 60 s; nunca en el Estudio, con «reducir movimiento» ni con ahorro de datos. Para probarlo: agrega #ignis a la dirección.
+(() => {
+  try {
+    const forzar = location.hash === '#ignis';
+    if (!forzar && (/estudio\.html$/.test(location.pathname) || sessionStorage.getItem('ignis-vuela') || Math.random() > 1 / 6)) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || !window.WebGL2RenderingContext) return;
+    sessionStorage.setItem('ignis-vuela', '1');
+    const v = (document.currentScript?.src || '').split('v=')[1] || '1';
+    setTimeout(() => { const s = document.createElement('script'); s.src = 'ignis-vuela.js?v=' + v; document.head.append(s); }, forzar ? 1200 : 20000 + Math.random() * 40000);
+  } catch { /* sin easter egg */ }
+})();

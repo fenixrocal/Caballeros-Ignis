@@ -195,7 +195,7 @@
         gl.useProgram(prog); gl.uniform1f(u('uMasc'), S.mascota && !m.piel ? 1 : 0); gl.uniform1f(u('uTm'), performance.now() / 1000); gl.uniform4fv(u('uAni'), S.ani); gl.uniform1i(u('uCv'), 0); gl.uniform4f(u('uCaja'), m.max[0], m.min[1], alto, m.max[0] * .4);
         gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uR'), 1); gl.uniform1i(u('uMR'), 2); gl.uniform1i(u('uJ'), 3); gl.uniform1f(u('uPiel'), m.piel ? 1 : 0); gl.uniform1f(u('uTan'), m.tan && m.relieve ? 1 : 0);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        gl.uniform1f(u('uSuelo'), 1); gl.bindVertexArray(piso); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
+        if (!S.sinSombra) { gl.uniform1f(u('uSuelo'), 1); gl.bindVertexArray(piso); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); }
         gl.uniform1f(u('uModo'), S.modo); gl.uniform1f(u('uT'), performance.now() / 1000);
         if (S.modo === 1) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false); }
         gl.uniform1f(u('uSuelo'), 0); gl.bindVertexArray(vao); if (m.dobles) gl.disable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, m.idx.length, tipoI, 0); gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -217,7 +217,7 @@
           if (fx && n.nombre === 'tripo::Root' && fx.sube) g = por(Tm(0, fx.sube * alto, 0), g); // flotar y saltar (el anillo va en un hueso fijo)
           G.set(i, g);
         }
-        P.huesos.forEach((h, k) => datosJ.set(por(G.get(h), Array.from(P.ibm.subarray(k * 16, k * 16 + 16))), k * 16));
+        P.huesos.forEach((h, k) => datosJ.set(S.sinAnillo && P.nodos[h].nombre === 'Armature' ? new Array(16).fill(0) : por(G.get(h), Array.from(P.ibm.subarray(k * 16, k * 16 + 16))), k * 16));
         gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texJ); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, nH, gl.RGBA, gl.FLOAT, datosJ);
       },
       paso(t) {

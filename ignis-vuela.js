@@ -1,0 +1,53 @@
+// 🔥 Easter egg (idea del dueño, 26 de diciembre de 2026): de vez en cuando el fénix azul (la mascota holográfica del Estudio)
+// cruza volando la pantalla, da una vuelta en el aire y se va. Lo carga comun.js solo cuando le toca salir (pesa ~3 MB).
+// No tapa nada (se puede tocar: «¡Encontraste a Ignis!»), sale una vez por visita y nunca con «reducir movimiento».
+(() => {
+  'use strict';
+  if (window.__ignisVuela) return; window.__ignisVuela = true;
+  const MODELO = 'img/estudio/fenix.glb?v=2', DURA = 9000; // milisegundos que dura la pasada
+  const cargar = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.append(s); });
+
+  function aviso(texto) {
+    const a = document.createElement('div');
+    a.textContent = texto;
+    a.setAttribute('role', 'status');
+    Object.assign(a.style, { position: 'fixed', left: '50%', bottom: '1.4rem', transform: 'translateX(-50%)', zIndex: 10000, padding: '.7rem 1.1rem', borderRadius: '14px',
+      background: 'rgba(8,20,32,.92)', color: '#bff3ff', border: '1px solid #38c6ff', boxShadow: '0 0 24px rgba(56,198,255,.45)', font: '600 1rem system-ui, sans-serif', textAlign: 'center', maxWidth: '90vw' });
+    document.body.append(a); setTimeout(() => a.remove(), 4500);
+  }
+
+  async function volar() {
+    if (!window.EstudioGLB) await cargar('estudio-glb.js?v=' + (document.querySelector('script[src*="comun.js"]')?.src.split('v=')[1] || '1'));
+    const lado = Math.round(Math.min(260, Math.max(170, innerWidth * .2)));
+    const caja = document.createElement('div');
+    caja.className = 'ignis-vuela'; caja.title = '¿Lo atrapas?';
+    Object.assign(caja.style, { position: 'fixed', left: '0', top: '0', width: lado + 'px', height: lado + 'px', zIndex: 9999, cursor: 'pointer', willChange: 'transform', transform: `translate(${-lado * 2}px, 0)` });
+    document.body.append(caja);
+    let S;
+    try { S = await EstudioGLB.montar(caja, { url: MODELO, mascota: 'holo' }); } catch { caja.remove(); return; }
+    Object.assign(S.cv.style, { width: '100%', height: '100%', display: 'block', touchAction: 'auto' });
+    S.sinSombra = true; S.sinAnillo = true; S.ani = [1, 0, 0, 1]; S.modo = 0; S.tinte = [.22, .78, 1];
+    let atrapado = false; // cuenta una vez por vuelo
+    caja.addEventListener('click', () => {
+      if (atrapado) return; atrapado = true;
+      const n = (Number(localStorage.getItem('ignis-visto')) || 0) + 1; localStorage.setItem('ignis-visto', n);
+      aviso(n === 1 ? '🔥 ¡Encontraste a Ignis, el fénix de la Orden!' : `🔥 ¡Encontraste a Ignis! Ya van ${n} veces.`);
+    });
+    const de = Math.random() < .5 ? 1 : -1; // de izquierda a derecha o al revés
+    const t0 = performance.now(), W = innerWidth, H = innerHeight, y0 = H * (.18 + Math.random() * .3), R = Math.min(140, H * .18);
+    const fin = () => { S.mascota = null; caja.remove(); S.gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+    const paso = (t) => {
+      const u = (t - t0) / DURA; if (u >= 1) { fin(); return; }
+      // cruza la pantalla; entre el 40 % y el 65 % da una vuelta completa (un rizo) y gira sobre sí mismo
+      let x = -lado + (W + lado * 2) * u, y = y0 + Math.sin(u * Math.PI * 3) * 26, gir = de * 38;
+      if (u > .4 && u < .65) { const a = (u - .4) / .25 * Math.PI * 2; y -= R * (1 - Math.cos(a)) / 1.4; x -= Math.sin(a) * R * .5; gir = de * 38 - de * a * 180 / Math.PI; }
+      if (de < 0) x = W - x - lado;
+      caja.style.transform = `translate(${x}px, ${y}px)`;
+      S.cam.gir = S.cam.meta.gir = gir; S.cam.alt = S.cam.meta.alt = 8;
+      requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+  window.IgnisVuela = volar;
+  volar();
+})();
