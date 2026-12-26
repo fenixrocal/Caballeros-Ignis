@@ -165,6 +165,18 @@
      "resumen": "De los Centros de Datos Farro (Pyro IV) a los Complejos Lázaro y la pelea contra el Apex en Pyro I, con mapas."
     },
     {
+     "titulo": "El Yormandi y las instalaciones Onyx",
+     "url": "guia-yormandi.html",
+     "nivel": "Avanzado",
+     "resumen": "Expediente Jorrit, sectores de Onyx y la pelea del Sitio B."
+    },
+    {
+     "titulo": "Operación Rock Breaker",
+     "url": "guia-rock-breaker.html",
+     "nivel": "Avanzado",
+     "resumen": "Encender una estación QV Breaker en Nyx y romper el asteroide."
+    },
+    {
      "titulo": "⚔️ Operaciones especiales",
      "url": "operaciones.html",
      "nivel": "Avanzado",
