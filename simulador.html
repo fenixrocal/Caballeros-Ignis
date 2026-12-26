@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador: identifica la nave · Academia · Caballeros Ignis</title>
+  <meta name="description" content="Practica reconocer las naves de Star Citizen con sus imágenes oficiales: elige entre cuatro, aprende su rol y fabricante, y repasa las que fallas.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Simulador Ignis: identifica la nave">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612302300">
+  <script src="ajustes.js?v=202612302300"></script>
+  <script src="comun.js?v=202612302300"></script>
+  <script src="aplicar.js?v=202612302300"></script>
+  <style>
+    .sim { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.2rem; align-items: start; margin-top: 1rem; }
+    @media (max-width: 900px) { .sim { grid-template-columns: 1fr; } }
+    .sim-foto { position: relative; border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; background: #0c0907; }
+    .sim-foto img { display: block; width: 100%; aspect-ratio: 1119/600; object-fit: cover; }
+    .sim-foto small { position: absolute; right: .5rem; bottom: .4rem; font-size: .7rem; color: #fff; text-shadow: 0 1px 3px #000; }
+    #sim-q { margin: 0 0 .6rem; }
+    #sim-ops { display: grid; gap: .5rem; }
+    .sim-op { display: flex; align-items: center; gap: .6rem; min-height: 52px; text-align: left; padding: .5rem .8rem; border-radius: 12px; border: 1px solid var(--borde-campo); background: var(--tarjeta); color: inherit; font-size: 1rem; cursor: pointer; }
+    .sim-op:hover:not(:disabled), .sim-op:focus-visible { border-color: var(--principal); }
+    .sim-op kbd { font: 700 .8rem ui-monospace, monospace; border: 1px solid #6b5242; border-bottom-width: 3px; border-radius: 6px; padding: .05rem .4rem; }
+    .sim-op.bien { border-color: #4caf50; background: color-mix(in srgb, #4caf50 18%, var(--tarjeta)); }
+    .sim-op.mal { border-color: #ff5252; background: color-mix(in srgb, #ff5252 18%, var(--tarjeta)); }
+    .sim-res { margin-top: .8rem; padding: .7rem .9rem; border-radius: 12px; border: 1px solid var(--borde); }
+    .sim-res.bien { border-color: #4caf50; } .sim-res.mal { border-color: #ff5252; }
+    .sim-res p { margin: .3rem 0; color: var(--suave); }
+    #sim-sig { margin-top: .7rem; min-height: 48px; width: 100%; }
+    .sim-marc { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: 1rem; }
+    .sim-marc div { border: 1px solid var(--borde); border-radius: 12px; padding: .5rem; text-align: center; background: var(--tarjeta); }
+    .sim-marc small { display: block; color: var(--suave); font-size: .78rem; } .sim-marc b { font-size: 1.3rem; }
+    .sim-ajustes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: 1rem; }
+    .sim-ajustes label { display: inline-flex; gap: .4rem; align-items: center; min-height: 44px; color: var(--suave); }
+    .sim-ajustes select { min-height: 44px; font-size: 16px; }
+    .sim-nota { color: var(--suave); font-size: .88rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🎯 Simulador: identifica la nave</h1>
+      <p>Academia · Práctica · Mira la foto y elige la nave correcta. Las que fallas vuelven a salir más seguido, hasta que te las sepas.</p>
+    </div>
+  </div>
+  <main>
+    <div class="contenido">
+      <div class="sim">
+        <div>
+          <div class="sim-foto"><img id="sim-img" alt="" width="1119" height="600"><small>Imagen oficial de RSI · © Cloud Imperium / RSI</small></div>
+          <div class="sim-marc" aria-live="polite">
+            <div><small>Racha</small><b id="sim-racha">0</b></div>
+            <div><small>Récord</small><b id="sim-record">0</b></div>
+            <div><small>Aciertos</small><b id="sim-pct">—</b></div>
+            <div><small>Por repasar</small><b id="sim-repasar">0</b></div>
+          </div>
+        </div>
+        <div>
+          <h2 id="sim-q">Cargando naves…</h2>
+          <div id="sim-ops" role="group" aria-labelledby="sim-q"></div>
+          <div id="sim-res" class="sim-res" role="status" hidden></div>
+          <button type="button" class="boton" id="sim-sig" hidden>Siguiente nave ➜</button>
+          <div class="sim-ajustes">
+            <label>Dificultad <select id="sim-nivel"><option value="facil">🟢 Fácil (opciones muy distintas)</option><option value="normal">🟡 Normal (mismo tamaño)</option><option value="dificil">🔴 Difícil (mismo fabricante)</option></select></label>
+            <label>Pregunta <select id="sim-pregunta"><option value="nombre">El nombre de la nave</option><option value="fab">Su fabricante</option></select></label>
+            <button type="button" class="boton chico" id="sim-borrar">↺ Borrar mi récord</button>
+          </div>
+          <p class="sim-nota">⌨️ Teclas 1 a 4 para contestar y Enter para la siguiente. <span id="sim-cuantas">—</span> naves con su imagen oficial. Es práctica: no da fichas ni XP, y el récord se guarda solo en este navegador.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="simulador.js?v=202612302300"></script>
+</body>
+</html>

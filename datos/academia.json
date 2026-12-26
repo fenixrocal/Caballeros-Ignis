@@ -31,6 +31,12 @@
      "url": "guia-primeros-vuelos.html",
      "nivel": "Novato",
      "resumen": "Las teclas que necesitas el primer día, cómo configurar tus palancas o tu HOTAS en español y qué programas te ayudan en la cabina."
+    },
+    {
+     "titulo": "🎯 Simulador: identifica la nave",
+     "url": "simulador.html",
+     "nivel": "Novato",
+     "resumen": "Practica reconocer las naves por su foto oficial, con su rol y fabricante."
     }
    ]
   },
