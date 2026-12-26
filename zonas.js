@@ -132,9 +132,23 @@
         <li>🟦 <b>Tarjeta azul (Security):</b> 4 impresoras en Checkmate (detrás de dos fusibles: la forma más fácil de juntar) y 2 en Orbituary (detrás de una puerta roja).</li>
         <li>🟩 <b>Crypt, Wasteland y Last Resort:</b> en la Ghost Arena de Ruin Station, cada una detrás de un fusible.</li>
         <li>⏱️ <b>Puerta del Vault (Ruin):</b> abre 1 minuto cada 20; 30 s antes se encienden luces azules en la Ghost Arena. No se abre a mano.</li>
-        <li>🖨️ Todas las impresoras esperan <b>30 minutos</b> entre tarjeta y tarjeta: usa los relojes de arriba.</li>
+        <li>🖨️ Las impresoras esperan entre tarjeta y tarjeta: la Wiki dice <b>30 minutos</b> y otros jugadores dicen 15–20 para las azules. Usa los relojes de arriba (puedes cambiar los minutos) y, si lo mides en el juego, avísale al staff.</li>
         <li>🏛️ <b>Executive Hangar (PYAM-EXHANG-0-1):</b> solo una de las tres bases está activa. En la sala sin gravedad hay 5 luces: con al menos una verde y ninguna roja, se meten las 7 placas y la puerta queda abierta 30 minutos. <b>Al cerrarse, lo que esté dentro se destruye.</b> Lleva una nave de carga: salen componentes y armas.</li></ul>
-        <p class="nota">Información de la <a href="https://starcitizen.tools/Guide:Executive_Hangars" target="_blank" rel="noopener">Star Citizen Wiki</a> (CC BY-SA 4.0), contada con nuestras palabras; esquemas de la Orden. Revisada para la 4.x: compruébalo en el juego, porque cada parche puede cambiarlo.</p></details>`;
+        <li>🧰 <b>Herramientas:</b> lleva <b>multiherramienta con rayo tractor</b>: si un fusible no entra, con el rayo se gira hasta que el contorno se ponga verde. Lleva 2 a 4 fusibles de repuesto.</li></ul></details>
+      <details class="cz-llevar"><summary>👥 Si van en grupo</summary><ul>
+        <li>🏃 <b>Corredor:</b> entra, junta fusibles y placas. Armadura ligera, arma compacta y medpens.</li>
+        <li>🔧 <b>Técnico:</b> pone fusibles y tarjetas, y arregla lo que se trabe (multiherramienta y rayo tractor).</li>
+        <li>🛡️ <b>Apoyo:</b> cubre las salidas y mantiene libre el camino de escape. Armadura media, granadas y munición de sobra.</li>
+        <li>🚀 <b>Piloto:</b> espera en un punto seguro con la nave lista para salir en menos de 30 s (contramedidas y escudos).</li>
+        <li>🧩 Las 7 placas salen entre las 3 zonas: repártanse y digan en el chat quién lleva cuál («llevo la 4»).</li></ul></details>
+      <details class="cz-llevar"><summary>⚠️ Errores que arruinan la salida</summary><ul>
+        <li>Entrar a Checkmate u Orbituary <b>sin tarjeta roja</b>: no llegas a las placas y te expones de más.</li>
+        <li>Dejar las <b>tarjetas azules para el final</b>: imprímanlas antes, la impresora tarda.</li>
+        <li>Ir <b>sin rayo tractor</b>: un fusible trabado te deja afuera.</li>
+        <li>Meter las placas <b>sin nadie cubriendo</b>: al hacerlo quedas expuesto.</li>
+        <li>Abrir el hangar <b>sin el piloto listo</b>, o quedarse peleando adentro: la puerta se cierra a los 30 minutos y lo de dentro se destruye.</li>
+        <li>Si algo no abre, anota la hora: puede ser que la zona o la impresora estén esperando su tiempo.</li></ul>
+        <p class="nota">Información de la <a href="https://starcitizen.tools/Guide:Executive_Hangars" target="_blank" rel="noopener">Star Citizen Wiki</a> (CC BY-SA 4.0) y consejos de jugadores de la comunidad, contados con nuestras palabras; esquemas de la Orden. Revisada para la 4.x: compruébalo en el juego, porque cada parche puede cambiarlo.</p></details>`;
   }
   function pintarCompboards() {
     pintarRutas();
