@@ -6,8 +6,8 @@
   const AJ = (window.AJUSTES || {}).zonas || {};
   const IMPRESORA_MIN = Number(AJ.impresoraMin) || 30;
   // Espera de cada impresora según el color (26 de diciembre de 2026, lo midió en el juego un miembro de la Orden):
-  // azules 15 min, rojas y doradas 30. Se pueden cambiar en ajustes.js → zonas.
-  const MIN_TIPO = { azul: Number(AJ.azulMin) || 15, roja: Number(AJ.rojaMin) || IMPRESORA_MIN, oro: Number(AJ.oroMin) || IMPRESORA_MIN };
+  // azules y doradas de Ruin 15 min, rojas 30. Se pueden cambiar en ajustes.js → zonas.
+  const MIN_TIPO = { azul: Number(AJ.azulMin) || 15, roja: Number(AJ.rojaMin) || IMPRESORA_MIN, oro: Number(AJ.oroMin) || 15 };
   const minDe = (el) => MIN_TIPO[el?.closest?.('[data-tipo]')?.dataset.tipo] || IMPRESORA_MIN;
   const PUERTA = { cerradaSeg: (Number(AJ.puertaCerradaMin) || 20) * 60, abiertaSeg: (Number(AJ.puertaAbiertaMin) || 1) * 60, avisoSeg: 30 };
 
@@ -136,7 +136,7 @@
         <li>🟦 <b>Tarjeta azul (Security):</b> 4 impresoras en Checkmate (detrás de dos fusibles: la forma más fácil de juntar) y 2 en Orbituary (detrás de una puerta roja).</li>
         <li>🟩 <b>Crypt, Wasteland y Last Resort:</b> en la Ghost Arena de Ruin Station, cada una detrás de un fusible.</li>
         <li>⏱️ <b>Puerta del Vault (Ruin):</b> abre 1 minuto cada 20; 30 s antes se encienden luces azules en la Ghost Arena. No se abre a mano.</li>
-        <li>🖨️ Las impresoras esperan entre tarjeta y tarjeta: <b>azules 15 minutos</b>, <b>rojas y doradas 30</b> (lo midió en el juego un miembro de la Orden; la Wiki decía 30 para todas). Usa los relojes de arriba, que ya traen esos tiempos (con ＋/− ajustas un minuto).</li>
+        <li>🖨️ Las impresoras esperan entre tarjeta y tarjeta: <b>azules y doradas de Ruin 15 minutos</b>, <b>rojas 30</b> (lo midió en el juego un miembro de la Orden; la Wiki decía 30 para todas). Usa los relojes de arriba, que ya traen esos tiempos (con ＋/− ajustas un minuto).</li>
         <li>🏛️ <b>Executive Hangar (PYAM-EXHANG-0-1):</b> solo una de las tres bases está activa. En la sala sin gravedad hay 5 luces: con al menos una verde y ninguna roja, se meten las 7 placas y la puerta queda abierta 30 minutos. <b>Al cerrarse, lo que esté dentro se destruye.</b> Lleva una nave de carga: salen componentes y armas.</li></ul>
         <li>🧰 <b>Herramientas:</b> lleva <b>multiherramienta con rayo tractor</b>: si un fusible no entra, con el rayo se gira hasta que el contorno se ponga verde. Lleva 2 a 4 fusibles de repuesto.</li></ul></details>
       <details class="cz-llevar"><summary>👥 Si van en grupo</summary><ul>
