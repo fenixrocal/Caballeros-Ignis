@@ -40,3 +40,19 @@
 #unirse .ord-pasos ol li::before { content: counter(paso); position: absolute; left: .65rem; top: .45rem; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid #e67e22; color: #ffd27a; font-weight: 800; }
 #unirse .ord-pasos#arena ol li::before { border-color: #2bb6c9; color: #8fe3f0; }
 .ord-cierre { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 800; color: #ffd27a; padding: 1.2rem 1rem; border-top: 1px solid #3a2c22; border-bottom: 1px solid #3a2c22; background: radial-gradient(ellipse at center, rgba(230, 126, 34, .16), transparent 70%); }
+
+/* 🎯 Tablero de misiones de la Orden */
+#generales .ord-tabla, #mineria .ord-tabla, #fps .ord-tabla, #chatarra .ord-tabla, #escolta .ord-tabla { max-width: 1000px; margin-inline: auto; }
+.mo-filtros { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; position: sticky; top: var(--alto-barra, 64px); z-index: 5; padding: .5rem 0; background: var(--fondo, #0f0c0a); }
+.mo-filtros button { min-height: 44px; padding: .4rem .95rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font-weight: 700; cursor: pointer; }
+.mo-filtros button[aria-pressed="true"] { border-color: #e67e22; background: color-mix(in srgb, #e67e22 22%, transparent); color: #ffd27a; }
+.mo-seguir { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--borde); background: none; color: #6b5242; font-size: 1.1rem; cursor: pointer; filter: grayscale(1); }
+.mo-seguir.on { color: #ffd27a; border-color: #e67e22; filter: none; background: color-mix(in srgb, #e67e22 14%, transparent); }
+.mo-seguir:focus-visible, .mo-filtros button:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.mo-mias { max-width: 1000px; margin: 0 auto 1.4rem; border-color: #e67e22; }
+.mo-mias h2 { margin: 0 0 .5rem; font-size: 1.15rem; } .mo-mias h2 small { color: var(--suave); }
+.mo-mias ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
+.mo-mias li > div { display: inline; } .mo-mias li .boton { margin-left: .5rem; }
+.mo-acc { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 .3rem; }
+.ord-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mo-cond { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .95rem; border-radius: 999px; border: 1px dashed var(--borde); color: var(--suave); text-decoration: none; font-weight: 700; }
