@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-26T03:46:57.707Z",
+ "actualizado": "2026-12-26T04:15:57.730Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -228,12 +228,47 @@
      },
      "acc-lh86-pistol-magazine-25-cap": {
       "normal": 1
+     },
+     "wikelo-make-a-ursa-mod": {
+      "normal": 1
+     },
+     "wikelo-wikelo-navy-f7": {
+      "normal": 1
+     },
+     "wikelo-what-is-terrapin": {
+      "ignis": 1,
+      "normal": 1
+     },
+     "nave-f7c-m-super-hornet-mk-ii": {
+      "ignis": 1
+     },
+     "nave-ursa-medivac": {
+      "ignis": 1
+     },
+     "wikelo-spirit-cargo-mod": {
+      "normal": 1
+     },
+     "wikelo-upgrade-intrepid": {
+      "normal": 1
+     },
+     "wikelo-most-special-wolf": {
+      "normal": 1
+     },
+     "wikelo-pulse-plus": {
+      "normal": 1
+     },
+     "wikelo-zeus-cargo-special": {
+      "normal": 1
+     },
+     "wikelo-noxy-mod": {
+      "normal": 1
      }
     },
-    "fichas": 185,
+    "fichas": 634,
     "ins": [
      "primera-carta",
-     "alquimista-holo"
+     "alquimista-holo",
+     "trato-cumplido"
     ],
     "pj": [],
     "barajas": [],
