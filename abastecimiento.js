@@ -10,7 +10,17 @@
   const leer = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
   const est = Object.assign({ nave: 'aegs-gladius', h: 25, q: 25, ab: 'misc-starfarer', scu: 100, cobro: null, tipo: HID }, leer('abastecimiento', {}));
   const guardar = () => { try { localStorage.setItem('abastecimiento', JSON.stringify(est)); } catch {} };
-  let NAVES = [], MED = {}, REPOSTAR = [], MERC = {}, TER = new Map(), MIS = null;
+  let NAVES = [], MED = {}, REPOSTAR = [], MERC = {}, TER = new Map(), MIS = null, PIEZAS = {};
+  /** Alcance cuántico con el motor de fábrica, igual que en el Astillero: a = gasto mientras viaja (combGm); b = el dato
+   *  antiguo del juego (comb). No coinciden y falta medirlo en el juego, así que se muestra «por confirmar» con los dos. */
+  function alcance(n) {
+    const q = n.comb?.q; if (!q) return null;
+    const buscar = (x) => { if (!x || typeof x !== 'object') return null; if (x.t === 'quantum' && x.s) return x; for (const v of Array.isArray(x) ? x : Object.values(x)) { const r = buscar(v); if (r) return r; } return null; };
+    const p = PIEZAS[buscar(n.r)?.s];
+    const a = p?.combGm ? q / p.combGm : n.comb.rango || null, b = p?.combGm && p?.comb ? q / p.comb : null;
+    return a ? { a, b: b && Math.abs(b - a) / a > 0.05 ? b : null, motor: p?.n } : null;
+  }
+  const dias = (t) => (t ? (Date.now() / 1000 - t) / 86400 : Infinity);
 
   const nave = (id) => NAVES.find((n) => n.id === id);
   const lugar = (id) => { const t = TER.get(id); return t ? Ignis.donde(t) : ''; };
@@ -47,7 +57,12 @@
     const fh = H * (1 - est.h / 100), fq = Q * (1 - est.q / 100);
     const ph = estaciones(HID)[0], pq = estaciones(QT)[0];
     const ch = ph ? fh * ph[3] : null, cq = pq ? fq * pq[3] : null;
-    const d = duracion(n);
+    // Llenar los dos en UNA sola estación (la que venda ambos y salga más barata en total)
+    const qPor = new Map(estaciones(QT).map((f) => [f[1], f]));
+    const una = estaciones(HID).filter((f) => qPor.has(f[1])).map((f) => ({ f, total: fh * f[3] + fq * qPor.get(f[1])[3] })).sort((x, y) => x.total - y.total)[0];
+    const dosSitios = ph && pq && ph[1] !== pq[1];
+    const viejo = [ph, pq].filter(Boolean).map((f) => dias(f[4])).reduce((a, x) => Math.max(a, x), 0);
+    const d = duracion(n), al = alcance(n);
     return `<div class="tarjeta"><h2>⛽ Llenar mi nave</h2>
       <label class="in-campo">Tu nave <input list="in-naves" id="in-nave" value="${esc(n.n)}" autocomplete="off"></label>
       <label class="in-campo">Hidrógeno que te queda: <b>${num(est.h)} %</b> <small>de ${num(H, 1)} SCU</small><input type="range" id="in-h" min="0" max="100" value="${est.h}"></label>
@@ -55,13 +70,17 @@
       <div class="in-cifras">
         <div class="in-cifra"><small>Te falta de hidrógeno</small><b>${num(fh, 2)} SCU</b></div>
         <div class="in-cifra"><small>Te falta de cuántico</small><b>${num(fq, 2)} SCU</b></div>
-        <div class="in-cifra bien"><small>Llenar todo, donde es más barato</small><b>${ch != null || cq != null ? `${num((ch || 0) + (cq || 0))} aUEC` : '—'}</b></div>
+        <div class="in-cifra bien"><small>${dosSitios ? 'Lo mínimo, comprando en dos estaciones' : 'Llenar todo, donde es más barato'}</small><b>${ch != null || cq != null ? `${num((ch || 0) + (cq || 0))} aUEC` : '—'}</b></div>
+        ${dosSitios && una ? `<div class="in-cifra"><small>Todo en una sola parada: ${esc(una.f[2])}</small><b>${num(una.total)} aUEC</b></div>` : ''}
       </div>
+      ${viejo > 30 && viejo < Infinity ? `<p class="nota">⚠️ El precio más barato es de un reporte de hace ${num(Math.round(viejo))} días: puede haber cambiado. Son precios que reporta la comunidad, no los de ahora mismo.</p>` : ''}
+      ${dosSitios ? '<p class="nota">El hidrógeno y el cuántico más baratos están en estaciones distintas: cuenta el viaje entre las dos.</p>' : ''}
       ${d ? `<h3>⏱️ Cuánto te dura el tanque lleno</h3><div class="in-cifras">
         <div class="in-cifra"><small>Solo acelerando hacia delante</small><b>${num(d.fondo)} min</b></div>
         ${d.atm ? `<div class="in-cifra"><small>Volando en atmósfera ${d.medido ? '✔ medido' : '(calculado)'}</small><b>${num(d.atm)} min</b></div>` : ''}
-        ${n.comb?.rango ? `<div class="in-cifra"><small>Alcance cuántico</small><b>${num(n.comb.rango, 1)} Gm</b></div>` : ''}
-      </div><p class="nota">${d.medido ? 'La Orden lo midió en el juego con el Laboratorio del Overlay.' : 'Calculado con lo que gastan los motores según el juego; frenar y maniobrar también gasta.'}</p>` : ''}
+        ${al ? `<div class="in-cifra"><small>Alcance cuántico, tanque lleno${al.motor ? ` (${esc(al.motor)})` : ''} · por confirmar</small><b>≈ ${num(al.a, 1)} Gm</b></div>
+        <div class="in-cifra"><small>Con lo que te queda (${num(est.q)} %)</small><b>≈ ${num((al.a * est.q) / 100, 1)} Gm</b></div>` : ''}
+      </div>${al?.b ? `<p class="nota">📏 El alcance sale del gasto del motor mientras viaja. El juego guarda otro dato más antiguo que daría ${num(al.b, 1)} Gm: hasta medirlo en el juego, tómalo como aproximado.</p>` : ''}<p class="nota">${d.medido ? 'La Orden lo midió en el juego con el Laboratorio del Overlay.' : 'Calculado con lo que gastan los motores según el juego; frenar y maniobrar también gasta.'}</p>` : ''}
       <h3>💧 Hidrógeno más barato</h3>${tablaEst(HID)}
       <h3>🌀 Cuántico más barato</h3>${tablaEst(QT)}
     </div>`;
@@ -152,7 +171,8 @@
     Ignis.datos('misiones').catch(() => null),
   ]).then(([a, m, rep, ter, h, q, mis]) => {
     MIS = mis;
-    NAVES = (a.naves || []).filter((n) => n.comb).sort((x, y) => x.n.localeCompare(y.n));
+    PIEZAS = a.piezas || {};
+    NAVES = Ignis.prepararNaves(a.naves).filter((n) => n.comb).sort((x, y) => x.n.localeCompare(y.n));
     MED = m?.naves || {};
     REPOSTAR = rep;
     TER = ter;

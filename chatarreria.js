@@ -73,7 +73,7 @@
 
   const precios = (id) => Ignis.uex(`commodities_prices?id_commodity=${id}`, 15, (d) => d.map((f) => [Number(f.id_terminal), f.terminal_name, Number(f.price_sell) || 0, Number(f.scu_sell_stock) || 0, Number(f.date_modified) || 0])).catch(() => []);
   Promise.all([Ignis.datos('astillero'), Ignis.terminales().catch(() => new Map()), ...MAT.map(([id]) => precios(id))]).then(([a, ter, ...p]) => {
-    NAVES = (a.naves || []).filter((n) => /salvage/i.test(n.rol || '')).sort((x, y) => bodega(x) - bodega(y));
+    NAVES = Ignis.prepararNaves(a.naves).filter((n) => /salvage/i.test(n.rol || '')).sort((x, y) => bodega(x) - bodega(y));
     TER = ter;
     MAT.forEach(([id], i) => { PRECIOS[id] = p[i]; });
     pintar();

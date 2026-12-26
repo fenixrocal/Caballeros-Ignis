@@ -773,6 +773,10 @@
     for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'quantum') { const p = pz(s, k, cfg); if (!p) return null; return { motor: p.n, propio: p !== D.piezas[s.s], a: p.combGm ? q / p.combGm : p === D.piezas[s.s] && n.comb?.rango ? n.comb.rango : p.comb ? q / p.comb : null, b: p.combGm && p.comb ? q / p.comb : null }; }
     return n.comb?.rango ? { a: n.comb.rango, b: null } : null;
   }
+  /** Frenado de la Wiki que no es creíble: sale de propulsores de frenado de menos de 1 G (p. ej. Avenger 0.08 G → 304 s).
+   *  Se muestra «por medir» con el dato original en la ayuda, hasta probarlo en el juego. */
+  const frenoMalo = (n) => n.acel?.[1] != null && n.acel[1] < 1;
+  const frenoMedir = (x, n) => `<span class="as-medir" title="La Wiki (4.10.3) da ${num(x, 1)} s, porque cuenta solo los propulsores de frenado (${num(n.acel[1], 2)} G). En el juego frena mucho más rápido: falta medirlo.">por medir</span>`;
   function vuelo(n, cfg) {
     const g = n.giro || {}, c = n.comb || {}, b = n.blindaje || {}, v = n.vuelo || {}, q = n.qt || {};
     const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)} %`), al = alcanceQ(n, cfg), dur = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${num(s, 1)} s`);
@@ -780,8 +784,8 @@
       n.vel?.scm && ['🚀 Velocidad SCM (combate)', `${num(n.vel.scm)} m/s`],
       n.vel?.max && ['🛰️ Velocidad NAV (máxima)', `${num(n.vel.max)} m/s`],
       (v.turbo || n.vel?.boost) && ['🔥 Con turbo hacia delante / atrás', `${num(v.turbo || n.vel.boost)}${v.turboAtras ? ` / ${num(v.turboAtras)}` : ''} m/s`],
-      v.a0scm && [`⏱️ De 0 a SCM · de SCM a 0${MEDIDAS[n.id]?.acel && MEDIDAS[n.id].acel.t95 > v.a0scm * 1.05 ? ' <span class="as-medir" title="Dato de la Wiki (4.10.3). En el juego la Orden midió más tiempo: mira la fila «Medido por la Orden»">dato viejo</span>' : ''}`, `${num(v.a0scm, 2)} s · ${num(v.scm0, 2)} s`],
-      v.a0max && ['⏱️ De 0 a NAV · de NAV a 0', `${num(v.a0max, 1)} s · ${num(v.max0, 1)} s`],
+      v.a0scm && [`⏱️ De 0 a SCM · de SCM a 0${MEDIDAS[n.id]?.acel && MEDIDAS[n.id].acel.t95 > v.a0scm * 1.05 ? ' <span class="as-medir" title="Dato de la Wiki (4.10.3). En el juego la Orden midió más tiempo: mira la fila «Medido por la Orden»">dato viejo</span>' : ''}`, `${num(v.a0scm, 2)} s · ${frenoMalo(n) ? frenoMedir(v.scm0, n) : `${num(v.scm0, 2)} s`}`],
+      v.a0max && ['⏱️ De 0 a NAV · de NAV a 0', `${num(v.a0max, 1)} s · ${frenoMalo(n) ? frenoMedir(v.max0, n) : `${num(v.max0, 1)} s`}`],
       v.cap && ['🔋 Turbo: capacitor', `${num(v.cap)} · se llena en ${num(v.lleno, 1)} s${v.espera ? ` (empieza a los ${num(v.espera, 1)} s)` : ''}`],
       g.p && ['🔄 Giro (cabeceo · guiñada · alabeo)', `${num(g.p)} · ${num(g.y)} · ${num(g.r)} °/s`],
       g.pb && [`🔄 Con turbo <small title="Turbo = ×1,2: lo confirman los datos del juego 5.0 y los del controlador de vuelo en la API de la Star Citizen Wiki (Gladius 68 → 81,6 °/s)">✔ ×1,2</small>`, `${num(g.pb)} · ${num(g.yb)} · ${num(g.rb)} °/s`],
@@ -792,7 +796,7 @@
       c.h && n.hidGasto?.principal && ['⛽ Solo acelerando hacia delante, dura ≈', `${num(c.h / n.hidGasto.principal / 60)} min`],
       c.h && n.hidGasto?.maniobra && [`⛽ ${MEDIDAS[n.id]?.hid ? `Volando en atmósfera (${esc(MEDIDAS[n.id].hid.modo.replace(/^volando en la atmósfera de /, '').replace(/ \(.*\)$/, ''))})` : 'En atmósfera o maniobrando sin parar'}, dura ≈ ${MEDIDAS[n.id]?.hid ? `<span class="as-medido" title="Medido por la Orden en el juego (${esc(MEDIDAS[n.id].hid.modo)}, ${num(MEDIDAS[n.id].hid.segundos)} s, ${esc(MEDIDAS[n.id].hid.fecha)}). El aire frena y la gravedad jala: trabajan el principal y los de maniobra.">✔ medido</span>` : '<small title="Cálculo con lo que gastan el principal y los de maniobra (la mitad del tiempo cada uno), comprobado por la Orden con la Gladius en microTech (−9 %)">≈ calculado</small>'}`, `${num(MEDIDAS[n.id]?.hid ? c.h / MEDIDAS[n.id].hid.scuMin : c.h / ((n.hidGasto.principal + n.hidGasto.maniobra) / 2) / 60)} min`],
       c.q && ['🌀 Combustible cuántico', `${num(c.q, 2)} SCU`],
-      al?.a && [`📏 Alcance cuántico${al.motor ? ` con ${esc(al.motor)}` : ''}${al.b ? ` <small title="Se calcula con el gasto del motor mientras viaja. El juego guarda otro dato, más antiguo, que daría ${num(al.b, 1)} Gm.">≈ calculado</small>` : ''}`, `${num(al.a, 1)} Gm`],
+      al?.a && [`📏 Alcance cuántico${al.motor ? ` con ${esc(al.motor)}` : ''}${al.b ? ` <small title="Se calcula con el gasto del motor mientras viaja. El juego guarda otro dato, más antiguo, que daría ${num(al.b, 1)} Gm. Falta medirlo en el juego.">≈ por confirmar (otro dato del juego da ${num(al.b, 1)} Gm)</small>` : ''}`, `${num(al.a, 1)} Gm`],
       q.vel && ['🌀 Salto cuántico', `${num(q.vel)} km/s · carga en ${num(q.carga, 1)} s`],
       q.viaje && ['🌀 Ejemplo: Port Olisar → ArcCorp', dur(q.viaje)],
       v.vtol && ['🛬 Aceleración VTOL', `${num(v.vtol, 1)} m/s²`],
@@ -1160,7 +1164,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612260700'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612290100'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1650,29 +1654,9 @@
   }
 
   // Naves que la Wiki llama igual (Idris-P, Carrack…): se les agrega de qué versión son, sacado de su clase del juego
-  const PALABRA_VERSION = { Display: 'de exhibición', BIS2950: 'BIS 2950', FW: 'Fleet Week', TSG: 'TSG', GS: 'GS', Plat: 'Platinum', Military: 'militar', Stealth: 'sigilo', StealthIndustrial: 'sigilo industrial', Indust: 'industrial', Collector: 'Wikelo', BALLISTIC: 'balística', Boarded: 'abordada', ShatteredBlade: 'Shattered Blade', TEMP: '', Cargo: 'carga', Medical: 'médica', Exec: '' };
-  function distinguirNombres(naves) {
-    const grupos = new Map();
-    for (const n of naves) grupos.set(n.n, [...(grupos.get(n.n) || []), n]);
-    for (const g of grupos.values()) {
-      if (g.length < 2) continue;
-      const partes = g.map((n) => (n.clase || '').split('_'));
-      let comun = 0; while (partes.every((p) => p[comun] !== undefined && p[comun] === partes[0][comun])) comun++;
-      const vistos = new Map();
-      g.forEach((n, i) => {
-        const extra = partes[i].slice(comun).filter((x) => !/^(Exec|Mk\d|\w{4}$)$/.test(x) || PALABRA_VERSION[x] !== undefined).map((x) => PALABRA_VERSION[x] ?? x).filter(Boolean).join(' ');
-        let et = extra || (g.some((o, j) => j !== i && partes[j].length > partes[i].length) ? '' : 'variante');
-        const k = et; vistos.set(k, (vistos.get(k) || 0) + 1); if (vistos.get(k) > 1) et = `${et ? et + ' ' : ''}${vistos.get(k)}`.trim();
-        if (et) { n.nBase = n.n; n.n = `${n.n} (${et})`; }
-      });
-    }
-  }
-  // Versiones de evento o de misión que no se pueden tener (pedido del dueño): no salen
-  const NAVES_FUERA = new Set(['aegs-idris-p-fw-25', 'aegs-idris-p-tsg']);
   let MEDIDAS = {}; Ignis.datos('medidas-orden').then((m) => { MEDIDAS = m?.naves || {}; if (abierta) pintarFicha(); }).catch(() => {});
   Ignis.datos('astillero').then((d) => {
-    d.naves = d.naves.filter((n) => !NAVES_FUERA.has(n.id));
-    distinguirNombres(d.naves);
+    d.naves = Ignis.prepararNaves(d.naves); // sin las versiones de evento y con nombres distintos (comun.js)
     // Nombres que el juego deja sin traducir o de prueba: se muestran claros
     const TIPO_N = { radr: 'Radar', cool: 'Enfriador', shld: 'Escudo', powr: 'Planta', qdrv: 'Motor cuántico' };
     for (const p of Object.values(d.piezas)) {

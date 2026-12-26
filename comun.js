@@ -445,6 +445,28 @@
     hijos(el, t);
   };
 
+  // 🚀 Naves del Astillero (datos/astillero.json) iguales en todas las páginas: mismas naves y nombres sin repetir
+  const PALABRA_VERSION = { Display: 'de exhibición', BIS2950: 'BIS 2950', FW: 'Fleet Week', TSG: 'TSG', GS: 'GS', Plat: 'Platinum', Military: 'militar', Stealth: 'sigilo', StealthIndustrial: 'sigilo industrial', Indust: 'industrial', Collector: 'Wikelo', BALLISTIC: 'balística', Boarded: 'abordada', ShatteredBlade: 'Shattered Blade', TEMP: '', Cargo: 'carga', Medical: 'médica', Exec: '' };
+  function distinguirNombres(naves) {
+    const grupos = new Map();
+    for (const n of naves) grupos.set(n.n, [...(grupos.get(n.n) || []), n]);
+    for (const g of grupos.values()) {
+      if (g.length < 2) continue;
+      const partes = g.map((n) => (n.clase || '').split('_'));
+      let comun = 0; while (partes.every((p) => p[comun] !== undefined && p[comun] === partes[0][comun])) comun++;
+      const vistos = new Map();
+      g.forEach((n, i) => {
+        const extra = partes[i].slice(comun).filter((x) => !/^(Exec|Mk\d|\w{4}$)$/.test(x) || PALABRA_VERSION[x] !== undefined).map((x) => PALABRA_VERSION[x] ?? x).filter(Boolean).join(' ');
+        let et = extra || (g.some((o, j) => j !== i && partes[j].length > partes[i].length) ? '' : 'variante');
+        const k = et; vistos.set(k, (vistos.get(k) || 0) + 1); if (vistos.get(k) > 1) et = `${et ? et + ' ' : ''}${vistos.get(k)}`.trim();
+        if (et) { n.nBase = n.n; n.n = `${n.n} (${et})`; }
+      });
+    }
+  }
+  // Versiones de evento o de misión que no se pueden tener (pedido del dueño): no salen
+  const NAVES_FUERA = new Set(['aegs-idris-p-fw-25', 'aegs-idris-p-tsg']);
+  W.prepararNaves = (naves) => { const l = (naves || []).filter((n) => !NAVES_FUERA.has(n.id)); distinguirNombres(l); return l; };
+
   W.cargando = (el, texto = 'Cargando datos…') => { el.innerHTML = `<p class="nota">⏳ ${texto}</p>`; };
   W.error = (el, e) => { el.innerHTML = `<div class="tarjeta aviso-mal">❌ ${W.esc(e.message || e)}. Prueba de nuevo en unos minutos.</div>`; };
 })();
