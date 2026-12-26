@@ -76,11 +76,6 @@
     "n": "IgnisOverlay.zip",
     "prog": "Ignis Overlay (ZIP)",
     "sha256": "2d6b07c32f0c1401beb39ce525056839b495af52ee5a2b6979f35b02b54bc24c"
-   },
-   {
-    "n": "Ignis-codigo-fuente.zip",
-    "prog": "Código fuente",
-    "sha256": "aca96e2b640fb4a77f5b83153cf4cc111cfd7b36328cb53121c1a1ba510a852e"
    }
   ]
  }
