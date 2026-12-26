@@ -4,7 +4,7 @@
 // se hacen aquí girando huesos (POSES_MX), con la piel calculada en la tarjeta de video (matrices de los huesos en una textura).
 (() => {
   'use strict';
-  const URL_GLB = 'img/estudio/caballero.glb?v=2';
+  const URL_GLB = 'img/estudio/caballero.glb?v=3';
   const rad = Math.PI / 180;
   const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const por = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let f = 0; f < 4; f++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + f] * b[c * 4 + k]; o[c * 4 + f] = s; } return o; };
