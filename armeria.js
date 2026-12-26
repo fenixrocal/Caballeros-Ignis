@@ -132,9 +132,9 @@
   // Las barras comparan con las armas del mismo tipo (un francotirador con otros francotiradores)
   const MAX = new Map();
   // ⚠️ Datos atípicos (anexo 02, 26 de diciembre de 2026): valores que no tienen sentido para un arma de mano
-  // (cargador en 0 o de 9999 balas, daño de decenas de miles). Se muestran marcados «por verificar» y no cuentan
+  // (cargador en 0 o de 9999 balas, daño de decenas de miles, más de 2000 de daño por segundo: Boomtube y Scourge). Se muestran marcados «por verificar» y no cuentan
   // para el largo de las barras; no se corrigen a mano.
-  const atipico = (k, v) => v != null && ((k === 'cargador' && (v <= 0 || v >= 9999)) || ((k === 'dano' || k === 'dps') && v >= 20000));
+  const atipico = (k, v) => v != null && ((k === 'cargador' && (v <= 0 || v >= 9999)) || (k === 'dano' && v >= 20000) || (k === 'dps' && v > 2000));
   const maxDe = (a, k) => {
     const clave = `${a.tipo}|${k}`;
     if (!MAX.has(clave)) {
