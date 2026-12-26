@@ -255,19 +255,53 @@
     return `hace ${dias} ${dias === 1 ? 'día' : 'días'}`;
   };
 
-  /** Pide algo a UEX (sin clave) y lo guarda en el navegador un rato para no pedirlo a cada rato. */
+  /** Aviso cuando UEX no responde y se muestran precios guardados (con la fecha del más viejo). */
+  let masViejo = Infinity;
+  const cajaUex = () => {
+    let caja = document.getElementById('uex-guardados');
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.id = 'uex-guardados';
+      caja.className = 'tarjeta aviso-mal';
+      caja.setAttribute('role', 'status');
+      caja.style.marginBottom = '16px';
+      (document.querySelector('main') || document.body).prepend(caja);
+    }
+    return caja;
+  };
+  const avisoGuardados = (t) => {
+    masViejo = Math.min(masViejo, t);
+    const caja = cajaUex();
+    caja.textContent = `⚠️ UEX no responde. Mostramos precios guardados en este dispositivo (${W.hace(masViejo / 1000)}); pueden haber cambiado.`;
+  };
+  /** Pide algo a UEX (sin clave) y lo guarda en el navegador un rato para no pedirlo a cada rato.
+      Si UEX falla, usa lo último que se guardó. */
   W.uex = async (ruta, minutos = 15, transformar = (d) => d) => {
-    const clave = `uex3:${ruta}`;
+    // Cada forma de transformar los datos tiene su propia copia (minería y comercio piden 'commodities' distinto)
+    const huella = [...String(transformar)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0);
+    const clave = `uex4:${ruta}:${huella}`;
+    let g = null;
+    try { g = JSON.parse(localStorage.getItem(clave) || 'null'); } catch {}
+    if (g && Date.now() - g.t < minutos * 60e3) return g.d;
+    let d;
     try {
-      const g = JSON.parse(localStorage.getItem(clave) || 'null');
-      if (g && Date.now() - g.t < minutos * 60e3) return g.d;
-    } catch {}
-    const r = await fetch(`https://api.uexcorp.space/2.0/${ruta}`);
-    if (!r.ok) throw new Error(`UEX respondió ${r.status}`);
-    const d = transformar((await r.json()).data ?? []);
+      const r = await fetch(`https://api.uexcorp.space/2.0/${ruta}`, { signal: AbortSignal.timeout?.(15000) });
+      if (!r.ok) throw new Error(`UEX respondió ${r.status}`);
+      const { data } = await r.json();
+      if (!Array.isArray(data)) throw new Error('UEX no envió datos');
+      d = transformar(data);
+    } catch (e) {
+      console.warn('UEX:', ruta, e);
+      if (g) { avisoGuardados(g.t); return g.d; }
+      // Sin copia: el aviso va arriba aunque la página se trague el error (si no, diría «UEX no tiene dónde vender…»)
+      if (masViejo === Infinity) cajaUex().textContent = '⚠️ UEX no responde y este dispositivo todavía no tiene precios guardados: las listas de precios pueden salir vacías. Prueba de nuevo en unos minutos.';
+      throw new Error('No pudimos conectar con UEX y todavía no hay precios guardados en este dispositivo');
+    }
     try { localStorage.setItem(clave, JSON.stringify({ t: Date.now(), d })); } catch { /* sin espacio: no se guarda */ }
     return d;
   };
+  // Borra las copias del formato anterior para liberar espacio
+  try { Object.keys(localStorage).filter((k) => k.startsWith('uex3:')).forEach((k) => localStorage.removeItem(k)); } catch {}
   /** Terminales de UEX: id → sistema, lugar y si es estación (los precios no lo traen). */
   W.terminales = async () => {
     const lista = await W.uex('terminals', 360, (d) => d.map((t) => [Number(t.id), t.star_system_name ?? '', t.moon_name || t.planet_name || '', t.space_station_name ? 1 : 0, t.name ?? '']));
