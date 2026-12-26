@@ -21,7 +21,7 @@
     }
     return POR_QUE[tipo][c.r];
   };
-  const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja', botiquin: 'botiquin' };
+  const SIMBOLO = { arsenal: 'arsenal', taller: 'taller', wikelo: 'tratos-de-wikelo', flota: 'flota-de-la-orden', forja: 'forja', botiquin: 'botiquin', cronica: 'cronica' };
   const SILUETA = '<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M10 42h120l10-8h40v12h-36l-6 6H96l-8 20H70l6-20H10z"/><path d="M60 34h40v8H60z"/><circle cx="160" cy="40" r="3" fill="currentColor"/></svg>';
   const SILUETA_A = '<svg viewBox="0 0 80 160" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><circle cx="40" cy="18" r="12"/><path d="M26 34h28l8 40-8 4-4-22v34l6 58H44l-4-44-4 44H24l6-58V56l-4 22-8-4z"/></svg>';
   const SILUETA_C = '<svg viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="20" y="22" width="90" height="16" rx="8"/><path d="M110 26h18v8h-18M128 30h20M48 22v16M44 30h12"/></svg>';
@@ -36,6 +36,7 @@
   const foto = (c) => {
     // Naves: imagen oficial de RSI enlazada desde sus servidores (no se copia a esta web)
     if (c.img && /^https:\/\/media\.robertsspaceindustries\.com\//.test(c.img)) return c.img;
+    if (c.arte && /^img\/[a-z0-9/_-]+\.webp$/.test(c.arte)) return c.arte; // ilustración propia de la Orden (Crónicas)
     const f = c.foto && FOTOS[c.foto];
     return f?.vistas?.length ? `img/armeria/${c.foto}/${f.vistas[0]}${f.movil ? '-movil' : ''}.webp` : null;
   };
@@ -68,7 +69,7 @@
       <img class="simbolo" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
       <p class="coleccion">${esc(D.colecciones[c.col] || c.col)}</p>
       <p class="numero">${String(c.num).padStart(3, '0')} / ${c.de}</p>
-      <p class="credito">${c.img ? 'Imagen oficial de RSI · Made By The Community · © Cloud Imperium / RSI' : c.foto && FOTOS[c.foto]?.credito ? `${/conjunto/.test(FOTOS[c.foto].credito.nota || '') ? 'Conjunto · ' : FOTOS[c.foto].credito.nota ? 'Variante · ' : ''}Foto: ${esc(FOTOS[c.foto].credito.autor)} (${esc(FOTOS[c.foto].credito.licencia)}) · © CIG / RSI` : 'Made By The Community · © Cloud Imperium / RSI'}</p>
+      <p class="credito">${c.arte ? 'Ilustración de las Crónicas de Fénix · Caballeros Ignis' : c.img ? 'Imagen oficial de RSI · Made By The Community · © Cloud Imperium / RSI' : c.foto && FOTOS[c.foto]?.credito ? `${/conjunto/.test(FOTOS[c.foto].credito.nota || '') ? 'Conjunto · ' : FOTOS[c.foto].credito.nota ? 'Variante · ' : ''}Foto: ${esc(FOTOS[c.foto].credito.autor)} (${esc(FOTOS[c.foto].credito.licencia)}) · © CIG / RSI` : 'Made By The Community · © Cloud Imperium / RSI'}</p>
       ${variante === 'ignis' ? '<img class="escudo" src="img/escudo-orden.webp" alt="">' : '<img class="fenix" src="img/cartas/fenix-naranja.webp" alt="">'}
     </div></div>`;
   }
@@ -104,7 +105,7 @@
 
   function filtrar() {
     const q = norm($('cr-q').value), col = $('cr-col').value, r = $('cr-r').value;
-    return D.cartas.filter((c) => (!col || c.col === col || (col === '_terrestre' && c.terrestre)) && (!r || c.r === r) && (!q || norm(`${c.n} ${c.sub} ${c.te || ''}`).includes(q)))
+    return D.cartas.filter((c) => !c.secreta && (!col || c.col === col || (col === '_terrestre' && c.terrestre)) && (!r || c.r === r) && (!q || norm(`${c.n} ${c.sub} ${c.te || ''}`).includes(q)))
       .sort(ORDEN[$('cr-orden')?.value] || ORDEN.rareza);
   }
   // Orden de la lista (26 de diciembre de 2026): rareza (de fábrica), nombre, número dentro de su colección
@@ -118,12 +119,12 @@
   function chipsColecciones() {
     const caja = $('cr-cols'); if (!caja) return;
     const col = $('cr-col').value;
-    caja.innerHTML = [['', 'Todas', D.cartas.length, null], ...Object.entries(D.colecciones).map(([k, n]) => [k, n, D.cartas.filter((c) => c.col === k).length, SIMBOLO[k]])]
+    caja.innerHTML = [['', 'Todas', D.cartas.filter((c) => !c.secreta).length, null], ...Object.entries(D.colecciones).map(([k, n]) => [k, n, D.cartas.filter((c) => c.col === k && !c.secreta).length, SIMBOLO[k]]).filter(([, , n2]) => n2)]
       .map(([k, n, cuantas, ico]) => `<button type="button" data-col="${esc(k)}" aria-pressed="${col === k}">${ico ? `<img src="img/cartas/${ico}.webp" alt="">` : '🗂️'}<span>${esc(n)}</span><small>${cuantas}</small></button>`).join('');
   }
   function pintar() {
     const lista = filtrar();
-    $('cr-cuenta').textContent = `${lista.length} carta${lista.length === 1 ? '' : 's'} de ${D.cartas.length}`;
+    $('cr-cuenta').textContent = `${lista.length} carta${lista.length === 1 ? '' : 's'} de ${D.cartas.filter((c) => !c.secreta).length}`;
     chipsColecciones();
     $('cr-rejilla').innerHTML = lista.slice(0, mostrar).map((c) => `<button type="button" class="cr-item" data-carta="${esc(c.id)}" aria-label="${esc(c.n)} · ${RAREZA[c.r]}">${carta(c)}</button>`).join('') || '<div class="vacio">Ninguna carta con esos filtros.</div>';
     $('cr-mas').classList.toggle('oculto', lista.length <= mostrar);
@@ -151,7 +152,7 @@
         <p>📍 ${esc(c.proc)}${c.wikelo ? ` · trato «${esc(c.wikelo)}» (<a href="wikelo.html">ver en Wikelo</a>)` : ''}</p>
         <div class="cr-variantes" role="group" aria-label="Variantes">${[['normal', 'Normal'], ['holo', '✨ Holo'], ['ignis', '🔥 Edición Ignis'], ['fotografo', '📸 Fotógrafo'], ['reverso', '↩️ Reverso'], c.cat === 'wikelo' ? ['cumplido', '▶️ ¡Trato cumplido!'] : ['nueva', '▶️ ¡La conseguiste!']].map(([v, t]) => `<button type="button" data-variante="${v}" class="${v === variante ? 'activa' : ''}">${t}</button>`).join('')}</div>
         ${creditoLargo(c)}<p class="nota">Las variantes Holo, Edición Ignis y del Fotógrafo se ganan en Discord con <code>/carta</code> (solo miembros de la Orden).</p>
-        ${c.cat === 'nave' ? `<p><a class="boton secundario chico" href="naves.html">🚀 Ver en Naves</a> ${/^https:\/\/robertsspaceindustries\.com\//.test(c.url || '') ? `<a class="boton secundario chico" href="${esc(c.url)}" target="_blank" rel="noopener">Ficha oficial en RSI ↗</a>` : ''}</p><p class="nota">Imagen oficial de Roberts Space Industries · © Cloud Imperium.</p>` : c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : (c.cat === 'armadura' || c.cat === 'cura' ? `<p><a class="boton secundario chico" href="equipo.html">🛡️ Ver en Equipo</a></p>` : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`)}
+        ${c.cat === 'nave' ? `<p><a class="boton secundario chico" href="naves.html">🚀 Ver en Naves</a> ${/^https:\/\/robertsspaceindustries\.com\//.test(c.url || '') ? `<a class="boton secundario chico" href="${esc(c.url)}" target="_blank" rel="noopener">Ficha oficial en RSI ↗</a>` : ''}</p><p class="nota">Imagen oficial de Roberts Space Industries · © Cloud Imperium.</p>` : c.cat === 'cronica' ? '<p><a class="boton secundario chico" href="cronica.html">📕 Leer la Crónica</a></p>' : c.cat === 'wikelo' ? '<p><a class="boton secundario chico" href="wikelo.html">🦎 Ver el trato en Wikelo</a></p>' : (c.cat === 'armadura' || c.cat === 'cura' ? `<p><a class="boton secundario chico" href="equipo.html">🛡️ Ver en Equipo</a></p>` : `<p><a class="boton secundario chico" href="armeria.html">🔫 Ver en la Armería</a></p>`)}
       </div>`;
     escalar($('cr-grande'));
     requestAnimationFrame(() => escalar($('cr-grande')));
@@ -244,9 +245,9 @@
   window.CartasIgnis = { listo: carga.then((d) => ({ D: d, carta, escalar, RAREZA, ORDEN_R })) };
   if (!$('cr-rejilla')) return; // en otra página solo se presta el dibujo
   carga.then((d) => {
-    $('cr-col').innerHTML += Object.entries(d.colecciones).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('') + '<option value="_terrestre">🚙 Vehículos terrestres (Flota)</option>';
+    $('cr-col').innerHTML += Object.entries(d.colecciones).filter(([k]) => d.cartas.some((c) => c.col === k && !c.secreta)).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('') + '<option value="_terrestre">🚙 Vehículos terrestres (Flota)</option>';
     $('cr-r').innerHTML += ORDEN_R.map((r) => `<option value="${r}">${RAREZA[r]}</option>`).join('');
-    $('cr-leyenda').innerHTML = ORDEN_R.map((r) => `<span class="chip"><img src="img/cartas/gema-${r}.webp" alt="">${RAREZA[r]} · ${d.cartas.filter((c) => c.r === r).length}</span>`).join('');
+    $('cr-leyenda').innerHTML = ORDEN_R.map((r) => `<span class="chip"><img src="img/cartas/gema-${r}.webp" alt="">${RAREZA[r]} · ${d.cartas.filter((c) => c.r === r && !c.secreta).length}</span>`).join('');
     for (const id of ['cr-q', 'cr-col', 'cr-r', 'cr-orden']) $(id)?.addEventListener(id === 'cr-q' ? 'input' : 'change', () => { mostrar = 36; pintar(); });
     $('cr-cols')?.addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (!b) return; $('cr-col').value = b.dataset.col; mostrar = 36; pintar(); });
     // 🔍 Cartas grandes (se recuerda)

@@ -54,3 +54,15 @@ dialog.lb::backdrop { background: #000c; }
 .lb-hojas h3, .lb-hojas h4 { color: #8a4a12; break-after: avoid; }
 .lb-hojas h2 .cr-num { display: inline; margin-right: .5rem; }
 .lb-ir { display: flex; align-items: center; gap: .4rem; }
+
+/* 📕 Carta secreta en la última página */
+.lb-secreta { gap: .6rem; align-content: center; }
+.lb-carta { width: min(62%, 240px); aspect-ratio: 5 / 7; display: grid; grid-template-rows: 1fr auto auto; border-radius: 12px; overflow: hidden; color: #ffd27a;
+  background: #1a0f09; box-shadow: 0 0 0 3px #c9a14a, 0 0 0 6px #3b2416, 0 10px 30px rgba(60, 30, 10, .55), 0 0 40px rgba(255, 170, 60, .35); animation: lb-brilla 3.5s ease-in-out infinite; }
+.lb-carta img { width: 100%; height: 100%; object-fit: cover; }
+.lb-carta b { padding: .4rem .5rem 0; font: 700 1.05rem Georgia, serif; } .lb-carta small { padding: 0 .5rem .5rem; color: #e8c88a; font-size: .75rem; letter-spacing: .08em; }
+@keyframes lb-brilla { 50% { box-shadow: 0 0 0 3px #ffd27a, 0 0 0 6px #3b2416, 0 10px 30px rgba(60, 30, 10, .55), 0 0 60px rgba(255, 190, 80, .6); } }
+.lb-codigo { font-size: 1.1em; } .lb-codigo b { letter-spacing: .12em; color: #8a3d0b; }
+.lb-como { font-size: .9em; } .lb-como code { background: #e6d6b8; padding: .15rem .4rem; border-radius: 6px; color: #3b2416; }
+.lb-secreta p { margin: 0; text-indent: 0; }
+@media (prefers-reduced-motion: reduce) { .lb-carta { animation: none; } }

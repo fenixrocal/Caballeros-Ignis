@@ -42,12 +42,14 @@
   function pintarResumen() {
     const a = m.album, c = a?.c || {};
     const tiene = new Set(Object.keys(c));
-    const cols = Object.entries(K.D.colecciones).map(([k, n]) => {
-      const total = K.D.cartas.filter((x) => x.col === k).length, mias = K.D.cartas.filter((x) => x.col === k && tiene.has(x.id)).length;
+    // Las cartas secretas (la de la Crónica) solo cuentan y se ven cuando ya las tienes
+    const cuenta = (x) => !x.secreta || tiene.has(x.id);
+    const cols = Object.entries(K.D.colecciones).filter(([k]) => K.D.cartas.some((x) => x.col === k && cuenta(x))).map(([k, n]) => {
+      const total = K.D.cartas.filter((x) => x.col === k && cuenta(x)).length, mias = K.D.cartas.filter((x) => x.col === k && tiene.has(x.id)).length;
       return `<div class="al-col"><span>${esc(n)}</span><i style="--p:${total ? (mias / total) * 100 : 0}%"></i><b>${mias}/${total}</b></div>`;
     }).join('');
     const ins = new Set(a?.ins || []);
-    $('al-resumen').innerHTML = `<div class="al-cifras"><div><b>${num(tiene.size)}</b><small>de ${num(K.D.cartas.length)} cartas</small></div><div><b>${num(Object.values(c).reduce((t, v) => t + Object.values(v).reduce((s, n) => s + n, 0), 0))}</b><small>copias en total</small></div><div><b>${num(a?.duelo?.v ?? 0)}</b><small>duelos ganados</small></div></div>
+    $('al-resumen').innerHTML = `<div class="al-cifras"><div><b>${num(tiene.size)}</b><small>de ${num(K.D.cartas.filter((x) => !x.secreta || tiene.has(x.id)).length)} cartas</small></div><div><b>${num(Object.values(c).reduce((t, v) => t + Object.values(v).reduce((s, n) => s + n, 0), 0))}</b><small>copias en total</small></div><div><b>${num(a?.duelo?.v ?? 0)}</b><small>duelos ganados</small></div></div>
       <div class="al-cols">${cols}</div>
       <h3>🏅 Insignias · ${INS.filter(([k]) => ins.has(k)).length}/${INS.length}</h3>
       <div class="al-ins">${INS.map(([k, n]) => `<figure class="${ins.has(k) ? 'si' : ''}"><img src="img/insignias/${k}${ins.has(k) ? '' : '-bloqueada'}.webp" alt="" loading="lazy"><figcaption>${esc(n)}</figcaption></figure>`).join('')}</div>`;

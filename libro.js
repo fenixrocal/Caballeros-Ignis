@@ -51,7 +51,12 @@
     c.querySelectorAll('button, .cr-escuchar').forEach((b) => b.remove());
     hojas.innerHTML = `<div class="lb-flujo"><section class="lb-portada"><div class="lb-tapa"><img src="img/escudo-orden.webp" alt=""><p class="lb-saga">Crónicas de Fénix</p><h1>El último del turno</h1><p class="lb-orden">Caballeros Ignis</p></div></section>
       <div class="lb-cuerpo">${c.innerHTML}</div>
-      <section class="lb-fin"><img src="img/escudo-orden.webp" alt=""><p class="lb-saga">Fin de la Crónica I</p><p>🔥 La llama no se apaga sola; se alimenta con hermandad.</p></section></div>`;
+      <section class="lb-fin"><img src="img/escudo-orden.webp" alt=""><p class="lb-saga">Fin de la Crónica I</p><p>🔥 La llama no se apaga sola; se alimenta con hermandad.</p></section>
+      <section class="lb-fin lb-secreta"><div class="lb-carta"><img src="img/cronica/cap-11.webp" alt="Ilustración: la llave de Inés"><b>El Gancho Torcido</b><small>Carta legendaria · Edición Ignis</small></div>
+        <p class="lb-saga">Llegaste hasta el final</p>
+        <p>Doce ganchos de bronce y uno siempre torcido: el de quien se quedó hasta el último turno. Esta carta es para quienes terminan la Crónica.</p>
+        <p class="lb-codigo">Tu código: <b>DOCE-GANCHOS</b></p>
+        <p class="lb-como">Si eres de la Orden y tienes el rol de la Arena del Fénix, escribe en el Discord:<br><code>/carta cronica codigo: DOCE-GANCHOS</code><br><small>Una por Caballero. No se vende ni se cambia por dinero ni aUEC.</small></p></section></div>`;
     // Las imágenes «lazy» no cargarían nunca (están fuera de la vista): que carguen ya y, al llegar, se reacomoda
     hojas.querySelectorAll('img').forEach((im) => { im.loading = 'eager'; if (!im.complete) im.addEventListener('load', () => { if (dlg.open) repaginar(); }, { once: true }); });
     bloques = [...hojas.querySelectorAll('.lb-cuerpo > *, .lb-cuerpo .cr-cap > *')].filter((b) => !b.classList.contains('cr-cap'));
