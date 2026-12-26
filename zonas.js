@@ -150,6 +150,22 @@
         <li>Si algo no abre, anota la hora: puede ser que la zona o la impresora estén esperando su tiempo.</li></ul>
         <p class="nota">Información de la <a href="https://starcitizen.tools/Guide:Executive_Hangars" target="_blank" rel="noopener">Star Citizen Wiki</a> (CC BY-SA 4.0) y consejos de jugadores de la comunidad, contados con nuestras palabras; esquemas de la Orden. Revisada para la 4.x: compruébalo en el juego, porque cada parche puede cambiarlo.</p></details>`;
   }
+  // 🗺️ Mapas de las zonas: de la Star Citizen Wiki, con licencia CC BY-SA 4.0 (autor, licencia y enlace en cada uno;
+  // los reducimos y pasamos a WebP, así que nuestra copia lleva la misma licencia). Revisados: sin logos ni marcas de otros.
+  const MAPAS = [
+    ['checkmate', 'Checkmate', 'Compboards 1, 2 y 3', 'Terada', 'Contested-zones-maps-checkmate-v0-tc3na435mbde1.png'],
+    ['orbituary', 'Orbituary', 'Compboards 4 y 7', 'Terada', 'Contested-zones-maps-orbituary-v0-sb4oko35mbde1.png'],
+    ['ruin', 'Ruin Station', 'Compboards 5 y 6 (The Vault)', 'Terada', 'Contested-zones-maps-ruin-station-v0-zlozw135mbde1.png'],
+    ['supvisr', 'PYAM-SUPVISR-3-4 y 3-5', 'Tarjetas rojas', 'Kerast', 'PYAM-SUPVISR_Maps.png'],
+    ['exhang', 'PYAM-EXHANG-0-1', 'El Executive Hangar', 'Kerast', 'PYAM-EXHANG-0-1_Map.png'],
+  ];
+  const mapasCaja = document.createElement('section');
+  mapasCaja.className = 'tarjeta cz-mapas'; mapasCaja.id = 'mapas-zonas';
+  rutasCaja.after(mapasCaja);
+  mapasCaja.innerHTML = `<h3>🗺️ Mapas de las zonas</h3>
+    <div class="cz-mapas-l">${MAPAS.map(([id, nom, que, autor, archivo]) => `<figure><a href="img/zonas/${id}.webp" target="_blank" rel="noopener"><img src="img/zonas/${id}-movil.webp" srcset="img/zonas/${id}-movil.webp 900w, img/zonas/${id}.webp 1800w" sizes="(min-width: 900px) 45vw, 100vw" alt="Mapa de ${nom}" loading="lazy" width="900" height="${id === 'supvisr' || id === 'exhang' ? 862 : 628}"></a>
+      <figcaption><b>${nom}</b> · ${que}<br><small>Mapa de ${autor} · <a href="https://starcitizen.tools/File:${archivo}" target="_blank" rel="noopener">Star Citizen Wiki</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a> (reducido)</small></figcaption></figure>`).join('')}</div>
+    <p class="nota">Toca un mapa para verlo en grande. Son de la comunidad y pueden estar atrasados respecto al parche actual.</p>`;
   function pintarCompboards() {
     pintarRutas();
     cbCaja.innerHTML = COMPBOARDS.map((c) => `
