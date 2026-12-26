@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu primer crafteo · Academia · Caballeros Ignis</title>
+  <meta name="description" content="Guía de la Academia de Caballeros Ignis: qué son los blueprints, cómo se consiguen, qué materiales piden, cómo influye la calidad y cómo fabricar en Star Citizen.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Tu primer crafteo · Academia">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612310300">
+  <script src="ajustes.js?v=202612310300"></script>
+  <script src="comun.js?v=202612310300"></script>
+  <script src="aplicar.js?v=202612310300"></script>
+  <style>
+    .gv-teclas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: .5rem; margin: .8rem 0; }
+    .gv-t { display: flex; justify-content: space-between; align-items: center; gap: .6rem; border: 1px solid var(--borde); border-radius: 10px; padding: .5rem .7rem; background: var(--tarjeta); }
+    .gv-t kbd { font: 700 .85rem ui-monospace, monospace; background: #2a1f18; border: 1px solid #6b5242; border-bottom-width: 3px; border-radius: 6px; padding: .15rem .45rem; white-space: nowrap; }
+    .gv-paso { border-left: 3px solid var(--principal); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; }
+    .gv-paso h3 { margin: 0 0 .3rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🧪 Tu primer crafteo</h1>
+      <p>Academia · Crafteo y blueprints · 🟡 Intermedio · 7 minutos de lectura. Del plano a tu arma, armadura o componente fabricado.</p>
+    </div>
+  </div>
+  <main>
+    <div class="contenido">
+      <h2>1. Qué es un blueprint</h2>
+      <p>Un <b>blueprint</b> (plano) es la receta de un objeto. Cuando lo consigues <b>se queda para siempre</b> en tu inventario: con él puedes fabricar ese objeto las veces que quieras, siempre que tengas los materiales. En Star Citizen no hay niveles de personaje: el crafteo es una de las formas de progresar.</p>
+      <p>Hay planos de casi todo: armaduras, armas, cargadores y componentes de nave (plantas de energía, enfriadores, escudos, radares, motores cuánticos…). En el <a href="crafteo.html#blueprints">📐 buscador de blueprints</a> los ves todos con lo que pide cada uno.</p>
+
+      <h2>2. Cómo se consigue un plano</h2>
+      <ul>
+        <li><b>Misiones:</b> muchas misiones pueden darte un plano al terminarlas. Es una <b>posibilidad, no algo seguro</b>: en cada plano verás «🎯 Qué misiones lo dan» con su %.</li>
+        <li><b>Comprarlo</b>, por <b>reputación</b> con una facción o en <b>cajas de botín</b>.</li>
+        <li>Cuando recibes uno, el juego te avisa con «Plano recibido». Con el <a href="crafteo.html#blueprints">📥 importador del Game.log</a> (arriba de los blueprints) los marcas todos en la web de una vez, y con <code>/misbp importar</code> la Orden ve cuáles tienes.</li>
+      </ul>
+      <p>¿Alguien de la Orden ya tiene el plano que buscas? Míralo en <a href="crafteo.html#orden">👥 BP de la Orden</a> o pregunta con <code>/misbp quien</code>.</p>
+
+      <h2>3. Junta los materiales</h2>
+      <div class="gv-paso"><h3>🧩 Cada ranura pide algo</h3><p>La receta se divide en <b>ranuras</b> (por ejemplo, el armazón de una armadura). Cada ranura acepta uno o varios materiales: minerales de nave, gemas, materiales de chatarrería u objetos especiales.</p></div>
+      <div class="gv-paso"><h3>⭐ Algunas piden calidad mínima</h3><p>Ciertos planos solo aceptan material de cierta <b>calidad</b> o más (por ejemplo, «calidad ≥ 700»). Fíjate antes de salir a minar.</p></div>
+      <div class="gv-paso"><h3>🔎 ¿Dónde lo saco?</h3><p>En <a href="crafteo.html#materiales">🧱 Por material</a> ves qué planos usa cada material, y en el <a href="explorador.html">🪐 Explorador</a> dónde se mina.</p></div>
+
+      <h2>4. La calidad lo cambia todo</h2>
+      <p>La calidad de los materiales va de <b>0 a 1000</b> y cambia las estadísticas del objeto fabricado. Por ejemplo, una ranura puede dar del <b>90 % al 110 %</b> de la vida de la pieza según la calidad: a 500 queda como la de tienda, a 1000 mejor, y a 0 peor.</p>
+      <p>Pruébalo antes de fabricar: en la <a href="armeria.html">🔫 Armería</a>, el <a href="astillero.html">⚓ Astillero</a> y el <a href="minero.html">⚙️ Configurador minero</a> pulsa <b>🛠️</b> y mueve la calidad para ver cuánto mejora.</p>
+
+      <h2>5. Fabrica</h2>
+      <ul>
+        <li>Se fabrica en un <b>fabricador</b>: una máquina que usa el plano y tus materiales. Hay de objetos, de comida y médicos.</li>
+        <li>Cada plano tarda su tiempo (lo dice la ficha de cada blueprint).</li>
+        <li>Según la Wiki, los planos se pueden <b>mejorar investigando</b>, y no pierdes las versiones anteriores.</li>
+      </ul>
+      <p class="gv-aviso" style="border:1px solid #ffd27a;border-radius:12px;padding:.7rem 1rem">⚠️ El crafteo es nuevo y cambia en cada parche. Si algo no coincide con lo que ves en el juego, avísale al staff.</p>
+      <p><a class="boton" href="crafteo.html#blueprints">📐 Buscar blueprints</a> <a class="boton secundario" href="crafteo.html#materiales">🧱 Por material</a> <a class="boton secundario" href="wikelo.html">🦎 Wikelo</a></p>
+      <p class="nota">Revisada para la Alpha 5.0 (LIVE), 26 de diciembre de 2026. Las herramientas usan los datos del juego (SCMDB, la Star Citizen Wiki) y lo que la Orden mide jugando; cómo funciona cada sistema está contado con nuestras palabras a partir de la Star Citizen Wiki (CC BY-SA 4.0). ¿Dudas? Pregunta en el <a href="https://discord.gg/hcDkEtE42a">Discord de la Orden</a>.</p>
+    </div>
+  </main>
+</body>
+</html>

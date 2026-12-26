@@ -115,7 +115,14 @@
      "🦎 Wikelo"
     ]
    ],
-   "guias": []
+   "guias": [
+    {
+     "titulo": "Tu primer crafteo",
+     "url": "guia-crafteo.html",
+     "nivel": "Intermedio",
+     "resumen": "Blueprints, materiales, calidad y cómo fabricar."
+    }
+   ]
   },
   {
    "id": "misiones",
@@ -128,7 +135,14 @@
      "🎯 Misiones"
     ]
    ],
-   "guias": []
+   "guias": [
+    {
+     "titulo": "Misiones y reputación",
+     "url": "guia-misiones.html",
+     "nivel": "Novato",
+     "resumen": "Contratos, grupos, rangos con cada facción y qué misiones convienen."
+    }
+   ]
   },
   {
    "id": "combate",
@@ -163,6 +177,12 @@
      "url": "guia-astillero.html",
      "nivel": "Intermedio",
      "resumen": "Ranuras y tamaños, cambiar y comparar piezas, guardar versiones, repartir la energía y dónde comprar o fabricar cada pieza."
+    },
+    {
+     "titulo": "Tu primer combate en nave",
+     "url": "guia-combate.html",
+     "nivel": "Intermedio",
+     "resumen": "Energía, escudos, blindaje, distancia y cómo practicar."
     },
     {
      "titulo": "El Apex Valakkar",
