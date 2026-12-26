@@ -58,6 +58,37 @@
     };
     requestAnimationFrame(paso);
   }
-  window.IgnisVuela = volar;
-  volar();
+  // 🛡️ la otra sorpresa: el escudo holográfico se materializa en una esquina, da una vuelta y se desvanece
+  async function escudo() {
+    if (!window.EstudioGLB) await cargar('estudio-glb.js?v=' + (document.querySelector('script[src*="comun.js"]')?.src.split('v=')[1] || '1'));
+    const lado = Math.round(Math.min(230, Math.max(150, innerWidth * .17))), izq = Math.random() < .5;
+    const caja = document.createElement('div');
+    caja.className = 'ignis-vuela'; caja.title = '¿Lo atrapas?';
+    Object.assign(caja.style, { position: 'fixed', bottom: '4vh', [izq ? 'left' : 'right']: '3vw', width: lado + 'px', height: lado + 'px', zIndex: 9999, cursor: 'pointer', opacity: 0, transition: 'opacity .9s' });
+    document.body.append(caja);
+    let S;
+    try { S = await EstudioGLB.montar(caja, { url: 'img/estudio/escudo.glb?v=1' }); } catch { caja.remove(); return; }
+    Object.assign(S.cv.style, { width: '100%', height: '100%', display: 'block', touchAction: 'auto' });
+    S.sinSombra = true; S.modo = 1; S.tinte = [.22, .78, 1];
+    let atrapado = false;
+    caja.addEventListener('click', () => {
+      if (atrapado) return; atrapado = true;
+      const n = (Number(localStorage.getItem('escudo-visto')) || 0) + 1; localStorage.setItem('escudo-visto', n);
+      aviso(n === 1 ? '🛡️ ¡Encontraste el escudo de la Orden!' : `🛡️ ¡Encontraste el escudo! Ya van ${n} veces.`);
+    });
+    const t0 = performance.now(), DUR = 7000;
+    requestAnimationFrame(() => { caja.style.opacity = 1; });
+    const paso = (t) => {
+      const u = (t - t0) / DUR;
+      if (u >= 1) { caja.remove(); S.gl.getExtension('WEBGL_lose_context')?.loseContext(); return; }
+      if (u > .82) caja.style.opacity = 0;
+      S.cam.gir = S.cam.meta.gir = -360 * Math.min(1, u / .8) * (izq ? -1 : 1); S.cam.alt = S.cam.meta.alt = 6 + Math.sin(u * Math.PI) * 6;
+      caja.style.transform = `translateY(${Math.sin(t / 700) * 6}px)`; S.pedir();
+      requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+  window.IgnisVuela = volar; window.IgnisEscudo = escudo;
+  // 2 de cada 3 veces el fénix, 1 de cada 3 el escudo (#ignis = fénix, #escudo = escudo)
+  if (location.hash === '#escudo' || (location.hash !== '#ignis' && Math.random() < 1 / 3)) escudo(); else volar();
 })();

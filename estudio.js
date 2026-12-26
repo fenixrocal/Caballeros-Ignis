@@ -169,7 +169,7 @@
   // ✨ El modelo detallado (estudio-glb.js: el Caballero que hizo el dueño) o el hecho con código (con poses)
   let G = null;
   const detallado = () => est.modelo !== 'codigo' && G; // un modelo .glb (el Caballero detallado o la mascota)
-  const MODELOS = { detallado: { url: 'img/estudio/caballero.glb?v=3', nombre: 'el Caballero detallado' }, mascota: { url: 'img/estudio/fenix.glb?v=2', nombre: 'Ignis holográfico', mascota: 'holo' }, bebe: { url: 'img/estudio/fenix-bebe.glb?v=1', nombre: 'Ignis bebé', mascota: 'bebe' }, ancestral: { url: 'img/estudio/fenix-ancestral.glb?v=1', nombre: 'Ignis ancestral', mascota: 'ancestral' } };
+  const MODELOS = { detallado: { url: 'img/estudio/caballero.glb?v=3', nombre: 'el Caballero detallado' }, mascota: { url: 'img/estudio/fenix.glb?v=2', nombre: 'Ignis holográfico', mascota: 'holo' }, bebe: { url: 'img/estudio/fenix-bebe.glb?v=1', nombre: 'Ignis bebé', mascota: 'bebe' }, ancestral: { url: 'img/estudio/fenix-ancestral.glb?v=1', nombre: 'Ignis ancestral', mascota: 'ancestral' }, escudo: { url: 'img/estudio/escudo.glb?v=1', nombre: 'el escudo de la Orden', objeto: true } };
   async function usarModelo(m) {
     est.modelo = m; guardar();
     document.querySelectorAll('[data-modelo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modelo === m)));
@@ -183,7 +183,8 @@
     const det = detallado();
     V.canvas.hidden = !!det; if (G) G.cv.hidden = !det;
     $('es-mascota').hidden = !(det && G.mascota);
-    $('es-poses').hidden = !!(det && G.mascota); // la mascota no tiene poses: se esconde la sección
+    $('es-poses').hidden = !!(det && (G.mascota || MODELOS[est.modelo]?.objeto));
+    if (det && MODELOS[est.modelo]?.objeto && !est.girar) { est.girar = true; $('es-girar').setAttribute('aria-pressed', 'true'); G.girar = !quieto; G.pedir(); } // el escudo gira solo // la mascota no tiene poses: se esconde la sección
     const sinHuesos = det && !G.piel;
     document.querySelectorAll('[data-pose], #es-caminar').forEach((b) => { b.disabled = sinHuesos || (b.id === 'es-caminar' && quieto) || (b.dataset.pose === 'reverencia' && !det); });
     $('es-poses-nota').hidden = !sinHuesos;

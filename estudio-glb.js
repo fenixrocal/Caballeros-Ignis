@@ -25,7 +25,9 @@
     const img = async (t) => { if (!t) return null; const im = j.images[j.textures[t.index].source]; return createImageBitmap(new Blob([vista(im.bufferView)], { type: im.mimeType })); };
     const [color, relieve, metal] = await Promise.all([img(pbr.baseColorTexture), img(m.normalTexture), img(pbr.metallicRoughnessTexture)]);
     const pos = acc(p.attributes.POSITION), a = j.accessors[p.attributes.POSITION], nor = acc(p.attributes.NORMAL), uv = acc(p.attributes.TEXCOORD_0), idx = acc(p.indices);
-    const tan = p.attributes.TANGENT !== undefined ? acc(p.attributes.TANGENT) : tangentes(pos, nor, uv, idx);
+    const tA = p.attributes.TANGENT !== undefined ? j.accessors[p.attributes.TANGENT] : null; let tan = tA && tA.type === 'VEC4' ? acc(p.attributes.TANGENT) : null;
+    if (tan && !tan.some((x, i) => i % 4 < 3 && Math.abs(x) > 1e-3)) tan = null; // tangentes vacías (pasa con algunos .glb de Tripo): se calculan
+    if (!tan) tan = tangentes(pos, nor, uv, idx);
     // 🦴 esqueleto (si lo trae): huesos con su padre y su pose de reposo, y la piel de cada vértice
     let piel = null;
     if (j.skins?.length && p.attributes.JOINTS_0 !== undefined) {
