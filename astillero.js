@@ -1296,7 +1296,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612310300'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612310400'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   let lugarB = null; // dónde va cada bodega; si no baja, el visor las acomoda solo
   const cargarLugar = () => (lugarB ||= fetch('datos/bodegas.json?v=202612311200').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { if (!j) lugarB = null; return j; }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);

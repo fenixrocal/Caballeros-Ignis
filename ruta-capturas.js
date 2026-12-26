@@ -4,8 +4,8 @@
   const esc = (s) => Ignis.esc(String(s ?? ''));
   const norm = (s) => Ignis.normalizar(String(s ?? ''));
   const num = (n) => Ignis.num(n);
-  const ICONO = { nave: '🚀', arma: '🔫', armadura: '🛡️' };
-  const NOMBRE = { nave: 'Naves', arma: 'Armas', armadura: 'Armaduras' };
+  const ICONO = { nave: '🚀', arma: '🔫', armadura: '🛡️', componente: '🔧' };
+  const NOMBRE = { nave: 'Naves', arma: 'Armas', armadura: 'Armaduras', componente: 'Componentes de nave' };
   const GUARDA = 'ruta-capturas-hecho';
   let hecho = new Set();
   try { hecho = new Set(JSON.parse(localStorage.getItem(GUARDA) || '[]')); } catch {}
@@ -47,7 +47,7 @@
     const q = norm($('rc-q').value), k = $('rc-k').value, s = $('rc-s').value, ocultar = $('rc-ocultar').checked;
     const todas = D.paradas.flatMap((p) => p.cosas);
     const total = todas.filter((c) => !k || c.k === k), hechas = total.filter(listo).length;
-    $('rc-resumen').innerHTML = '<div title="Usan la imagen oficial de RSI"><small>🚀 Naves</small><b>✅ Listas</b></div>' + ['arma', 'armadura'].map((x) => { const l = todas.filter((c) => c.k === x); return `<div><small>${ICONO[x]} ${NOMBRE[x]}</small><b>${num(l.filter(listo).length)}</b> / ${num(l.length)}</div>`; }).join('') +
+    $('rc-resumen').innerHTML = '<div title="Usan la imagen oficial de RSI"><small>🚀 Naves</small><b>✅ Listas</b></div>' + ['arma', 'armadura', 'componente'].map((x) => { const l = todas.filter((c) => c.k === x); return `<div><small>${ICONO[x]} ${NOMBRE[x]}</small><b>${num(l.filter(listo).length)}</b> / ${num(l.length)}</div>`; }).join('') +
       `<div><small>🏪 Paradas</small><b>${D.paradas.length}</b></div>`;
     $('rc-progreso').style.width = `${total.length ? (hechas / total.length) * 100 : 0}%`;
     let n = 0, sistema = '';
@@ -61,12 +61,12 @@
       if (p.sistema !== sistema) { sistema = p.sistema; html.push(`<h2 class="rc-sistema">🌌 ${esc(sistema || 'Otro')}</h2>`); }
       const todasAqui = p.cosas.filter((c) => !k || c.k === k);
       const faltan = todasAqui.filter((c) => !listo(c)).length;
-      const grupos = ['nave', 'arma', 'armadura'].map((x) => [x, cosas.filter((c) => c.k === x)]).filter(([, l]) => l.length);
+      const grupos = ['nave', 'arma', 'armadura', 'componente'].map((x) => [x, cosas.filter((c) => c.k === x)]).filter(([, l]) => l.length);
       html.push(`<details class="rc-parada${faltan ? '' : ' lista'}" data-parada="${i}" ${abiertas.has(i) || q ? 'open' : ''}>
         <summary><span class="rc-num">${faltan ? String(n).padStart(2, '0') : '✅'}</span><span><h3>${esc(p.t)}</h3><small>${esc([p.lugar, p.cuerpo !== p.lugar ? p.cuerpo : '', p.sistema].filter(Boolean).join(' · '))}</small></span>
           <span class="rc-cuenta"><b>${faltan}</b>por capturar</span></summary>
         <div class="rc-cuerpo">${grupos.map(([x, l]) => `<div class="rc-grupo"><h4>${ICONO[x]} ${NOMBRE[x]} (${l.length})</h4>${l.map((c) => `<label class="rc-cosa${listo(c) ? ' hecha' : ''}"><input type="checkbox" data-cosa="${esc(clave(c))}" ${listo(c) ? 'checked' : ''} ${conFotoYa(c) ? 'disabled' : ''}>
-            <span><b>${esc(c.n)}</b> <button type="button" class="rc-copiar" data-nombre="${esc(c.n)}" title="Copiar el nombre exacto para nombrar la captura" aria-label="Copiar el nombre ${esc(c.n)}">📋</button>${conFotoYa(c) ? '<small>✅ Ya tiene foto (de la Wiki o de la Orden)</small>' : ''}${c.v?.length ? `<small>${c.k === 'armadura' ? 'Conjuntos aquí' : 'Variantes aquí'}: ${esc(c.v.join(' · '))}</small>` : ''}${c.otras ? `<small>También se vende en ${c.otras} tienda${c.otras === 1 ? '' : 's'} más</small>` : ''}</span></label>`).join('')}</div>`).join('')}
+            <span><b>${esc(c.n)}</b> <button type="button" class="rc-copiar" data-nombre="${esc(c.n)}" title="Copiar el nombre exacto para nombrar la captura" aria-label="Copiar el nombre ${esc(c.n)}">📋</button>${conFotoYa(c) ? '<small>✅ Ya tiene foto (de la Wiki o de la Orden)</small>' : ''}${c.v?.length ? `<small>${c.k === 'componente' ? esc(c.v.join(' · ')) : `${c.k === 'armadura' ? 'Conjuntos aquí' : 'Variantes aquí'}: ${esc(c.v.join(' · '))}`}</small>` : ''}${c.otras ? `<small>También se vende en ${c.otras} tienda${c.otras === 1 ? '' : 's'} más</small>` : ''}</span></label>`).join('')}</div>`).join('')}
           <div class="rc-acciones">${faltan ? `<button type="button" class="boton chico" data-expedicion="${i}">${EXP === i ? '✅ Expedición en curso' : '🚀 Iniciar expedición aquí'}</button>` : ''}<button type="button" class="boton secundario chico" data-copiar="${i}">📋 Copiar esta parada</button><span class="nota" data-copiado="${i}"></span></div></div></details>`);
     });
     $('rc-lista').innerHTML = tutorial() + expedicion() + html.join('') || '<div class="vacio"><div class="emoji">🎉</div>Nada pendiente con esos filtros.</div>';
@@ -101,8 +101,33 @@
     navigator.clipboard?.writeText(t).then(() => { nota.textContent = '✅ Copiada'; }, () => prompt('Copia la lista:', t));
   });
 
-  Promise.all([Ignis.datos('ruta-capturas'), Ignis.datos('armeria-fotos').catch(() => ({}))]).then(([d, fotos]) => {
-    D = d;
+  // 🔧 Expedición de componentes (26 de diciembre de 2026, anexo 02 → A4): plantas, enfriadores, escudos, cuánticos y
+  // radares de nave que se venden (tiendas de UEX en datos/astillero.json). Cada uno va a UNA tienda: la que más
+  // pendientes tiene, prefiriendo las que ya están en la ruta, para no sumar paradas.
+  const TIPOS_C = { planta: 'Planta', enfriador: 'Enfriador', escudo: 'Escudo', quantum: 'Cuántico', radar: 'Radar' };
+  function conComponentes(d, ast) {
+    const piezas = Object.values(ast?.piezas || {}).filter((x) => TIPOS_C[x.t] && x.tiendas?.length && !/placeholder|sin nombre|^\w+_/i.test(x.n));
+    const vistos = new Set(), lista = piezas.filter((x) => !vistos.has(x.n) && vistos.add(x.n));
+    const porT = new Map(d.paradas.map((p) => [p.t, p]));
+    const pend = new Set(lista);
+    while (pend.size) {
+      const cuenta = new Map();
+      for (const x of pend) for (const t of x.tiendas) { const c = cuenta.get(t.t) || { t, n: 0 }; c.n++; cuenta.set(t.t, c); }
+      let mejor = null;
+      for (const c of cuenta.values()) { const v = c.n + (porT.has(c.t.t) ? 0.5 : 0); if (!mejor || v > mejor.v) mejor = { ...c, v }; }
+      if (!mejor) break;
+      let p = porT.get(mejor.t.t);
+      if (!p) { p = { t: mejor.t.t, lugar: mejor.t.l || '', cuerpo: '', sistema: mejor.t.s || '', cosas: [] }; porT.set(p.t, p); d.paradas.push(p); }
+      for (const x of [...pend]) if (x.tiendas.some((t) => t.t === mejor.t.t)) { p.cosas.push({ k: 'componente', n: x.n, v: [`${TIPOS_C[x.t]} S${x.tam}${x.grado ? ` · grado ${x.grado}` : ''}`] }); pend.delete(x); }
+    }
+    const antes = EXP != null ? d.paradas[EXP]?.t : null;
+    d.paradas.sort((a, b) => (a.sistema || '~').localeCompare(b.sistema || '~')); // estable: el orden de antes se conserva dentro de cada sistema
+    if (antes) EXP = d.paradas.findIndex((p) => p.t === antes);
+    return d;
+  }
+
+  Promise.all([Ignis.datos('ruta-capturas'), Ignis.datos('armeria-fotos').catch(() => ({})), Ignis.datos('astillero').catch(() => null)]).then(([d, fotos, ast]) => {
+    D = conComponentes(d, ast);
     conFoto = new Set(Object.keys(fotos || {}).filter((k) => fotos[k]?.vistas?.length));
     $('rc-s').innerHTML += [...new Set(d.paradas.map((p) => p.sistema).filter(Boolean))].map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
     pintar();
