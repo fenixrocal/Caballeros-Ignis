@@ -69,6 +69,18 @@
     K.escalar($('al-rejilla'));
   }
 
+  // ---------- 🔢 Cartas numeradas (numeradas.js del bot: número único e historial público de dueños) ----------
+  const pad = (n, de) => String(n).padStart(Math.max(3, String(de).length), '0');
+  function pintarNumeradas() {
+    const l = (m.album?.num || []).filter((x) => porId().has(x.id)).sort((a, b) => a.t.localeCompare(b.t) || a.n - b.n);
+    $('al-num-caja').hidden = !l.length;
+    $('al-num').innerHTML = l.map((x) => { const c = porId().get(x.id); return `<div class="al-num-c">
+      <a class="al-carta" href="cartas.html?carta=${encodeURIComponent(c.id)}${x.v !== 'normal' ? `&variante=${x.v}` : ''}" title="${esc(c.n)} · ${esc(x.t)}">${K.carta(c, x.v)}<span class="al-serie">Nº ${pad(x.n, x.de)} / ${pad(x.de, x.de)}</span></a>
+      <details><summary>📜 ${esc(x.t)} · ${x.h.length} dueño${x.h.length === 1 ? '' : 's'}</summary><ol>${x.h.map((e) => `<li>${esc(e.t)} · <b>${esc(e.q)}</b> · ${esc(e.m)}</li>`).join('')}</ol></details></div>`; }).join('');
+    requestAnimationFrame(() => K.escalar($('al-num'))); // se mide ya visible (si no, sale en tamaño 0)
+  }
+  addEventListener('resize', () => { if (K && !$('al-num-caja').hidden) K.escalar($('al-num')); });
+
   // ---------- Personajes y barajas ----------
   const mini = (x) => { const { id, v } = separar(x); const c = porId().get(id); return c ? `<span class="al-mini r-${c.r}">${esc(c.n)}${v !== 'normal' ? ` · ${VAR[v]}` : ''}</span>` : ''; };
   function pintarArena() {
@@ -102,7 +114,7 @@
     try { localStorage.setItem(YO, m.nombre); } catch {}
     nueva = [];
     $('al-quien').innerHTML = `${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : ''}<div><b>${esc(m.nombre)}</b><small>${esc(m.rango || '')} · nivel ${num(m.nivel)}</small></div>`;
-    pintarCartera(); pintarResumen(); pintarCartas(); pintarArena(); pintarArmar();
+    pintarCartera(); pintarResumen(); pintarNumeradas(); pintarCartas(); pintarArena(); pintarArmar();
     $('al-contenido').hidden = false;
   }
 

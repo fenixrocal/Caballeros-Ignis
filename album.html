@@ -11,11 +11,11 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/album.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612311200">
-  <link rel="stylesheet" href="cartas.css?v=202612311200">
-  <script src="ajustes.js?v=202612311200"></script>
-  <script src="comun.js?v=202612311200"></script>
-  <script src="aplicar.js?v=202612311200"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612310000">
+  <link rel="stylesheet" href="cartas.css?v=202612310000">
+  <script src="ajustes.js?v=202612310000"></script>
+  <script src="comun.js?v=202612310000"></script>
+  <script src="aplicar.js?v=202612310000"></script>
   <style>
     .al-arriba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.2rem; align-items: start; }
     .al-elegir { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-bottom: 1rem; }
@@ -67,7 +67,14 @@
     .al-mini-b { all: unset; cursor: pointer; } .al-mini-b:hover .al-mini { border-color: #ff9c90; }
     #al-codigo { width: 100%; min-height: 90px; font: .85rem ui-monospace, monospace; }
     @media (max-width: 900px) { .al-arriba, .al-armar { grid-template-columns: minmax(0, 1fr); } .al-col { grid-template-columns: 7rem 1fr 3.5rem; } }
-  </style>
+    .al-num { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 1rem; }
+  .al-num-c { display: grid; gap: .5rem; align-content: start; }
+  .al-num-c .al-carta { position: relative; display: block; }
+  .al-serie { position: absolute; top: 19%; right: 7%; z-index: 5; padding: .15rem .5rem; border-radius: 8px; border: 2px solid #f1c40f; background: rgba(16,10,6,.88); color: #ffd27a; font: 800 .85rem system-ui, sans-serif; }
+  .al-num-c details { border: 1px solid var(--borde); border-radius: 10px; padding: .3rem .6rem; background: var(--tarjeta); }
+  .al-num-c summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  .al-num-c ol { margin: .2rem 0 .4rem; padding-left: 1.2rem; color: var(--suave); font-size: .88rem; }
+</style>
 </head>
 <body>
   <div class="cabecera-pagina">
@@ -84,6 +91,7 @@
           <section class="al-caja" style="overflow:hidden;position:relative;z-index:0"><h3 style="margin-top:0;position:relative;z-index:4">💼 Mi cartera</h3><div id="al-cartera"></div></section>
           <section class="al-caja" id="al-resumen"></section>
         </div>
+        <section id="al-num-caja" hidden><h2 style="margin-top:2rem">🔢 Mis numeradas <small class="nota">· ediciones limitadas: cada copia tiene su número y su historial</small></h2><div id="al-num" class="al-num"></div></section>
         <h2 style="margin-top:2rem">🃏 Mis cartas <small class="nota" id="al-cuenta"></small></h2>
         <div class="al-filtros">
           <input type="search" id="al-q" placeholder="Busca entre tus cartas…" aria-label="Buscar en mis cartas">
@@ -111,7 +119,7 @@
       <p class="nota" style="margin-top:1.5rem">Solo salen quienes eligieron aparecer en la web (en Discord: <code>/perfil mostrar-en-web:Sí</code>). Ignis lo actualiza cada 30 minutos. La web no tiene cuentas: cualquiera puede mirar los álbumes publicados, pero cartas y fichas solo se mueven en Discord. Las cartas nunca se compran ni se venden con dinero real ni aUEC. Made By The Community · © Cloud Imperium / RSI.</p>
     </div>
   </main>
-  <script src="cartas.js?v=202612311200"></script>
-  <script src="album.js?v=202612311200"></script>
+  <script src="cartas.js?v=202612310000"></script>
+  <script src="album.js?v=202612310000"></script>
 </body>
 </html>
