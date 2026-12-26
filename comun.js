@@ -21,6 +21,7 @@
         ['comercio.html#precios', '📈', 'Precios', 'Dónde comprar barato y vender caro'],
         ['mineria.html#minerales', '⛏️', 'Minería', 'Dónde sale cada mineral y cómo romperlo'],
         ['explorador.html', '🪐', 'Explorador de sistemas', 'Qué se mina en cada planeta, luna y cinturón'],
+        ['atlas.html', '🌌', 'Atlas 3D', 'Stanton, Pyro y Nyx: planetas, estaciones y saltos'],
         ['mineria.html#tabla', '🧪', 'Tabla de minerales', 'Todos los minerales de un vistazo'],
         ['mineria.html#firmas', '📡', 'Firmas del escáner', 'Qué es cada número del radar'],
         ['minero.html', '⚙️', 'Configurador minero', 'Arma tu nave minera y mira si rompes la roca'],
@@ -191,7 +192,7 @@
   }
   window.IgnisBanner = banner;
   // Páginas de herramientas: banner más bajo para llegar rápido a los controles (la portada no cambia)
-  const COMPACTAS = new Set(['estudio.html', 'simulador.html', 'mi-flota.html', 'operaciones.html', 'comercio.html', 'equipo.html', 'crafteo.html', 'wikelo.html', 'mineria.html', 'naves.html', 'dps.html', 'taller.html', 'astillero.html', 'mi-flota.html', 'hangar.html', 'academia.html', 'armeria.html', 'ruta-capturas.html', 'guia-capturas.html', 'cartas.html', 'minero.html', 'noticias.html', 'trajes.html', 'album.html', 'mandos.html']);
+  const COMPACTAS = new Set(['atlas.html', 'estudio.html', 'simulador.html', 'mi-flota.html', 'operaciones.html', 'comercio.html', 'equipo.html', 'crafteo.html', 'wikelo.html', 'mineria.html', 'naves.html', 'dps.html', 'taller.html', 'astillero.html', 'mi-flota.html', 'hangar.html', 'academia.html', 'armeria.html', 'ruta-capturas.html', 'guia-capturas.html', 'cartas.html', 'minero.html', 'noticias.html', 'trajes.html', 'album.html', 'mandos.html']);
   // Alto del menú fijo, para que al saltar a una sección no tape el título (ver scroll-padding-top en estilos.css)
   function medirBarra() {
     const b = document.querySelector('header.barra');

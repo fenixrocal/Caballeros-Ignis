@@ -1,0 +1,43 @@
+/* 🪐 Atlas 3D */
+.at-barra { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
+.at-barra button { min-height: 44px; padding: .45rem .9rem; border-radius: 12px; border: 1px solid var(--borde-campo, #6b5242); background: #1b1410; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.at-barra button[aria-selected="true"] { border-color: var(--principal); color: var(--principal); background: color-mix(in srgb, var(--principal) 12%, transparent); }
+.at-aviso { color: var(--suave); font-size: .92rem; margin: 0 0 .8rem; max-width: 92ch; }
+.at-zona { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; align-items: start; }
+.at-escena { position: relative; height: clamp(380px, 62vh, 720px); border-radius: 16px; overflow: hidden; border: 1px solid #2a3442;
+  background: radial-gradient(ellipse at 50% 40%, #0b1622 0%, #05080d 70%, #020305 100%); }
+.at-escena canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.at-escena canvas:active { cursor: grabbing; }
+.at-etiquetas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.at-et { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-size: .78rem; color: #d7e6f5; text-shadow: 0 1px 3px #000, 0 0 6px #000; padding-top: 4px; }
+.at-et.p { font-size: .92rem; font-weight: 700; color: #fff; }
+.at-et.e { color: #9fe3ff; font-size: .72rem; }
+.at-et.j { color: #ffd27a; font-weight: 700; }
+.at-et.s { color: #ffe9b0; font-weight: 700; font-size: 1rem; }
+.at-et.sel { color: var(--principal); }
+.at-zoom { position: absolute; top: .6rem; right: .6rem; display: flex; gap: .4rem; }
+.at-zoom button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid #3a4656; background: #0b111acc; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.at-ayuda { position: absolute; left: .8rem; bottom: .5rem; margin: 0; font-size: .78rem; color: #8aa0b5; pointer-events: none; }
+.at-ficha { border: 1px solid #2a3442; border-radius: 16px; padding: 1rem; background: #0b111a; min-height: 200px; }
+.at-ficha h2 { margin: 0 0 .2rem; font-size: 1.25rem; }
+.at-ficha .at-tipo { color: var(--suave); margin: 0 0 .7rem; font-size: .9rem; }
+.at-ficha h3 { font-size: .95rem; margin: .9rem 0 .35rem; }
+.at-ficha ul { margin: 0; padding-left: 1.1rem; }
+.at-ficha li { margin: .2rem 0; }
+.at-ficha button.at-ir { background: none; border: 0; padding: 0; color: #9fe3ff; font: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted; }
+.at-serv { display: inline-flex; flex-wrap: wrap; gap: .15rem; margin-left: .3rem; font-size: .85rem; }
+.at-enlaces { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.at-enlaces a { display: inline-block; padding: .4rem .7rem; border-radius: 10px; border: 1px solid #3a4656; text-decoration: none; font-size: .88rem; }
+.at-leyenda { color: var(--suave); font-size: .82rem; margin-top: .9rem; }
+.at-lista { margin-top: 1rem; }
+.at-lista summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+#at-arbol { columns: 3 280px; column-gap: 1.5rem; }
+#at-arbol section { break-inside: avoid; margin-bottom: .8rem; }
+#at-arbol h4 { margin: .2rem 0; }
+#at-arbol button { background: none; border: 0; padding: .1rem 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+#at-arbol button:hover { color: var(--principal); }
+#at-arbol ul { margin: 0; padding-left: 1rem; color: var(--suave); }
+@media (max-width: 900px) {
+  .at-zona { grid-template-columns: 1fr; }
+  .at-escena { height: 62vh; min-height: 340px; }
+}
