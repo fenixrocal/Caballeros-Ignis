@@ -169,14 +169,14 @@
   // ✨ El modelo detallado (estudio-glb.js: el Caballero que hizo el dueño) o el hecho con código (con poses)
   let G = null;
   const detallado = () => est.modelo !== 'codigo' && G; // un modelo .glb (el Caballero detallado o la mascota)
-  const MODELOS = { detallado: { url: 'img/estudio/caballero.glb?v=3', nombre: 'el Caballero detallado' }, mascota: { url: 'img/estudio/fenix.glb?v=2', nombre: 'la mascota', mascota: true } };
+  const MODELOS = { detallado: { url: 'img/estudio/caballero.glb?v=3', nombre: 'el Caballero detallado' }, mascota: { url: 'img/estudio/fenix.glb?v=2', nombre: 'Ignis holográfico', mascota: 'holo' }, bebe: { url: 'img/estudio/fenix-bebe.glb?v=1', nombre: 'Ignis bebé', mascota: 'bebe' } };
   async function usarModelo(m) {
     est.modelo = m; guardar();
     document.querySelectorAll('[data-modelo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modelo === m)));
     document.querySelectorAll('canvas.es-glb').forEach((c) => { c.hidden = true; });
     if (MODELOS[m] && window.EstudioGLB) {
       $('es-cargando').hidden = false; $('es-cargando').textContent = `⏳ Cargando ${MODELOS[m].nombre}…`;
-      try { G = await EstudioGLB.montar(caja3, { tinte: rgb((FONDOS[est.fondo] || FONDOS.estudio)[2]), url: MODELOS[m].url, mascota: !!MODELOS[m].mascota }); G.girar = est.girar && !quieto; G.modo = est.estilo || 0; if (G.mascota) aniMascota(); G.pedir(); }
+      try { G = await EstudioGLB.montar(caja3, { tinte: rgb((FONDOS[est.fondo] || FONDOS.estudio)[2]), url: MODELOS[m].url, mascota: MODELOS[m].mascota || false }); G.girar = est.girar && !quieto; G.modo = est.estilo || 0; if (G.mascota) aniMascota(); G.pedir(); }
       catch (e) { G = null; est.modelo = 'codigo'; $('es-aviso').hidden = false; $('es-aviso').textContent = `⚠️ No pude abrir ${MODELOS[m].nombre} (${e.message}). Te muestro el Caballero hecho con código.`; }
       $('es-cargando').hidden = true;
     } else G = null;

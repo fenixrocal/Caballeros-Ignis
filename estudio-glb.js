@@ -125,16 +125,23 @@
   const ANGULOS = new Set(Object.values(POSES_MX).flatMap((x) => Object.keys(x)).concat(['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Spine']));
   // 🐣 movimientos de la mascota con el esqueleto «Otro» de Tripo (nombres genéricos; se reconocieron por su lugar):
   // ala derecha bone_18→21, izquierda bone_14→16 y bone_41→43, cabeza tripo::Head_0, copete Head_1→4, cola Tail_0→4, patitas bone_2/3/5
-  function fenix(t, [ale, flo, sal, col]) {
+  // mapa de huesos de cada mascota (`mascota` en montar): alas derecha/izquierda (cadenas del hombro a la punta), cola, copete, cabeza, patitas
+  const MAPAS = {
+    holo: { alaD: [['bone_18', 'bone_19', 'bone_20']], alaI: [['bone_14', 'bone_15'], ['bone_41', 'bone_42']], cola: ['tripo::Tail_0', 'tripo::Tail_1', 'tripo::Tail_2', 'tripo::Tail_3'],
+      copete: ['tripo::Head_1', 'tripo::Head_2', 'tripo::Head_3'], cabeza: 'tripo::Head_0', patas: ['bone_2', 'bone_5'] },
+    bebe: { alaD: [['bone_6', 'bone_7']], alaI: [['bone_8', 'bone_9']], cola: ['bone_10', 'tripo::Tail_0'], copete: ['bone_3', 'tripo::Head_2'], cabeza: 'tripo::Head_1', patas: ['tripo::Spine_0'] },
+  };
+  function fenix(t, [ale, flo, sal, col], M) {
     const p = (t * .62) % 1, salto = sal ? Math.max(0, Math.sin(p * Math.PI * 2)) : 0;
-    const a = ale ? Math.sin(t * 9) * 30 + 8 : 0, b = sal ? salto * 26 : 0, w = a + b, f = ale ? Math.cos(t * 9) * 7 : 0;
-    const o = {
-      bone_18: [0, -f, w], bone_19: [0, 0, w * .45], bone_20: [0, 0, w * .25],
-      bone_14: [0, f, -w], bone_15: [0, 0, -w * .45], bone_41: [0, f, -w], bone_42: [0, 0, -w * .45],
-    };
-    if (col) { const c = (k) => Math.sin(t * 3.1 - k * .8); Object.assign(o, { 'tripo::Tail_0': [0, c(0) * 7, 0], 'tripo::Tail_1': [0, c(1) * 9, c(1) * 4], 'tripo::Tail_2': [0, c(2) * 10, 0], 'tripo::Tail_3': [0, c(3) * 12, 0],
-      'tripo::Head_1': [0, 0, Math.sin(t * 2.6) * 5], 'tripo::Head_2': [0, 0, Math.sin(t * 2.6 - .7) * 7], 'tripo::Head_3': [0, 0, Math.sin(t * 2.6 - 1.4) * 9] }); }
-    if (flo) Object.assign(o, { 'tripo::Head_0': [Math.sin(t * 1.3) * 4, Math.sin(t * .9) * 9, Math.sin(t * 1.1) * 6], bone_2: [Math.sin(t * 2) * 8, 0, 0], bone_5: [Math.sin(t * 2 + 1) * 8, 0, 0] });
+    const a = ale ? Math.sin(t * 9) * 30 + 8 : 0, b = sal ? salto * 26 : 0, w = a + b, f = ale ? Math.cos(t * 9) * 7 : 0, PASO = [1, .45, .25];
+    const o = {};
+    for (const c of M.alaD) c.forEach((h, k) => { o[h] = [0, k ? 0 : -f, w * PASO[k]]; });
+    for (const c of M.alaI) c.forEach((h, k) => { o[h] = [0, k ? 0 : f, -w * PASO[k]]; });
+    if (col) {
+      M.cola.forEach((h, k) => { const c = Math.sin(t * 3.1 - k * .8); o[h] = [0, c * (7 + k * 2), k === 1 ? c * 4 : 0]; });
+      M.copete.forEach((h, k) => { o[h] = [0, 0, Math.sin(t * 2.6 - k * .7) * (5 + k * 2)]; });
+    }
+    if (flo) { o[M.cabeza] = [Math.sin(t * 1.3) * 4, Math.sin(t * .9) * 9, Math.sin(t * 1.1) * 6]; M.patas.forEach((h, k) => { o[h] = [Math.sin(t * 2 + k) * 8, 0, 0]; }); }
     const sube = (flo ? .03 + Math.sin(t * 1.9) * .025 : 0) + salto * .16;
     return { ang: o, sube };
   }
@@ -171,13 +178,13 @@
     const piso = gl.createVertexArray(); gl.bindVertexArray(piso); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); const y0 = m.min[1];
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, y0, -.5, .5, y0, -.5, .5, y0, .5, -.5, y0, -.5, .5, y0, .5, -.5, y0, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttrib3f(1, 0, 1, 0); gl.vertexAttrib2f(2, 0, 0); gl.vertexAttrib4f(3, 1, 0, 0, 1);
-    const alto = m.max[1] - m.min[1], centro = [(m.min[0] + m.max[0]) / 2, m.min[1] + alto * (mascota ? .45 : .49), (m.min[2] + m.max[2]) / 2];
+    const alto = m.max[1] - m.min[1], centro = [(m.min[0] + m.max[0]) / 2, m.min[1] + alto * (mascota ? .47 : .49), (m.min[2] + m.max[2]) / 2];
     const S = { cv, gl, url, mascota, ani: [1, 1, 0, 1], cam: { gir: 0, alt: 6, zoom: 1, meta: { gir: 0, alt: 6, zoom: 1 } }, girar: false, grabando: false, tinte, modo: 0, antes: 0, pedido: 0,
       dibujar() {
         const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const e = Math.min(2, devicePixelRatio || 1);
         if (cv.width !== Math.round(w * e) || cv.height !== Math.round(h * e)) { cv.width = Math.round(w * e); cv.height = Math.round(h * e); }
         gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
-        const c = S.cam, D = Math.max(alto, (m.max[0] - m.min[0]) * 1.05) * (S.mascota ? 2.55 : 2.3) * c.zoom, g = c.gir * rad, t = c.alt * rad, ojo = [centro[0] + Math.sin(g) * Math.cos(t) * D, centro[1] + Math.sin(t) * D, centro[2] + Math.cos(g) * Math.cos(t) * D];
+        const c = S.cam, D = Math.max(alto, (m.max[0] - m.min[0]) * 1.05) * (S.mascota ? 2.85 : 2.3) * c.zoom, g = c.gir * rad, t = c.alt * rad, ojo = [centro[0] + Math.sin(g) * Math.cos(t) * D, centro[1] + Math.sin(t) * D, centro[2] + Math.cos(g) * Math.cos(t) * D];
         const V = por(persp(30 * rad, cv.width / cv.height, alto * .1, alto * 12), mirar(ojo, centro)), M = (m.max[0] - m.min[0]) < (m.max[2] - m.min[2]) ? GIRO : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; // si viene mirando a +x, se gira para que mire a la cámara
         gl.useProgram(prog); gl.uniformMatrix4fv(u('uV'), false, V); gl.uniformMatrix4fv(u('uM'), false, M); gl.uniform3fv(u('uOjo'), ojo); gl.uniform3fv(u('uL'), norm([-.45, .8, .55])); gl.uniform3fv(u('uTinte'), S.tinte);
         if (m.piel) S.huesos();
@@ -195,7 +202,7 @@
       // calcula la matriz de cada hueso: reposo × giros (con los del padre) × matriz inversa de unión
       huesos() {
         const P = m.piel, G = new Map(), cam = S.caminar ? Math.sin(S.tiempo * 5.2) : 0, ida = S.caminar ? Math.max(0, Math.sin(S.tiempo * 5.2)) : 0, vuelta = S.caminar ? Math.max(0, -Math.sin(S.tiempo * 5.2)) : 0;
-        const fx = S.mascota ? fenix(performance.now() / 1000, S.ani) : null;
+        const fx = S.mascota && MAPAS[S.mascota] ? fenix(performance.now() / 1000, S.ani, MAPAS[S.mascota]) : null;
         const extra = fx ? fx.ang : S.caminar ? { LeftUpLeg: [-26 * cam, 0, 0], RightUpLeg: [26 * cam, 0, 0], LeftLeg: [40 * vuelta, 0, 0], RightLeg: [40 * ida, 0, 0], LeftArm: [20 * cam, 0, 0], RightArm: [-20 * cam, 0, 0] } : {};
         for (const i of P.orden) {
           const n = P.nodos[i], L = TRS(n.t, n.r, n.s), pa = P.padre.has(i) ? G.get(P.padre.get(i)) : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
