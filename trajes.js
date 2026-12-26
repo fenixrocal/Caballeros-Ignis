@@ -25,12 +25,12 @@
   // 🛠️ En el juego muchas piezas solo se craftean en algunos colores (Novikov Backpack: Halcyon, Mire y Patina).
   // colores(n) = los colores con plano; planoDe(n) = su plano, o el de un color (mismos números de la familia).
   const colores = (n) => [...PLANO].filter((k) => k !== n && k.startsWith(`${n} `)).map((k) => k.slice(n.length + 1));
-  /** El nombre del plano que se usa para la calidad: el de la pieza, o el de su primer color con efecto de calidad */
-  const planoNombre = (n) => (CAL[n] ? n : colores(n).map((c) => `${n} ${c}`).find((k) => CAL[k]) || null);
+  /** El nombre del plano que se usa para la calidad: solo el acabado seleccionado */
+  const planoNombre = n => CAL[n] ? n : null;
   const planoDe = (n) => (planoNombre(n) ? CAL[planoNombre(n)] : null); // solo planos con efecto de calidad
   const MEJORA = { armor_damagemitigation: 'la protección', armor_temperaturemin: 'el aguante al frío', armor_temperaturemax: 'el aguante al calor' };
   /** Las ranuras de material del plano: [{ i, ranura, mat, mejora }] */
-  const ranuras = (n) => { const k = planoNombre(n); return (MAT[k] || []).map(([ranura, mat], i) => ({ i, ranura, mat, mejora: [...new Set((CAL[k] || []).filter((e) => (e[5] ?? 0) === i).map((e) => MEJORA[e[0]] || e[0]))].join(' y ').replace('el aguante al frío y el aguante al calor', 'el rango de temperatura') })); };
+  const ranuras = (n) => { const k = planoNombre(n); return (MAT[k] || []).map(([ranura, mat, cantidad], i) => ({ i, ranura, mat, cantidad, mejora: [...new Set((CAL[k] || []).filter((e) => (e[5] ?? 0) === i).map((e) => MEJORA[e[0]] || e[0]))].join(' y ').replace('el aguante al frío y el aguante al calor', 'el rango de temperatura') })); };
   const verCal = (q) => (Array.isArray(q) ? q.map((v) => num(v)).join(' / ') : num(q));
   const listaColores = (l, max = 3) => l.slice(0, max).map((c) => `«${esc(c)}»`).join(', ') + (l.length > max ? ` y ${l.length - max} más` : '');
   /** Texto corto de si se craftea: '' (no), 'se craftea' o 'solo en «A», «B»' */
@@ -95,7 +95,7 @@
       <div class="tr-st"><small>🛡️ Protección</small><b>${num(t.prot, 1)} %</b><i style="--v:${Math.min(100, t.prot / 40 * 100)}%"></i><span>promedio por zona del cuerpo</span></div>
       <div class="tr-st"><small>🌡️ Temperatura</small><b>${tempTxt}</b><span>lo que aguantan todas las piezas juntas</span></div>
       <div class="tr-st"><small>🎒 Capacidad</small><b>${num(t.carga, 1)} K µSCU</b><i style="--v:${Math.min(100, t.carga / 250 * 100)}%"></i><span>torso, brazos, piernas y mochila</span></div>
-      <div class="tr-st"><small>🏃 Movimiento</small><b>${peso} · ${num(t.vel)}</b><i style="--v:${t.vel}%"></i><span>más pesado = más lento (como en la Arena)</span></div>
+      <div class="tr-st"><small>🏃 Movimiento</small><b>${peso} · ${num(t.vel)}</b><i style="--v:${t.vel}%"></i><span>movimiento estimado (como en la Arena)</span></div>
       ${climas ? `<div class="tr-climas">${climas}</div>` : ''}
       <div class="tr-st total"><small>💰 Todo el conjunto</small><b>${t.precio ? `${num(t.precio)} aUEC` : '—'}</b><span>${t.sinPrecio ? `${t.sinPrecio} pieza${t.sinPrecio === 1 ? '' : 's'} no se vende${t.sinPrecio === 1 ? '' : 'n'} (botín o crafteo)` : 'en la tienda más barata de cada pieza'}</span></div>`;
     pintarRuta();
@@ -135,7 +135,11 @@
       <select id="tr-orden" aria-label="Ordenar"><option value="prot">Más protección</option><option value="frio">Aguanta más frío</option><option value="calor">Aguanta más calor</option><option value="carga">Más capacidad</option><option value="precio">Más barata</option></select></div>
       <div id="tr-craft"></div><div class="tr-lista" id="tr-lista"></div>`;
     if (lugar) { caja.innerHTML = lugar; caja.dataset.slot = s; }
-    $('tr-craft').innerHTML = conPlano ? `<label class="tr-craft"><input type="checkbox" id="tr-craft-c" ${calidad[s] != null ? 'checked' : ''}> 🛠️ <b>La fabriqué</b>${!PLANO.has(x.n) && colores(x.n).length ? ` <small>(se craftea solo en ${listaColores(colores(x.n))})</small>` : ''}${calidad[s] != null ? `</label>${ranuras(x.n).length > 1 ? `<label class="tr-cal-fila"><span>Todas a la vez</span><input type="range" id="tr-cal" min="0" max="1000" step="10" value="${Math.round([].concat(calidad[s]).reduce((a, b) => a + b, 0) / [].concat(calidad[s]).length)}"></label>` : ''}${(ranuras(x.n).length ? ranuras(x.n) : [{ i: 0, ranura: 'Materiales', mat: '', mejora: '' }]).map((r) => `<label class="tr-cal-fila"><span><b>${esc(r.mat || r.ranura)}</b> <small>${esc(r.ranura)}${r.mejora ? ` · sube ${esc(r.mejora)}` : ''}</small></span><input type="range" data-ran="${r.i}" min="0" max="1000" step="10" value="${[].concat(calidad[s])[r.i] ?? [].concat(calidad[s])[0]}"><b class="tr-cal-v" data-ranv="${r.i}">${num([].concat(calidad[s])[r.i] ?? [].concat(calidad[s])[0])}</b></label>`).join('')}<label hidden>` : ' <small>(elige la calidad de cada material: sube la protección y el rango de temperatura)</small>'}</label>` : x && craftea(x.n) ? `<p class="nota tr-craftea">🛠️ ${craftea(x.n).replace(/^se craftea$/, 'Se craftea').replace(/^solo en/, 'Se craftea solo en')}${PLANO.has(x.n) || colores(x.n).length ? ' · la calidad de los materiales no cambia sus números' : ''}</p>` : '';
+    $('tr-craft').innerHTML = conPlano ? IgnisCalidad('tr',x.n,ranuras(x.n),calidad[s]) : x && craftea(x.n) ? `<p class="nota">${PLANO.has(x.n) ? 'Plano sin efectos de calidad registrados' : 'Otros acabados con plano · '+listaColores(colores(x.n))}</p>` : '';
+    if (conPlano && calidad[s] != null) {
+      const ficha = y => [y.dr == null ? '—' : num(y.dr,2)+' %', y.temp ? y.temp.map(t=>num(t,1)).join(' a ')+' °C' : '—'].join(' · ');
+      $('tr-craft').insertAdjacentHTML('beforeend', `<p>Protección y temperatura de ${esc(x.n)}<br>Base · ${ficha(x)}<br>Fabricada y equipada · ${ficha(conCalidad(x,s))}</p>`);
+    }
     $('tr-lista').innerHTML = lista.slice(0, 80).map((y) => {
       const b = barato(y);
       return `<button type="button" class="tr-op${y.n === conjunto[s] ? ' elegida' : ''}${foto(y) ? ' con-foto' : ''}" data-poner="${esc(y.n)}">${foto(y) ? `<img class="tr-op-foto" src="${foto(y)}" alt="" loading="lazy">` : ''}<b>${esc(y.n)}</b><small>${esc(y.fab)}${PESO[y.tipo] ? ` · ${PESO[y.tipo][0]}` : ''}</small>
@@ -159,7 +163,7 @@
     const a = e.target.closest('[data-abrir], .tr-zona[data-slot]');
     if (a) { slotAbierto = a.dataset.abrir || a.dataset.slot; $('tr-elegir').dataset.slot = ''; if ($('tr-q')) $('tr-q').value = ''; pintar(); if (innerWidth < 1000) $('tr-elegir').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const p = e.target.closest('[data-poner]');
-    if (p) { conjunto[slotAbierto] = p.dataset.poner; if (!planoDe(p.dataset.poner)) delete calidad[slotAbierto]; pintar(); return; }
+    if (p) { if (conjunto[slotAbierto] !== p.dataset.poner) delete calidad[slotAbierto]; conjunto[slotAbierto] = p.dataset.poner; pintar(); return; }
     const q = e.target.closest('[data-quitar]');
     if (q) { delete conjunto[q.dataset.quitar]; delete calidad[q.dataset.quitar]; pintar(); return; }
     if (e.target.id === 'tr-guardar') {

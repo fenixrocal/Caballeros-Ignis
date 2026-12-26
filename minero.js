@@ -225,6 +225,19 @@
         <div class="mn-barra" role="img" aria-label="${nombre}: ${pct === 0 ? 'igual que de fábrica' : `${pct > 0 ? 'sube' : 'baja'} ${Math.abs(pct)} %, ${mejor ? bien : mal}`}"><span class="lleno" style="width:${Math.min(fill, 50)}%"></span>${dif}<span class="base" style="left:50%"></span></div>
         ${mejor == null ? '' : `<p class="exp">${mejor ? bien : mal}</p>`}</div>`;
     }).join('');
+    const limpio = {...cfg, gadget:null, cabezales:cfg.cabezales.map(h=>({...h,mods:[]}))};
+    const serie = calcular({...limpio,cabezales:limpio.cabezales.map(h=>({...h,cal:null}))});
+    const fabricado = calcular(limpio);
+    const filas = [['pot','Fractura ↑'],['ext','Extracción ↑'],['res','Resistencia ↓'],['inst','Inestabilidad ↓'],['ven','Ventana óptima ↑']];
+    $('mn-etapas').innerHTML = `<table style="width:100%;font-variant-numeric:tabular-nums;text-align:right">
+      <caption>Los mismos cabezales en tres etapas</caption>
+      <thead><tr><th>Medida</th><th>Base</th><th>Crafteado</th><th>Equipado</th></tr></thead>
+      <tbody>${filas.map(([k,n],i)=>{
+        const valores=[serie[k],fabricado[k],r[k]];
+        const max=Math.max(...valores,0.001);
+        return `<tr><th scope="row">${n}</th>${valores.map(v=>`<td>${i<2?num(v,2):num((v-1)*100,2)+' %'}<i style="display:block;height:3px;background:#7fd1c7;width:${100*v/max}%"></i></td>`).join('')}</tr>`;
+      }).join('')}</tbody></table>
+      <p class="nota">↑ Conviene subir · ↓ Conviene bajar. Fractura y extracción en unidades del juego. Los porcentajes expresan cambios respecto al factor neutro. Las barras comparan factores por fila. Equipado incluye módulos habilitados y gadget seleccionado. Fuente local de Minería. Sin datos de sobrecarga ni restricciones por modelo de módulo.</p>`;
     anterior = { pot: r.pot, res: r.res, inst: r.inst, ext: r.ext };
   }
   // Ventana óptima como un arco: la zona verde crece o se achica con el equipo

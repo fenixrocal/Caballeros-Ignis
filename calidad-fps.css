@@ -1,0 +1,27 @@
+.ig-cal{display:grid;gap:.6rem;margin:1rem 0;padding:.75rem;border:1px solid #79502a;border-radius:12px;background:#171310;min-width:0;overflow-wrap:anywhere}
+.ig-cal label:has(input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) 4ch;align-items:center;gap:.25rem .6rem;border-top:1px solid #493729;padding-top:.55rem}
+.ig-cal strong,.ig-cal small{grid-column:1/-1;white-space:normal}
+.ig-cal small{color:#ddd0be}
+.ig-cal input[type=range]{width:100%;min-width:0;margin:0;accent-color:#e67e22}
+.ig-cal b{color:#7fd1c7;text-align:right;font-variant-numeric:tabular-nums}
+.ig-cal div{display:flex;flex-wrap:wrap;gap:.3rem}
+.ig-cal button,.ig-tabs button{padding:.5rem;border:1px solid #805630;border-radius:7px;color:#ffbe72;background:#261e17;cursor:pointer}
+.ig-cal button:hover,.ig-tabs [aria-pressed=true]{color:#171310;background:#ffb055}
+.ig-tabs{display:none}
+#tr-elegir{max-height:none;position:static;min-width:0}
+#tr-lista{max-height:55vh}
+.tr-arriba>div:first-child{display:contents}
+#tr-stats{grid-row:1;grid-column:1/-1}
+#tr-elegir{grid-column:2;grid-row:2/5}
+@media(max-width:1000px){
+.ig-tabs{display:flex;gap:.25rem;flex-wrap:wrap;margin-bottom:1rem}
+.tr-arriba{grid-template-columns:minmax(0,1fr)}
+#tr-elegir{grid-column:1;grid-row:auto}
+body:not([data-tr-vista=resumen]) #tr-stats,body:not([data-tr-vista=compras]) .tr-abajo,
+:is([data-tr-vista=resumen],[data-tr-vista=compras]) #tr-elegir,
+:is([data-tr-vista=compras],[data-tr-vista=crafteo]) .tr-arriba>div:first-child>*,
+[data-tr-vista=crafteo] #tr-lista,[data-tr-vista=equipar] #tr-craft{display:none}
+[data-tr-vista=crafteo] #tr-craft:empty:after{content:"Selecciona en Equipar una pieza con plano y efectos de calidad."}
+}
+
+@media(max-width:1000px){[data-tr-vista=crafteo] .tr-filtros{display:none}}

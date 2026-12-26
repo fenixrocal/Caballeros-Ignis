@@ -147,7 +147,7 @@
   let CAL = {}, MAT = {}, PLANO = new Set(), calidad = null;
   const nb = (t) => String(t || '').replace(/\s+/g, ' ').trim(); // la Wiki trae espacios raros (Arrowhead "Pathfinder")
   const colores = (n) => { n = nb(n); return [...PLANO].filter((k) => k !== n && k.startsWith(`${n} `)).map((k) => k.slice(n.length + 1)); };
-  const planoNombre = (n) => { n = nb(n); return CAL[n] ? n : colores(n).map((c) => `${n} ${c}`).find((k) => CAL[k]) || null; };
+  const planoNombre = n => CAL[nb(n)] ? nb(n) : null;
   const planoDe = (a) => (planoNombre(a.n) ? CAL[planoNombre(a.n)] : null);
   const seCraftea = (n) => PLANO.has(nb(n)) || colores(n).length > 0;
   const listaColores = (l, max = 3) => l.slice(0, max).map((c) => `«${esc(c)}»`).join(', ') + (l.length > max ? ` y ${l.length - max} más` : '');
@@ -155,7 +155,7 @@
   const craftea = (n) => (PLANO.has(nb(n)) ? '📐 se craftea' : colores(n).length ? `📐 se craftea solo en ${listaColores(colores(n))}` : '');
   const MEJORA = { weapon_damage: 'el daño', weapon_firerate: 'la cadencia', weapon_recoil_kick: 'el retroceso', weapon_recoil_handling: 'el control', weapon_recoil_smoothness: 'la suavidad' };
   /** Las ranuras de material del plano con lo que mejora cada una */
-  const ranurasDe = (a) => { const k = planoNombre(a.n); return (MAT[k] || []).map(([ranura, mat], i) => ({ i, ranura, mat, mejora: [...new Set((CAL[k] || []).filter((e) => (e[5] ?? 0) === i).map((e) => MEJORA[e[0]] || e[0]))] })); };
+  const ranurasDe = (a) => { const k = planoNombre(a.n); return (MAT[k] || []).map(([ranura, mat, cantidad], i) => ({ i, ranura, mat, cantidad, mejora: [...new Set((CAL[k] || []).filter((e) => (e[5] ?? 0) === i).map((e) => MEJORA[e[0]] || e[0]))] })); };
   const calDe = (i) => [].concat(calidad ?? 500)[i] ?? [].concat(calidad ?? 500)[0];
   function conCalidad(a) {
     const st = { ...a.st };
@@ -216,12 +216,12 @@
       const fmt = (v) => num(v, v < 10 ? 2 : v < 100 ? 1 : 0);
       return `<div class="ar-stat"><h4>${t} <small>${unidad}</small></h4>
         <div class="ar-barra base" title="Base (de tienda)"><span><i style="width:${ancho(b)}%"></i></span>${fmt(b)}</div>
-        ${cr && Math.abs(cr[k] - b) > 1e-9 ? `<div class="ar-barra craft" title="Crafteada, sin accesorios"><span><i style="width:${ancho(cr[k])}%"></i></span>${fmt(cr[k])}</div>` : ''}
+        ${cr && Number.isFinite(cr[k]) ? `<div class="ar-barra craft" title="Crafteada, sin accesorios"><span><i style="width:${ancho(cr[k])}%"></i></span>${fmt(cr[k])}</div>` : ''}
         <div class="ar-barra eq" title="Final: ${cr ? 'crafteada y ' : ''}con tus accesorios"><span><i style="width:${ancho(e)}%"></i></span>${fmt(e)} ${cambio}</div></div>`;
     }).join('');
     return `<section class="ar-stats" aria-label="Estadísticas">
       <div class="ar-stats-cab"><h3>📊 Estadísticas <small class="ar-aviso" style="text-transform:none;letter-spacing:0">· las barras comparan con armas del mismo tipo</small></h3><div class="ar-leyenda"><span><i style="background:#d9c3ae"></i>Base</span>${calidad != null && planoDe(a) ? '<span><i style="background:#f08a3c"></i>Crafteada</span>' : ''}<span><i style="background:var(--aire)"></i>Final${calidad != null && planoDe(a) ? '' : ' (con tus accesorios)'}</span></div></div>
-      ${planoDe(a) ? `<div class="ar-craft"><label><input type="checkbox" id="ar-craft" ${calidad != null ? 'checked' : ''}> 🛠️ <b>La fabriqué (crafteada)</b>${!PLANO.has(nb(a.n)) ? ` <small>(${craftea(a.n).replace('📐 ', '')})</small>` : ''}</label>${calidad != null ? `${ranurasDe(a).length > 1 ? `<label class="ar-cal ar-cal-fila"><span>Todos a la vez</span><input type="range" id="ar-cal" min="0" max="1000" step="10" value="${Math.round([].concat(calidad).reduce((x, y) => x + y, 0) / [].concat(calidad).length)}"></label>` : ''}${ranurasDe(a).map((r) => `<label class="ar-cal ar-cal-fila"><span><b>${esc(r.mat || r.ranura)}</b> <small>${esc(r.ranura)}${r.mejora.length ? ` · ${esc(r.mejora.join(', '))}` : ''}</small></span><input type="range" data-arran="${r.i}" min="0" max="1000" step="10" value="${calDe(r.i)}"><b data-arranv="${r.i}">${num(calDe(r.i))}</b></label>`).join('')}<span class="ar-aviso">Elige la calidad de cada material (0 a 1000). Con 500 queda igual que la de tienda; con 1000, lo máximo del plano.</span>` : '<span class="ar-aviso">Se puede fabricar con su plano: marca la casilla y elige la calidad de cada material para ver cuánto mejora.</span>'}</div>` : ''}
+      ${planoDe(a) ? IgnisCalidad('ar',nb(a.n),ranurasDe(a),calidad) : ''}
       <div class="ar-rejilla">${filas}</div>
       ${efectos.length ? `<div class="ar-efectos">${efectos.map(([e, t, s]) => `<span class="chip ${s > 0 ? 'bien' : s < 0 ? 'mal' : ''}">${e} ${esc(t)}</span>`).join('')}</div>` : '<div class="ar-efectos"><span class="ar-aviso">Pon accesorios para ver qué cambian: aumento, retroceso, ruido, destello…</span></div>'}
     </section>`;
