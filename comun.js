@@ -66,7 +66,7 @@
     ]],
     ['🔥', 'La Orden', [
       ['codigo.html', '📜', 'Código de la Orden', 'Nuestras reglas'],
-      ['estudio.html', '🛡️', 'Estudio Ignis', 'El Caballero en 3D: poses y retratos'],
+      ['estudio.html', '🛡️', 'Estudio Ignis', 'El Caballero y el fénix en 3D: fotos y videos'],
       ['codigo.html#unirse', '⚔️', 'Cómo unirse', 'Rol de la Orden y rol de la Arena'],
       ['misiones-orden.html', '🎯', 'Misiones de la Orden', 'Experiencia y fichas por cada misión'],
       ['camino.html', '🎖️', 'Camino del Caballero', 'Los diez rangos y cómo se sube'],
