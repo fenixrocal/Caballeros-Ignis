@@ -31,3 +31,12 @@
 .ord-bienvenida { border-color: color-mix(in srgb, #f1c40f 50%, transparent); }
 .ord-candado { text-align: center; }
 .ord-cierre { text-align: center; font-size: 1.15rem; margin: 2rem 0 1rem; }
+
+/* Código (26 de diciembre de 2026): reglas en 2 columnas que se acomodan sin huecos, pasos de ingreso gráficos y lema destacado */
+#codigo .ord-reglas { display: block; columns: 2 420px; column-gap: .9rem; }
+#codigo .ord-regla { break-inside: avoid; margin: 0 0 .9rem; }
+#unirse .ord-pasos ol { list-style: none; counter-reset: paso; padding: 0; display: grid; gap: .55rem; line-height: 1.5; }
+#unirse .ord-pasos ol li { counter-increment: paso; position: relative; min-height: 2.1rem; padding: .6rem .8rem .6rem 3.7rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo2); }
+#unirse .ord-pasos ol li::before { content: counter(paso); position: absolute; left: .65rem; top: .45rem; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid #e67e22; color: #ffd27a; font-weight: 800; }
+#unirse .ord-pasos#arena ol li::before { border-color: #2bb6c9; color: #8fe3f0; }
+.ord-cierre { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 800; color: #ffd27a; padding: 1.2rem 1rem; border-top: 1px solid #3a2c22; border-bottom: 1px solid #3a2c22; background: radial-gradient(ellipse at center, rgba(230, 126, 34, .16), transparent 70%); }
