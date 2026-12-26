@@ -37,3 +37,20 @@
 .ex-tabla .ex-dep { grid-template-columns: 3.4rem minmax(40px, 1fr); }
 .ex-tabla th:nth-child(3) { min-width: 110px; }
 .ex-ley { margin: 0 0 .6rem; } .ex-ley-ap { opacity: .35; }
+
+.ex-vista { display: flex; gap: 8px; margin: 0 0 10px; }
+.ex-vista button { min-height: 44px; padding: .4rem .9rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font-weight: 700; cursor: pointer; }
+.ex-vista button.on { border-color: var(--principal); background: color-mix(in srgb, var(--principal) 22%, transparent); }
+.ex-orbitas { border: 1px solid var(--borde); border-radius: 16px; background: radial-gradient(ellipse at center, #1d1510 0%, #0f0c0a 70%); padding: 8px; }
+.ex-orbitas svg { width: 100%; height: auto; display: block; }
+.ob-orb { fill: none; stroke: #3a2c22; stroke-width: 1.2; }
+.ob-sol { fill: #ffb347; filter: drop-shadow(0 0 14px #ff8c1a); }
+.ob-c { cursor: pointer; }
+.ob-c circle { fill: hsl(var(--h) 45% 48%); stroke: #0f0c0a; stroke-width: 1.5; }
+.ob-c text { fill: #cdbfb2; font-size: 12px; pointer-events: none; }
+.ob-c:hover circle, .ob-c:focus circle { stroke: #ffd27a; stroke-width: 2.5; }
+.ob-c:focus { outline: none; } .ob-c:focus-visible text { fill: #ffd27a; }
+.ob-c.on circle, .ob-c.on path { stroke: #e67e22; stroke-width: 3; } .ob-c.on text { fill: #ffd27a; font-weight: 700; }
+.ob-c.apagado { opacity: .3; }
+.ob-c.sin { cursor: default; } .ob-c.sin circle { fill: #4a4039; }
+.ob-otro path { fill: #2bb6c9; stroke: #0f0c0a; } .ob-otro text { font-size: 10.5px; }

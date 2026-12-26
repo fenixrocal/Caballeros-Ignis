@@ -14,6 +14,7 @@
   const PADRE = { Cellin: 'Crusader', Daymar: 'Crusader', Yela: 'Crusader', 'Yela Asteroid Belt': 'Crusader', Aberdeen: 'Hurston', Arial: 'Hurston', Ita: 'Hurston', Magda: 'Hurston', Calliope: 'microTech', Clio: 'microTech', Euterpe: 'microTech', Lyria: 'ArcCorp', Wala: 'ArcCorp' };
   const ORDEN_P = ['Hurston', 'Crusader', 'ArcCorp', 'microTech', 'Pyro I', 'Pyro II', 'Pyro III', 'Pyro IV', 'Pyro V', 'Pyro VI'];
   const est = { sis: 'Stanton', act: '', min: '', lugar: null };
+  let VISTA = (() => { try { return localStorage.getItem('explorador-vista') || (innerWidth >= 900 ? 'orbitas' : 'tarjetas'); } catch { return 'tarjetas'; } })();
   let D = null, LUG = new Map(); // "sistema|lugar" → { sistema, lugar, tipo, recursos: [...] }
 
   const tono = (t) => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -82,19 +83,53 @@
       <p><a class="boton secundario" href="mineria.html?mineral=${esc(est.min)}">Ver ${esc(m?.nombre || 'el mineral')} en Minería →</a></p></div>`;
   }
 
+  /** 🪐 Vista de órbitas: esquema dibujado por la Orden (no está a escala ni da distancias reales).
+   *  Planetas en sus órbitas con sus lunas alrededor; cinturones, puntos Lagrange y eventos en el anillo de fuera. */
+  function orbitas() {
+    const l = [...LUG.values()].filter((x) => x.sistema === est.sis);
+    const lunas = l.filter((x) => x.tipo === 'moon');
+    const nombres = [...new Set([...l.filter((x) => x.tipo === 'planet').map((x) => x.lugar.replace(/ \(.+\)$/, '')), ...lunas.map(padreDe).filter(Boolean)])]
+      .sort((a, b) => (ORDEN_P.indexOf(a) + 1 || 99) - (ORDEN_P.indexOf(b) + 1 || 99) || a.localeCompare(b, 'es', { numeric: true }));
+    const otros = l.filter((x) => !['planet', 'moon'].includes(x.tipo));
+    const W = 1000, H = 640, cx = W / 2, cy = H / 2, ry = 0.62, n = nombres.length;
+    const rMax = 400, r0 = 120, paso = n ? (rMax - 40 - r0) / Math.max(1, n - 1) : 0;
+    const estado = (x) => { const v = visibles(x); return `${est.lugar === x.k ? ' on' : ''}${(est.act || est.min) && !v.length ? ' apagado' : ''}`; };
+    const cuerpo = (x, px, py, r, etq, dir = null) => { const tx = dir == null ? px : px + Math.cos(dir) * (r + 5), ty = dir == null ? py + r + 13 : py + Math.sin(dir) * (r + 5) + 4, anc = dir == null ? 'middle' : Math.cos(dir) > 0.3 ? 'start' : Math.cos(dir) < -0.3 ? 'end' : 'middle'; return `<g class="ob-c${estado(x)}" data-l="${esc(x.k)}" role="button" tabindex="0" aria-label="${esc(x.lugar)}"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" style="--h:${tono(x.lugar)}"/><text x="${tx.toFixed(1)}" y="${(ty + (dir != null && Math.abs(Math.cos(dir)) <= 0.3 ? Math.sign(Math.sin(dir)) * 8 : 0)).toFixed(1)}" text-anchor="${anc}">${esc(etq)}</text></g>`; };
+    let h = `<ellipse class="ob-orb" cx="${cx}" cy="${cy}" rx="${rMax + 30}" ry="${(rMax + 30) * ry}" stroke-dasharray="3 6"/><circle class="ob-sol" cx="${cx}" cy="${cy}" r="18"/>`;
+    nombres.forEach((p, i) => {
+      const R = r0 + paso * i, a = -Math.PI / 2 + 0.5 + (i * 2 * Math.PI) / Math.max(n, 1) + (i % 2) * 0.35; // repartidos alrededor del sol
+      const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R * ry;
+      h += `<ellipse class="ob-orb" cx="${cx}" cy="${cy}" rx="${R.toFixed(1)}" ry="${(R * ry).toFixed(1)}"/>`;
+      const propio = l.find((x) => x.tipo === 'planet' && x.lugar.replace(/ \(.+\)$/, '') === p);
+      const mias = lunas.filter((x) => padreDe(x) === p);
+      mias.forEach((m, j) => { const b = (j / mias.length) * 2 * Math.PI - Math.PI / 2, rr = 40; h += cuerpo(m, px + Math.cos(b) * rr, py + Math.sin(b) * rr * 0.85, 6, corto(m.lugar), b); });
+      h += propio ? cuerpo(propio, px, py, 14, corto(propio.lugar)) : `<g class="ob-c sin"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12" style="--h:${tono(p)}"/><text x="${px.toFixed(1)}" y="${(py + 26).toFixed(1)}" text-anchor="middle">${esc(p)}</text></g>`;
+    });
+    otros.forEach((x, i) => {
+      const a = -Math.PI / 2 + ((i + 0.5) / otros.length) * 2 * Math.PI, R = rMax + 30;
+      const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R * ry, d = 7;
+      h += `<g class="ob-c ob-otro${estado(x)}" data-l="${esc(x.k)}" role="button" tabindex="0" aria-label="${esc(x.lugar)}"><path d="M${px} ${py - d}L${px + d} ${py}L${px} ${py + d}L${px - d} ${py}Z"/><text x="${px.toFixed(1)}" y="${(py + (py > cy ? 20 : -12)).toFixed(1)}" text-anchor="middle">${esc(corto(x.lugar))}</text></g>`;
+    });
+    return `<div class="ex-orbitas"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Esquema del sistema ${esc(est.sis)}">${h}</svg>
+      <p class="nota">Esquema dibujado por la Orden: no está a escala ni dice distancias reales. Los planetas en gris no tienen registros propios (sus lunas sí). ◆ = cinturones, puntos Lagrange, cuevas y eventos.</p></div>`;
+  }
+
   function pintar() {
     const sistemas = [...new Set([...LUG.values()].map((x) => x.sistema))].sort((a, b) => ['Stanton', 'Pyro', 'Nyx'].indexOf(a) - ['Stanton', 'Pyro', 'Nyx'].indexOf(b));
     $('in-app').innerHTML = `<datalist id="ex-minerales">${D.minerales.map((m) => `<option value="${esc(m.nombre)}">`).join('')}</datalist>
       <div class="ex-cab"><div class="ex-sis">${sistemas.map((s) => `<button type="button" data-sis="${esc(s)}" class="${s === est.sis ? 'on' : ''}">${esc(s)} <small>${[...LUG.values()].filter((x) => x.sistema === s).length}</small></button>`).join('')}</div>
       <div class="ex-act"><button type="button" data-act="" class="${!est.act ? 'on' : ''}">Todo</button>${Object.entries(METODO).map(([k, [e, n]]) => `<button type="button" data-act="${k}" class="${est.act === k ? 'on' : ''}">${e} ${n}</button>`).join('')}</div>
       <input class="ex-busca" id="ex-q" list="ex-minerales" placeholder="🔎 ¿Qué quieres minar? Quantainium, Hadanite…" value="${esc(D.minerales.find((m) => m.clave === est.min)?.nombre || '')}" autocomplete="off"></div>
-      ${est.act || est.min ? '<p class="nota ex-ley"><span class="ex-ley-ap">▢</span> Los lugares atenuados no tienen registros con este filtro (sin dato no es cero).</p>' : ''}<div class="ex-cuerpo"><div class="ex-mapa">${mapa()}</div><aside class="ex-det">${est.min && est.lugar ? mejores() : ''}${detalle()}</aside></div>
+      ${est.act || est.min ? '<p class="nota ex-ley"><span class="ex-ley-ap">▢</span> Los lugares atenuados no tienen registros con este filtro (sin dato no es cero).</p>' : ''}<div class="ex-vista" role="group" aria-label="Cómo ver el sistema"><button type="button" data-vista="orbitas" aria-pressed="${VISTA === 'orbitas'}" class="${VISTA === 'orbitas' ? 'on' : ''}">🪐 Órbitas</button><button type="button" data-vista="tarjetas" aria-pressed="${VISTA === 'tarjetas'}" class="${VISTA === 'tarjetas' ? 'on' : ''}">🗂️ Tarjetas</button></div><div class="ex-cuerpo"><div class="ex-mapa">${VISTA === 'orbitas' ? orbitas() : mapa()}</div><aside class="ex-det">${est.min && est.lugar ? mejores() : ''}${detalle()}</aside></div>
       <p class="nota ord-centro">Datos de minería del juego por <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> (${esc(D.version || '')}). Los planetas están dibujados por la Orden, no son imágenes del juego.</p>`;
   }
 
+  // Las órbitas son <g role=button>: Enter y espacio también las eligen
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-l]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-sis],[data-act],[data-l],[data-ir]');
+    const b = e.target.closest('[data-sis],[data-act],[data-l],[data-ir],[data-vista]');
     if (!b) return;
+    if (b.dataset.vista) { VISTA = b.dataset.vista; try { localStorage.setItem('explorador-vista', VISTA); } catch {} return pintar(); }
     if (b.dataset.ir) { e.preventDefault(); const l = LUG.get(b.dataset.ir); est.sis = l.sistema; est.lugar = l.k; }
     else if (b.dataset.sis) { est.sis = b.dataset.sis; est.lugar = null; }
     else if (b.dataset.act != null && b.hasAttribute('data-act')) est.act = b.dataset.act;
