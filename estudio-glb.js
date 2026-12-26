@@ -35,7 +35,8 @@
       piel = { huesos: sk.joints, ibm: acc(sk.inverseBindMatrices), padre, orden, nodos: j.nodes.map((n) => ({ nombre: (n.name || '').replace(/^mixamorig:/, ''), t: n.translation || [0, 0, 0], r: n.rotation || [0, 0, 0, 1], s: n.scale || [1, 1, 1] })),
         jo: Float32Array.from(acc(p.attributes.JOINTS_0)), pe: Float32Array.from(acc(p.attributes.WEIGHTS_0)) };
     }
-    return { pos, nor, uv, tan, idx, min: a.min, max: a.max, color, relieve, metal, dobles: !!m.doubleSided, piel };
+    const fm = [pbr.metallicFactor ?? 1, pbr.roughnessFactor ?? 1]; // sin textura de metal/aspereza: los números del material
+    return { fm, pos, nor, uv, tan, idx, min: a.min, max: a.max, color, relieve, metal, dobles: !!m.doubleSided, piel };
   }
   // tangentes para el relieve cuando el archivo no las trae
   function tangentes(P, N, U, I) {
@@ -130,6 +131,7 @@
     holo: { alaD: [[['bone_18', .15], ['bone_19', 1], ['bone_20', .4]]], alaI: [[['bone_14', .15], ['bone_15', 1], ['bone_16', .4]], [['bone_41', .15], ['bone_42', 1], ['bone_43', .4]]], cola: ['tripo::Tail_0', 'tripo::Tail_1', 'tripo::Tail_2', 'tripo::Tail_3'],
       copete: ['tripo::Head_1', 'tripo::Head_2', 'tripo::Head_3'], cabeza: 'tripo::Head_0', patas: ['bone_2', 'bone_5'] },
     bebe: { alaD: [[['bone_6', 1], ['bone_7', .4]]], alaI: [[['bone_8', 1], ['bone_9', .4]]], cola: ['bone_10', 'tripo::Tail_0'], copete: ['bone_3', 'tripo::Head_2'], cabeza: 'tripo::Head_1', patas: ['tripo::Spine_0'] },
+    ancestral: { alaD: [[['bone_14', .25], ['bone_15', 1], ['bone_16', .45]]], alaI: [[['bone_18', .25], ['bone_19', 1], ['bone_20', .45]]], cola: ['bone_22', 'tripo::Tail_0'], copete: ['bone_5', 'bone_6', 'tripo::Head_2', 'tripo::Head_3'], cabeza: 'tripo::Head_1', patas: ['tripo::0_Left_Limb_3', 'bone_28'] },
   };
   function fenix(t, [ale, flo, sal, col], M) {
     const p = (t * .62) % 1, salto = sal ? Math.max(0, Math.sin(p * Math.PI * 2)) : 0;
@@ -173,9 +175,9 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, nH, 0, gl.RGBA, gl.FLOAT, datosJ);
     const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
     const tipoI = m.idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
-    const tex = (im, i, srgb) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(srgb ? [200, 200, 200, 255] : [128, 128, 255, 255]));
+    const tex = (im, i, srgb, vacio) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(vacio || (srgb ? [200, 200, 200, 255] : [128, 128, 255, 255])));
       gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
-    tex(m.color, 0, true); tex(m.relieve, 1, false); tex(m.metal, 2, false);
+    tex(m.color, 0, true); tex(m.relieve, 1, false); tex(m.metal, 2, false, [0, Math.round(m.fm[1] * 255), Math.round(m.fm[0] * 255), 255]);
     // sombra de contacto en el piso (un cuadro bajo los pies)
     const piso = gl.createVertexArray(); gl.bindVertexArray(piso); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); const y0 = m.min[1];
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, y0, -.5, .5, y0, -.5, .5, y0, .5, -.5, y0, -.5, .5, y0, .5, -.5, y0, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
