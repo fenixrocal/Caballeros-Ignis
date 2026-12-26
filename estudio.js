@@ -15,7 +15,19 @@
 
   // ---------- formas ----------
   // tubo vertical de anillos redondeados: [ancho, fondo, radio, altura]; hacia abajo con alturas negativas
-  const tubo = (l, m) => pila(l.map(([w, d, r, h, dz = 0]) => aZ(caja(w, d, r).map(([x, y]) => [x, y - dz]), h)), m).map(([a, b, c, q]) => [...[a, b, c].map((p) => Ignis3D.kit.pto(ARRIBA, p).slice(0, 3)), q]);
+  // sección redondeada (superelipse): e = 2 es un óvalo, e más alto se acerca a un rectángulo de esquinas suaves
+  const seccion = (w, d, e, n = 40) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI, c = Math.cos(a), sn = Math.sin(a); return [w / 2 * Math.sign(c) * Math.abs(c) ** (2 / e), d / 2 * Math.sign(sn) * Math.abs(sn) ** (2 / e)]; });
+  // tubo a lo alto: anillos clave [ancho, fondo, (sin uso), altura, adelante] y entre cada par 3 anillos más, con curva suave
+  const tubo = (l, m, e = 2.8, sub = 3) => {
+    const an = [];
+    for (let k = 0; k < l.length; k++) {
+      const a = l[k], b = l[k + 1]; an.push(a);
+      if (b) for (let j = 1; j <= sub; j++) { const t = j / (sub + 1), u = (1 - Math.cos(t * Math.PI)) / 2; an.push(a.map((v, i) => (i === 3 ? v + (b[i] - v) * t : v + ((b[i] ?? 0) - v) * u))); }
+    }
+    return pila(an.map(([w, d, r, h, dz = 0]) => aZ(seccion(w, d, e).map(([x, y]) => [x, y - dz]), h)), m).map(([a, b, c, q]) => [...[a, b, c].map((p) => Ignis3D.kit.pto(ARRIBA, p).slice(0, 3)), q]);
+  };
+  // cúpula (media o entera): rx a lo ancho, ry a lo alto, rz a lo hondo
+  const domo = (rx, ry, rz, m, entera = false, e = 2.2) => tubo(Array.from({ length: 9 }, (_, i) => { const t = entera ? -1 + i / 4 : i / 8, k = Math.sqrt(Math.max(.02, 1 - t * t)); return [rx * 2 * k, rz * 2 * k, 0, t * ry]; }), m, e, 1);
   const placa = (pol, grueso, m, bisel = .25) => bloque(pol.length > 8 ? pol : redondear(pol, .3), -grueso / 2, grueso / 2, bisel, m);
   const esfera = (r, m, ry = r) => torno(Array.from({ length: 13 }, (_, i) => { const a = -90 + i * 15; return [Math.max(.01, Math.cos(a * rad) * r), Math.sin(a * rad) * ry]; }), m, 28);
   // 🔥 el fénix de la Orden (silueta propia: alas en V, cabeza y cola)
@@ -76,68 +88,68 @@
     piso.mas(torno([[12.6, .26], [12.6, .3], [11.6, .3]], LATON2, 64), ARRIBA);
     // cadera, cinturón y faldón
     const ca = p('cadera', 'cadera');
-    ca.mas(tubo([[9.2, 5.4, 1.6, -2.4], [9.8, 5.8, 1.8, -1], [9.6, 5.6, 1.8, .6]], CARBON), T(0, 0, 0));
-    ca.mas(tubo([[10.2, 6.1, 1.9, -.2], [10.2, 6.1, 1.9, .8]], NEGRO));
-    ca.mas(placa(caja(2.6, 1.6, .4), .5, LATON), T(0, .3, 3.1));
-    const fal = [[-2.6, 0], [2.6, 0], [2.4, -9.2], [0, -10.6], [-2.4, -9.2]];
-    ca.mas(placa(fal, .35, BURDEOS, .1), M(T(0, -.6, 3.15), RX(-6 * rad)));
-    ca.mas(placa(fal.map(([x, y]) => [x * 1.08, y * 1.02]), .2, LATON2, .05), M(T(0, -.6, 3.05), RX(-6 * rad)));
-    ca.mas(fenix(.62, ORO), M(T(0, -4.2, 3.55), RX(-6 * rad)));
-    ca.mas(placa(fal, .35, BURDEOS, .1), M(T(0, -.6, -3.15), RX(6 * rad)));
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ca.mas(pluma(5.2 - i * .5, 1.5, i % 2 ? LATON2 : LATON), M(T(s * (4.4 + i * .25), -.4, 1.4 - i * 1.2), RY(s * 70 * rad), RZ(s * (8 + i * 6) * rad)));
-    // torso: peto, abdomen y espalda con mochila
+    ca.mas(tubo([[8.6, 5.2, 0, -2.8], [9.6, 5.8, 0, -1.4], [9.8, 5.9, 0, .4]], TRAJE, 2.4));
+    ca.mas(tubo([[10.3, 6.3, 0, -.3], [10.5, 6.4, 0, .4], [10.3, 6.3, 0, 1]], NEGRO, 2.6));
+    ca.mas(placa(caja(2.6, 1.7, .5), .6, LATON), T(0, .35, 3.25));
+    const fal = [[-2.6, 0], [2.6, 0], [2.5, -8.8], [0, -10.4], [-2.5, -8.8]];
+    ca.mas(placa(fal, .35, BURDEOS, .12), M(T(0, -.7, 3.25), RX(-7 * rad)));
+    ca.mas(placa(fal.map(([x, y]) => [x * 1.07, y * 1.02]), .2, LATON2, .06), M(T(0, -.7, 3.12), RX(-7 * rad)));
+    ca.mas(fenix(.62, ORO), M(T(0, -.7, 3.25), RX(-7 * rad), T(0, -3.5, .3)));
+    ca.mas(placa(fal, .35, BURDEOS, .12), M(T(0, -.7, -3.25), RX(7 * rad)));
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ca.mas(pluma(5.4 - i * .5, 1.6, i % 2 ? LATON2 : LATON), M(T(s * (4.6 + i * .2), -.3, 1.6 - i * 1.25), RY(s * 72 * rad), RZ(s * (10 + i * 6) * rad)));
+    // torso: traje, peto curvo, placas del abdomen, espaldar y mochila
     const to = p('torso', 'torso');
-    to.mas(tubo([[8.6, 5.2, 1.6, 19.6], [9.2, 5.4, 1.8, 22], [11.6, 6.6, 2.2, 25.4], [12.8, 7, 2.4, 28.2], [11.6, 6.4, 2.2, 30], [6, 4.4, 1.6, 30.6]], TRAJE));
-    to.mas(tubo([[10.4, 2.2, 1, 22.6, 2.6], [12.2, 2.4, 1.1, 25.6, 3], [12.6, 2.3, 1.1, 28.2, 3], [10, 2, 1, 29.8, 2.6]], OLIVA));
-    for (const [y, w] of [[20.3, 7.6], [21.5, 8]]) to.mas(placa(caja(w, 1, .4), 1.6, OLIVA2), T(0, y, 2.3));
-    to.mas(placa([[-3.4, 0], [3.4, 0], [2.4, -2.2], [0, -3], [-2.4, -2.2]], .5, LATON2, .1), T(0, 28.4, 4.15));
-    to.mas(fenix(.78, ORO, .4), T(0, 25.6, 4.45));
-    for (const s of [-1, 1]) to.mas(placa(caja(.4, 4.6, .2), .3, AMBAR), T(s * 4.6, 24.6, 3.95)); // líneas de luz del peto
-    to.mas(tubo([[8.4, 3.2, 1.2, 20.6, -4.3], [9.4, 3.6, 1.4, 21.6, -4.5], [9.6, 3.6, 1.4, 28.4, -4.5], [8, 3, 1.2, 29.4, -4.3]], OLIVA2));
-    to.mas(placa(caja(5.2, 4.2, .6), 1, CARBON), T(0, 25.4, -6.5));
-    for (const s of [-1, 1]) to.mas(placa(caja(1.6, 3, .4), .8, OLIVA), T(s * 3.6, 23.2, -6.4));
-    to.mas(tubo([[6.4, 4.8, 1.8, 30.2], [6, 4.6, 1.7, 31.4]], CARBON)); // gorjal
-    // casco: yelmo cerrado con cresta y visor de tres líneas ámbar (diseño propio)
+    to.mas(tubo([[8.4, 5, 0, 19.6], [8.8, 5.2, 0, 21], [10.6, 6, 0, 23.4], [12, 6.6, 0, 25.8], [12.5, 6.8, 0, 28], [11, 6.1, 0, 29.7], [6.2, 4.6, 0, 30.9]], TRAJE, 2.3));
+    to.mas(tubo([[9.6, 2.4, 0, 22.4, 2.4], [11.8, 3, 0, 24.6, 2.8], [12.7, 3.2, 0, 26.9, 2.9], [11.6, 2.8, 0, 29.1, 2.7], [8.2, 2.1, 0, 30.2, 2.2]], OLIVA, 2.5));
+    for (const [y, w] of [[20.4, 8.4], [21.5, 8.9]]) to.mas(tubo([[w, 2, 0, y - .45, 2.35], [w + .3, 2.2, 0, y, 2.5], [w, 2, 0, y + .45, 2.35]], OLIVA2, 2.6, 1));
+    to.mas(tubo([[3.4, .9, 0, 29.5, 4.05], [6.6, 1, 0, 28.9, 4.15], [6, .9, 0, 27.8, 4.05], [.6, .6, 0, 26.6, 3.9]], LATON2, 3, 1));
+    to.mas(fenix(.8, ORO, .4), T(0, 25.6, 4.5));
+    for (const s of [-1, 1]) to.mas(tubo([[.42, .3, 0, 22.8, 3.9], [.42, .3, 0, 26.4, 4.15]], AMBAR, 2.4, 1), T(s * 4.7, 0, 0));
+    to.mas(tubo([[9, 2.6, 0, 20.8, -2.9], [11.2, 3, 0, 24, -3.2], [11.8, 3.1, 0, 27.4, -3.2], [9.6, 2.6, 0, 29.6, -2.9]], OLIVA2, 2.6));
+    to.mas(tubo([[5.4, 3, 0, 22.2, -5.6], [6, 3.4, 0, 23, -5.8], [6.2, 3.4, 0, 27.6, -5.8], [5.6, 3, 0, 28.6, -5.6]], CARBON, 4));
+    for (const s of [-1, 1]) to.mas(tubo([[1.6, 1.6, 0, 22.4, -7.4], [1.8, 1.8, 0, 23, -7.5], [1.8, 1.8, 0, 26.4, -7.5], [1.5, 1.5, 0, 27, -7.4]], OLIVA, 2.4, 1), T(s * 2, 0, 0));
+    to.mas(tubo([[6.6, 5, 0, 30.1], [6.2, 4.8, 0, 31], [5.6, 4.4, 0, 31.6]], CARBON, 2.3)); // gorjal
+    // casco: yelmo cerrado y redondo, cresta de latón y visor de tres líneas ámbar (diseño propio)
     const cb = p('cabeza', 'cabeza');
-    cb.mas(tubo([[4.8, 5.4, 2.2, .4], [5.6, 6.2, 2.6, 2.2], [5.8, 6.4, 2.7, 4.2], [5.2, 6, 2.5, 5.6], [3.6, 4.6, 1.8, 6.4]], OLIVA, .2));
-    cb.mas(tubo([[5, 2.2, 1, 1, 2.6], [5.4, 2.4, 1.1, 3.2, 2.6], [4.4, 2, .9, 4.4, 2.4]], NEGRO));
-    for (const x of [-1.25, 0, 1.25]) cb.mas(placa(caja(.42, 2.4, .2), .3, AMBAR), T(x, 3, 3.9));
-    // cresta: aleta de latón de adelante hacia atrás (perfil [z, y] girado para quedar de canto)
-    cb.mas(placa([[3.2, 5.2], [2.2, 6.6], [0, 7.4], [-2.6, 7.2], [-4.4, 5.6], [-3.6, 5.4], [-1.6, 6.3], [0, 6.4], [2, 5.7]], .55, LATON, .12), RY(-90 * rad));
-    for (let i = 0; i < 5; i++) cb.mas(pluma(3.4 - i * .3, .9, i % 2 ? LATON2 : LATON), M(T(0, 6.4 - i * .25, -1 - i * .9), RX((-60 - i * 12) * rad)));
-    for (const s of [-1, 1]) cb.mas(placa(caja(1.4, 3, .5), .5, CARBON), T(s * 3, 2.6, .2), RY(s * 90 * rad));
-    // brazos: hombrera con fénix y plumas, brazo, guantelete
+    cb.mas(tubo([[4.4, 5, 0, .2], [5.6, 6.2, 0, 1.6], [6.1, 6.7, 0, 3.3], [5.9, 6.5, 0, 4.8], [4.9, 5.5, 0, 6], [2.8, 3.4, 0, 6.8], [.6, .8, 0, 7.05]], OLIVA, 2.25));
+    cb.mas(tubo([[4.6, 2.2, 0, .8, 2.2], [5.4, 2.6, 0, 2.2, 2.45], [5.2, 2.5, 0, 3.8, 2.5], [4, 2, 0, 4.9, 2.3]], NEGRO, 2.6));
+    for (const x of [-1.25, 0, 1.25]) cb.mas(tubo([[.38, .3, 0, 1.9, 3.72], [.4, .3, 0, 4.1, 3.72]], AMBAR, 2.2, 1), T(x, 0, 0));
+    cb.mas(placa([[3.2, 5.2], [2.2, 6.6], [0, 7.6], [-2.6, 7.4], [-4.4, 5.6], [-3.6, 5.4], [-1.6, 6.4], [0, 6.6], [2, 5.8]], .5, LATON, .14), RY(-90 * rad));
+    for (let i = 0; i < 5; i++) cb.mas(pluma(3.2 - i * .3, .9, i % 2 ? LATON2 : LATON), M(T(0, 6.3 - i * .3, -1.6 - i * .8), RX((-62 - i * 12) * rad)));
+    for (const s of [-1, 1]) cb.mas(domo(.9, 1.6, .9, CARBON, true), T(s * 3, 2.7, .3));
+    // brazos: hombrera en cúpula con fénix y plumas, brazo, codo y guantelete
     for (const lado of [0, 1]) {
       const s = lado ? -1 : 1;
       const br = p('brazo' + lado, 'brazo', lado);
-      br.mas(tubo([[3, 3.2, 1.3, .4], [3.4, 3.4, 1.5, -2], [2.8, 3, 1.3, -5.6], [2.4, 2.6, 1.1, -6.6]], TRAJE));
-      br.mas(tubo([[4.6, 4.8, 2, 1.6], [5.2, 5.4, 2.4, .2], [4.8, 5, 2.2, -2.2]], OLIVA), M(T(s * .6, 0, 0), RZ(s * -10 * rad)));
-      br.mas(placa(caja(3.4, 3, .7), .3, LATON2, .08), M(T(s * 3.1, -.6, 0), RY(s * 90 * rad), RZ(-s * 10 * rad)));
-      br.mas(fenix(.42, ORO, .3), M(T(s * 3.35, -.6, 0), RY(s * 90 * rad), RZ(-s * 10 * rad)));
-      for (let i = 0; i < 3; i++) br.mas(pluma(3.4 - i * .4, 1.1, i % 2 ? LATON2 : LATON), M(T(s * (2.2 + i * .4), 1.6 - i * .3, -1.4 + i * 1.4), RZ(s * (110 + i * 8) * rad), RX(-10 * rad)));
-      br.mas(tubo([[3, 3, 1.3, -3], [3.2, 3.2, 1.4, -5.4]], OLIVA2));
+      br.mas(tubo([[3.1, 3.1, 0, .8], [3.5, 3.5, 0, -1.4], [3.1, 3.1, 0, -4.6], [2.5, 2.5, 0, -6.6]], TRAJE, 2.2));
+      br.mas(domo(3, 2.4, 3, OLIVA), M(T(s * .5, -.6, 0), RZ(s * -14 * rad)));
+      br.mas(tubo([[5.9, 5.9, 0, -.15], [6.05, 6.05, 0, .1], [5.8, 5.8, 0, .3]], LATON2, 2.2, 1), M(T(s * .5, -.6, 0), RZ(s * -14 * rad))); // borde de la hombrera
+      br.mas(fenix(.4, ORO, .3), M(T(s * 3.15, -.4, 0), RY(s * 90 * rad), RZ(-s * 14 * rad)));
+      for (let i = 0; i < 3; i++) br.mas(pluma(3.4 - i * .4, 1.1, i % 2 ? LATON2 : LATON), M(T(s * (2 + i * .45), 1.4 - i * .35, -1.3 + i * 1.3), RZ(s * (112 + i * 9) * rad), RX(-10 * rad)));
+      br.mas(tubo([[3.4, 3.4, 0, -2.4], [3.6, 3.6, 0, -3.6], [3.3, 3.3, 0, -5.2]], OLIVA2, 2.4));
       const an = p('antebrazo' + lado, 'antebrazo', lado);
-      an.mas(esfera(1.5, CARBON));
-      an.mas(tubo([[2.5, 2.6, 1.1, -.4], [3.1, 3.2, 1.4, -2.2], [2.8, 2.9, 1.3, -5.6], [2.4, 2.4, 1.1, -6.2]], OLIVA));
-      an.mas(placa(caja(.32, 2.6, .15), .25, AMBAR), T(s * 1.6, -3.6, .2), RY(s * 90 * rad));
+      an.mas(domo(1.45, 1.45, 1.45, CARBON, true));
+      an.mas(tubo([[2.7, 2.7, 0, -.3], [3.3, 3.3, 0, -1.8], [3.1, 3.1, 0, -4.6], [2.5, 2.5, 0, -6.2]], OLIVA, 2.5));
+      an.mas(tubo([[.3, .3, 0, -2.4], [.3, .3, 0, -4.8]], AMBAR, 2.2, 1), T(s * 1.62, 0, .2));
       const ma = p('mano' + lado, 'mano', lado);
-      ma.mas(tubo([[2.2, 2.4, 1, 0], [2.4, 2.6, 1.1, -1.2], [2.2, 2.2, 1, -2.8], [1.6, 1.8, .8, -3.4]], CARBON));
+      ma.mas(tubo([[2.2, 2.6, 0, .1], [2.5, 2.9, 0, -1.1], [2.3, 2.3, 0, -2.7], [1.5, 1.7, 0, -3.6]], CARBON, 2.3));
+      ma.mas(tubo([[.9, .9, 0, -.6], [.8, .8, 0, -2]], CARBON, 2.2, 1), T(s * -.6, 0, 1.2));
     }
     // piernas: muslo, rodillera, greba y bota
     for (const lado of [0, 1]) {
       const mu = p('muslo' + lado, 'muslo', lado);
-      mu.mas(tubo([[4.2, 4.6, 1.9, .8], [4.6, 4.8, 2, -2], [4, 4.2, 1.8, -7.4], [3.4, 3.6, 1.5, -8.8]], TRAJE));
-      mu.mas(tubo([[4.4, 2, 1, -1.4, 1.6], [4.6, 2.2, 1.1, -4, 1.6], [3.8, 1.8, .9, -7, 1.4]], OLIVA));
+      mu.mas(tubo([[4.4, 4.8, 0, .8], [4.9, 5.1, 0, -2], [4.3, 4.5, 0, -7], [3.4, 3.6, 0, -8.8]], TRAJE, 2.2));
+      mu.mas(tubo([[4.6, 2.4, 0, -1.2, 1.5], [4.9, 2.6, 0, -4, 1.6], [4.1, 2.1, 0, -7.2, 1.4]], OLIVA, 2.6));
       mu.mas(placa([[-.6, 0], [.6, 0], [0, -1]], .4, AMBAR, .05), T(0, -5.6, 2.9));
       const pi = p('pierna' + lado, 'pierna', lado);
-      pi.mas(esfera(1.9, CARBON));
-      pi.mas(placa(caja(3.2, 3, .9), 1.2, OLIVA2), T(0, -.4, 2));
-      pi.mas(tubo([[3.6, 3.8, 1.6, -.6], [4, 4.2, 1.8, -3], [3.4, 3.6, 1.5, -7.6], [3, 3.2, 1.3, -8.6]], OLIVA));
-      for (let i = 0; i < 3; i++) pi.mas(tubo([[3.2, 3.4, 1.4, -6 - i * .7], [3.25, 3.45, 1.4, -5.6 - i * .7]], CARBON));
+      pi.mas(domo(1.9, 1.9, 1.9, CARBON, true));
+      pi.mas(domo(1.7, 1.6, 1.1, OLIVA2, true), T(0, -.5, 1.8));
+      pi.mas(tubo([[3.7, 3.9, 0, -.5], [4.2, 4.5, 0, -2.6], [3.6, 3.9, 0, -7], [3.1, 3.4, 0, -8.6]], OLIVA, 2.6));
+      for (let i = 0; i < 3; i++) pi.mas(tubo([[3.35, 3.6, 0, -6.2 - i * .7], [3.4, 3.65, 0, -5.9 - i * .7]], CARBON, 2.6, 1));
       const pie = p('pie' + lado, 'pie', lado);
-      pie.mas(tubo([[3.4, 6.4, 1.4, -2, 1.2], [3.6, 6.8, 1.5, -1, 1.2], [3.2, 4, 1.4, 0, .3]], NEGRO));
-      pie.mas(tubo([[3.5, 6.6, 1.4, -2.05, 1.2], [3.5, 6.6, 1.4, -1.6, 1.2]], CARBON));
-      pie.mas(placa(caja(2.6, 1.4, .4), .5, OLIVA2), T(0, -.6, 4.2));
+      pie.mas(tubo([[3.4, 6.2, 0, -2.1, 1.2], [3.7, 6.8, 0, -1.3, 1.25], [3.5, 5.2, 0, -.3, .7], [3.2, 3.8, 0, .6, .2]], NEGRO, 3));
+      pie.mas(tubo([[3.6, 6.6, 0, -2.15, 1.2], [3.6, 6.6, 0, -1.75, 1.2]], CARBON, 3, 1));
+      pie.mas(domo(1.4, .9, 1.3, OLIVA2), T(0, -1.2, 3.6));
     }
   }
   Ignis3D.modelos.caballero = { armar, centro: [0, 20.5, 0], lejos: 120, sombra: 30, vistas: { frente: [0, 8], atras: [180, 8], lado: [70, 8] }, alias: {}, fichas: {} };
