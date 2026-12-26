@@ -11,13 +11,14 @@
   const est = Object.assign({ nave: 'aegs-gladius', h: 25, q: 25, ab: 'misc-starfarer', scu: 100, cobro: null, tipo: HID }, leer('abastecimiento', {}));
   const guardar = () => { try { localStorage.setItem('abastecimiento', JSON.stringify(est)); } catch {} };
   let NAVES = [], MED = {}, REPOSTAR = [], MERC = {}, TER = new Map(), MIS = null, PIEZAS = {};
-  /** Alcance cuántico con el motor de fábrica, igual que en el Astillero: a = gasto mientras viaja (combGm); b = el dato
-   *  antiguo del juego (comb). No coinciden y falta medirlo en el juego, así que se muestra «por confirmar» con los dos. */
+  /** Alcance cuántico con el motor de fábrica, igual que en el Astillero: a = combustible ÷ quantumFuelRequirement (comb,
+   *  el dato del motor en el juego 5.0); b = lo que mostrábamos antes (combGm, sale de un valor por segundo que el juego
+   *  reemplaza al volar). Sigue «por confirmar» hasta medirlo con un salto. */
   function alcance(n) {
     const q = n.comb?.q; if (!q) return null;
     const buscar = (x) => { if (!x || typeof x !== 'object') return null; if (x.t === 'quantum' && x.s) return x; for (const v of Array.isArray(x) ? x : Object.values(x)) { const r = buscar(v); if (r) return r; } return null; };
     const p = PIEZAS[buscar(n.r)?.s];
-    const a = p?.combGm ? q / p.combGm : n.comb.rango || null, b = p?.combGm && p?.comb ? q / p.comb : null;
+    const a = p?.comb ? q / p.comb : n.comb.rango || null, b = p?.combGm && p?.comb ? q / p.combGm : null; // quantumFuelRequirement manda (dato del juego 5.0)
     return a ? { a, b: b && Math.abs(b - a) / a > 0.05 ? b : null, motor: p?.n } : null;
   }
   const dias = (t) => (t ? (Date.now() / 1000 - t) / 86400 : Infinity);
@@ -80,7 +81,7 @@
         ${d.atm ? `<div class="in-cifra"><small>Volando en atmósfera ${d.medido ? '✔ medido' : '(calculado)'}</small><b>${num(d.atm)} min</b></div>` : ''}
         ${al ? `<div class="in-cifra"><small>Alcance cuántico, tanque lleno${al.motor ? ` (${esc(al.motor)})` : ''} · por confirmar</small><b>≈ ${num(al.a, 1)} Gm</b></div>
         <div class="in-cifra"><small>Con lo que te queda (${num(est.q)} %)</small><b>≈ ${num((al.a * est.q) / 100, 1)} Gm</b></div>` : ''}
-      </div>${al?.b ? `<p class="nota">📏 El alcance sale del gasto del motor mientras viaja. El juego guarda otro dato más antiguo que daría ${num(al.b, 1)} Gm: hasta medirlo en el juego, tómalo como aproximado.</p>` : ''}<p class="nota">${d.medido ? 'La Orden lo midió en el juego con el Laboratorio del Overlay.' : 'Calculado con lo que gastan los motores según el juego; frenar y maniobrar también gasta.'}</p>` : ''}
+      </div>${al?.b ? `<p class="nota">📏 El alcance sale del requisito de combustible del motor en los datos del juego (5.0). Antes mostrábamos ${num(al.b, 1)} Gm, que salía de otro número que el juego no usa al viajar. Para confirmarlo: con el tanque lleno, un salto de 20 Gm debería gastar cerca de ${num(2000 / al.a)} %.</p>` : ''}<p class="nota">${d.medido ? 'La Orden lo midió en el juego con el Laboratorio del Overlay.' : 'Calculado con lo que gastan los motores según el juego; frenar y maniobrar también gasta.'}</p>` : ''}
       <h3>💧 Hidrógeno más barato</h3>${tablaEst(HID)}
       <h3>🌀 Cuántico más barato</h3>${tablaEst(QT)}
     </div>`;
