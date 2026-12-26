@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-26T04:15:57.730Z",
+ "actualizado": "2026-12-26T05:15:57.742Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -262,9 +262,12 @@
      },
      "wikelo-noxy-mod": {
       "normal": 1
+     },
+     "wikelo-starfighter-inferno-special": {
+      "normal": 1
      }
     },
-    "fichas": 634,
+    "fichas": 684,
     "ins": [
      "primera-carta",
      "alquimista-holo",
