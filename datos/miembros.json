@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-26T05:15:57.742Z",
+ "actualizado": "2026-12-26T06:45:57.713Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -265,9 +265,12 @@
      },
      "wikelo-starfighter-inferno-special": {
       "normal": 1
+     },
+     "arma-fresnel-energy-lmg": {
+      "holo": 1
      }
     },
-    "fichas": 684,
+    "fichas": 464,
     "ins": [
      "primera-carta",
      "alquimista-holo",
