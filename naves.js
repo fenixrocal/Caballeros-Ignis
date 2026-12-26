@@ -137,7 +137,7 @@ let actual = null;
 proteo().then((d) => { PD = d; if (actual) holograma(actual); }).catch(() => { /* sin datos de combate: solo la ficha */ });
 cargar().then((d) => {
   N = d;
-  salida.innerHTML = `<div class="vacio"><div class="emoji">🚀</div>${num(N.naves.length)} naves y vehículos. Escribe el nombre y elígela de la lista.</div>`;
+  salida.innerHTML = `<div class="vacio"><div class="emoji">🚀</div>${num(N.naves.length)} naves y vehículos. Toca el buscador y elígela de la lista.<p class="nota">Aquí están las naves de la Ship Matrix de RSI (las que se venden como nave). El <a href="astillero.html">⚓ Astillero</a> tiene más (308) porque suma variantes del juego: ediciones de evento, de exhibición y versiones especiales.</p></div>`;
   Ignis.sugerir(document.getElementById('q-nave'), N.naves, verNave, { extra: (v) => (N.compras.has(v.id) ? '🛒 en el juego' : '') });
   const q = new URLSearchParams(location.search).get('nave');
   if (q) { const v = Ignis.buscar(N.naves, q)[0] ?? Ignis.buscar(N.naves, q, (x) => x.corto)[0]; if (v) { document.getElementById('q-nave').value = v.nombre; verNave(v); } }

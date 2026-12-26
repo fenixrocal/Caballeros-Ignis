@@ -11,10 +11,10 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/programas.html">
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612290500">
-  <script src="ajustes.js?v=202612290500"></script>
-  <script src="comun.js?v=202612290500"></script>
-  <script src="aplicar.js?v=202612290500"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612290600">
+  <script src="ajustes.js?v=202612290600"></script>
+  <script src="comun.js?v=202612290600"></script>
+  <script src="aplicar.js?v=202612290600"></script>
   <style>
     .pg-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
     .pg { border: 1px solid var(--borde); border-radius: 16px; background: var(--tarjeta); padding: 1.1rem 1.2rem; display: grid; gap: .6rem; align-content: start; }
@@ -88,6 +88,18 @@
 
       <p class="nota" style="margin-top:1rem">🧪 <b>Modo demostración</b> en los tres programas: datos de mentira marcados <b>DEMO</b> para ver las pantallas sin abrir el juego. 🔎 <b>Datos que llegan</b>: la lista de lo que manda la API oficial del juego, para planear paneles nuevos sin inventar datos.</p>
       <p class="nota">📸 Capturas del juego de FenixRocal · Star Citizen® © Cloud Imperium / RSI · Made By The Community.</p>
+      <h2 style="margin-top:2rem">🔎 De dónde sale cada dato</h2>
+      <div class="pg-ok">
+        <p style="margin-top:0">Cada dato que muestran los programas lleva su origen, para no confundir lo oficial con lo leído o lo calculado:</p>
+        <ul>
+          <li>📡 <b>Telemetría oficial del juego</b>: lo que el propio juego manda (velocidad, escudos, energía, combustible, armas, avisos). Es la fuente principal.</li>
+          <li>📜 <b>Registro del juego</b> (<code>Game.log</code>): solo se lee el texto que el juego ya escribe en tu PC (compras, ventas, contratos). No se modifica nada.</li>
+          <li>👁️ <b>Lectura de la pantalla</b>: el número del ping del escáner minero, leído de una captura de tu pantalla. No abre el juego ni su memoria y no pulsa nada.</li>
+          <li>🧮 <b>Calculado</b>: lo que sacamos con esos datos (gasto por minuto en el Laboratorio, tiempos, alcance). Se marca como estimado.</li>
+          <li>🧪 <b>DEMO</b>: datos de mentira para ver las pantallas sin el juego. Siempre dicen DEMO.</li>
+        </ul>
+        <p class="nota" style="margin-bottom:0">Probados por la Orden con el juego real en Windows (Laboratorio en microTech, escudos de Gladius y Super Hornet). Lo que todavía no se ha probado en el juego sale como «por medir».</p>
+      </div>
       <h2 style="margin-top:2rem">✅ Diseñados para respetar las reglas de CIG</h2>
       <p class="nota"><b>Proyecto de fans no oficial: CIG no ha revisado ni aprobado estos programas.</b> Aquí explicamos cómo los hicimos para seguir sus reglas.</p>
       <div class="pg-ok">

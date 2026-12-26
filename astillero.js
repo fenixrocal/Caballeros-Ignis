@@ -1251,7 +1251,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612290500'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612290600'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1386,7 +1386,7 @@
     const foto = (L) => (L?.n.img ? `<img src="${esc(L.n.img)}" alt="" loading="lazy">` : '<span>🚀</span>');
     $('as-contenido').innerHTML = `
       <section class="vs">
-        <header class="vs-cab"><b>⚔️ VS IGNIS</b><span>Duelo de naves · armas y escudos ${esc(D.parcial || D.version.split('-')[0])}</span><em class="vs-aprox">⚠️ Simulación aproximada: no es el juego</em></header>
+        <header class="vs-cab"><b>⚔️ VS IGNIS</b><span>Duelo de naves · armas y escudos ${esc(D.parcial || D.version.split('-')[0])}</span><em class="vs-aprox">⚠️ Simulación aproximada: no es el juego</em><button type="button" class="boton secundario chico" id="vs-enlace">🔗 Copiar enlace de este duelo</button></header>
         <datalist id="vs-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist>
         <div class="vs-eleccion">${selectorNave('a')}<button type="button" class="boton secundario" data-vs="cambiar" aria-label="Intercambiar">⇄</button>${selectorNave('b')}</div>
         <label class="vs-dist">📏 Distancia de la pelea <input type="range" min="200" max="6000" step="100" value="${VS.dist}" data-vs-dist="1"> <b>${num(VS.dist)} m</b> <small class="nota">Las balas tardan en llegar: las lentas (railgun, cañones grandes) fallan más contra naves chicas y rápidas, y lo que no alcanza esa distancia no dispara.</small></label>
@@ -1642,6 +1642,12 @@
     if (b.dataset.separar) { (SEP[abierta.id] ||= new Set()).add(b.dataset.separar); return pintarFicha(); }
     if (b.dataset.juntar) { const st = SEP[abierta.id]; st?.delete(b.dataset.juntar); st?.delete(`*${b.dataset.sec}`); return pintarFicha(); }
     if (b.dataset.todo) { const st = (SEP[abierta.id] ||= new Set()), k = `*${b.dataset.todo}`; if (st.has(k)) { st.delete(k); for (const x of [...st]) if (!x.startsWith('*')) st.delete(x); } else st.add(k); return pintarFicha(); }
+    if (b.id === 'vs-enlace') { // las dos naves y la distancia (las versiones propias viven en tu navegador)
+      const url = `${location.origin}${location.pathname}#vs=${encodeURIComponent(VS.a || '')},${encodeURIComponent(VS.b || '')}&d=${VS.dist}`;
+      history.replaceState(null, '', url.slice(url.indexOf('#')));
+      navigator.clipboard?.writeText(url).then(() => { b.textContent = '✅ Enlace copiado'; }, () => { b.textContent = '📋 Copia la dirección de arriba'; });
+      return;
+    }
     if (b.id === 'as-vs-copiar') { navigator.clipboard?.writeText(DUELO.texto || '').then(() => { b.textContent = '✅ Copiado'; }); return; }
     if (b.id === 'as-vs-cambiar') { const o = DUELO.rival; DUELO.rival = abierta.id; [DUELO.pa, DUELO.pb] = [DUELO.pb, DUELO.pa]; return abrirNave(o); }
     if (b.id === 'as-reset') { guardar(abierta.id, {}); return pintarFicha(); }
@@ -1764,7 +1770,11 @@
     D = d;
     if (d.parcial) for (const n of d.naves) { const t = totales(n); n.dps = Math.round(t.dps * 10) / 10 || null; n.alfa = Math.round(t.alfa * 10) / 10 || null; if (t.escudo) n.escudo = t.escudo; }
     $('as-fuente').insertAdjacentHTML('afterbegin', `📦 Datos del juego <b>${esc(d.version.split('-')[0])}</b> ${d.juego ? `· armas, escudos, misiles, blindaje y vuelo de la <b>${esc(d.juego)}</b>; la vida del casco y el peso, de la anterior. ` : d.parcial ? `· armas y escudos de la <b>${esc(d.parcial)}</b> (los que ya se conocen; los demás dicen su versión). Casco, blindaje y misiles siguen en la anterior hasta que la Wiki los suba. ` : '(la Wiki todavía no trae la 5.0). '}`);
-    if (location.hash.startsWith('#vs')) tab = 'vs';
+    if (location.hash.startsWith('#vs')) {
+      tab = 'vs';
+      const m = /^#vs=([^,&]*),([^&]*)(?:&d=(\d+))?/.exec(location.hash); // enlace compartido: #vs=nave-a,nave-b&d=800
+      if (m) { const ok = (id) => D.naves.some((x) => x.id === id); const a = decodeURIComponent(m[1]), b = decodeURIComponent(m[2]); if (ok(a)) VS.a = a; if (ok(b)) VS.b = b; if (m[3]) VS.dist = Math.min(6000, Math.max(200, Number(m[3]))); }
+    }
     const deCmp = () => { tab = 'comparar'; const l = sanos(decodeURIComponent(location.hash.split('=')[1] || '').split(',')); if (l.length) CMP.ids = l; };
     if (location.hash.startsWith('#comparar')) deCmp();
     if (location.hash.startsWith('#carga')) { tab = 'carga'; [CG.a, CG.b] = decodeURIComponent(location.hash.split('=')[1] || '').split(','); }
