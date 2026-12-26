@@ -168,18 +168,21 @@
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   // ✨ El modelo detallado (estudio-glb.js: el Caballero que hizo el dueño) o el hecho con código (con poses)
   let G = null;
-  const detallado = () => est.modelo === 'detallado' && G;
+  const detallado = () => est.modelo !== 'codigo' && G; // un modelo .glb (el Caballero detallado o la mascota)
+  const MODELOS = { detallado: { url: 'img/estudio/caballero.glb?v=2', nombre: 'el Caballero detallado' }, mascota: { url: 'img/estudio/fenix.glb?v=1', nombre: 'la mascota', mascota: true } };
   async function usarModelo(m) {
     est.modelo = m; guardar();
     document.querySelectorAll('[data-modelo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modelo === m)));
-    if (m === 'detallado' && window.EstudioGLB) {
-      $('es-cargando').hidden = false;
-      try { G = await EstudioGLB.montar(caja3, { tinte: rgb((FONDOS[est.fondo] || FONDOS.estudio)[2]) }); G.girar = est.girar && !quieto; G.pedir(); }
-      catch (e) { G = null; est.modelo = 'codigo'; $('es-aviso').hidden = false; $('es-aviso').textContent = '⚠️ No pude abrir el modelo detallado (' + e.message + '). Te muestro el hecho con código.'; }
+    document.querySelectorAll('canvas.es-glb').forEach((c) => { c.hidden = true; });
+    if (MODELOS[m] && window.EstudioGLB) {
+      $('es-cargando').hidden = false; $('es-cargando').textContent = `⏳ Cargando ${MODELOS[m].nombre}…`;
+      try { G = await EstudioGLB.montar(caja3, { tinte: rgb((FONDOS[est.fondo] || FONDOS.estudio)[2]), url: MODELOS[m].url, mascota: !!MODELOS[m].mascota }); G.girar = est.girar && !quieto; G.modo = est.estilo || 0; if (G.mascota) aniMascota(); G.pedir(); }
+      catch (e) { G = null; est.modelo = 'codigo'; $('es-aviso').hidden = false; $('es-aviso').textContent = `⚠️ No pude abrir ${MODELOS[m].nombre} (${e.message}). Te muestro el Caballero hecho con código.`; }
       $('es-cargando').hidden = true;
-    }
-    const det = est.modelo === 'detallado' && G;
+    } else G = null;
+    const det = detallado();
     V.canvas.hidden = !!det; if (G) G.cv.hidden = !det;
+    $('es-mascota').hidden = !(det && G.mascota);
     const sinHuesos = det && !G.piel;
     document.querySelectorAll('[data-pose], #es-caminar').forEach((b) => { b.disabled = sinHuesos || (b.id === 'es-caminar' && quieto) || (b.dataset.pose === 'reverencia' && !det); });
     $('es-poses-nota').hidden = !sinHuesos;
@@ -187,6 +190,12 @@
     if (!det && est.pose === 'reverencia') elegirPose('firme');
     estilo();
     if (!det) animar();
+  }
+  // 🐣 animaciones de la mascota (aletear, flotar, saltitos, cola y copete), guardadas en est.ani
+  function aniMascota() {
+    const a = est.ani || (est.ani = [1, 1, 0, 1]);
+    if (G?.mascota) { G.ani = a.slice(); G.pedir(); }
+    document.querySelectorAll('[data-ani]').forEach((b) => b.setAttribute('aria-pressed', String(!!a[Number(b.dataset.ani)])));
   }
   // estilo del Caballero detallado: 0 = real, 1 = 🔷 holograma, 2 = ☀️ sin luces
   function estilo() {
@@ -284,7 +293,8 @@
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.estilo) { est.estilo = Number(b.dataset.estilo); guardar(); estilo(); }
+    if (b.dataset.ani) { const a = est.ani || (est.ani = [1, 1, 0, 1]), i = Number(b.dataset.ani); a[i] = a[i] ? 0 : 1; guardar(); aniMascota(); }
+    else if (b.dataset.estilo) { est.estilo = Number(b.dataset.estilo); guardar(); estilo(); }
     else if (b.dataset.modelo) usarModelo(b.dataset.modelo);
     else if (b.dataset.pose) elegirPose(b.dataset.pose);
     else if (b.dataset.fondo) { est.fondo = b.dataset.fondo; guardar(); fondo(); }

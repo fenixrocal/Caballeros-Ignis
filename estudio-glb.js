@@ -1,6 +1,6 @@
 // ✨ Estudio Ignis · modelo detallado (26 de diciembre de 2026): lee img/estudio/caballero.glb (el Caballero que hizo el dueño
 // con Tripo, convertido a un glTF simple: una malla, color, relieve y metal/aspereza) y lo dibuja con WebGL2 propio, sin
-// librerías ni internet. Desde el 26 de diciembre trae el esqueleto de Tripo (65 huesos con nombres de Mixamo): las poses
+// librerías ni internet. También la mascota Ignis (img/estudio/fenix.glb, sin esqueleto: se anima en el shader, `mascota()`). Desde el 26 de diciembre trae el esqueleto de Tripo (65 huesos con nombres de Mixamo): las poses
 // se hacen aquí girando huesos (POSES_MX), con la piel calculada en la tarjeta de video (matrices de los huesos en una textura).
 (() => {
   'use strict';
@@ -51,10 +51,36 @@
 
   const VS = `#version 300 es
   layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 t; layout(location=3) in vec4 g; layout(location=4) in vec4 jo; layout(location=5) in vec4 pe;
-  uniform mat4 uV, uM; uniform float uPiel; uniform highp sampler2D uJ; out vec3 vP, vN; out vec2 vT; out vec4 vG;
+  uniform mat4 uV, uM; uniform float uPiel, uMasc, uTm; uniform vec4 uAni; uniform vec4 uCaja; uniform highp sampler2D uJ; out vec3 vP, vN; out vec2 vT; out vec4 vG;
+  // 🐣 mascota sin esqueleto (uAni = aletear, flotar, saltito, cola/copete); uCaja = ancho medio, piso, alto, hombro x
+  mat3 rotZ(float a){ float c = cos(a), s = sin(a); return mat3(c, s, 0., -s, c, 0., 0., 0., 1.); }
+  mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0., -s, 0., 1., 0., s, 0., c); }
+  void mascota(inout vec3 q, inout vec3 nn, inout vec3 gg){
+    vec3 q0 = q, n0 = nn; float h = (q.y - uCaja.y) / uCaja.z, ax = abs(q.x), lado = sign(q.x), t = uTm;
+    float suelo = 1. - step(.085, h); // el anillo holográfico del piso no se mueve
+    // alas: desde el hombro, más giro cuanto más lejos (se doblan como plumas)
+    float ala = smoothstep(uCaja.w * .8, uCaja.w * 1.9, ax) * (1. - smoothstep(.12, .3, h)) ;
+    float aleteo = uAni.x * (sin(t * 9.) * .55 + .12) + uAni.z * .35 * max(0., sin(t * 5.03));
+    vec3 hombro = vec3(lado * uCaja.w, uCaja.y + uCaja.z * .5, 0.);
+    mat3 R = rotZ(lado * aleteo * ala * (.6 + .6 * smoothstep(uCaja.w, uCaja.x, ax))) * rotY(-lado * uAni.x * .18 * ala * cos(t * 9.));
+    q = mix(q, hombro + R * (q - hombro), step(.001, ala)); nn = mix(nn, R * nn, step(.001, ala)); gg = mix(gg, R * gg, step(.001, ala));
+    // cola (abajo) y copete (arriba) ondean
+    float cola = 1. - smoothstep(.0, .3, h), cope = smoothstep(.78, 1., h);
+    q.x += uAni.w * (cola * cola * .05 * sin(t * 3.1 - h * 9.) + cope * .03 * sin(t * 2.6 + h * 7.));
+    q.z += uAni.w * cola * cola * .03 * cos(t * 2.3 - h * 7.);
+    // respirar: el pecho se infla un poco
+    float pecho = (1. - smoothstep(uCaja.w * .6, uCaja.w * 1.2, ax)) * smoothstep(.2, .4, h) * (1. - smoothstep(.55, .75, h));
+    q.xz *= 1. + pecho * .025 * sin(t * 2.4) * uAni.y;
+    // flotar + saltito (con aplastarse al caer)
+    float p = fract(t * .62), salto = uAni.z * max(0., sin(p * 6.2832)) * .16 * uCaja.z, aplasta = uAni.z * smoothstep(.45, .5, p) * (1. - smoothstep(.5, .62, p)) * .12;
+    q.y = uCaja.y + (q.y - uCaja.y) * (1. - aplasta) + uAni.y * sin(t * 1.9) * .025 * uCaja.z + uAni.y * .03 * uCaja.z + salto;
+    q.xz *= 1. + aplasta * .6;
+    q = mix(q, q0, suelo); nn = mix(nn, n0, suelo);
+  }
   mat4 hueso(float i){ int k = int(i); return mat4(texelFetch(uJ, ivec2(0, k), 0), texelFetch(uJ, ivec2(1, k), 0), texelFetch(uJ, ivec2(2, k), 0), texelFetch(uJ, ivec2(3, k), 0)); }
   void main(){ mat4 S = mat4(1.); if (uPiel > .5) S = hueso(jo.x) * pe.x + hueso(jo.y) * pe.y + hueso(jo.z) * pe.z + hueso(jo.w) * pe.w;
-    mat4 W = uM * S; vec4 w = W * vec4(p, 1.); vP = w.xyz; vN = mat3(W) * n; vG = vec4(mat3(W) * g.xyz, g.w); vT = t; gl_Position = uV * w; }`;
+    vec3 q = p, nn = n, gg = g.xyz; if (uMasc > .5) mascota(q, nn, gg);
+    mat4 W = uM * S; vec4 w = W * vec4(q, 1.); vP = w.xyz; vN = mat3(W) * nn; vG = vec4(mat3(W) * gg, g.w); vT = t; gl_Position = uV * w; }`;
   const FS = `#version 300 es
   precision highp float; in vec3 vP, vN; in vec2 vT; in vec4 vG; uniform sampler2D uC, uR, uMR; uniform vec3 uOjo, uL; uniform float uTan, uSuelo, uModo, uT; uniform vec3 uTinte; out vec4 o;
   vec3 cielo(vec3 d, float r){ vec3 c = mix(vec3(.05,.05,.06), vec3(.42,.40,.38), smoothstep(-.3, 1., d.y));
@@ -96,14 +122,19 @@
     reverencia: { Spine: [26, 0, 0], Spine1: [10, 0, 0], Head: [18, 0, 0], RightArm: [-30, 0, 8], RightForeArm: [-104, 64, 0], LeftArm: [16, 0, 4] },
   };
   const ANGULOS = new Set(Object.values(POSES_MX).flatMap((x) => Object.keys(x)).concat(['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Spine']));
-  let S = null;
-  async function montar(caja, { tinte = [1, .45, .1] } = {}) {
-    if (S) { S.cv.hidden = false; return S; }
+  let ACT = null; const INST = {};
+  // url = el .glb; mascota = animarla con código (sin esqueleto)
+  async function montar(caja, { tinte = [1, .45, .1], url = URL_GLB, mascota = false } = {}) {
+    if (INST[url]) { ACT = await INST[url]; ACT.cv.hidden = false; return ACT; }
+    let listo; INST[url] = new Promise((r) => { listo = r; });
+    try { const S = await crear(caja, tinte, url, mascota); ACT = S; listo(S); return S; } catch (e) { delete INST[url]; listo(null); throw e; }
+  }
+  async function crear(caja, tinte, url, mascota) {
     const cv = document.createElement('canvas'); cv.className = 'es-glb'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'El Caballero Ignis, modelo detallado');
     const gl = cv.getContext('webgl2', { antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
     if (!gl) throw new Error('Tu navegador no tiene WebGL2');
     caja.prepend(cv);
-    const m = await leerGLB(URL_GLB);
+    const m = await leerGLB(url);
     const prog = (() => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.linkProgram(p); return p; })();
     const u = (n) => gl.getUniformLocation(prog, n);
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -124,16 +155,17 @@
     const piso = gl.createVertexArray(); gl.bindVertexArray(piso); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); const y0 = m.min[1];
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, y0, -.5, .5, y0, -.5, .5, y0, .5, -.5, y0, -.5, .5, y0, .5, -.5, y0, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.vertexAttrib3f(1, 0, 1, 0); gl.vertexAttrib2f(2, 0, 0); gl.vertexAttrib4f(3, 1, 0, 0, 1);
-    const alto = m.max[1] - m.min[1], centro = [(m.min[0] + m.max[0]) / 2, m.min[1] + alto * .49, (m.min[2] + m.max[2]) / 2];
-    S = { cv, gl, cam: { gir: 0, alt: 6, zoom: 1, meta: { gir: 0, alt: 6, zoom: 1 } }, girar: false, grabando: false, tinte, modo: 0, antes: 0, pedido: 0,
+    const alto = m.max[1] - m.min[1], centro = [(m.min[0] + m.max[0]) / 2, m.min[1] + alto * (mascota ? .45 : .49), (m.min[2] + m.max[2]) / 2];
+    const S = { cv, gl, url, mascota, ani: [1, 1, 0, 1], cam: { gir: 0, alt: 6, zoom: 1, meta: { gir: 0, alt: 6, zoom: 1 } }, girar: false, grabando: false, tinte, modo: 0, antes: 0, pedido: 0,
       dibujar() {
         const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const e = Math.min(2, devicePixelRatio || 1);
         if (cv.width !== Math.round(w * e) || cv.height !== Math.round(h * e)) { cv.width = Math.round(w * e); cv.height = Math.round(h * e); }
         gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
-        const c = S.cam, D = alto * 2.3 * c.zoom, g = c.gir * rad, t = c.alt * rad, ojo = [centro[0] + Math.sin(g) * Math.cos(t) * D, centro[1] + Math.sin(t) * D, centro[2] + Math.cos(g) * Math.cos(t) * D];
+        const c = S.cam, D = Math.max(alto, (m.max[0] - m.min[0]) * 1.05) * (S.mascota ? 2.55 : 2.3) * c.zoom, g = c.gir * rad, t = c.alt * rad, ojo = [centro[0] + Math.sin(g) * Math.cos(t) * D, centro[1] + Math.sin(t) * D, centro[2] + Math.cos(g) * Math.cos(t) * D];
         const V = por(persp(30 * rad, cv.width / cv.height, alto * .1, alto * 12), mirar(ojo, centro)), M = (m.max[0] - m.min[0]) < (m.max[2] - m.min[2]) ? GIRO : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; // si viene mirando a +x, se gira para que mire a la cámara
         gl.useProgram(prog); gl.uniformMatrix4fv(u('uV'), false, V); gl.uniformMatrix4fv(u('uM'), false, M); gl.uniform3fv(u('uOjo'), ojo); gl.uniform3fv(u('uL'), norm([-.45, .8, .55])); gl.uniform3fv(u('uTinte'), S.tinte);
         if (m.piel) S.huesos();
+        gl.useProgram(prog); gl.uniform1f(u('uMasc'), S.mascota ? 1 : 0); gl.uniform1f(u('uTm'), performance.now() / 1000); gl.uniform4fv(u('uAni'), S.ani); gl.uniform4f(u('uCaja'), m.max[0], m.min[1], alto, m.max[0] * .4);
         gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uR'), 1); gl.uniform1i(u('uMR'), 2); gl.uniform1i(u('uJ'), 3); gl.uniform1f(u('uPiel'), m.piel ? 1 : 0); gl.uniform1f(u('uTan'), m.tan && m.relieve ? 1 : 0);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform1f(u('uSuelo'), 1); gl.bindVertexArray(piso); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
@@ -163,6 +195,7 @@
         S.pedido = 0; const dt = Math.min(60, t - (S.antes || t)); S.antes = t; const c = S.cam, k = 1 - Math.exp(-dt / 120); let sigue = false;
         if (S.girar) { c.meta.gir -= dt * .02; sigue = true; }
         if (S.grabando) sigue = true; // grabando video: dibujar cada cuadro
+        if (S.mascota && !matchMedia('(prefers-reduced-motion: reduce)').matches) sigue = true; // la mascota siempre se mueve
         if (S.modo === 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) sigue = true; // el holograma se mueve
         if (m.piel) { // los huesos van suaves hacia la pose elegida
           for (const h of ANGULOS) { const a = S.ang[h] || [0, 0, 0], b = S.meta[h] || [0, 0, 0], n = a.map((v, i) => v + (b[i] - v) * k); if (n.some((v, i) => Math.abs(b[i] - v) > .05)) sigue = true; S.ang[h] = n; }
@@ -189,5 +222,5 @@
     S.dibujar();
     return S;
   }
-  window.EstudioGLB = { montar, get S() { return S; } };
+  window.EstudioGLB = { montar, get S() { return ACT; } };
 })();
