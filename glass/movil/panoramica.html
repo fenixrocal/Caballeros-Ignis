@@ -1,0 +1,29 @@
+<!doctype html><!-- Copia de las pantallas del celular de Ignis Glass para usarlas por el puente. © Caballeros Ignis, todos los derechos reservados (ver LICENSE). No editar aquí: se arma con programas/puente/armar-app.js --><html lang="es" data-tema="forja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ignis Glass · Panorámica</title>
+<link rel="icon" href="../tema/logo.webp"><link rel="stylesheet" href="../tema/colores.css?v=202612262052"><link rel="stylesheet" href="../movil/movil.css?v=202612262052"><link rel="stylesheet" href="../movil/cabina.css?v=202612262052">
+<style>
+ body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .pz-barra{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.4rem .6rem;border-bottom:1px solid #3a2c22;background:#140f0c}
+ .pz-barra img{width:30px;height:30px}.pz-barra b{color:#ffd27a;margin-right:.4rem}
+ .pz-barra button,.pz-barra select,.pz-barra a{min-height:40px;padding:.2rem .7rem;border-radius:10px;border:1px solid #3a2c22;background:#1e1814;color:#f3ece6;font:600 .9rem system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center}
+ .pz-barra button.on{border-color:#e67e22;color:#ffd27a}
+ #pz-dot{width:10px;height:10px;border-radius:50%;background:#7a2b2b;margin-left:auto}#pz-dot.on{background:#3fbf6a}
+ .pz{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:.6rem;padding:.6rem;min-height:0}
+ .pz.uno{grid-template-columns:1fr}.pz.ancho1{grid-template-columns:2fr 1fr}.pz.ancho2{grid-template-columns:1fr 2fr}
+ .pz-lado{display:flex;flex-direction:column;gap:.4rem;min-width:0;min-height:0}
+ .pz-lado select{min-height:40px;font-size:16px;border-radius:10px;border:1px solid #3a2c22;background:#1e1814;color:#f3ece6;padding:0 .5rem}
+ .pz-lado section{flex:1;min-height:0}
+ #pz-aviso{padding:.4rem .8rem;color:#ffd27a;font:600 .9rem system-ui,sans-serif}
+ @media (max-aspect-ratio:3/2){body{height:auto;overflow:auto}.pz{grid-template-columns:1fr;grid-template-rows:none}.pz-lado section{min-height:70vh}}
+</style>
+<div class="pz-barra" role="toolbar" aria-label="Modo panorámico">
+ <img src="../tema/logo.webp" alt=""><b>Panorámica</b>
+ <span id="pz-oficios"></span>
+ <button type="button" data-ancho="" class="on" title="Mitad y mitad">◧◨</button><button type="button" data-ancho="ancho1" title="Más grande el izquierdo">◧ ancho</button><button type="button" data-ancho="ancho2" title="Más grande el derecho">ancho ◨</button><button type="button" data-ancho="uno" title="Un solo panel">▣ uno</button>
+ <a href="../">↩ Volver</a><i id="pz-dot" title="Conexión con el PC"></i>
+</div>
+<div id="pz-aviso" hidden></div>
+<main class="pz" id="pz"><div class="pz-lado"><select id="pz-s0" aria-label="Panel izquierdo"></select><section id="pz-p0"></section></div><div class="pz-lado"><select id="pz-s1" aria-label="Panel derecho"></select><section id="pz-p1"></section></div></main>
+<small style="text-align:center;padding:.3rem;color:#cdbfb2">Proyecto de fans no oficial: no está respaldado ni recibe soporte de RSI ni de CIG</small>
+<div id="msg" role="status" hidden></div>
+<script src="../puente.js?v=202612262052"></script><script src="../icons.js?v=202612262052"></script><script src="../movil/cabina.js?v=202612262052"></script><script src="../movil/alertas.js?v=202612262052"></script><script src="../movil/panoramica.js?v=202612262052"></script></html>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{})</script>

@@ -1,0 +1,11 @@
+/* Temas de Caballeros Ignis. Solo aspecto: la logica vive en app.js. */
+@font-face{font-family:Inter;font-weight:400;src:url(../fuentes/Inter_400Regular.ttf)}
+@font-face{font-family:Inter;font-weight:700;src:url(../fuentes/Inter_700Bold.ttf)}
+@font-face{font-family:"Space Grotesk";font-weight:700;src:url(../fuentes/SpaceGrotesk_700Bold.ttf)}
+@font-face{font-family:Oswald;font-weight:700;src:url(../fuentes/Oswald_700Bold.ttf)}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(../fuentes/BarlowCondensed_700Bold.ttf)}
+:root{color-scheme:dark;--ok:#83E7A0;--warn:#FFCE66;--bad:#FF647D;--tit:"Space Grotesk"}
+:root,[data-tema=forja]{--bg:#100E0C;--p:#1A1511;--p2:#221B15;--in:#261E18;--l:#523D2C;--t:#F5EEE4;--m:#C1B2A2;--m2:#A0917F;--a:#FFAA4A;--a2:#B76D2B;--ar:255,170,74;--a2r:183,109,43;--b:#E6A14D;--bt:#201108;--c1:#564230;--c2:#211A16;--r:7px;--rc:25px;--kr:8px;--img:url(../tema/forja.webp);--esq:url(../tema/forja-esq.webp)}
+[data-tema=nexo]{--bg:#0B1118;--p:#101B25;--p2:#172633;--in:#192B38;--l:#2B4859;--t:#EDF5FA;--m:#B2C7D5;--m2:#91A9B8;--a:#5ADAE8;--a2:#279BAC;--ar:90,218,232;--a2r:39,155,172;--b:#EABA70;--bt:#1E190E;--c1:#9DAFB9;--c2:#405861;--r:9px;--rc:17px;--img:url(../tema/nexo.webp);--esq:url(../tema/nexo-esq.webp)}
+[data-tema=bastion]{--bg:#0C1013;--p:#151C20;--p2:#1C252A;--in:#252E33;--l:#39494F;--t:#F1F4F4;--m:#BBC9CC;--m2:#90A3A5;--a:#F2BF68;--a2:#A47D43;--ar:242,191,104;--a2r:164,125,67;--b:#FFBC58;--bt:#1D170C;--c1:#48555B;--c2:#1A252B;--r:3px;--rc:8px;--kr:3px;--tit:Oswald;--img:url(../tema/bastion.webp);--esq:url(../tema/bastion-esq.webp)}
+[data-tema=clasico]{--bg:#0e1216;--p:#161c22;--p2:#1f272f;--in:#1f272f;--l:#2d3842;--t:#e8eef3;--m:#93a1ad;--m2:#93a1ad;--a:#4cc9f0;--a2:#4cc9f0;--ar:76,201,240;--a2r:76,201,240;--b:#4cc9f0;--bt:#04212b;--c1:#e9e9e7;--c2:#d8d8d5;--r:6px;--rc:26px;--kr:9px;--tit:Inter;--img:none;--esq:none}

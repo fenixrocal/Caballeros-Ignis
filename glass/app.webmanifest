@@ -1,0 +1,25 @@
+{
+ "name": "Ignis Glass",
+ "short_name": "Ignis Glass",
+ "description": "Los paneles de tu nave en el celular, conectados a tu PC por el puente de la Orden.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#100E0C",
+ "theme_color": "#100E0C",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "movil/icono.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.webp",
+   "sizes": "512x512",
+   "type": "image/webp",
+   "purpose": "any"
+  }
+ ]
+}

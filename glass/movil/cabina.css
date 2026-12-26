@@ -1,0 +1,29 @@
+/* 🛩️ Cabinas de Ignis Glass (móvil y constructor). Diseño propio; colores de los tres temas. */
+.cab,#panel.cab{position:relative;display:grid!important;grid-template:repeat(var(--cf),minmax(0,1fr))/repeat(var(--cc),minmax(0,1fr))!important;gap:6px;min-height:0;min-width:0;height:100%}
+.cab .cp{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:12px;background:linear-gradient(160deg,#ffffff14,#ffffff06);border:1px solid #ffffff22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;color:var(--t);text-align:center}
+.cab .cp i{font:700 11px/1.1 "Barlow Condensed";letter-spacing:.07em;color:var(--m);text-transform:uppercase;font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cab .cp b.v,.cab .cp em.v{font:700 clamp(16px,4.2vmin,34px)/1 "Barlow Condensed";font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cab .cp small{font:700 10px "Barlow Condensed";color:var(--m2)}
+.cab .cp p{margin:0;font:400 12px/1.3 Inter;color:var(--m)}
+.cab .cp.sin .v{color:var(--m2)!important}.cab .cp.sin{border-style:dashed}
+.cab svg{width:100%;height:100%;min-height:0;flex:1 1 auto}
+.cab .tr{fill:none;stroke:#ffffff26;stroke-width:7;stroke-linecap:round}
+.cab .fl{fill:none;stroke:var(--a);stroke-width:7;stroke-linecap:round;stroke-dasharray:0 200;transition:stroke-dasharray .35s}
+.cab [data-n=mid] .fl,.cab [data-n=mid] .bar b{stroke:var(--warn);background:var(--warn)}.cab [data-n=bad] .fl,.cab [data-n=bad] .bar b{stroke:var(--bad);background:var(--bad)}
+.cab svg text.v{fill:var(--t);font:700 19px "Barlow Condensed";text-anchor:middle}.cab svg text.u{fill:var(--m);font:700 9px "Barlow Condensed";text-anchor:middle}
+.cab .t-barra{align-items:stretch;justify-content:center;gap:4px;padding:6px 10px}.cab .t-barra i{text-align:left}
+.cab .bar{height:10px;border-radius:6px;background:#ffffff1f;overflow:hidden}.cab .bar b{display:block;height:100%;width:0;background:var(--a);transition:width .35s}
+.cab .t-barra em.v{font-size:clamp(12px,2.6vmin,18px);text-align:right}
+.cab .tk{stroke:var(--m);stroke-width:1.4}.cab svg text.cl{fill:var(--a);font:700 11px "Barlow Condensed";text-anchor:middle}
+.cab .rosa{transition:transform .25s}.cab .ag{fill:var(--a)}
+.cab .t-luz{flex-direction:row;justify-content:flex-start;gap:8px;padding:4px 10px}.cab .t-luz i{color:var(--t)}
+.cab .dot{flex:0 0 14px;height:14px;border-radius:50%;background:#ffffff26;box-shadow:inset 0 0 0 1px #0006}
+.cab [data-n=ok] .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}.cab [data-n=mid] .dot{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.cab [data-n=bad] .dot{background:var(--bad);box-shadow:0 0 12px var(--bad);animation:cabp 1s steps(2,jump-none) infinite}.cab [data-n=off] .dot{background:#ffffff2e}
+@keyframes cabp{50%{opacity:.35}}
+.cab .t-boton{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.cab .t-boton svg{flex:0 1 34px;width:34px;color:var(--a)}
+.cab .t-boton svg path,.cab .t-boton svg circle,.cab .t-boton svg ellipse{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.cab .t-boton svg .F{fill:currentColor!important;stroke:none!important}
+.cab .t-boton span{font:700 13px/1.1 "Barlow Condensed";letter-spacing:.03em}
+.cab .t-texto{background:none;border-style:dashed}
+.cab .demo{position:absolute;top:4px;right:6px;z-index:3;padding:2px 9px;border-radius:999px;background:#2a1a10;border:1px solid var(--a);color:var(--a);font:700 11px "Barlow Condensed";letter-spacing:.08em;pointer-events:none}
+.cab .rz{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--a) 50%);border-radius:0 0 12px 0;text-decoration:none}
