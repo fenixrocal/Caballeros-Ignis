@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-25T21:01:36.589Z",
+ "actualizado": "2026-12-26T02:12:53.352Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -159,9 +159,12 @@
      },
      "casco-the-butcher-helmet": {
       "normal": 1
+     },
+     "casco-voidripper-sea-shiver-helmet": {
+      "normal": 1
      }
     },
-    "fichas": 10,
+    "fichas": 15,
     "ins": [
      "primera-carta",
      "trato-cumplido"
@@ -219,9 +222,15 @@
       "ignis": 1,
       "holo": 1,
       "normal": 1
+     },
+     "casco-stirling-exploration-helmet": {
+      "normal": 1
+     },
+     "acc-lh86-pistol-magazine-25-cap": {
+      "normal": 1
      }
     },
-    "fichas": 100,
+    "fichas": 85,
     "ins": [
      "primera-carta",
      "alquimista-holo"
@@ -235,5 +244,6 @@
    },
    "desde": "2026-08"
   }
- ]
+ ],
+ "mercado": []
 }
