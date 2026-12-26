@@ -163,6 +163,12 @@
      "url": "guia-valakkar.html",
      "nivel": "Avanzado",
      "resumen": "De los Centros de Datos Farro (Pyro IV) a los Complejos Lázaro y la pelea contra el Apex en Pyro I, con mapas."
+    },
+    {
+     "titulo": "⚔️ Operaciones especiales",
+     "url": "operaciones.html",
+     "nivel": "Avanzado",
+     "resumen": "Todas las guías de jefes, zonas disputadas y eventos en un solo lugar."
     }
    ]
   },

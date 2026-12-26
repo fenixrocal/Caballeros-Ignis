@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operaciones especiales · Academia · Caballeros Ignis</title>
+  <meta name="description" content="Guías avanzadas de Caballeros Ignis para Star Citizen: jefes, zonas disputadas y eventos, paso a paso y con qué llevar.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Operaciones especiales · Academia">
+  <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir/historia.jpg">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612301900">
+  <script src="ajustes.js?v=202612301900"></script>
+  <script src="comun.js?v=202612301900"></script>
+  <script src="aplicar.js?v=202612301900"></script>
+  <style>
+    .op-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1rem; margin: 1rem 0 1.4rem; }
+    .op-carta { display: flex; flex-direction: column; gap: .5rem; border: 1px solid var(--borde); border-radius: 16px; padding: 1rem 1.1rem; background: var(--tarjeta); color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+    a.op-carta:hover, a.op-carta:focus-visible { border-color: var(--principal); transform: translateY(-2px); }
+    .op-carta h3 { margin: 0; font-size: 1.15rem; }
+    .op-carta p { margin: 0; color: var(--suave); }
+    .op-etq { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .op-etq span { font-size: .8rem; border: 1px solid var(--borde-campo); border-radius: 999px; padding: .1rem .55rem; color: var(--suave); }
+    .op-etq .rojo { border-color: #ff6b6b; color: #ffb3b3; }
+    .op-ir { margin-top: auto; font-weight: 700; color: var(--principal); }
+    .op-pronto { opacity: 1; border-style: dashed; }
+    .op-pronto h3 { color: var(--suave); }
+    .op-regla { border-left: 3px solid var(--principal); padding: .3rem 0 .3rem 1rem; color: var(--suave); }
+    @media (prefers-reduced-motion: reduce) { .op-carta { transition: none; } a.op-carta:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>⚔️ Operaciones especiales</h1>
+      <p>Academia · Guías para lo difícil: jefes, zonas disputadas y eventos. Para ir en grupo, con el equipo listo y sabiendo qué viene.</p>
+    </div>
+  </div>
+  <main>
+    <div class="contenido">
+      <h2>🔥 Guías listas</h2>
+      <div class="op-rejilla">
+        <a class="op-carta" href="guia-valakkar.html">
+          <h3>🦖 El Apex Valakkar</h3>
+          <div class="op-etq"><span class="rojo">🔴 Avanzado</span><span>Jefe</span><span>Pyro</span><span>Grupo recomendado</span></div>
+          <p>De los Centros de Datos Farro de Pyro IV a los Complejos Lázaro y la torre de invocación en Pyro I. Con mapas de MrKraken.</p>
+          <span class="op-ir">Leer la guía →</span>
+        </a>
+        <a class="op-carta" href="hangar.html#rutas-compboards">
+          <h3>🚪 Zonas disputadas y Executive Hangar</h3>
+          <div class="op-etq"><span class="rojo">🔴 Avanzado</span><span>PvP y PvE</span><span>Pyro</span><span>Tarjetas y Compboards</span></div>
+          <p>Qué puertas abre cada tarjeta, la ruta a cada Compboard, qué llevar, cómo repartirse en grupo y los errores que más cuestan.</p>
+          <span class="op-ir">Ver las rutas →</span>
+        </a>
+        <a class="op-carta" href="hangar.html#mapas-zonas">
+          <h3>🗺️ Mapas de las zonas</h3>
+          <div class="op-etq"><span>Checkmate</span><span>Orbituary</span><span>Ruin</span><span>PYAM</span></div>
+          <p>Los mapas de cada estación de la Star Citizen Wiki (CC BY-SA 4.0) y los relojes de las impresoras y de la puerta del Vault.</p>
+          <span class="op-ir">Abrir los mapas →</span>
+        </a>
+      </div>
+
+      <h2>🔮 Próximamente</h2>
+      <div class="op-rejilla">
+        <div class="op-carta op-pronto">
+          <h3>🐛 Nidos y criaturas de cuevas</h3>
+          <p>Cuando algún Caballero la haga y nos cuente cómo le fue.</p>
+        </div>
+        <div class="op-carta op-pronto">
+          <h3>🛰️ Eventos de la galaxia</h3>
+          <p>Los eventos grandes de cada parche, explicados en cuanto salgan.</p>
+        </div>
+      </div>
+
+      <p class="op-regla">📣 ¿Hiciste una operación difícil y quieres que salga aquí? Cuéntala en el Discord de la Orden con tus capturas. Solo publicamos mapas o imágenes de otros jugadores con su permiso o con licencia libre, y siempre con su crédito.</p>
+    </div>
+  </main>
+</body>
+</html>
