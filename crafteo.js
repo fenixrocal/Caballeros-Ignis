@@ -271,6 +271,10 @@ function pintarBps() {
   mas.textContent = `Ver más (${num(lista.length - mostrarBp)} más)`;
 }
 const clavesMat = new Map(), tiposMat = new Map(), rarezasMat = new Map();
+// Recursos que no salen en la minería (26 de diciembre de 2026): el RMC es de chatarrería; los demás, especiales.
+// Aluminum es el Aluminium de la minería escrito de otra forma. No se les inventa rareza.
+const ALIAS_MAT = { aluminum: 'aluminium' };
+const TIPO_FIJO = { 'recycled material composite': 'Chatarrería (salvamento)', 'pressurized ice': 'Especiales', widow: 'Especiales', elespo: 'Especiales' };
 function pintarMateriales() {
   const q = normalizar(document.getElementById('q-material').value);
   const cuenta = new Map(), esRecurso = new Set();
@@ -279,8 +283,9 @@ function pintarMateriales() {
     for (const i of b.ingredientes) for (const o of i.opciones) { usados.add(o.nombre); if (o.recurso) esRecurso.add(o.nombre); }
     for (const n of usados) cuenta.set(n, (cuenta.get(n) || 0) + 1);
   }
-  const tipo = n=>tiposMat.get(normalizar(n)) || (esRecurso.has(n)?'Otros recursos':'Objetos y piezas');
-  const rar = n=>rarezasMat.get(normalizar(n)) || 'Sin rareza verificada';
+  const k2 = (n) => ALIAS_MAT[normalizar(n)] || normalizar(n);
+  const tipo = n=>tiposMat.get(k2(n)) || TIPO_FIJO[normalizar(n)] || (esRecurso.has(n)?'Otros recursos':'Objetos y piezas');
+  const rar = n=>rarezasMat.get(k2(n)) || 'Sin rareza verificada';
   const [grupo,rareza,orden]=['tipo-mat','rar-mat','orden-mat'].map(id=>document.getElementById(id).value);
   const lista=[...cuenta].filter(([n])=>(!q||normalizar(n).includes(q))&&(!grupo||tipo(n)===grupo)&&(!rareza||rar(n)===rareza));
   const ranking=[...new Set(rarezasMat.values()),'Sin rareza verificada'];
