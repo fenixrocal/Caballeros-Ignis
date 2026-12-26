@@ -162,11 +162,31 @@
   const MOD = Ignis3D.modelos.caballero, FONDOS = {
     fuego: ['#2a1208', '#0b0705', '#ff7a1a'], noche: ['#06121c', '#020508', '#38c6ff'], estudio: ['#5a5650', '#2a2825', '#ffffff'], salon: ['#1d140c', '#080605', '#d8a24a'], vacio: null,
   };
-  let est = { fondo: 'fuego', pose: 'firme', girar: false, caminar: false, zoom: .78 };
+  let est = { fondo: 'fuego', pose: 'firme', girar: false, caminar: false, zoom: .78, modelo: 'detallado' };
   try { Object.assign(est, JSON.parse(localStorage.getItem('estudio-ignis')) || {}); } catch {}
   const guardar = () => { try { localStorage.setItem('estudio-ignis', JSON.stringify(est)); } catch {} };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  // ✨ El modelo detallado (estudio-glb.js: el Caballero que hizo el dueño) o el hecho con código (con poses)
+  let G = null;
+  const detallado = () => est.modelo === 'detallado' && G;
+  async function usarModelo(m) {
+    est.modelo = m; guardar();
+    document.querySelectorAll('[data-modelo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modelo === m)));
+    if (m === 'detallado' && window.EstudioGLB) {
+      $('es-cargando').hidden = false;
+      try { G = await EstudioGLB.montar(caja3, { tinte: rgb((FONDOS[est.fondo] || FONDOS.estudio)[2]) }); G.girar = est.girar && !quieto; G.pedir(); }
+      catch (e) { G = null; est.modelo = 'codigo'; $('es-aviso').hidden = false; $('es-aviso').textContent = '⚠️ No pude abrir el modelo detallado (' + e.message + '). Te muestro el hecho con código.'; }
+      $('es-cargando').hidden = true;
+    }
+    const det = est.modelo === 'detallado' && G;
+    V.canvas.hidden = !!det; if (G) G.cv.hidden = !det;
+    document.querySelectorAll('[data-pose], #es-caminar').forEach((b) => { b.disabled = !!det || (b.id === 'es-caminar' && quieto); });
+    $('es-poses-nota').hidden = !det;
+    if (!det) animar();
+  }
   function fondo() {
     const f = FONDOS[est.fondo];
+    if (G) { G.tinte = rgb((f || FONDOS.estudio)[2]); G.pedir(); }
     caja3.style.background = f ? `radial-gradient(ellipse at 50% 38%, ${f[0]} 0%, ${f[1]} 72%)` : 'repeating-conic-gradient(#2a2622 0% 25%, #1b1815 0% 50%) 50% / 24px 24px';
     document.querySelectorAll('[data-fondo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fondo === est.fondo)));
   }
@@ -205,25 +225,27 @@
 
   // 🖼️ Guardar foto (PNG del tamaño de la vista ×2, con el fondo elegido o transparente)
   function foto() {
-    V.alDibujar = () => {
+    const fuente = detallado() ? G.cv : V.canvas;
+    const sacar = () => {
       V.alDibujar = null;
-      const c = document.createElement('canvas'); c.width = V.canvas.width; c.height = V.canvas.height; const x = c.getContext('2d'), f = FONDOS[est.fondo];
+      const c = document.createElement('canvas'); c.width = fuente.width; c.height = fuente.height; const x = c.getContext('2d'), f = FONDOS[est.fondo];
       if (f) { const g = x.createRadialGradient(c.width / 2, c.height * .38, 0, c.width / 2, c.height * .38, Math.max(c.width, c.height) * .75); g.addColorStop(0, f[0]); g.addColorStop(1, f[1]); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
-      x.drawImage(V.canvas, 0, 0);
+      x.drawImage(fuente, 0, 0);
       x.font = `700 ${Math.round(c.height * .03)}px system-ui, sans-serif`; x.fillStyle = 'rgba(255,210,122,.85)'; x.textAlign = 'right';
       x.fillText('🔥 Caballeros Ignis', c.width - c.height * .03, c.height - c.height * .03);
-      c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `caballero-ignis-${est.pose}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+      c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `caballero-ignis-${detallado() ? 'detallado' : est.pose}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
     };
-    V.pedir();
+    if (detallado()) { G.dibujar(); sacar(); } else { V.alDibujar = sacar; V.pedir(); }
   }
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.pose) elegirPose(b.dataset.pose);
+    if (b.dataset.modelo) usarModelo(b.dataset.modelo);
+    else if (b.dataset.pose) elegirPose(b.dataset.pose);
     else if (b.dataset.fondo) { est.fondo = b.dataset.fondo; guardar(); fondo(); }
-    else if (b.dataset.vista) { V.camara(b.dataset.vista); animar(); }
-    else if (b.dataset.zoom) { acercar(Number(b.dataset.zoom)); }
-    else if (b.id === 'es-girar') { est.girar = !est.girar; b.setAttribute('aria-pressed', String(est.girar)); guardar(); animar(); }
+    else if (b.dataset.vista) { if (detallado()) G.vista(b.dataset.vista); else { V.camara(b.dataset.vista); animar(); } }
+    else if (b.dataset.zoom) { if (detallado()) G.acercar(Number(b.dataset.zoom)); else acercar(Number(b.dataset.zoom)); }
+    else if (b.id === 'es-girar') { est.girar = !est.girar; b.setAttribute('aria-pressed', String(est.girar)); guardar(); if (G) { G.girar = est.girar && !quieto; G.pedir(); } animar(); }
     else if (b.id === 'es-caminar') { est.caminar = !est.caminar; b.setAttribute('aria-pressed', String(est.caminar)); guardar(); animar(); }
     else if (b.id === 'es-foto') foto();
   });
@@ -232,5 +254,6 @@
   if (quieto) { $('es-girar').disabled = $('es-caminar').disabled = true; $('es-quieto').hidden = false; }
   Object.assign(pose, clon(POSES[est.pose] || POSES.firme)); elegirPose(est.pose in POSES ? est.pose : 'firme');
   new ResizeObserver(() => V.pedir()).observe(V.canvas);
+  usarModelo(est.modelo === 'codigo' ? 'codigo' : 'detallado');
   window.EstudioIgnis = { V, POSES, pose: (n) => elegirPose(n) };
 })();
