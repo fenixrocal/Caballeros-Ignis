@@ -131,10 +131,14 @@
   // ---------- Estadísticas ----------
   // Las barras comparan con las armas del mismo tipo (un francotirador con otros francotiradores)
   const MAX = new Map();
+  // ⚠️ Datos atípicos (anexo 02, 26 de diciembre de 2026): valores que no tienen sentido para un arma de mano
+  // (cargador en 0 o de 9999 balas, daño de decenas de miles). Se muestran marcados «por verificar» y no cuentan
+  // para el largo de las barras; no se corrigen a mano.
+  const atipico = (k, v) => v != null && ((k === 'cargador' && (v <= 0 || v >= 9999)) || ((k === 'dano' || k === 'dps') && v >= 20000));
   const maxDe = (a, k) => {
     const clave = `${a.tipo}|${k}`;
     if (!MAX.has(clave)) {
-      const vals = D.armas.filter((x) => x.base && x.tipo === a.tipo).map((x) => x.st[k] || 0);
+      const vals = D.armas.filter((x) => x.base && x.tipo === a.tipo && !atipico(k, x.st[k])).map((x) => x.st[k] || 0);
       MAX.set(clave, Math.max(1, ...vals) * (vals.length > 1 ? 1 : 1.25));
     }
     return MAX.get(clave);
@@ -210,6 +214,7 @@
     const filas = STATS.map(([k, t, unidad, menos]) => {
       const b = a.st[k], e = st[k];
       if (b == null) return `<div class="ar-stat"><h4>${t}</h4><p class="ar-aviso">Sin dato</p></div>`;
+      if (atipico(k, b)) return `<div class="ar-stat"><h4>${t}</h4><p class="ar-aviso" title="Así viene en los datos del juego, pero no tiene sentido para un arma de mano. Puede ser un dato de prueba o de otro modo de disparo.">⚠️ Dato atípico: ${num(b, 0)} · por verificar en el juego</p></div>`;
       const ancho = (v) => Math.max(3, Math.min(100, (v / maxDe(a, k)) * 100));
       const dif = b ? (e - b) / b : 0;
       const cambio = Math.abs(dif) < 0.005 ? '' : `<span class="ar-cambio ${(dif < 0) === Boolean(menos) ? 'mejor' : 'peor'}">${dif > 0 ? '+' : '−'}${num(Math.abs(dif) * 100, 0)} %</span>`;
