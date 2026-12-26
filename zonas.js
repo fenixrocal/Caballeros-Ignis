@@ -58,7 +58,7 @@
   const caja = document.getElementById('zonas');
   if (!caja) return;
   caja.innerHTML = ZONAS.map((z) => `
-    <section class="tarjeta zona">
+    <section class="tarjeta zona" id="zona-${z.id}" style="scroll-margin-top:100px">
       <h3>${esc(z.nombre)}</h3>
       <p class="zona-nota">${esc(z.nota)}</p>
       ${z.puerta ? `
@@ -88,6 +88,24 @@
         </div>`).join('')}
     </section>`).join('');
 
+  const indice=document.createElement('nav');
+  indice.className='tarjeta';
+  indice.style.marginBlock='1rem';
+  indice.innerHTML=`<h3>Pyro · Panel de zonas</h3>
+    <p class="nota">Esquema de objetivos, sin distancias ni rutas físicas. Los planos por nivel y la versión de los recorridos están pendientes de verificación. Elige un punto para ir a su reloj. Inícialo al usar la impresora o al cerrar la puerta.</p>
+    ${ZONAS.map(z=>{
+      const puntos=[...document.querySelectorAll('#zona-'+z.id+' .zt')];
+      const nombres=[...(z.puerta?['Puerta de The Vault']:[]),...z.grupos.flatMap(g=>g.items)];
+      const placas=COMPBOARDS.filter(c=>c.donde===z.nombre).map(c=>c.n);
+      return `<div style="border-top:1px solid #644327;padding:.7rem 0"><a href="#zona-${z.id}"><b>${esc(z.nombre)}</b></a> · ${esc(z.grupos[0].titulo)}
+        ${placas.length?` · <a href="#compboards">Compboards ${placas.join(', ')}</a>`:''}
+        <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem">${puntos.map((p,i)=>{
+          p.id='timer-'+p.dataset.id;p.style.scrollMarginTop='120px';
+          return `<a class="boton secundario chico" href="#${p.id}">${esc(nombres[i])}</a>`;
+        }).join('')}</div></div>`;
+    }).join('')}<a href="explorador.html?sistema=Pyro">← Explorador de Pyro</a>`;
+  caja.before(indice);
+  if(/^#(zona|timer)-/.test(location.hash))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
   const cbCaja = document.getElementById('compboards');
   function pintarCompboards() {
     cbCaja.innerHTML = COMPBOARDS.map((c) => `

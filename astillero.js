@@ -1296,13 +1296,13 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612290703'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612290704'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
     c.innerHTML = '<p class="nota">Abriendo la bodega…</p>'; enlaceCarga();
     const bien = await cargarC3(); if (tab !== 'carga') return;
-    if (!bien || !window.IgnisCarga.montar(c, { naves: D.naves, a: CG.a, b: CG.b, alCambiar: (a, b) => { CG.a = a; CG.b = b || null; enlaceCarga(); } })) c.innerHTML = carga(D.naves.find((n) => n.id === CG.a)) + '<p class="nota">Este navegador no pudo abrir el 3D; aquí van las bodegas en dibujo.</p>';
+    if (!bien || !window.IgnisCarga.montar(c, { version:D.version, naves: D.naves, a: CG.a, b: CG.b, alCambiar: (a, b) => { CG.a = a; CG.b = b || null; enlaceCarga(); } })) c.innerHTML = carga(D.naves.find((n) => n.id === CG.a)) + '<p class="nota">Este navegador no pudo abrir el 3D; aquí van las bodegas en dibujo.</p>';
   }
   const apagar3D = () => { if (VS.motor) { try { window.IgnisVS3D.destruir(); } catch {} VS.motor = false; } };
   const azarF = (n) => { const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
@@ -1843,6 +1843,11 @@
     desdeEnlace();
     addEventListener('hashchange', () => {
       // Desde el menú (VS Ignis 3D, Carga 3D) estando ya en el Astillero
+      if (location.hash.startsWith('#carga=')) {
+        const ids = new URLSearchParams(location.hash.slice(1)).get('carga').split(',');
+        [CG.a,CG.b]=ids; tab='carga'; abierta=null; window.scrollTo(0,0);
+        return pintar();
+      }
       if (location.hash === '#vs' || location.hash === '#carga') { tab = location.hash.slice(1); abierta = null; window.scrollTo(0, 0); return pintar(); }
       if (location.hash.startsWith('#comparar')) { deCmp(); abierta = null; scrollTo(0, 0); return pintar(); }
       if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace();

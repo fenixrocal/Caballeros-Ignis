@@ -23,6 +23,10 @@
   const rango = (r, met) => { const c = D.calidad?.[CAL[met]]; const q = c?.[r.rareza]?.default ?? c?.default; return q ? `${num(q.min)}–${num(q.max)}` : '—'; };
 
   function armar() {
+    for(const info of window.AtlasIgnis?.lugares || []){
+      const k=info.sistema+'|'+info.lugar;
+      LUG.set(k,{...info,k,recursos:[]});
+    }
     for (const m of D.minerales) {
       for (const [met, l] of Object.entries(m.lugares || {})) {
         for (const x of l) {
@@ -40,7 +44,7 @@
     const v = visibles(l);
     const clase = l.tipo === 'moon' ? 'luna' : ['belt', 'lagrange', 'cluster'].includes(l.tipo) ? 'cint' : l.tipo === 'cave' ? 'cueva' : '';
     const top = est.min && v[0] ? `<span class="ex-top">${num(v[0].rocas * 100)} %</span>` : '';
-    return `<button type="button" class="ex-l${est.lugar === l.k ? ' on' : ''}${(est.act || est.min) && !v.length ? ' apagado' : ''}" data-l="${esc(l.k)}" title="${esc(l.lugar)}">${top}<span class="ex-esfera ${clase}" style="--h:${tono(l.lugar)}"></span><b>${esc(corto(l.lugar))}</b><small>${esc(TIPO[l.tipo] || l.tipo)} · ${v.length} ${v.length === 1 ? 'recurso' : 'recursos'}</small></button>`;
+    return `<button type="button" class="ex-l${est.lugar === l.k ? ' on' : ''}${(est.act || est.min) && !v.length ? ' apagado' : ''}" data-l="${esc(l.k)}" title="${esc(l.lugar)}">${top}<span class="ex-esfera ${clase}" style="--h:${tono(l.lugar)}"></span><b>${esc(corto(l.lugar))}</b><small>${esc(TIPO[l.tipo] || l.tipo)} · ${l.fuente&&!l.recursos.length?'Minería sin datos':v.length+' '+(v.length===1?'recurso':'recursos')}</small></button>`;
   }
 
   function mapa() {
@@ -62,6 +66,13 @@
       if (est.min) return mejores();
       return `<div class="tarjeta"><h2>👆 Toca un lugar</h2><p>Verás todo lo que se mina ahí: con nave 🚀, con ROC 🚙 o a mano ⛏️, qué parte de las rocas lo traen y su rareza.</p><p class="nota">O escribe un mineral arriba y te digo dónde hay más.</p></div>`;
     }
+    if(l.fuente && !l.recursos.length)return `<div class="tarjeta"><button type="button" class="boton secundario chico" data-sis="${esc(l.sistema)}">← Volver al sistema</button>
+      <h2>${esc(l.lugar)}</h2><span class="chip">${esc(l.version)} · Planeta</span>
+      <p>En el mapa del juego busca un <b>Guild Hall</b> y traza una ruta al asentamiento. Allí puedes consultar los contratos de carrera. Los encargos personales se encuentran en los centros locales.</p>
+      <h3>Exploración</h3><p>Los sectores agrupan asentamientos y puntos de interés. Faltan coordenadas verificadas de los sectores, las cuevas y los yacimientos. El dibujo orbital es esquemático.</p>
+      <p class="nota">Sin registros mineros en este catálogo. Ningún filtro confirma la ausencia de recursos.</p>
+      <p><a href="${l.guia}">Guía de Nyx I ↗</a> · <a href="${l.fuente}">Contratos de Alpha 5.0 ↗</a></p>
+      <a href="crafteo.html#misiones">Buscar misiones</a> · <a href="mineria.html#firmas">Firmas del escáner</a></div>`;
     const v = visibles(l), todos = l.recursos;
     return `<div class="tarjeta"><h2>${esc(l.lugar)}</h2><p class="nota">${esc(TIPO[l.tipo] || l.tipo)} · ${esc(l.sistema)}${padreDe(l) ? ` · alrededor de ${esc(padreDe(l))}` : ''} · ${(est.act || est.min) ? `${v.length} de ${todos.length} recursos con ese filtro` : `${todos.length} recursos`}</p>
       ${(est.act || est.min) && !v.length ? '<p class="nota">Sin registros para este filtro aquí (no quiere decir que sea imposible: abajo van todos los recursos del lugar).</p>' : ''}
@@ -120,7 +131,7 @@
       <div class="ex-cab"><div class="ex-sis">${sistemas.map((s) => `<button type="button" data-sis="${esc(s)}" class="${s === est.sis ? 'on' : ''}">${esc(s)} <small>${[...LUG.values()].filter((x) => x.sistema === s).length}</small></button>`).join('')}</div>
       <div class="ex-act"><button type="button" data-act="" class="${!est.act ? 'on' : ''}">Todo</button>${Object.entries(METODO).map(([k, [e, n]]) => `<button type="button" data-act="${k}" class="${est.act === k ? 'on' : ''}">${e} ${n}</button>`).join('')}</div>
       <input class="ex-busca" id="ex-q" list="ex-minerales" placeholder="🔎 ¿Qué quieres minar? Quantainium, Hadanite…" value="${esc(D.minerales.find((m) => m.clave === est.min)?.nombre || '')}" autocomplete="off"></div>
-      ${est.act || est.min ? '<p class="nota ex-ley"><span class="ex-ley-ap">▢</span> Los lugares atenuados no tienen registros con este filtro (sin dato no es cero).</p>' : ''}<div class="ex-vista" role="group" aria-label="Cómo ver el sistema"><button type="button" data-vista="orbitas" aria-pressed="${VISTA === 'orbitas'}" class="${VISTA === 'orbitas' ? 'on' : ''}">🪐 Órbitas</button><button type="button" data-vista="tarjetas" aria-pressed="${VISTA === 'tarjetas'}" class="${VISTA === 'tarjetas' ? 'on' : ''}">🗂️ Tarjetas</button></div><div class="ex-cuerpo"><div class="ex-mapa">${VISTA === 'orbitas' ? orbitas() : mapa()}</div><aside class="ex-det">${est.min && est.lugar ? mejores() : ''}${detalle()}</aside></div>
+      ${est.act || est.min ? '<p class="nota ex-ley"><span class="ex-ley-ap">▢</span> Los lugares atenuados no tienen registros con este filtro (sin dato no es cero).</p>' : ''}<div class="ex-vista" role="group" aria-label="Cómo ver el sistema"><button type="button" data-vista="orbitas" aria-pressed="${VISTA === 'orbitas'}" class="${VISTA === 'orbitas' ? 'on' : ''}">🪐 Órbitas</button><button type="button" data-vista="tarjetas" aria-pressed="${VISTA === 'tarjetas'}" class="${VISTA === 'tarjetas' ? 'on' : ''}">🗂️ Tarjetas</button></div>${est.sis==='Pyro' && window.AtlasIgnis ? `<nav class="tarjeta"><strong>Zonas disputadas · temporizadores</strong><p>${AtlasIgnis.zonas.map(z=>`<a href="hangar.html#zona-${z.id}">${esc(z.nombre)}</a>`).join(' · ')}</p></nav>`:''}<div class="ex-cuerpo"><div class="ex-mapa">${VISTA === 'orbitas' ? orbitas() : mapa()}</div><aside class="ex-det">${est.min && est.lugar ? mejores() : ''}${detalle()}</aside></div>
       <p class="nota ord-centro">Datos de minería del juego por <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> (${esc(D.version || '')}). Los planetas están dibujados por la Orden, no son imágenes del juego.</p>`;
   }
 
@@ -153,7 +164,7 @@
     if (p.get('sistema')) est.sis = p.get('sistema');
     if (p.get('mineral')) est.min = D.minerales.find((m) => m.clave === p.get('mineral') || Ignis.normalizar(m.nombre) === Ignis.normalizar(p.get('mineral')))?.clave || '';
     if (p.get('metodo') && METODO[p.get('metodo')]) est.act = p.get('metodo');
-    if (p.get('lugar')) { const l = [...LUG.values()].find((x) => x.lugar === p.get('lugar')); if (l) { est.lugar = l.k; est.sis = l.sistema; } }
+    if (p.get('lugar')) { const l = [...LUG.values()].find((x) => x.lugar === p.get('lugar') && (!p.get("sistema") || x.sistema === est.sis)); if (l) { est.lugar = l.k; est.sis = l.sistema; } }
     pintar();
   }).catch((e) => Ignis.error($('in-app'), e));
 })();

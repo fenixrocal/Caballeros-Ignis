@@ -112,9 +112,9 @@
       <div class="c3-barra" role="group" aria-label="Qué hace el toque"><button type="button" data-c3-modo="poner">➕ Poner</button><button type="button" data-c3-modo="quitar">➖ Quitar</button><button type="button" data-c3="girar">🔄 Girar caja</button></div>
       <div class="c3-barra" role="group" aria-label="Tamaño de la caja">${TAMS.slice().reverse().map((s) => `<button type="button" data-c3-tam="${s}"><i style="background:${hex(COL[s])}"></i>${s} SCU</button>`).join('')}</div>
       <div class="c3-barra"><button type="button" class="boton chico" data-c3="llenar">✨ Llenar solo</button><button type="button" class="boton secundario chico" data-c3="esta">Llenar solo con esta caja</button><button type="button" class="boton secundario chico" data-c3="vaciar">🗑️ Vaciar</button><button type="button" class="boton secundario chico" data-c3="deshacer">↩️ Deshacer</button></div>
-      <div class="c3-datos"></div>
+      <p class="nota">Rejillas · Astillero ${esc(op.version||'sin versión')} · Distribución esquemática. Solo se contabiliza carga anclada. La carga suelta puede desplazarse. No hay medidas verificadas del espacio adicional, puertas ni obstáculos.</p><div class="c3-datos"></div>
       <details class="c3-pedido"><summary>📋 ¿Me cabe este pedido?</summary><p class="nota">Escribe cuántas cajas hay de cada tamaño, como sale en el contrato.</p><div class="c3-ped">${TAMS.slice().reverse().map((s) => `<label>${s} SCU<input type="number" min="0" max="999" inputmode="numeric" data-c3-ped="${s}"></label>`).join('')}</div><button type="button" class="boton chico" data-c3="pedido">Acomodar mi pedido</button> <button type="button" class="boton secundario chico" data-c3="donde">🔎 ¿En qué naves cabe?</button><div class="c3-donde"></div><p class="nota">¿Qué llevar? Mira las <a href="comercio.html">rutas de Comercio</a>.</p></details>
-      <p class="nota">Arrastra para girar, dos dedos o ＋ − para acercar. El tamaño de cada bodega y su caja más grande son los del juego. Las bodegas se acomodan por su lado (izquierda, derecha, adelante, atrás); su lugar exacto dentro de la nave puede variar.</p></section>`;
+      <p class="nota">Arrastra para girar, dos dedos o ＋ − para acercar. La vista superior por niveles muestra la ocupación de cada rejilla. Las bodegas se acomodan por su lado (izquierda, derecha, adelante, atrás); su lugar exacto dentro de la nave puede variar.</p></section>`;
     const esc3 = caja.querySelector('.c3-escena'); cv.tabIndex = 0; cv.setAttribute('role', 'img'); esc3.prepend(cv);
     iniciarGL(); eventos(); S.ro = new ResizeObserver(() => dibujar()); S.ro.observe(cv);
     ponerNave(0, op.a, true); ponerNave(1, op.b, true); llenarTodo(); return true;
@@ -203,6 +203,24 @@
     }
     h.L.falta = null; cambio();
   }
+  // Corte horizontal de las celdas de anclaje. El origen es local a la rejilla.
+  function plano(L,k){
+    const id = 'bodega-'+k;
+    const g=L.gs[L.zona] || L.gs[0];
+    if(!g)return '';
+    const nivel=Math.min(g.h-1,L.nivel||0);
+    const cajas=g.cajas.filter(b=>b.y<=nivel && b.y+b.d[1]>nivel);
+    const vista=`<svg role="img" aria-label="Planta de la rejilla, nivel ${nivel+1}" viewBox="0 0 ${g.w*32} ${g.l*32}" style="display:block;width:100%;height:clamp(150px,32vh,350px);margin:.7rem auto">
+      <defs><pattern id="${id}" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#101b21" stroke="#407581"/></pattern></defs>
+      <rect width="100%" height="100%" fill="url(#${id})"/>
+      ${cajas.map(b=>`<g><rect x="${32*b.x+1}" y="${32*b.z+1}" width="${b.d[0]*32-2}" height="${b.d[2]*32-2}" rx="3" fill="${hex(COL[b.s])}"/><text x="${32*b.x+16*b.d[0]}" y="${32*b.z+16*b.d[2]+5}" fill="#090809" font-size="14" font-weight="bold" text-anchor="middle">${b.s}</text></g>`).join('')}
+      <circle cx="3" cy="3" r="3" fill="#fff"/></svg>`;
+    return `<div class="ig-bodega"><label>Bodega <select data-bodega="${k}">${L.gs.map(x=>`<option value="${x.i}" ${x===g?'selected':''}>${x.i+1} · ${usado([x])} / ${total([x])} SCU</option>`).join('')}</select></label>
+      <label>Altura <select data-nivel="${k}">${Array.from({length:g.h},(_,i)=>`<option value="${i}" ${nivel===i?'selected':''}>${i+1} de ${g.h}${i?'':' · Piso'}</option>`).join('')}</select></label>
+      <p>Rejilla · ${g.w} × ${g.l} × ${g.h} celdas · Máximo por caja ${g.max} SCU</p>
+      <p><b>${usado([g])} SCU en rejilla</b> · ${total([g])-usado([g])} SCU disponibles</p>
+      ${vista}<p class="nota">Origen blanco · ancho → · largo ↓ · Cada celda mide ${C} m por lado. Las cifras indican SCU por caja. Una misma caja alta aparece en varios cortes.</p></div>`;
+  }
   function datos() {
     const c = S.caja, cuenta = (L) => { const q = {}; for (const g of L.gs) for (const b of g.cajas) q[b.s] = (q[b.s] || 0) + 1; return q; };
     const sirve = (s) => lados().some((L) => L.gs.some((g) => s <= g.max && giros(s).some((d) => d[0] <= g.w && d[1] <= g.h && d[2] <= g.l)));
@@ -214,10 +232,19 @@
     c.querySelector('.c3-datos').innerHTML = lados().map((L) => { const u = usado(L.gs), t = total(L.gs), q = cuenta(L), nc = Object.values(q).reduce((a, b) => a + b, 0);
       const f = L.falta && Object.entries(L.falta).map(([s, k]) => `${k} de ${s} SCU`).join(', ');
       return `<article class="c3-nave ${L === S.lados[1] ? 'b' : 'a'}"><h4>${esc(L.n.n)}</h4><p><b>${num(u)}</b> de ${num(t)} SCU · ${Math.round((u / t) * 100)} % · ${num(nc)} caja${nc === 1 ? '' : 's'}</p><div class="c3-llena"><i style="width:${(u / t) * 100}%"></i></div>
-        <p class="c3-chips">${TAMS.filter((s) => q[s]).map((s) => `<span><i style="background:${hex(COL[s])}"></i>${num(q[s])} × ${s}</span>`).join('') || '<span>Vacía</span>'}</p>
+        ${plano(L,S.lados.indexOf(L))}<p class="c3-chips">${TAMS.filter((s) => q[s]).map((s) => `<span><i style="background:${hex(COL[s])}"></i>${num(q[s])} × ${s}</span>`).join('') || '<span>Vacía</span>'}</p>
         <p class="nota">${L.gs.length} bodega${L.gs.length > 1 ? 's' : ''} · caja más grande: ${Math.max(...TAMS.filter((s) => L.gs.some((g) => s <= g.max && giros(s).some((d) => d[0] <= g.w && d[1] <= g.h && d[2] <= g.l))))} SCU</p>${L.falta ? `<p class="${f ? 'mal' : 'bien'}">${f ? `❌ No cabe: ${f}` : '✅ Cabe todo el pedido'}</p>` : ''}</article>`; }).join('');
   }
   function eventos() {
+    S.caja.addEventListener('change',e=>{
+      const {bodega,nivel}=e.target.dataset;
+      if(bodega==null && nivel==null)return;
+      const k=bodega??nivel,L=S.lados[k];
+      if(bodega!=null){L.zona=Number(e.target.value);L.nivel=0}
+      else L.nivel=Number(e.target.value);
+      e.target.closest('.ig-bodega').outerHTML=plano(L,k);
+      S.caja.querySelector(bodega!=null?'[data-bodega="'+k+'"]':'[data-nivel="'+k+'"]').focus({preventScroll:true});
+    },{signal:S.fin.signal});
     const o = { signal: S.fin.signal }, cv = S.cv, T = S.toques; let mov = 0, ini = null;
     cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); T.set(e.pointerId, [e.clientX, e.clientY]); if (T.size === 1) { mov = 0; ini = [e.clientX, e.clientY]; } else mov = 99; }, o);
     cv.addEventListener('pointermove', (e) => {
