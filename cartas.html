@@ -13,11 +13,11 @@
   <meta property="og:image" content="https://fenixrocal.github.io/Caballeros-Ignis/img/compartir.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202612300400">
-  <link rel="stylesheet" href="cartas.css?v=202612300400">
-  <script src="ajustes.js?v=202612300400"></script>
-  <script src="comun.js?v=202612300400"></script>
-  <script src="aplicar.js?v=202612300400"></script>
+  <link rel="stylesheet" href="estilos.css?v=202612300500">
+  <link rel="stylesheet" href="cartas.css?v=202612300500">
+  <script src="ajustes.js?v=202612300500"></script>
+  <script src="comun.js?v=202612300500"></script>
+  <script src="aplicar.js?v=202612300500"></script>
 </head>
 <body>
   <div class="cabecera-pagina">
@@ -35,8 +35,10 @@
         <label>🔎 Busca una carta<input type="search" id="cr-q" placeholder="P6-LR, Polaris, Quell…" autocomplete="off"></label>
         <label>🗂️ Colección<select id="cr-col"><option value="">Todas</option></select></label>
         <label>💎 Rareza<select id="cr-r"><option value="">Todas</option></select></label>
+        <label>↕️ Ordenar<select id="cr-orden"><option value="rareza">Más raras primero</option><option value="rara">Más comunes primero</option><option value="nombre">Por nombre</option><option value="numero">Por número de colección</option></select></label>
       </div>
-      <p class="cr-cuenta" id="cr-cuenta"></p>
+      <div class="cr-cols" id="cr-cols" role="group" aria-label="Colecciones"></div>
+      <p class="cr-cuenta" id="cr-cuenta"></p> <button type="button" class="boton secundario chico" id="cr-tam" aria-pressed="false">🔍 Cartas grandes</button>
       <div class="cr-rejilla" id="cr-rejilla"><p class="nota">⏳ Cargando las cartas…</p></div>
       <div class="ms-mas"><button type="button" class="boton secundario oculto" id="cr-mas">Ver más</button></div>
       <p class="nota">Las imágenes de las cartas son capturas del juego tomadas por la Orden (<a href="ruta-capturas.html">ruta de capturas</a>); mientras no hay foto sale una silueta. Datos: el juego (parche 5.0), Star Citizen Wiki, UEX y SCMDB. Diseño de las cartas: Caballeros Ignis. Made By The Community · © Cloud Imperium / RSI.</p>
@@ -44,6 +46,6 @@
   </main>
   <div class="cr-fondo oculto" id="cr-fondo"></div>
   <div class="cr-detalle oculto" id="cr-detalle" role="dialog" aria-modal="true" aria-label="Carta"></div>
-  <script src="cartas.js?v=202612300400"></script>
+  <script src="cartas.js?v=202612300500"></script>
 </body>
 </html>

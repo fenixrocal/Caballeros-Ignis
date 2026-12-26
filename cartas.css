@@ -148,3 +148,14 @@
 .cr-grande .carta::after { content: ""; position: absolute; inset: 0; border-radius: 4%; pointer-events: none; z-index: 5; mix-blend-mode: screen;
   background: radial-gradient(circle at var(--brillo-x, 50%) var(--brillo-y, 25%), rgba(255, 255, 255, .16), transparent 42%); transition: background .1s; }
 @media (prefers-reduced-motion: reduce) { .cr-grande .carta::after { display: none; } }
+
+/* Colecciones rápidas y cartas grandes (26 de diciembre de 2026) */
+.cr-cols { display: flex; gap: .5rem; overflow-x: auto; padding: .2rem 0 .5rem; scrollbar-width: thin; }
+.cr-cols button { flex: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .85rem .35rem .45rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font-weight: 700; cursor: pointer; }
+.cr-cols button img { width: 30px; height: 30px; object-fit: contain; }
+.cr-cols button small { color: var(--suave); font-weight: 600; }
+.cr-cols button[aria-pressed="true"] { border-color: #e67e22; background: color-mix(in srgb, #e67e22 20%, transparent); color: #ffd27a; }
+.cr-cols button:focus-visible, #cr-tam:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.cr-cuenta { display: inline-block; margin-right: .6rem; }
+body.cr-grandes .cr-rejilla { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.4rem; }
+@media (max-width: 480px) { body.cr-grandes .cr-rejilla { grid-template-columns: 1fr; } }

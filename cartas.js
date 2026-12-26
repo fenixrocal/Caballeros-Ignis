@@ -105,11 +105,26 @@
   function filtrar() {
     const q = norm($('cr-q').value), col = $('cr-col').value, r = $('cr-r').value;
     return D.cartas.filter((c) => (!col || c.col === col || (col === '_terrestre' && c.terrestre)) && (!r || c.r === r) && (!q || norm(`${c.n} ${c.sub} ${c.te || ''}`).includes(q)))
-      .sort((a, b) => ORDEN_R.indexOf(b.r) - ORDEN_R.indexOf(a.r) || a.col.localeCompare(b.col) || a.num - b.num);
+      .sort(ORDEN[$('cr-orden')?.value] || ORDEN.rareza);
+  }
+  // Orden de la lista (26 de diciembre de 2026): rareza (de fábrica), nombre, número dentro de su colección
+  const ORDEN = {
+    rareza: (a, b) => ORDEN_R.indexOf(b.r) - ORDEN_R.indexOf(a.r) || a.col.localeCompare(b.col) || a.num - b.num,
+    nombre: (a, b) => a.n.localeCompare(b.n, 'es', { numeric: true }),
+    numero: (a, b) => a.col.localeCompare(b.col) || a.num - b.num,
+    rara: (a, b) => ORDEN_R.indexOf(a.r) - ORDEN_R.indexOf(b.r) || a.n.localeCompare(b.n, 'es'),
+  };
+  /** Botones de colección: tocar uno es lo mismo que elegirla en «Colección» */
+  function chipsColecciones() {
+    const caja = $('cr-cols'); if (!caja) return;
+    const col = $('cr-col').value;
+    caja.innerHTML = [['', 'Todas', D.cartas.length, null], ...Object.entries(D.colecciones).map(([k, n]) => [k, n, D.cartas.filter((c) => c.col === k).length, SIMBOLO[k]])]
+      .map(([k, n, cuantas, ico]) => `<button type="button" data-col="${esc(k)}" aria-pressed="${col === k}">${ico ? `<img src="img/cartas/${ico}.webp" alt="">` : '🗂️'}<span>${esc(n)}</span><small>${cuantas}</small></button>`).join('');
   }
   function pintar() {
     const lista = filtrar();
     $('cr-cuenta').textContent = `${lista.length} carta${lista.length === 1 ? '' : 's'} de ${D.cartas.length}`;
+    chipsColecciones();
     $('cr-rejilla').innerHTML = lista.slice(0, mostrar).map((c) => `<button type="button" class="cr-item" data-carta="${esc(c.id)}" aria-label="${esc(c.n)} · ${RAREZA[c.r]}">${carta(c)}</button>`).join('') || '<div class="vacio">Ninguna carta con esos filtros.</div>';
     $('cr-mas').classList.toggle('oculto', lista.length <= mostrar);
     $('cr-mas').textContent = `Ver más (${lista.length - mostrar})`;
@@ -232,7 +247,12 @@
     $('cr-col').innerHTML += Object.entries(d.colecciones).map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('') + '<option value="_terrestre">🚙 Vehículos terrestres (Flota)</option>';
     $('cr-r').innerHTML += ORDEN_R.map((r) => `<option value="${r}">${RAREZA[r]}</option>`).join('');
     $('cr-leyenda').innerHTML = ORDEN_R.map((r) => `<span class="chip"><img src="img/cartas/gema-${r}.webp" alt="">${RAREZA[r]} · ${d.cartas.filter((c) => c.r === r).length}</span>`).join('');
-    for (const id of ['cr-q', 'cr-col', 'cr-r']) $(id).addEventListener(id === 'cr-q' ? 'input' : 'change', () => { mostrar = 36; pintar(); });
+    for (const id of ['cr-q', 'cr-col', 'cr-r', 'cr-orden']) $(id)?.addEventListener(id === 'cr-q' ? 'input' : 'change', () => { mostrar = 36; pintar(); });
+    $('cr-cols')?.addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (!b) return; $('cr-col').value = b.dataset.col; mostrar = 36; pintar(); });
+    // 🔍 Cartas grandes (se recuerda)
+    const grande = (on) => { document.body.classList.toggle('cr-grandes', on); const b = $('cr-tam'); if (b) { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '🔍 Cartas normales' : '🔍 Cartas grandes'; } escalar($('cr-rejilla')); };
+    try { grande(localStorage.getItem('cartas-grandes') === '1'); } catch {}
+    $('cr-tam')?.addEventListener('click', () => { const on = !document.body.classList.contains('cr-grandes'); try { localStorage.setItem('cartas-grandes', on ? '1' : '0'); } catch {} grande(on); });
     pintar();
     ro.observe($('cr-rejilla'));
     const pedida = new URLSearchParams(location.search).get('carta');
