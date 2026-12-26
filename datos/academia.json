@@ -1,192 +1,305 @@
 {
-  "formato": 1,
-  "nota": "Guías de la Academia. Para agregar una guía, pon en 'guias' de su categoría: { \"titulo\": \"…\", \"url\": \"guias/archivo.html o enlace\", \"nivel\": \"Novato|Intermedio|Avanzado\", \"resumen\": \"…\" }",
-  "categorias": [
+ "formato": 1,
+ "nota": "Guías de la Academia. Para agregar una guía, pon en 'guias' de su categoría: { \"titulo\": \"…\", \"url\": \"guias/archivo.html o enlace\", \"nivel\": \"Novato|Intermedio|Avanzado\", \"resumen\": \"…\" }",
+ "categorias": [
+  {
+   "id": "primeros-pasos",
+   "emoji": "🧭",
+   "titulo": "Primeros pasos",
+   "descripcion": "Para quien acaba de llegar al 'verso: controles, mobiGlas, tu primera nave y tus primeros aUEC.",
+   "herramientas": [
+    [
+     "mandos.html",
+     "🕹️ Configurar mis mandos"
+    ],
+    [
+     "programas.html",
+     "🛩️ Cabina Ignis"
+    ],
+    [
+     "traduccion.html",
+     "🌎 Juego en español"
+    ],
+    [
+     "hangar.html",
+     "🏛️ Executive Hangar"
+    ]
+   ],
+   "guias": [
     {
-      "id": "primeros-pasos",
-      "emoji": "🧭",
-      "titulo": "Primeros pasos",
-      "descripcion": "Para quien acaba de llegar al 'verso: controles, mobiGlas, tu primera nave y tus primeros aUEC.",
-      "herramientas": [
-        [
-          "mandos.html",
-          "🕹️ Configurar mis mandos"
-        ],
-        [
-          "programas.html",
-          "🛩️ Cabina Ignis"
-        ],
-        [
-          "traduccion.html",
-          "🌎 Juego en español"
-        ],
-        [
-          "hangar.html",
-          "🏛️ Executive Hangar"
-        ]
-      ],
-      "guias": [
-        {
-          "titulo": "Primeros vuelos: tus controles",
-          "url": "guia-primeros-vuelos.html",
-          "nivel": "Novato",
-          "resumen": "Las teclas que necesitas el primer día, cómo configurar tus palancas o tu HOTAS en español y qué programas te ayudan en la cabina."
-        }
-      ]
-    },
-    {
-      "id": "comercio",
-      "emoji": "💰",
-      "titulo": "Comercio y transporte",
-      "descripcion": "Cómo elegir rutas, cuánto invertir, carga y descarga, y cómo no perder la mercancía.",
-      "herramientas": [
-        [
-          "comercio.html#rutas",
-          "🧮 Rutas de comercio"
-        ],
-        [
-          "comercio.html#precios",
-          "📈 Precios"
-        ]
-      ],
-      "guias": [
-        {
-          "titulo": "Tu primera ruta de comercio",
-          "url": "guia-comercio.html",
-          "nivel": "Novato",
-          "resumen": "Elegir la ruta, comprar y cargar en el elevador, vender y cómo no perder la mercancía en el camino."
-        }
-      ]
-    },
-    {
-      "id": "mineria",
-      "emoji": "⛏️",
-      "titulo": "Minería",
-      "descripcion": "Escanear, romper rocas, láseres y módulos, refinar y vender.",
-      "herramientas": [
-        [
-          "mineria.html#tabla",
-          "🧪 Tabla de minerales"
-        ],
-        [
-          "mineria.html#firmas",
-          "📡 Firmas del escáner"
-        ],
-        [
-          "minero.html",
-          "⚙️ Configurador minero"
-        ],
-        [
-          "programas.html#overlay",
-          "🪟 Ping de minerales (Overlay)"
-        ]
-      ],
-      "guias": [
-        {
-          "titulo": "Tu primera minería",
-          "url": "guia-mineria.html",
-          "nivel": "Novato",
-          "resumen": "A mano, con vehículo o con nave: encontrar la roca, romperla sin que explote, módulos y gadgets, refinar y vender."
-        }
-      ]
-    },
-    {
-      "id": "crafteo",
-      "emoji": "📐",
-      "titulo": "Crafteo y blueprints",
-      "descripcion": "Cómo conseguir planos, la calidad de los materiales y qué misiones dan cada blueprint.",
-      "herramientas": [
-        [
-          "crafteo.html#blueprints",
-          "📐 Blueprints"
-        ],
-        [
-          "crafteo.html#orden",
-          "👥 BP de la Orden"
-        ],
-        [
-          "wikelo.html",
-          "🦎 Wikelo"
-        ]
-      ],
-      "guias": []
-    },
-    {
-      "id": "misiones",
-      "emoji": "🎯",
-      "titulo": "Misiones y reputación",
-      "descripcion": "Facciones, rangos, aliados y enemigos, y cómo subir de reputación.",
-      "herramientas": [
-        [
-          "crafteo.html#misiones",
-          "🎯 Misiones"
-        ]
-      ],
-      "guias": []
-    },
-    {
-      "id": "combate",
-      "emoji": "🚀",
-      "titulo": "Naves y combate",
-      "descripcion": "Elegir nave, armas y componentes, combate espacial y a pie.",
-      "herramientas": [
-        [
-          "astillero.html",
-          "⚓ Astillero Ignis"
-        ],
-        [
-          "naves.html",
-          "🚀 Naves"
-        ],
-        [
-          "dps.html",
-          "🛠️ Taller (ProteoDPS)"
-        ],
-        [
-          "equipo.html",
-          "🛒 Equipo y armas"
-        ],
-        [
-          "mandos.html",
-          "🕹️ Configurar mis mandos"
-        ]
-      ],
-      "guias": [
-        {
-          "titulo": "Arma tu nave en el Astillero",
-          "url": "guia-astillero.html",
-          "nivel": "Intermedio",
-          "resumen": "Ranuras y tamaños, cambiar y comparar piezas, guardar versiones, repartir la energía y dónde comprar o fabricar cada pieza."
-        }
-      ]
-    },
-    {
-      "id": "orden",
-      "emoji": "🔥",
-      "titulo": "La Orden",
-      "descripcion": "Rangos, Sendas, eventos y cómo usar a Ignis en el Discord.",
-      "herramientas": [
-        [
-          "historia.html",
-          "📜 Historia"
-        ],
-        [
-          "tablon.html",
-          "📋 Tablón"
-        ],
-        [
-          "miembros.html",
-          "👥 Miembros"
-        ]
-      ],
-      "guias": [
-        {
-          "titulo": "Capturas para la Armería",
-          "url": "guia-capturas.html",
-          "nivel": "Novato",
-          "resumen": "Cómo tomar en el juego las fotos de armas, armaduras y naves para las holotarjetas, qué perspectivas y cómo enviarlas."
-        }
-      ]
+     "titulo": "Primeros vuelos: tus controles",
+     "url": "guia-primeros-vuelos.html",
+     "nivel": "Novato",
+     "resumen": "Las teclas que necesitas el primer día, cómo configurar tus palancas o tu HOTAS en español y qué programas te ayudan en la cabina."
     }
-  ]
+   ]
+  },
+  {
+   "id": "comercio",
+   "emoji": "💰",
+   "titulo": "Comercio y transporte",
+   "descripcion": "Cómo elegir rutas, cuánto invertir, carga y descarga, y cómo no perder la mercancía.",
+   "herramientas": [
+    [
+     "comercio.html#rutas",
+     "🧮 Rutas de comercio"
+    ],
+    [
+     "comercio.html#precios",
+     "📈 Precios"
+    ]
+   ],
+   "guias": [
+    {
+     "titulo": "Tu primera ruta de comercio",
+     "url": "guia-comercio.html",
+     "nivel": "Novato",
+     "resumen": "Elegir la ruta, comprar y cargar en el elevador, vender y cómo no perder la mercancía en el camino."
+    }
+   ]
+  },
+  {
+   "id": "mineria",
+   "emoji": "⛏️",
+   "titulo": "Minería",
+   "descripcion": "Escanear, romper rocas, láseres y módulos, refinar y vender.",
+   "herramientas": [
+    [
+     "mineria.html#tabla",
+     "🧪 Tabla de minerales"
+    ],
+    [
+     "mineria.html#firmas",
+     "📡 Firmas del escáner"
+    ],
+    [
+     "minero.html",
+     "⚙️ Configurador minero"
+    ],
+    [
+     "programas.html#overlay",
+     "🪟 Ping de minerales (Overlay)"
+    ]
+   ],
+   "guias": [
+    {
+     "titulo": "Tu primera minería",
+     "url": "guia-mineria.html",
+     "nivel": "Novato",
+     "resumen": "A mano, con vehículo o con nave: encontrar la roca, romperla sin que explote, módulos y gadgets, refinar y vender."
+    }
+   ]
+  },
+  {
+   "id": "crafteo",
+   "emoji": "📐",
+   "titulo": "Crafteo y blueprints",
+   "descripcion": "Cómo conseguir planos, la calidad de los materiales y qué misiones dan cada blueprint.",
+   "herramientas": [
+    [
+     "crafteo.html#blueprints",
+     "📐 Blueprints"
+    ],
+    [
+     "crafteo.html#orden",
+     "👥 BP de la Orden"
+    ],
+    [
+     "wikelo.html",
+     "🦎 Wikelo"
+    ]
+   ],
+   "guias": []
+  },
+  {
+   "id": "misiones",
+   "emoji": "🎯",
+   "titulo": "Misiones y reputación",
+   "descripcion": "Facciones, rangos, aliados y enemigos, y cómo subir de reputación.",
+   "herramientas": [
+    [
+     "crafteo.html#misiones",
+     "🎯 Misiones"
+    ]
+   ],
+   "guias": []
+  },
+  {
+   "id": "combate",
+   "emoji": "🚀",
+   "titulo": "Naves y combate",
+   "descripcion": "Elegir nave, armas y componentes, combate espacial y a pie.",
+   "herramientas": [
+    [
+     "astillero.html",
+     "⚓ Astillero Ignis"
+    ],
+    [
+     "naves.html",
+     "🚀 Naves"
+    ],
+    [
+     "dps.html",
+     "🛠️ Taller (ProteoDPS)"
+    ],
+    [
+     "equipo.html",
+     "🛒 Equipo y armas"
+    ],
+    [
+     "mandos.html",
+     "🕹️ Configurar mis mandos"
+    ]
+   ],
+   "guias": [
+    {
+     "titulo": "Arma tu nave en el Astillero",
+     "url": "guia-astillero.html",
+     "nivel": "Intermedio",
+     "resumen": "Ranuras y tamaños, cambiar y comparar piezas, guardar versiones, repartir la energía y dónde comprar o fabricar cada pieza."
+    }
+   ]
+  },
+  {
+   "id": "orden",
+   "emoji": "🔥",
+   "titulo": "La Orden",
+   "descripcion": "Rangos, Sendas, eventos y cómo usar a Ignis en el Discord.",
+   "herramientas": [
+    [
+     "historia.html",
+     "📜 Historia"
+    ],
+    [
+     "tablon.html",
+     "📋 Tablón"
+    ],
+    [
+     "miembros.html",
+     "👥 Miembros"
+    ]
+   ],
+   "guias": [
+    {
+     "titulo": "Capturas para la Armería",
+     "url": "guia-capturas.html",
+     "nivel": "Novato",
+     "resumen": "Cómo tomar en el juego las fotos de armas, armaduras y naves para las holotarjetas, qué perspectivas y cómo enviarlas."
+    }
+   ]
+  }
+ ],
+ "rutas": [
+  {
+   "id": "primer-vuelo",
+   "emoji": "✈️",
+   "titulo": "Primer vuelo",
+   "guia": "guia-primeros-vuelos.html",
+   "objetivos": [
+    {
+     "id": "controles",
+     "t": "Configura tus controles",
+     "ayuda": "Teclado y ratón, mando o palancas: deja listo lo básico antes de salir.",
+     "url": "mandos.html"
+    },
+    {
+     "id": "encender",
+     "t": "Enciende la nave y pide permiso para despegar",
+     "ayuda": "Siéntate, pulsa R y pide permiso con Alt + N."
+    },
+    {
+     "id": "despegar",
+     "t": "Despega y sal del hangar",
+     "ayuda": "Sube el tren (N) y sal despacio por la puerta del hangar."
+    },
+    {
+     "id": "salto",
+     "t": "Haz tu primer salto cuántico",
+     "ayuda": "Marca un destino en el mapa, cambia a NAV (mantén B) y mantén el clic izquierdo."
+    },
+    {
+     "id": "aterrizar",
+     "t": "Pide permiso y aterriza",
+     "ayuda": "Al llegar pide permiso con Alt + N, baja el tren y mantén N para el aterrizaje automático."
+    }
+   ]
+  },
+  {
+   "id": "minero-novato",
+   "emoji": "⛏️",
+   "titulo": "Minero novato",
+   "guia": "guia-mineria.html",
+   "objetivos": [
+    {
+     "id": "metodo",
+     "t": "Elige cómo vas a minar",
+     "ayuda": "A mano, con ROC o con nave: cada uno saca minerales distintos.",
+     "url": "minero.html"
+    },
+    {
+     "id": "donde",
+     "t": "Busca dónde hay el mineral que quieres",
+     "ayuda": "Toca un planeta o escribe el mineral en el Explorador.",
+     "url": "explorador.html"
+    },
+    {
+     "id": "firma",
+     "t": "Reconoce la firma en el escáner",
+     "ayuda": "El ping marca un número: búscalo en la tabla de firmas.",
+     "url": "mineria.html#firmas"
+    },
+    {
+     "id": "fracturar",
+     "t": "Fractura una roca sin que explote",
+     "ayuda": "Mantén la energía dentro de la zona verde."
+    },
+    {
+     "id": "extraer",
+     "t": "Extrae y llena tu carga",
+     "ayuda": "Recoge solo los fragmentos que valen la pena."
+    },
+    {
+     "id": "vender",
+     "t": "Refina o vende lo que sacaste",
+     "ayuda": "Mira dónde pagan más y qué refinería da ventaja.",
+     "url": "mineria.html"
+    }
+   ]
+  },
+  {
+   "id": "comerciante",
+   "emoji": "📦",
+   "titulo": "Comerciante",
+   "guia": "guia-comercio.html",
+   "objetivos": [
+    {
+     "id": "ruta",
+     "t": "Elige una ruta",
+     "ayuda": "Pon tu dinero y tu nave: te dice qué comprar y dónde venderlo.",
+     "url": "comercio.html#rutas"
+    },
+    {
+     "id": "comprar",
+     "t": "Compra la mercancía",
+     "ayuda": "En la terminal de comercio, compra lo que cabe en tu bodega."
+    },
+    {
+     "id": "cargar",
+     "t": "Carga la nave",
+     "ayuda": "Revisa que la carga quede en tu nave antes de despegar."
+    },
+    {
+     "id": "viajar",
+     "t": "Llévala a su destino",
+     "ayuda": "Lejos de las estaciones puede haber piratas: ve con cuidado."
+    },
+    {
+     "id": "venta",
+     "t": "Véndela",
+     "ayuda": "Compara precios antes de vender.",
+     "url": "comercio.html#precios"
+    }
+   ]
+  }
+ ]
 }
