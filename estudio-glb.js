@@ -126,20 +126,22 @@
   // 🐣 movimientos de la mascota con el esqueleto «Otro» de Tripo (nombres genéricos; se reconocieron por su lugar):
   // ala derecha bone_18→21, izquierda bone_14→16 y bone_41→43, cabeza tripo::Head_0, copete Head_1→4, cola Tail_0→4, patitas bone_2/3/5
   // mapa de huesos de cada mascota (`mascota` en montar): alas derecha/izquierda (cadenas del hombro a la punta), cola, copete, cabeza, patitas
-  const MAPAS = {
-    holo: { alaD: [['bone_18', 'bone_19', 'bone_20']], alaI: [['bone_14', 'bone_15'], ['bone_41', 'bone_42']], cola: ['tripo::Tail_0', 'tripo::Tail_1', 'tripo::Tail_2', 'tripo::Tail_3'],
+  const MAPAS = { // cada hueso de ala con cuánto del aleteo le toca: el que nace en el pecho casi nada (si no, arrastra el cuerpo)
+    holo: { alaD: [[['bone_18', .15], ['bone_19', 1], ['bone_20', .4]]], alaI: [[['bone_14', .15], ['bone_15', 1], ['bone_16', .4]], [['bone_41', .15], ['bone_42', 1], ['bone_43', .4]]], cola: ['tripo::Tail_0', 'tripo::Tail_1', 'tripo::Tail_2', 'tripo::Tail_3'],
       copete: ['tripo::Head_1', 'tripo::Head_2', 'tripo::Head_3'], cabeza: 'tripo::Head_0', patas: ['bone_2', 'bone_5'] },
-    bebe: { alaD: [['bone_6', 'bone_7']], alaI: [['bone_8', 'bone_9']], cola: ['bone_10', 'tripo::Tail_0'], copete: ['bone_3', 'tripo::Head_2'], cabeza: 'tripo::Head_1', patas: ['tripo::Spine_0'] },
+    bebe: { alaD: [[['bone_6', 1], ['bone_7', .4]]], alaI: [[['bone_8', 1], ['bone_9', .4]]], cola: ['bone_10', 'tripo::Tail_0'], copete: ['bone_3', 'tripo::Head_2'], cabeza: 'tripo::Head_1', patas: ['tripo::Spine_0'] },
   };
   function fenix(t, [ale, flo, sal, col], M) {
     const p = (t * .62) % 1, salto = sal ? Math.max(0, Math.sin(p * Math.PI * 2)) : 0;
-    const a = ale ? Math.sin(t * 9) * 30 + 8 : 0, b = sal ? salto * 26 : 0, w = a + b, f = ale ? Math.cos(t * 9) * 7 : 0, PASO = [1, .45, .25];
+    // aleteo: ~0,9 por segundo, bajar más rápido que subir (la fase se acelera en la bajada)
+    const fa = t * 5.6, aleteo = Math.sin(fa + .45 * Math.sin(fa));
+    const a = ale ? aleteo * 20 + 6 : 0, b = sal ? salto * 16 : 0, w = a + b, f = ale ? Math.cos(fa) * 4 : 0;
     const o = {};
-    for (const c of M.alaD) c.forEach((h, k) => { o[h] = [0, k ? 0 : -f, w * PASO[k]]; });
-    for (const c of M.alaI) c.forEach((h, k) => { o[h] = [0, k ? 0 : f, -w * PASO[k]]; });
+    for (const c of M.alaD) c.forEach(([h, k]) => { o[h] = [0, -f * k, w * k]; });
+    for (const c of M.alaI) c.forEach(([h, k]) => { o[h] = [0, f * k, -w * k]; });
     if (col) {
-      M.cola.forEach((h, k) => { const c = Math.sin(t * 3.1 - k * .8); o[h] = [0, c * (7 + k * 2), k === 1 ? c * 4 : 0]; });
-      M.copete.forEach((h, k) => { o[h] = [0, 0, Math.sin(t * 2.6 - k * .7) * (5 + k * 2)]; });
+      M.cola.forEach((h, k) => { const c = Math.sin(t * 2.6 - k * .8); o[h] = [0, c * (6 + k * 2), k === 1 ? c * 3 : 0]; });
+      M.copete.forEach((h, k) => { o[h] = [0, 0, Math.sin(t * 2.2 - k * .7) * (4 + k * 2)]; });
     }
     if (flo) { o[M.cabeza] = [Math.sin(t * 1.3) * 4, Math.sin(t * .9) * 9, Math.sin(t * 1.1) * 6]; M.patas.forEach((h, k) => { o[h] = [Math.sin(t * 2 + k) * 8, 0, 0]; }); }
     const sube = (flo ? .03 + Math.sin(t * 1.9) * .025 : 0) + salto * .16;
