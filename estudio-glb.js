@@ -133,11 +133,12 @@
     bebe: { alaD: [[['bone_6', 1], ['bone_7', .4]]], alaI: [[['bone_8', 1], ['bone_9', .4]]], cola: ['bone_10', 'tripo::Tail_0'], copete: ['bone_3', 'tripo::Head_2'], cabeza: 'tripo::Head_1', patas: ['tripo::Spine_0'] },
     ancestral: { alaD: [[['bone_14', .25], ['bone_15', 1], ['bone_16', .45]]], alaI: [[['bone_18', .25], ['bone_19', 1], ['bone_20', .45]]], cola: ['bone_22', 'tripo::Tail_0'], copete: ['bone_5', 'bone_6', 'tripo::Head_2', 'tripo::Head_3'], cabeza: 'tripo::Head_1', patas: ['tripo::0_Left_Limb_3', 'bone_28'] },
   };
-  function fenix(t, [ale, flo, sal, col], M) {
+  // v = { ritmo, fuerza }: en vuelo (easter egg) aletea más rápido y más amplio
+  function fenix(t, [ale, flo, sal, col], M, v = { ritmo: 1, fuerza: 1 }) {
     const p = (t * .62) % 1, salto = sal ? Math.max(0, Math.sin(p * Math.PI * 2)) : 0;
     // aleteo: ~0,9 por segundo, bajar más rápido que subir (la fase se acelera en la bajada)
-    const fa = t * 5.6, aleteo = Math.sin(fa + .45 * Math.sin(fa));
-    const a = ale ? aleteo * 20 + 6 : 0, b = sal ? salto * 16 : 0, w = a + b, f = ale ? Math.cos(fa) * 4 : 0;
+    const fa = t * 5.6 * v.ritmo, aleteo = Math.sin(fa + .45 * Math.sin(fa));
+    const a = ale ? (aleteo * 20 + 6) * v.fuerza : 0, b = sal ? salto * 16 : 0, w = a + b, f = ale ? Math.cos(fa) * 4 : 0;
     const o = {};
     for (const c of M.alaD) c.forEach(([h, k]) => { o[h] = [0, -f * k, w * k]; });
     for (const c of M.alaI) c.forEach(([h, k]) => { o[h] = [0, f * k, -w * k]; });
@@ -206,7 +207,8 @@
       // calcula la matriz de cada hueso: reposo × giros (con los del padre) × matriz inversa de unión
       huesos() {
         const P = m.piel, G = new Map(), cam = S.caminar ? Math.sin(S.tiempo * 5.2) : 0, ida = S.caminar ? Math.max(0, Math.sin(S.tiempo * 5.2)) : 0, vuelta = S.caminar ? Math.max(0, -Math.sin(S.tiempo * 5.2)) : 0;
-        const fx = S.mascota && MAPAS[S.mascota] ? fenix(performance.now() / 1000, S.ani, MAPAS[S.mascota]) : null;
+        const fx = S.mascota && MAPAS[S.mascota] ? fenix(performance.now() / 1000, S.ani, MAPAS[S.mascota], S.vuelo || undefined) : null;
+        if (fx && S.extra) for (const [h, e] of Object.entries(S.extra)) { const a = fx.ang[h] || [0, 0, 0]; fx.ang[h] = a.map((x, i) => x + e[i]); } // giros extra (el vuelo: inclinarse, mirar, cola)
         const extra = fx ? fx.ang : S.caminar ? { LeftUpLeg: [-26 * cam, 0, 0], RightUpLeg: [26 * cam, 0, 0], LeftLeg: [40 * vuelta, 0, 0], RightLeg: [40 * ida, 0, 0], LeftArm: [20 * cam, 0, 0], RightArm: [-20 * cam, 0, 0] } : {};
         for (const i of P.orden) {
           const n = P.nodos[i], L = TRS(n.t, n.r, n.s), pa = P.padre.has(i) ? G.get(P.padre.get(i)) : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];

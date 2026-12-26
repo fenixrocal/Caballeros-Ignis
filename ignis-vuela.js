@@ -26,7 +26,7 @@
     let S;
     try { S = await EstudioGLB.montar(caja, { url: MODELO, mascota: 'holo' }); } catch { caja.remove(); return; }
     Object.assign(S.cv.style, { width: '100%', height: '100%', display: 'block', touchAction: 'auto' });
-    S.sinSombra = true; S.sinAnillo = true; S.ani = [1, 0, 0, 1]; S.modo = 0; S.tinte = [.22, .78, 1];
+    S.sinSombra = true; S.sinAnillo = true; S.ani = [1, 1, 0, 1]; S.vuelo = { ritmo: 1.5, fuerza: 1.55 }; S.modo = 0; S.tinte = [.22, .78, 1];
     let atrapado = false; // cuenta una vez por vuelo
     caja.addEventListener('click', () => {
       if (atrapado) return; atrapado = true;
@@ -36,12 +36,22 @@
     const de = Math.random() < .5 ? 1 : -1; // de izquierda a derecha o al revés
     const t0 = performance.now(), W = innerWidth, H = innerHeight, y0 = H * (.18 + Math.random() * .3), R = Math.min(140, H * .18);
     const fin = () => { S.mascota = null; caja.remove(); S.gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+    let antes = null;
     const paso = (t) => {
       const u = (t - t0) / DURA; if (u >= 1) { fin(); return; }
       // cruza la pantalla; entre el 40 % y el 65 % da una vuelta completa (un rizo) y gira sobre sí mismo
       let x = -lado + (W + lado * 2) * u, y = y0 + Math.sin(u * Math.PI * 3) * 26, gir = de * 38;
       if (u > .4 && u < .65) { const a = (u - .4) / .25 * Math.PI * 2; y -= R * (1 - Math.cos(a)) / 1.4; x -= Math.sin(a) * R * .5; gir = de * 38 - de * a * 180 / Math.PI; }
       if (de < 0) x = W - x - lado;
+      // vida en todo el cuerpo: se inclina hacia la curva, sube la nariz al subir, mira hacia donde va, cola y patitas con el viento
+      const vy = antes ? (y - antes[1]) : 0, vx = antes ? (x - antes[0]) : de, s = t / 1000; antes = [x, y];
+      const sube = Math.max(-1, Math.min(1, -vy / 4)), giro = Math.max(-1, Math.min(1, vx / 6)) * de;
+      S.extra = {
+        'tripo::Root': [-sube * 18 + Math.sin(s * 2.1) * 4, 0, -de * giro * 14 + Math.sin(s * 1.7) * 5], // cabeceo e inclinación
+        'tripo::Head_0': [Math.sin(s * 2.3) * 6 + sube * 8, de * 16 + Math.sin(s * 1.4) * 8, Math.sin(s * 1.9) * 5], // mira hacia donde va
+        'tripo::Tail_0': [sube * 10, Math.sin(s * 4.2) * 10, 0], 'tripo::Tail_1': [0, Math.sin(s * 4.2 - .8) * 14, 0], 'tripo::Tail_2': [0, Math.sin(s * 4.2 - 1.6) * 16, 0],
+        bone_2: [20 + Math.sin(s * 6) * 10, 0, 0], bone_5: [20 + Math.sin(s * 6 + 1.2) * 10, 0, 0], // patitas recogidas que se balancean
+      };
       caja.style.transform = `translate(${x}px, ${y}px)`;
       S.cam.gir = S.cam.meta.gir = gir; S.cam.alt = S.cam.meta.alt = 8;
       requestAnimationFrame(paso);
