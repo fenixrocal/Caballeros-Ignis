@@ -275,57 +275,144 @@
     const alto = innerHeight * 1.3;
     for (const g of m.children) g.classList.toggle('as-larga', g.offsetHeight > alto);
   }
+  // 🧭 Distribución de la ficha (rediseño del 26 de diciembre de 2026): resumen arriba, 3 columnas en PC
+  // (nave · equipo · energía) y pestañas en el celular. Nada se quita: todo lo de antes sigue en su pestaña.
+  const FICHA = { tab: 'resumen', eq: 'armas', av: 'dano' };
+  const EQ = [['armas', '⚔️ Armas', ['soporte', 'arma']], ['misiles', '🚀 Misiles', ['lanzador', 'misil']], ['defensa', '🛡️ Defensa', ['escudo', 'contramedida']], ['sistemas', '⚙️ Sistemas', ['planta', 'enfriador', 'quantum', 'radar']], ['mineria', '⛏️ Minería', ['mineria']]];
+  const eqDe = (t) => (EQ.find(([, , ts]) => ts.includes(t)) || EQ[0])[0];
+  const AV = [['dano', '⚔️ Daño'], ['defensa', '🧱 Casco y blindaje'], ['escudo', '🔰 Escudo en combate'], ['vuelo', '✈️ Vuelo y autonomía'], ['compras', '🛒 Compras'], ['donde', '📍 Dónde se compra'], ['carga', '📦 Carga'], ['vs', '⚔️ Duelo'], ['comparar', '⚖️ Comparar']];
+
+  /** 🕸️ Perfil radial: cada eje es el puesto de la nave entre las de su mismo tamaño (0 = la más baja, 100 = la más alta),
+   *  con su equipo de fábrica como referencia. Gris = de fábrica, naranja = tu versión. Sin dato = el eje no se dibuja. */
+  const REF = {};
+  const EJES = [
+    ['dano', 'Daño', 'DPS sumando todas las armas (torretas incluidas)', (n, t) => [t.dps]],
+    ['defensa', 'Defensa', 'Vida del escudo más vida del casco', (n, t) => [t.escudo + (n.vital || n.casco || 0) || null]],
+    ['movil', 'Movilidad', 'Velocidad SCM y aceleración hacia delante', (n) => [n.vel?.scm, n.acel?.[0]]],
+    ['auto', 'Autonomía', 'Alcance cuántico y minutos de hidrógeno acelerando', (n, t, cfg) => [alcanceQ(n, cfg)?.a, n.comb?.h && n.hidGasto?.principal ? n.comb.h / n.hidGasto.principal : null]],
+    ['energia', 'Energía', 'Puntos que da la planta (lo que tienes para repartir, no lo que gastas)', (n, t) => [t.gen]],
+    ['frio', 'Refrigeración', 'Capacidad de enfriamiento instalada', (n, t) => [t.frio]],
+  ];
+  function referencia(tam) {
+    if (REF[tam]) return REF[tam];
+    const l = D.naves.filter((x) => x.tam === tam && !x.tierra);
+    return (REF[tam] = EJES.map(([, , , f]) => l.map((x) => f(x, totales(x), {})).reduce((acc, v) => { v.forEach((y, i) => { if (y > 0) (acc[i] ||= []).push(y); }); return acc; }, [])));
+  }
+  const puesto = (v, arr) => (v > 0 && arr?.length >= 5 ? (100 * (arr.filter((a) => a < v).length + 0.5 * arr.filter((a) => a === v).length)) / arr.length : null);
+  function valoresRadial(n, t, cfg) {
+    const ref = referencia(n.tam);
+    return EJES.map(([k, nom, ayuda, f], e) => {
+      const vs = f(n, t, cfg).map((v, i) => puesto(v, ref[e]?.[i])).filter((x) => x != null);
+      return { k, nom, ayuda, v: vs.length ? vs.reduce((a, x) => a + x, 0) / vs.length : null };
+    });
+  }
+  function radial(n, cfg, serie, tuya) {
+    if (n.tierra || !n.tam) return '';
+    const a = valoresRadial(n, serie, {}), b = valoresRadial(n, tuya, cfg);
+    if (a.filter((x) => x.v != null).length < 3) return '';
+    const R = 78, C = 110, ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / EJES.length;
+    const pt = (i, v) => [C + Math.cos(ang(i)) * R * (v / 100), C + Math.sin(ang(i)) * R * (v / 100)];
+    const poli = (l) => l.map((x, i) => (x.v == null ? null : pt(i, Math.max(4, x.v)))).filter(Boolean).map((p) => p.map((z) => z.toFixed(1)).join(',')).join(' ');
+    const igual = a.every((x, i) => x.v === b[i].v);
+    const fila = (x, i) => `<li title="${esc(x.ayuda)}"><span>${esc(x.nom)}</span><b>${x.v == null ? '<small>sin dato</small>' : `${num(b[i].v ?? x.v)}`}</b>${!igual && x.v != null && b[i].v != null && Math.round(b[i].v) !== Math.round(x.v) ? `<small class="${b[i].v > x.v ? 'sube' : 'baja'}">${b[i].v > x.v ? '▲' : '▼'} ${num(Math.abs(b[i].v - x.v))}</small>` : ''}</li>`;
+    return `<section class="as-radial" aria-label="Perfil de la nave">
+      <h3>🕸️ Perfil de la nave <small>entre las de tamaño ${n.tam}</small></h3>
+      <svg viewBox="0 0 220 220" role="img" aria-label="Gráfica de perfil: ${b.map((x) => `${x.nom} ${x.v == null ? 'sin dato' : Math.round(x.v)}`).join(', ')}">
+        ${[25, 50, 75, 100].map((r) => `<polygon class="red" points="${EJES.map((_, i) => pt(i, r).map((z) => z.toFixed(1)).join(',')).join(' ')}"/>`).join('')}
+        ${EJES.map((e, i) => { const [x, y] = pt(i, 100), [lx, ly] = pt(i, 128); return `<line class="eje" x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="${a[i].v == null ? 'sin' : ''}"><title>${esc(e[2])}</title>${esc(e[1])}</text>`; }).join('')}
+        <polygon class="fab" points="${poli(a)}"/>${igual ? '' : `<polygon class="tuya" points="${poli(b)}"/>`}
+      </svg>
+      <p class="as-radial-ley"><span class="fab">▬ De fábrica</span>${igual ? ' <small>(tu versión es igual)</small>' : ' <span class="tuya">▬ Tu versión</span>'}</p>
+      <ul class="as-radial-l">${a.map(fila).join('')}</ul>
+      <p class="nota">Es una guía para comparar, no una nota de «mejor nave»: cada eje dice en qué puesto queda entre las naves de su tamaño (de 0 a 100). Toca un nombre para ver qué mide. Las cifras exactas están en cada sección.</p>
+    </section>`;
+  }
+
   function pintarFicha() {
-    setTimeout(() => { materiales(); flotante(); AVISO = ''; partirLargos(); }, 0);
+    setTimeout(() => { materiales(); flotante(); AVISO = ''; partirLargos(); ajustarFicha(); }, 0);
     document.body.classList.add('as-en-ficha');
     const n = abierta, cfg = cfgDe(n.id), serie = totales(n), tuya = totales(n, cfg);
     const R = reparto(n, tuya);
     const cambios = Object.keys(cfg).length;
+    const scu = (n.carga || []).reduce((a, c) => a + (c.scu || 0), 0) || n.scu || 0;
+    const vx = versiones(n.id);
+    const av = (k, html) => (html ? `<div class="as-av" data-av="${k}">${html}</div>` : '');
     $('as-contenido').innerHTML = `
       <button type="button" class="boton secundario chico as-volver" id="as-volver">← Todas las naves</button>
-      <div class="as-ficha-cab as-cab3">
-        <div class="as-ficha-foto">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}"><span class="credito">Imagen oficial de RSI</span>` : (n.tierra ? '🚙' : '🚀')}</div>
-        <div>
-          <h2 style="margin:.2rem 0">${esc(n.n)} <span class="as-version" title="${D.juego ? `Armas, escudos, misiles, blindaje, deflexión y vuelo de la ${esc(D.juego)}. La vida del casco y el peso siguen en la ${esc(D.version.split('-')[0])}` : D.parcial ? `Armas y escudos de la ${esc(D.parcial)} (de SCMDB); casco, blindaje y misiles de la ${esc(D.version.split('-')[0])} hasta que la Star Citizen Wiki suba la 5.0` : 'La Star Citizen Wiki todavía no publica los datos de la 5.0: los números son de esta versión'}">${D.juego ? `Datos ${esc(D.juego)} · casco y peso ${esc(D.version.split('-')[0])}` : D.parcial ? `Armas y escudos ${esc(D.parcial)} · resto ${esc(D.version.split('-')[0])}` : `Datos ${esc(D.version.split('-')[0])}`}</span></h2>
-          <p class="nota" style="margin:0">${esc(n.fab)}</p>
-          <div class="as-etiquetas">${n.tam ? `<span>Tamaño ${n.tam}</span>` : ''}${n.rol ? `<span>${esc(n.rol)}</span>` : ''}${n.crew?.[0] ? `<span>👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}</span>` : ''}${n.scu ? `<span class="verde">📦 ${num(n.scu)} SCU</span>` : ''}${n.tierra ? '<span>🚙 Terrestre</span>' : ''}</div>
+      <div class="as-top">
+        <div class="as-top-nave">
+          <label class="as-top-elige"><small>Nave seleccionada</small><input id="as-otra-nave" list="as-top-lista" value="${esc(n.n)}" aria-label="Cambiar de nave"></label>
+          <datalist id="as-top-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist>
+          <p class="nota" style="margin:.2rem 0 0">${esc(n.fab)}${n.tam ? ` · Tamaño ${n.tam}` : ''}${n.rol ? ` · ${esc(n.rol)}` : ''}${n.crew?.[0] ? ` · 👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}` : ''}</p>
+          <span class="as-version" title="${D.juego ? `Armas, escudos, misiles, blindaje, deflexión y vuelo de la ${esc(D.juego)}. La vida del casco y el peso siguen de la ${esc(D.version.split('-')[0])}.` : ''}">${D.juego ? `Datos ${esc(D.juego)} · casco y peso ${esc(D.version.split('-')[0])}` : `Datos ${esc(D.version.split('-')[0])}`}</span>
+        </div>
+        <div class="as-controles">
+          ${barraHangar(n.id)}
+          ${barraVersiones(n)}
+          ${AVISO ? `<p class="nota as-aviso-v">💾 ${esc(AVISO)}</p>` : ''}
+          <p class="nota">${cambios ? `✎ <b>${esc(nombreV(vx, vx.act))}</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica.` : vx.act ? `✎ <b>${esc(nombreV(vx, vx.act))}</b>: todavía igual a la de fábrica. Toca «Cambiar» en una pieza.` : '🏭 <b>De fábrica</b>: solo para mirar. Para cambiar piezas elige una versión (V1, V2 o V3).'}</p>
+          ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button></p>' : ''}
+        </div>
+      </div>
+      <div class="as-resumen" aria-label="Resumen de ${cambios ? 'tu versión' : 'la nave de fábrica'}" data-version="${cambios ? esc(nombreV(vx, vx.act)) : 'De fábrica'} · máximos nominales">
+        <span title="DPS de ráfaga: todas las armas disparando a la vez, torretas incluidas (nominal, sin calor ni recarga)">${ico('arma')}<small>DPS ráfaga</small><b>${num(tuya.dps)}</b></span>
+        <span title="Daño de un disparo de todas las armas juntas">${ico('fija')}<small>Por disparo</small><b>${num(tuya.alfa)}</b></span>
+        <span>${ico('misil')}<small>Misiles</small><b>${tuya.danoMis ? num(tuya.danoMis) : '—'}</b></span>
+        <span title="Vida de los escudos que funcionan a la vez (sin contar los de reserva)">${ico('escudo')}<small>Escudo</small><b>${num(tuya.escudo)}</b></span>
+        <span class="energia ${R.usados > tuya.gen ? 'mal' : ''}" title="Puntos de energía repartidos / puntos que da la planta">${ico('planta')}<small>Energía</small><b>${num(R.usados)} / ${num(tuya.gen)}</b></span>
+        <span title="Capacidad de la bodega"><i class="as-ico as-ico-txt" aria-hidden="true">📦</i><small>Carga</small><b>${scu ? `${num(scu)} SCU` : '—'}</b></span>
+      </div>
+      <nav class="as-tabs-ficha" role="tablist" aria-label="Partes de la ficha">${[['resumen', '📋 Resumen'], ['equipo', '🔧 Equipo'], ['energia', '⚡ Energía'], ['avanzado', '📊 Avanzado']].map(([k, t]) => `<button type="button" role="tab" data-ficha-tab="${k}" aria-selected="${FICHA.tab === k}">${t}</button>`).join('')}</nav>
+      <div class="as-ficha3" id="as-ficha" data-tab="${FICHA.tab}" data-eq="${FICHA.eq}" data-av="${FICHA.av}">
+        <aside class="as-col-izq" data-g="resumen">
+          <div class="as-ficha-foto">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}"><span class="credito">Imagen oficial de RSI</span>` : (n.tierra ? '🚙' : '🚀')}</div>
+          <h2 class="as-ficha-nom">${esc(n.n)}</h2>
           <div class="as-cifras">
-            <span class="solo-movil">${cifra('⚔️ DPS (todas las armas)', tuya.dps, serie.dps, 1)}</span>
             ${cambios ? cifra('⚔️ DPS contra la de fábrica', tuya.dps, serie.dps, 1) : ''}
             ${cambios ? cifra('🛡️ Escudo contra la de fábrica', tuya.escudo, serie.escudo) : ''}
-            ${cifra('❄️ Enfriamiento', tuya.frio, serie.frio)}
             ${cifra('🚀 Velocidad SCM', n.vel?.scm, null, 0, ' m/s')}
             ${cifra('🔥 Velocidad máxima', n.vel?.max, null, 0, ' m/s')}
             ${n.precio ? cifra('💰 Nave en el juego', n.precio, null, 0, ' aUEC') : ''}
           </div>
-          ${operativo(n, tuya, R)}
+          ${radial(n, cfg, serie, tuya)}
+          <div class="as-col-acc"><button type="button" class="boton secundario" data-ir-av="comparar">⚖️ Comparar</button><button type="button" class="boton secundario" data-ir-av="vs">⚔️ Duelo y VS</button></div>
+        </aside>
+        <div class="as-col-centro" data-g="equipo">
+          <section class="as-equipo"><h2>🔧 Equipamiento</h2>
+            <p class="nota as-leyenda"><b class="oro">Cambiada</b> = pieza distinta a la de fábrica · <b>Fija</b> = viene puesta y no se cambia.${vx.act ? '' : ' Estás viendo la de fábrica: elige V1, V2 o V3 arriba para cambiar piezas.'}</p>
+            <div class="as-eq-tabs" role="tablist" aria-label="Tipo de pieza">${EQ.map(([k, t]) => `<button type="button" role="tab" data-eq-tab="${k}" aria-selected="${FICHA.eq === k}">${t}</button>`).join('')}</div>
+            ${secciones(n, cfg)}
+            ${kitDe(n)}
+          </section>
         </div>
-        <div class="as-energia as-cab-energia">${energia(n, tuya, serie, R)}</div>
-      </div>
-      <div class="as-controles">
-          ${barraHangar(n.id)}
-          ${barraVersiones(n)}
-          ${kitDe(n)}
-          ${AVISO ? `<p class="nota as-aviso-v">💾 ${esc(AVISO)}</p>` : ''}
-          <p class="nota">${cambios ? `✎ <b>${esc(nombreV(versiones(n.id), versiones(n.id).act))}</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica. <button type="button" class="boton secundario chico" id="as-reset">↺ Vaciar esta versión</button>` : 'De fábrica. Toca <b>✎ Cambiar</b> en una ranura para armar tu versión.'}</p>
-          ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button></p>' : ''}
-      </div>
-      <div class="as-resumen" aria-label="Resumen de tu versión" data-version="${D.juego ? `Datos ${esc(D.juego)}` : D.parcial ? `Armas y escudos ${esc(D.parcial)}` : `Datos ${esc(D.version.split('-')[0])}`}">
-        <span title="Suma de todas las armas, torretas incluidas">${ico('arma')}<small>DPS</small><b>${num(tuya.dps)}</b></span>
-        <span>${ico('fija')}<small>Por disparo</small><b>${num(tuya.alfa)}</b></span>
-        <span>${ico('misil')}<small>Misiles</small><b>${tuya.danoMis ? num(tuya.danoMis) : '—'}</b></span>
-        <span>${ico('escudo')}<small>Escudo</small><b>${num(tuya.escudo)}</b></span>
-        <span class="energia ${R.usados > tuya.gen ? 'mal' : ''}">${ico('planta')}<small>Energía</small><b>${num(R.usados)} / ${num(tuya.gen)}</b></span>
-      </div>
-      ${saltos(n)}
-      <p class="nota as-leyenda"><b class="oro">Cambiada</b> = pieza distinta a la de fábrica · <b>Fija</b> = viene puesta y no se cambia.</p>
-      <div class="as-mosaico">
-        ${panelDano(n, cfg, tuya)}${panelDefensa(n, cfg, tuya)}
-        ${secciones(n, cfg)}
-        ${dondeNave(n)}${frio(n, tuya)}${firmas(n, cfg)}${vuelo(n, cfg)}${compras(n, cfg)}
-      </div>
-      <div class="as-anchos">${panelEscudo(n, cfg)}${carga(n)}</div>
-      <div class="as-final">${duelo(n)}${comparar(n)}</div>`;
+        <aside class="as-col-der" data-g="energia">
+          <div class="as-energia">${energia(n, tuya, serie, R)}</div>
+          ${operativo(n, tuya, R)}
+          ${frio(n, tuya)}${firmas(n, cfg)}
+          <p class="nota as-origen">Origen del dato: <span class="as-medido">✔ medido</span> = lo probó la Orden en el juego · <small>≈ calculado</small> = sale de los datos del juego · <span class="as-medir">por medir</span> = falta probarlo. Sin dato no es cero.</p>
+        </aside>
+        <div class="as-avanzado" data-g="avanzado">
+          <h2>📊 Datos avanzados</h2>
+          <div class="as-av-tabs" role="tablist" aria-label="Datos avanzados">${AV.map(([k, t]) => `<button type="button" role="tab" data-av-tab="${k}" aria-selected="${FICHA.av === k}">${t}</button>`).join('')}</div>
+          ${av('dano', panelDano(n, cfg, tuya))}${av('defensa', panelDefensa(n, cfg, tuya))}${av('escudo', panelEscudo(n, cfg))}${av('vuelo', vuelo(n, cfg))}
+          ${av('compras', compras(n, cfg))}${av('donde', dondeNave(n))}${av('carga', carga(n) || '<section class="as-grupo"><h3>📦 Carga</h3><p class="nota">Esta nave no tiene bodega.</p></section>')}${av('vs', duelo(n))}${av('comparar', comparar(n))}
+        </div>
+      </div>`;
+  }
+  /** Después de dibujar: esconde las pestañas sin contenido y deja elegida una que tenga */
+  function ajustarFicha() {
+    const f = $('as-ficha'); if (!f) return;
+    const r = document.querySelector('.as-resumen'); if (r) document.documentElement.style.setProperty('--alto-resumen', `${r.offsetHeight}px`); // las pestañas se pegan debajo del resumen
+    for (const [k] of EQ) { const b = f.querySelector(`[data-eq-tab="${k}"]`); if (b) b.hidden = !f.querySelector(`.as-grupo[data-eq="${k}"]`); }
+    if (!f.querySelector(`.as-grupo[data-eq="${FICHA.eq}"]`)) { const k = EQ.find(([x]) => f.querySelector(`.as-grupo[data-eq="${x}"]`))?.[0]; if (k) ponerFicha('eq', k); }
+    for (const [k] of AV) { const b = f.querySelector(`[data-av-tab="${k}"]`); if (b) b.hidden = !f.querySelector(`.as-av[data-av="${k}"]`); }
+  }
+  function ponerFicha(que, k) {
+    FICHA[que] = k;
+    const f = $('as-ficha'); if (!f) return;
+    f.dataset[que] = k;
+    const sel = { tab: '[data-ficha-tab]', eq: '[data-eq-tab]', av: '[data-av-tab]' }[que];
+    document.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-selected', String(b.dataset[{ tab: 'fichaTab', eq: 'eqTab', av: 'avTab' }[que]] === k)));
   }
   // 🧰 Kit de otra nave: copia su equipo de fábrica a esta versión, por tipo de pieza y tamaño (lo que no cabe se deja)
   const KIT_T = [['arma', '⚔️ Armas'], ['soporte', '🎯 Torretas y soportes'], ['lanzador', '🚀 Lanzamisiles'], ['misil', '💥 Misiles'], ['escudo', '🛡️ Escudos'], ['planta', '⚡ Plantas'], ['enfriador', '❄️ Enfriadores'], ['quantum', '🌀 Cuántico'], ['radar', '📡 Radar'], ['contramedida', '🎆 Contramedidas']];
@@ -410,7 +497,7 @@
         }
       }
       const boton = hayGrupos ? `<button type="button" class="boton secundario chico" data-todo="${tipos[0]}">${todoSep ? '⤡ Juntar las iguales' : '⤢ Desplegar todo'}</button>` : '';
-      return `<section class="as-grupo" id="sec-${tipos[0]}"><h3>${titulo}<span class="as-h-acc">${boton}</span></h3>${html.join('')}</section>`;
+      return `<section class="as-grupo" id="sec-${tipos[0]}" data-eq="${eqDe(tipos[0])}"><h3>${titulo}<span class="as-h-acc">${boton}</span></h3>${html.join('')}</section>`;
     }).join('');
   }
   const SEP = {}; // por nave: grupos desplegados («*tipo» = toda la sección)
@@ -1164,7 +1251,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612290100'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612290200'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
@@ -1507,6 +1594,10 @@
     if (fila) { const c = fila.querySelector('[data-cambiar]'); if (c) { c.click(); return; } }
     const b = e.target.closest('button, th[data-orden], th[data-el-orden], tr[data-poner]');
     if (!b) { if (e.target.id === 'as-el-fondo') cerrarElegir(); return; }
+    if (b.dataset.fichaTab) { ponerFicha('tab', b.dataset.fichaTab); const t = document.querySelector('.as-tabs-ficha'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); return; }
+    if (b.dataset.eqTab) { ponerFicha('eq', b.dataset.eqTab); return; }
+    if (b.dataset.avTab) { ponerFicha('av', b.dataset.avTab); return; }
+    if (b.dataset.irAv) { ponerFicha('tab', 'avanzado'); ponerFicha('av', b.dataset.irAv); document.querySelector('.as-avanzado')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (b.dataset.vsHg) { const [k, id] = b.dataset.vsHg.split('§'); VS[k] = id; VS['v' + k] = null; VS.t = 0; VS.juega = false; cancelAnimationFrame(VS.raf); return pintarVS(); }
     if (b.dataset.hgQuitar) { const l = hangar().filter((x) => x !== b.dataset.hgQuitar); ponerHangar(l); if (abierta?.id === b.dataset.hgQuitar) { if (l[0]) return abrirNave(l[0]); abierta = null; history.replaceState(null, '', location.pathname); return pintar(); } return pintarFicha(); }
     if (b.dataset.hgVs) { const l = hangar(); VS.a = l[0]; VS.b = l[1]; VS.va = VS.vb = null; VS.t = 0; tab = 'vs'; abierta = null; history.replaceState(null, '', '#vs'); scrollTo(0, 0); return pintar(); }
@@ -1620,6 +1711,7 @@
     if (e.target.dataset.defArma) { const id2 = Object.keys(D.piezas).find((k) => `${D.piezas[k].n} S${D.piezas[k].tam}` === v && D.piezas[k].dps); if (id2) { DEF.arma = id2; const y = scrollY; pintarFicha(); scrollTo(0, y); } return; }
     if (e.target.dataset.kitNave) { KIT.de = v || null; const y = scrollY; pintarFicha(); scrollTo(0, y); return; }
     if (e.target.dataset.kitT) { e.target.checked ? KIT.tipos.add(e.target.dataset.kitT) : KIT.tipos.delete(e.target.dataset.kitT); return; }
+    if (id === 'as-otra-nave') { const o = D.naves.find((x) => x.n === v); if (o && o.id !== abierta?.id) return abrirNave(o.id); return; }
     if (id === 'hg-otra') { const o = D.naves.find((x) => x.n === v); if (o) return abrirNave(o.id); return; }
     if (e.target.dataset.tienda) { ponerTienda(e.target.dataset.tienda, v); abrirCarro(); return pintarFicha(); }
     if (e.target.dataset.vsNave) { const o = D.naves.find((x) => x.n === v); if (o) { alHangar(o.id); VS[e.target.dataset.vsNave] = o.id; VS['v' + e.target.dataset.vsNave] = null; VS.t = 0; pintarVS(); } return; }
