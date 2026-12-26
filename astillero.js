@@ -1296,13 +1296,15 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612302330'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612311200'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  let lugarB = null; // dónde va cada bodega; si no baja, el visor las acomoda solo
+  const cargarLugar = () => (lugarB ||= fetch('datos/bodegas.json?v=202612311200').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { if (!j) lugarB = null; return j; }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;
     c.innerHTML = '<p class="nota">Abriendo la bodega…</p>'; enlaceCarga();
-    const bien = await cargarC3(); if (tab !== 'carga') return;
-    if (!bien || !window.IgnisCarga.montar(c, { version:D.version, naves: D.naves, a: CG.a, b: CG.b, alCambiar: (a, b) => { CG.a = a; CG.b = b || null; enlaceCarga(); } })) c.innerHTML = carga(D.naves.find((n) => n.id === CG.a)) + '<p class="nota">Este navegador no pudo abrir el 3D; aquí van las bodegas en dibujo.</p>';
+    const [bien, bodegas] = await Promise.all([cargarC3(), cargarLugar()]); if (tab !== 'carga') return;
+    if (!bien || !window.IgnisCarga.montar(c, { version:D.version, bodegas, naves: D.naves, a: CG.a, b: CG.b, alCambiar: (a, b) => { CG.a = a; CG.b = b || null; enlaceCarga(); } })) c.innerHTML = carga(D.naves.find((n) => n.id === CG.a)) + '<p class="nota">Este navegador no pudo abrir el 3D; aquí van las bodegas en dibujo.</p>';
   }
   const apagar3D = () => { if (VS.motor) { try { window.IgnisVS3D.destruir(); } catch {} VS.motor = false; } };
   const azarF = (n) => { const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };

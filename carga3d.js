@@ -9,14 +9,20 @@
   const num = (x) => Number(x).toLocaleString('es-MX'), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // ===== Bodegas y cajas =====
+  // Lugar real de cada bodega (datos/bodegas.json: posiciones de sc-cargo.space, licencia MIT, revisadas con los números del juego)
+  let LUGAR = null;
+  const lugarDe = (n) => LUGAR?.bodegas?.[LUGAR.naves?.[n.id]];
   function bodegas(n) {
+    const f = lugarDe(n);
+    if (f) return f.map(([x, y, z, w, h, l, max, min = 1], i) => ({ i, w, h, l, max, min, fijo: true, oc: new Uint8Array(w * h * l), cajas: [], x, y, z }));
     return (n.carga || []).map((g, i) => {
       const w = Math.max(1, Math.round(g.x / C)), h = Math.max(1, Math.round(g.y / C)), l = Math.max(1, Math.round(g.z / C));
-      return { i, w, h, l, max: g.max || 32, p: g.p || [0, 0, 0], oc: new Uint8Array(w * h * l), cajas: [], x: 0, y: 0, z: 0 };
+      return { i, w, h, l, max: g.max || 32, min: 1, p: g.p || [0, 0, 0], oc: new Uint8Array(w * h * l), cajas: [], x: 0, y: 0, z: 0 };
     });
   }
   /** Coloca las bodegas según de qué lado van en la nave (izquierda, derecha, adelante, atrás, arriba) */
   function acomodarBodegas(gs) {
+    if (gs.every((g) => g.fijo)) return; // ya traen su lugar
     const G = 1.2, filas = [...new Set(gs.map((g) => g.p[1]))].sort((a, b) => b - a); let z = 0;
     for (const f of filas) {
       const F = gs.filter((g) => g.p[1] === f), niveles = [...new Set(F.map((g) => g.p[2]))].sort((a, b) => a - b); let y = 0, largo = 0;
@@ -44,12 +50,13 @@
   };
   const apoyada = (g, x, y, z, d) => { if (!y) return true; for (let k = 0; k < d[2]; k++) for (let i = 0; i < d[0]; i++) if (!g.oc[at(g, x + i, y - 1, z + k)]) return false; return true; };
   const marcar = (g, b, v) => { for (let j = 0; j < b.d[1]; j++) for (let k = 0; k < b.d[2]; k++) for (let i = 0; i < b.d[0]; i++) g.oc[at(g, b.x + i, b.y + j, b.z + k)] = v; };
+  const entra = (g, s) => s <= g.max && s >= (g.min || 1); // cajas que el juego deja anclar en esa bodega
   const giros = (s) => { const [l, a, w] = TAM[s]; return l === w ? [[w, a, l]] : [[w, a, l], [l, a, w]]; }; // a lo largo de la nave, o cruzada
   const vaciar = (g) => { g.cajas = []; g.oc.fill(0); g.pt = {}; };
   const poner = (g, s, x, y, z, d) => { const b = { s, x, y, z, d }; marcar(g, b, 1); g.cajas.push(b); };
   /** Mete hasta «cuantas» cajas de un tamaño, de abajo hacia arriba y siempre apoyadas. Devuelve cuántas entraron. */
   function meter(g, s, cuantas, pref) {
-    if (s > g.max) return 0; let n = 0; g.pt ||= {};
+    if (!entra(g, s)) return 0; let n = 0; g.pt ||= {};
     const o = giros(s); if (pref) o.reverse();
     for (let q = 0; q < o.length; q++) {
       const d = o[q], cl = `${s}|${d}`; let i = g.pt[cl] || 0; const tot = g.w * g.h * g.l;
@@ -79,7 +86,7 @@
   function asentar(g) { const l = g.cajas.slice().sort((a, b) => a.y - b.y); vaciar(g); for (const b of l) { let y = b.y; while (y > 0 && libre(g, b.x, y - 1, b.z, b.d)) y--; poner(g, b.s, b.x, y, b.z, b.d); } }
   /** Dónde caería una caja si la sueltas sobre el cuadro (x, z) */
   function caer(g, s, x, z, giro) {
-    if (s > g.max) return null; const o = giros(s);
+    if (!entra(g, s)) return null; const o = giros(s);
     for (const d of [o[giro % o.length], ...o]) {
       if (d[0] > g.w || d[2] > g.l || d[1] > g.h) continue;
       const X = Math.max(0, Math.min(g.w - d[0], x - Math.floor((d[0] - 1) / 2))), Z = Math.max(0, Math.min(g.l - d[2], z - Math.floor((d[2] - 1) / 2)));
@@ -101,7 +108,7 @@
 
   let S = null; // estado del visor abierto
   function montar(caja, op) {
-    destruir();
+    destruir(); LUGAR = op.bodegas || null;
     const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: true });
     if (!gl) return false;
     S = { caja, op, cv, gl, lados: [], tam: 8, giro: 0, modo: 'poner', yaw: -0.7, pit: 0.55, zoom: 1, pan: [0, 0], ped: {}, msj: '', toques: new Map(), fin: new AbortController() };
@@ -112,9 +119,9 @@
       <div class="c3-barra" role="group" aria-label="Qué hace el toque"><button type="button" data-c3-modo="poner">➕ Poner</button><button type="button" data-c3-modo="quitar">➖ Quitar</button><button type="button" data-c3="girar">🔄 Girar caja</button></div>
       <div class="c3-barra" role="group" aria-label="Tamaño de la caja">${TAMS.slice().reverse().map((s) => `<button type="button" data-c3-tam="${s}"><i style="background:${hex(COL[s])}"></i>${s} SCU</button>`).join('')}</div>
       <div class="c3-barra"><button type="button" class="boton chico" data-c3="llenar">✨ Llenar solo</button><button type="button" class="boton secundario chico" data-c3="esta">Llenar solo con esta caja</button><button type="button" class="boton secundario chico" data-c3="vaciar">🗑️ Vaciar</button><button type="button" class="boton secundario chico" data-c3="deshacer">↩️ Deshacer</button></div>
-      <p class="nota">Rejillas · Astillero ${esc(op.version||'sin versión')} · Distribución esquemática. Solo se contabiliza carga anclada. La carga suelta puede desplazarse. No hay medidas verificadas del espacio adicional, puertas ni obstáculos.</p><div class="c3-datos"></div>
+      <p class="nota">Rejillas del juego ${esc(op.bodegas?.version || op.version || 'sin versión')}${op.bodegas ? ' · Lugar de cada bodega: <a href="https://sc-cargo.space" target="_blank" rel="noopener">sc-cargo.space</a> (<a href="datos/bodegas-LICENCIA.txt" target="_blank" rel="noopener">licencia MIT</a>)' : ' · Distribución esquemática'}. Solo se contabiliza carga anclada. La carga suelta puede desplazarse. No hay medidas verificadas del espacio adicional, puertas ni obstáculos.</p><div class="c3-datos"></div>
       <details class="c3-pedido"><summary>📋 ¿Me cabe este pedido?</summary><p class="nota">Escribe cuántas cajas hay de cada tamaño, como sale en el contrato.</p><div class="c3-ped">${TAMS.slice().reverse().map((s) => `<label>${s} SCU<input type="number" min="0" max="999" inputmode="numeric" data-c3-ped="${s}"></label>`).join('')}</div><button type="button" class="boton chico" data-c3="pedido">Acomodar mi pedido</button> <button type="button" class="boton secundario chico" data-c3="donde">🔎 ¿En qué naves cabe?</button><div class="c3-donde"></div><p class="nota">¿Qué llevar? Mira las <a href="comercio.html">rutas de Comercio</a>.</p></details>
-      <p class="nota">Arrastra para girar, dos dedos o ＋ − para acercar. La vista superior por niveles muestra la ocupación de cada rejilla. Las bodegas se acomodan por su lado (izquierda, derecha, adelante, atrás); su lugar exacto dentro de la nave puede variar.</p></section>`;
+      <p class="nota">Arrastra para girar, dos dedos o ＋ − para acercar. La vista superior por niveles muestra la ocupación de cada rejilla. Cada bodega aparece en su lugar y girada como en la nave; la separación entre ellas es aproximada.</p></section>`;
     const esc3 = caja.querySelector('.c3-escena'); cv.tabIndex = 0; cv.setAttribute('role', 'img'); esc3.prepend(cv);
     iniciarGL(); eventos(); S.ro = new ResizeObserver(() => dibujar()); S.ro.observe(cv);
     ponerNave(0, op.a, true); ponerNave(1, op.b, true); llenarTodo(); return true;
@@ -198,7 +205,7 @@
     if (!h) return; S.msj = ''; guardar();
     if (S.modo === 'quitar') { if (!h.b) return; h.g.cajas = h.g.cajas.filter((b) => b !== h.b); asentar(h.g); } else {
       const b = caer(h.g, S.tam, h.x, h.z, S.giro);
-      if (!b) { S.msj = S.tam > h.g.max ? `En esta bodega caben cajas de hasta ${h.g.max} SCU.` : `Ahí ya no cabe una de ${S.tam} SCU.`; return datos(); }
+      if (!b) { S.msj = S.tam < h.g.min ? `En esta bodega solo se anclan cajas de ${h.g.min}${h.g.max > h.g.min ? ` a ${h.g.max}` : ''} SCU.` : S.tam > h.g.max ? `En esta bodega caben cajas de hasta ${h.g.max} SCU.` : `Ahí ya no cabe una de ${S.tam} SCU.`; return datos(); }
       poner(h.g, b.s, b.x, b.y, b.z, b.d);
     }
     h.L.falta = null; cambio();
@@ -217,13 +224,13 @@
       <circle cx="3" cy="3" r="3" fill="#fff"/></svg>`;
     return `<div class="ig-bodega"><label>Bodega <select data-bodega="${k}">${L.gs.map(x=>`<option value="${x.i}" ${x===g?'selected':''}>${x.i+1} · ${usado([x])} / ${total([x])} SCU</option>`).join('')}</select></label>
       <label>Altura <select data-nivel="${k}">${Array.from({length:g.h},(_,i)=>`<option value="${i}" ${nivel===i?'selected':''}>${i+1} de ${g.h}${i?'':' · Piso'}</option>`).join('')}</select></label>
-      <p>Rejilla · ${g.w} × ${g.l} × ${g.h} celdas · Máximo por caja ${g.max} SCU</p>
+      <p>Rejilla · ${g.w} × ${g.l} × ${g.h} celdas · ${g.min > 1 && g.min === g.max ? `Solo cajas de ${g.max} SCU` : `Máximo por caja ${g.max} SCU`}</p>
       <p><b>${usado([g])} SCU en rejilla</b> · ${total([g])-usado([g])} SCU disponibles</p>
       ${vista}<p class="nota">Origen blanco · ancho → · largo ↓ · Cada celda mide ${C} m por lado. Las cifras indican SCU por caja. Una misma caja alta aparece en varios cortes.</p></div>`;
   }
   function datos() {
     const c = S.caja, cuenta = (L) => { const q = {}; for (const g of L.gs) for (const b of g.cajas) q[b.s] = (q[b.s] || 0) + 1; return q; };
-    const sirve = (s) => lados().some((L) => L.gs.some((g) => s <= g.max && giros(s).some((d) => d[0] <= g.w && d[1] <= g.h && d[2] <= g.l)));
+    const sirve = (s) => lados().some((L) => L.gs.some((g) => entra(g, s) && giros(s).some((d) => d[0] <= g.w && d[1] <= g.h && d[2] <= g.l)));
     if (!sirve(S.tam)) S.tam = TAMS.find(sirve) || 1;
     c.querySelectorAll('[data-c3-tam]').forEach((b) => { const s = +b.dataset.c3Tam; b.classList.toggle('activa', s === S.tam); b.setAttribute('aria-pressed', s === S.tam); b.disabled = !sirve(s); });
     c.querySelectorAll('[data-c3-modo]').forEach((b) => { b.classList.toggle('activa', b.dataset.c3Modo === S.modo); b.setAttribute('aria-pressed', b.dataset.c3Modo === S.modo); });
@@ -233,7 +240,7 @@
       const f = L.falta && Object.entries(L.falta).map(([s, k]) => `${k} de ${s} SCU`).join(', ');
       return `<article class="c3-nave ${L === S.lados[1] ? 'b' : 'a'}"><h4>${esc(L.n.n)}</h4><p><b>${num(u)}</b> de ${num(t)} SCU · ${Math.round((u / t) * 100)} % · ${num(nc)} caja${nc === 1 ? '' : 's'}</p><div class="c3-llena"><i style="width:${(u / t) * 100}%"></i></div>
         ${plano(L,S.lados.indexOf(L))}<p class="c3-chips">${TAMS.filter((s) => q[s]).map((s) => `<span><i style="background:${hex(COL[s])}"></i>${num(q[s])} × ${s}</span>`).join('') || '<span>Vacía</span>'}</p>
-        <p class="nota">${L.gs.length} bodega${L.gs.length > 1 ? 's' : ''} · caja más grande: ${Math.max(...TAMS.filter((s) => L.gs.some((g) => s <= g.max && giros(s).some((d) => d[0] <= g.w && d[1] <= g.h && d[2] <= g.l))))} SCU</p>${L.falta ? `<p class="${f ? 'mal' : 'bien'}">${f ? `❌ No cabe: ${f}` : '✅ Cabe todo el pedido'}</p>` : ''}</article>`; }).join('');
+        <p class="nota">${L.gs.length} bodega${L.gs.length > 1 ? 's' : ''} · caja más grande: ${Math.max(...TAMS.filter((s) => L.gs.some((g) => entra(g, s) && giros(s).some((d) => d[0] <= g.w && d[1] <= g.h && d[2] <= g.l))))} SCU</p>${L.falta ? `<p class="${f ? 'mal' : 'bien'}">${f ? `❌ No cabe: ${f}` : '✅ Cabe todo el pedido'}</p>` : ''}</article>`; }).join('');
   }
   function eventos() {
     S.caja.addEventListener('change',e=>{
@@ -279,5 +286,5 @@
     }, o);
     S.caja.addEventListener('change', (e) => { const k = e.target.dataset?.c3Nave; if (k == null) return; const v = e.target.value.trim().toLowerCase(), n = S.op.naves.find((x) => x.carga?.length && x.n.toLowerCase() === v); if (!n && (v || k === '0')) { S.msj = 'No encontré esa nave con bodega. Elígela de la lista.'; if (k === '0') e.target.value = S.lados[0]?.n.n || ''; return datos(); } S.msj = ''; ponerNave(+k, n?.id); }, o);
   }
-  window.IgnisCarga = { montar, destruir, _prueba: { bodegas, llenar, pedido, usado, total, acomodarBodegas, meter, caer, asentar, poner, vaciar } };
+  window.IgnisCarga = { montar, destruir, _prueba: { lugares: (j) => { LUGAR = j; }, bodegas, llenar, pedido, usado, total, acomodarBodegas, meter, caer, asentar, poner, vaciar } };
 })();
