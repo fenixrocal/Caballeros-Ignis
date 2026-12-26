@@ -12,6 +12,31 @@
   const guardar = () => { try { localStorage.setItem(GUARDA, JSON.stringify([...hecho])); } catch {} };
   const slug = (n) => norm(n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   let D = null, conFoto = new Set(), abiertas = new Set();
+  // 🚀 Expedición (26 de diciembre de 2026): una parada elegida queda arriba con lo que falta. Solo en este navegador:
+  // marcar algo es «ya la capturé y la mandé»; la aprobación la da el staff en el Discord (no hay premios desde aquí).
+  let EXP = (() => { try { const v = localStorage.getItem('ruta-capturas-expedicion'); return v == null ? null : Number(v); } catch { return null; } })();
+  const PASOS = [
+    ['grafica', 'Sube la calidad gráfica y la resolución al máximo (y quita el texto de rendimiento con r_DisplayInfo 0).'],
+    ['estudio', 'Ve a la terminal de la tienda: ahí el objeto se ve en 3D sobre un fondo limpio y se puede girar.'],
+    ['encuadre', 'Encuadra el objeto completo, centrado, sobre fondo liso y oscuro, sin HUD ni manos encima.'],
+    ['captura', 'Toma la captura con Impr Pant: se guarda en LIVE\\ScreenShots.'],
+    ['vistas', 'Saca todas las perspectivas con la misma luz y distancia.'],
+    ['enviar', 'Nómbralas «Nombre exacto__perspectiva» (usa 📋 para copiar el nombre) y mándalas sin editar por el Discord.'],
+  ];
+  let pasos = (() => { try { return new Set(JSON.parse(localStorage.getItem('ruta-capturas-pasos') || '[]')); } catch { return new Set(); } })();
+  function tutorial() {
+    const hechos = PASOS.filter(([k]) => pasos.has(k)).length;
+    return `<details class="tarjeta rc-tuto"${hechos < PASOS.length ? ' open' : ''}><summary>📸 Antes de salir: ${hechos} de ${PASOS.length} pasos</summary>
+      <ol>${PASOS.map(([k, t]) => `<li><label><input type="checkbox" data-paso="${k}" ${pasos.has(k) ? 'checked' : ''}> ${esc(t)}</label></li>`).join('')}</ol>
+      <p class="nota">Detalles y perspectivas en la <a href="guia-capturas.html">guía de capturas</a>. Solo capturas propias del juego: nada de otras webs, visores ni modelos extraídos.</p></details>`;
+  }
+  function expedicion() {
+    const p = EXP != null && D.paradas[EXP]; if (!p) return '';
+    const faltan = p.cosas.filter((c) => !listo(c));
+    return `<section class="tarjeta rc-exp"><h2>🚀 Expedición en curso: ${esc(p.t)} <small>${esc([p.lugar, p.sistema].filter(Boolean).join(' · '))}</small></h2>
+      ${faltan.length ? `<p>Te faltan <b>${faltan.length}</b> de ${p.cosas.length} aquí:</p><ul>${faltan.map((c) => `<li>${ICONO[c.k]} ${esc(c.n)} <button type="button" class="rc-copiar" data-nombre="${esc(c.n)}" aria-label="Copiar el nombre ${esc(c.n)}">📋</button></li>`).join('')}</ul>` : '<p>🎉 ¡Parada completa! Manda las capturas por el Discord para que el staff las revise.</p>'}
+      <p class="rc-acciones"><button type="button" class="boton secundario chico" data-ir-parada="${EXP}">Ver la parada</button><button type="button" class="boton secundario chico" data-expedicion="-1">Terminar la expedición</button></p></section>`;
+  }
   const clave = (c) => `${c.k}|${c.n}`;
   // Armaduras: la familia ("Antium") cuenta como lista si alguna de sus piezas ya tiene foto (antium-helmet, antium-core…)
   const familiaConFoto = (n) => [...conFoto].some((k) => k.startsWith(slug(n) + '-'));
@@ -41,10 +66,10 @@
         <summary><span class="rc-num">${faltan ? String(n).padStart(2, '0') : '✅'}</span><span><h3>${esc(p.t)}</h3><small>${esc([p.lugar, p.cuerpo !== p.lugar ? p.cuerpo : '', p.sistema].filter(Boolean).join(' · '))}</small></span>
           <span class="rc-cuenta"><b>${faltan}</b>por capturar</span></summary>
         <div class="rc-cuerpo">${grupos.map(([x, l]) => `<div class="rc-grupo"><h4>${ICONO[x]} ${NOMBRE[x]} (${l.length})</h4>${l.map((c) => `<label class="rc-cosa${listo(c) ? ' hecha' : ''}"><input type="checkbox" data-cosa="${esc(clave(c))}" ${listo(c) ? 'checked' : ''} ${conFotoYa(c) ? 'disabled' : ''}>
-            <span><b>${esc(c.n)}</b>${conFotoYa(c) ? '<small>✅ Ya tiene foto (de la Wiki o de la Orden)</small>' : ''}${c.v?.length ? `<small>${c.k === 'armadura' ? 'Conjuntos aquí' : 'Variantes aquí'}: ${esc(c.v.join(' · '))}</small>` : ''}${c.otras ? `<small>También se vende en ${c.otras} tienda${c.otras === 1 ? '' : 's'} más</small>` : ''}</span></label>`).join('')}</div>`).join('')}
-          <div class="rc-acciones"><button type="button" class="boton secundario chico" data-copiar="${i}">📋 Copiar esta parada</button><span class="nota" data-copiado="${i}"></span></div></div></details>`);
+            <span><b>${esc(c.n)}</b> <button type="button" class="rc-copiar" data-nombre="${esc(c.n)}" title="Copiar el nombre exacto para nombrar la captura" aria-label="Copiar el nombre ${esc(c.n)}">📋</button>${conFotoYa(c) ? '<small>✅ Ya tiene foto (de la Wiki o de la Orden)</small>' : ''}${c.v?.length ? `<small>${c.k === 'armadura' ? 'Conjuntos aquí' : 'Variantes aquí'}: ${esc(c.v.join(' · '))}</small>` : ''}${c.otras ? `<small>También se vende en ${c.otras} tienda${c.otras === 1 ? '' : 's'} más</small>` : ''}</span></label>`).join('')}</div>`).join('')}
+          <div class="rc-acciones">${faltan ? `<button type="button" class="boton chico" data-expedicion="${i}">${EXP === i ? '✅ Expedición en curso' : '🚀 Iniciar expedición aquí'}</button>` : ''}<button type="button" class="boton secundario chico" data-copiar="${i}">📋 Copiar esta parada</button><span class="nota" data-copiado="${i}"></span></div></div></details>`);
     });
-    $('rc-lista').innerHTML = html.join('') || '<div class="vacio"><div class="emoji">🎉</div>Nada pendiente con esos filtros.</div>';
+    $('rc-lista').innerHTML = tutorial() + expedicion() + html.join('') || '<div class="vacio"><div class="emoji">🎉</div>Nada pendiente con esos filtros.</div>';
   }
 
   document.addEventListener('change', (e) => {
@@ -54,6 +79,20 @@
   });
   document.addEventListener('input', (e) => { if (e.target.id === 'rc-q') pintar(); });
   document.addEventListener('toggle', (e) => { const i = e.target.dataset?.parada; if (i !== undefined) { if (e.target.open) abiertas.add(Number(i)); else abiertas.delete(Number(i)); } }, true);
+  document.addEventListener('change', (e) => {
+    const k = e.target.dataset?.paso; if (!k) return;
+    if (e.target.checked) pasos.add(k); else pasos.delete(k);
+    try { localStorage.setItem('ruta-capturas-pasos', JSON.stringify([...pasos])); } catch {}
+    const s2 = document.querySelector('.rc-tuto summary'); if (s2) s2.textContent = `📸 Antes de salir: ${PASOS.filter(([x]) => pasos.has(x)).length} de ${PASOS.length} pasos`;
+  });
+  document.addEventListener('click', (e) => {
+    const n = e.target.closest('[data-nombre]');
+    if (n) { e.preventDefault(); navigator.clipboard?.writeText(n.dataset.nombre).then(() => { n.textContent = '✅'; setTimeout(() => { n.textContent = '📋'; }, 1200); }, () => prompt('Copia el nombre:', n.dataset.nombre)); return; }
+    const x = e.target.closest('[data-expedicion]');
+    if (x) { const v = Number(x.dataset.expedicion); EXP = v < 0 ? null : v; try { EXP == null ? localStorage.removeItem('ruta-capturas-expedicion') : localStorage.setItem('ruta-capturas-expedicion', String(EXP)); } catch {} pintar(); if (EXP != null) document.querySelector('.rc-exp')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const ir = e.target.closest('[data-ir-parada]');
+    if (ir) { const d = document.querySelector(`[data-parada="${ir.dataset.irParada}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+  });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-copiar]'); if (!b) return;
     const p = D.paradas[Number(b.dataset.copiar)];
