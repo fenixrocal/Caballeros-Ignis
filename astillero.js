@@ -237,7 +237,7 @@
     const tab = (id) => { const n = D.naves.find((x) => x.id === id), x = versiones(id); return `<span class="hg-tab ${id === actual ? 'activa' : ''}"><button type="button" data-nave="${esc(id)}" title="${esc(n.fab)}">${esc(n.n)}${x.act ? `<small>${esc(nombreV(x, x.act))}</small>` : '<small>de fábrica</small>'}</button><button type="button" class="hg-x" data-hg-quitar="${esc(id)}" aria-label="Quitar ${esc(n.n)} del hangar">✕</button></span>`; };
     return `<nav class="hg" aria-label="Mi hangar"><span class="hg-t">🛩️ Mi hangar</span>${l.map(tab).join('')}
       ${l.length < MAX_HANGAR ? `<span class="hg-otra"><input list="hg-lista" id="hg-otra" placeholder="＋ Otra nave…" aria-label="Agregar otra nave al hangar"><datalist id="hg-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist></span>` : ''}
-      ${l.length >= 2 ? `<button type="button" class="boton chico hg-vs" data-hg-vs="1" title="Pelean las dos primeras de tu hangar">⚔️ VS con mi hangar</button>` : ''}</nav>`;
+      ${l.length ? `<a class="boton chico" href="mi-flota.html" title="Tus naves juntas y a escala">🚀 Mi flota</a>` : ''}${l.length >= 2 ? `<button type="button" class="boton chico hg-vs" data-hg-vs="1" title="Pelean las dos primeras de tu hangar">⚔️ VS con mi hangar</button>` : ''}</nav>`;
   }
   function abrirNave(id, empujar = true) {
     const n = D.naves.find((x) => x.id === id);
@@ -1296,7 +1296,7 @@
   // 📦 Carga 3D (carga3d.js): bodegas de una o dos naves para acomodar cajas
   const CG = { a: null, b: null };
   let C3 = null;
-  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612302000'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
+  const cargarC3 = () => (C3 ||= new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'carga3d.js?v=202612302100'; sc.onload = () => ok(true); sc.onerror = () => { C3 = null; ok(false); }; document.head.append(sc); }));
   const enlaceCarga = () => history.replaceState(null, '', `#carga=${CG.a}${CG.b ? `,${CG.b}` : ''}`);
   async function pintarCarga() {
     const c = $('as-contenido'); if (!D.naves.some((n) => n.id === CG.a && n.carga?.length)) CG.a = (D.naves.find((n) => /^C2 Hercules/.test(n.n)) || D.naves.find((n) => n.carga?.length)).id;

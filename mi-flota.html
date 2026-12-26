@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi flota · Astillero · Caballeros Ignis</title>
+  <meta name="description" content="Pon tus naves de Star Citizen una al lado de la otra, a escala por sus medidas, con su carga oficial, tripulación y roles.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caballeros Ignis">
+  <meta property="og:title" content="Mi flota · Caballeros Ignis">
+  <link rel="icon" href="img/favicon-orden.png">
+  <link rel="stylesheet" href="estilos.css?v=202612302100">
+  <script src="ajustes.js?v=202612302100"></script>
+  <script src="comun.js?v=202612302100"></script>
+  <script src="aplicar.js?v=202612302100"></script>
+  <style>
+    .fl-barra { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0; }
+    .fl-barra input[type=text], .fl-barra input:not([type]) { flex: 1 1 260px; min-height: 44px; font-size: 16px; }
+    .fl-barra select { min-height: 44px; font-size: 16px; }
+    .fl-barra label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--suave); }
+    .fl-barra [data-vista][aria-pressed=true] { border-color: var(--principal); color: var(--principal); }
+    .fl-resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: .6rem; margin: .8rem 0; }
+    .fl-resumen div { border: 1px solid var(--borde); border-radius: 12px; padding: .6rem .8rem; background: var(--tarjeta); display: grid; gap: .1rem; }
+    .fl-resumen small, .fl-resumen span { color: var(--suave); font-size: .82rem; } .fl-resumen b { font-size: 1.3rem; }
+    .fl-lienzo-caja { border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+    #fl-lienzo { display: block; width: 100%; }
+    .fl-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+    @media (max-width: 900px) { .fl-cols { grid-template-columns: 1fr; } }
+    #fl-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+    #fl-lista li { display: flex; justify-content: space-between; gap: .5rem; align-items: center; border: 1px solid var(--borde); border-radius: 10px; padding: .4rem .6rem; background: var(--tarjeta); }
+    #fl-lista li > span:first-child { display: grid; min-width: 0; } #fl-lista small { color: var(--suave); }
+    .fl-c { display: flex; gap: .3rem; align-items: center; flex-shrink: 0; }
+    .fl-c button { min-width: 40px; min-height: 40px; border-radius: 8px; border: 1px solid var(--borde-campo); background: transparent; color: inherit; font-size: 1rem; }
+    #fl-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: .6rem; }
+    #fl-fotos figure { margin: 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; background: var(--tarjeta); }
+    #fl-fotos img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+    #fl-fotos .sin span { display: grid; place-items: center; aspect-ratio: 16/9; font-size: 2.4rem; }
+    #fl-fotos figcaption { padding: .35rem .6rem; font-size: .9rem; }
+    .fl-nota { color: var(--suave); font-size: .88rem; }
+  </style>
+</head>
+<body>
+  <div class="cabecera-pagina">
+    <div class="contenido">
+      <h1>🚀 Mi flota</h1>
+      <p>Tus naves una al lado de la otra, a escala por sus medidas, con su carga oficial, tripulación y roles. Se guarda en este navegador.</p>
+    </div>
+  </div>
+  <main>
+    <div class="contenido">
+      <div class="fl-barra">
+        <input id="fl-buscar" list="fl-naves" placeholder="＋ Agregar una nave (escribe su nombre)…" aria-label="Agregar una nave"><datalist id="fl-naves"></datalist>
+        <button type="button" class="boton chico" id="fl-hangar">🛩️ Traer Mi hangar</button>
+        <button type="button" class="boton chico" id="fl-vaciar">🗑️ Vaciar</button>
+      </div>
+      <div class="fl-resumen" id="fl-resumen" aria-live="polite"></div>
+      <div class="fl-cols">
+        <section aria-labelledby="fl-t-lista"><h2 id="fl-t-lista">📋 Naves</h2><ul id="fl-lista"></ul></section>
+        <section aria-labelledby="fl-t-dibujo">
+          <h2 id="fl-t-dibujo">📐 A escala</h2>
+          <div class="fl-barra">
+            <button type="button" class="boton chico" data-vista="arriba" aria-pressed="true">⬇️ Desde arriba</button>
+            <button type="button" class="boton chico" data-vista="lado" aria-pressed="false">➡️ De lado</button>
+            <label>Agrupar <select id="fl-agrupar"><option value="tam">por tamaño</option><option value="rol">por rol</option><option value="fab">por fabricante</option><option value="nada">todas juntas</option></select></label>
+            <label>🔍 <input type="range" id="fl-zoom" min="0.3" max="3" step="0.05" value="1" aria-label="Zoom"></label>
+            <label><input type="checkbox" id="fl-nombres" checked> Nombres</label>
+            <button type="button" class="boton chico" id="fl-png">🖼️ Guardar imagen</button>
+          </div>
+          <div class="fl-lienzo-caja"><canvas id="fl-lienzo" role="img" aria-label="Las naves de tu flota dibujadas a escala"></canvas></div>
+          <p class="fl-nota">📏 Cada figura mide lo que la nave (largo × ancho desde arriba, largo × alto de lado), según los datos del Astillero. La forma es genérica: <b>no es el dibujo real de la nave</b>. La carga es la bodega oficial de fábrica; la carga libre no se cuenta.</p>
+        </section>
+      </div>
+      <section id="fl-fotos-caja" hidden aria-labelledby="fl-t-fotos">
+        <h2 id="fl-t-fotos">📸 Fotos <small class="fl-nota">· imágenes oficiales de RSI, no a escala</small></h2>
+        <div id="fl-fotos"></div>
+        <p class="fl-nota">Imágenes oficiales de RSI · Made By The Community · © Cloud Imperium / RSI</p>
+      </section>
+    </div>
+  </main>
+  <script src="mi-flota.js?v=202612302100"></script>
+</body>
+</html>
