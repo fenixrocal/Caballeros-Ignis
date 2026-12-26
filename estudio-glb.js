@@ -123,6 +123,21 @@
     reverencia: { Spine: [26, 0, 0], Spine1: [10, 0, 0], Head: [18, 0, 0], RightArm: [-30, 0, 8], RightForeArm: [-104, 64, 0], LeftArm: [16, 0, 4] },
   };
   const ANGULOS = new Set(Object.values(POSES_MX).flatMap((x) => Object.keys(x)).concat(['LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'Spine']));
+  // 🐣 movimientos de la mascota con el esqueleto «Otro» de Tripo (nombres genéricos; se reconocieron por su lugar):
+  // ala derecha bone_18→21, izquierda bone_14→16 y bone_41→43, cabeza tripo::Head_0, copete Head_1→4, cola Tail_0→4, patitas bone_2/3/5
+  function fenix(t, [ale, flo, sal, col]) {
+    const p = (t * .62) % 1, salto = sal ? Math.max(0, Math.sin(p * Math.PI * 2)) : 0;
+    const a = ale ? Math.sin(t * 9) * 30 + 8 : 0, b = sal ? salto * 26 : 0, w = a + b, f = ale ? Math.cos(t * 9) * 7 : 0;
+    const o = {
+      bone_18: [0, -f, w], bone_19: [0, 0, w * .45], bone_20: [0, 0, w * .25],
+      bone_14: [0, f, -w], bone_15: [0, 0, -w * .45], bone_41: [0, f, -w], bone_42: [0, 0, -w * .45],
+    };
+    if (col) { const c = (k) => Math.sin(t * 3.1 - k * .8); Object.assign(o, { 'tripo::Tail_0': [0, c(0) * 7, 0], 'tripo::Tail_1': [0, c(1) * 9, c(1) * 4], 'tripo::Tail_2': [0, c(2) * 10, 0], 'tripo::Tail_3': [0, c(3) * 12, 0],
+      'tripo::Head_1': [0, 0, Math.sin(t * 2.6) * 5], 'tripo::Head_2': [0, 0, Math.sin(t * 2.6 - .7) * 7], 'tripo::Head_3': [0, 0, Math.sin(t * 2.6 - 1.4) * 9] }); }
+    if (flo) Object.assign(o, { 'tripo::Head_0': [Math.sin(t * 1.3) * 4, Math.sin(t * .9) * 9, Math.sin(t * 1.1) * 6], bone_2: [Math.sin(t * 2) * 8, 0, 0], bone_5: [Math.sin(t * 2 + 1) * 8, 0, 0] });
+    const sube = (flo ? .03 + Math.sin(t * 1.9) * .025 : 0) + salto * .16;
+    return { ang: o, sube };
+  }
   let ACT = null; const INST = {};
   // url = el .glb; mascota = animarla con código (sin esqueleto)
   async function montar(caja, { tinte = [1, .45, .1], url = URL_GLB, mascota = false } = {}) {
@@ -166,7 +181,7 @@
         const V = por(persp(30 * rad, cv.width / cv.height, alto * .1, alto * 12), mirar(ojo, centro)), M = (m.max[0] - m.min[0]) < (m.max[2] - m.min[2]) ? GIRO : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; // si viene mirando a +x, se gira para que mire a la cámara
         gl.useProgram(prog); gl.uniformMatrix4fv(u('uV'), false, V); gl.uniformMatrix4fv(u('uM'), false, M); gl.uniform3fv(u('uOjo'), ojo); gl.uniform3fv(u('uL'), norm([-.45, .8, .55])); gl.uniform3fv(u('uTinte'), S.tinte);
         if (m.piel) S.huesos();
-        gl.useProgram(prog); gl.uniform1f(u('uMasc'), S.mascota ? 1 : 0); gl.uniform1f(u('uTm'), performance.now() / 1000); gl.uniform4fv(u('uAni'), S.ani); gl.uniform1i(u('uCv'), 0); gl.uniform4f(u('uCaja'), m.max[0], m.min[1], alto, m.max[0] * .4);
+        gl.useProgram(prog); gl.uniform1f(u('uMasc'), S.mascota && !m.piel ? 1 : 0); gl.uniform1f(u('uTm'), performance.now() / 1000); gl.uniform4fv(u('uAni'), S.ani); gl.uniform1i(u('uCv'), 0); gl.uniform4f(u('uCaja'), m.max[0], m.min[1], alto, m.max[0] * .4);
         gl.uniform1i(u('uC'), 0); gl.uniform1i(u('uR'), 1); gl.uniform1i(u('uMR'), 2); gl.uniform1i(u('uJ'), 3); gl.uniform1f(u('uPiel'), m.piel ? 1 : 0); gl.uniform1f(u('uTan'), m.tan && m.relieve ? 1 : 0);
         gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform1f(u('uSuelo'), 1); gl.bindVertexArray(piso); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
@@ -180,13 +195,15 @@
       // calcula la matriz de cada hueso: reposo × giros (con los del padre) × matriz inversa de unión
       huesos() {
         const P = m.piel, G = new Map(), cam = S.caminar ? Math.sin(S.tiempo * 5.2) : 0, ida = S.caminar ? Math.max(0, Math.sin(S.tiempo * 5.2)) : 0, vuelta = S.caminar ? Math.max(0, -Math.sin(S.tiempo * 5.2)) : 0;
-        const extra = S.caminar ? { LeftUpLeg: [-26 * cam, 0, 0], RightUpLeg: [26 * cam, 0, 0], LeftLeg: [40 * vuelta, 0, 0], RightLeg: [40 * ida, 0, 0], LeftArm: [20 * cam, 0, 0], RightArm: [-20 * cam, 0, 0] } : {};
+        const fx = S.mascota ? fenix(performance.now() / 1000, S.ani) : null;
+        const extra = fx ? fx.ang : S.caminar ? { LeftUpLeg: [-26 * cam, 0, 0], RightUpLeg: [26 * cam, 0, 0], LeftLeg: [40 * vuelta, 0, 0], RightLeg: [40 * ida, 0, 0], LeftArm: [20 * cam, 0, 0], RightArm: [-20 * cam, 0, 0] } : {};
         for (const i of P.orden) {
           const n = P.nodos[i], L = TRS(n.t, n.r, n.s), pa = P.padre.has(i) ? G.get(P.padre.get(i)) : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
           let g = por(pa, L);
           const a = S.ang[n.nombre], e = extra[n.nombre];
           if (a || e) { const x = (a?.[0] || 0) + (e?.[0] || 0), y = (a?.[1] || 0) + (e?.[1] || 0), z = (a?.[2] || 0) + (e?.[2] || 0), q = [g[12], g[13], g[14]];
             g = por(Tm(q[0], q[1], q[2]), por(RZm(z * rad), por(RYm(y * rad), por(RXm(x * rad), por(Tm(-q[0], -q[1], -q[2]), g))))); }
+          if (fx && n.nombre === 'tripo::Root' && fx.sube) g = por(Tm(0, fx.sube * alto, 0), g); // flotar y saltar (el anillo va en un hueso fijo)
           G.set(i, g);
         }
         P.huesos.forEach((h, k) => datosJ.set(por(G.get(h), Array.from(P.ibm.subarray(k * 16, k * 16 + 16))), k * 16));

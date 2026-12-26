@@ -169,7 +169,7 @@
   // ✨ El modelo detallado (estudio-glb.js: el Caballero que hizo el dueño) o el hecho con código (con poses)
   let G = null;
   const detallado = () => est.modelo !== 'codigo' && G; // un modelo .glb (el Caballero detallado o la mascota)
-  const MODELOS = { detallado: { url: 'img/estudio/caballero.glb?v=2', nombre: 'el Caballero detallado' }, mascota: { url: 'img/estudio/fenix.glb?v=1', nombre: 'la mascota', mascota: true } };
+  const MODELOS = { detallado: { url: 'img/estudio/caballero.glb?v=2', nombre: 'el Caballero detallado' }, mascota: { url: 'img/estudio/fenix.glb?v=2', nombre: 'la mascota', mascota: true } };
   async function usarModelo(m) {
     est.modelo = m; guardar();
     document.querySelectorAll('[data-modelo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modelo === m)));
