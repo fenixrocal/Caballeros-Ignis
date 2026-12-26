@@ -44,43 +44,43 @@
  },
  "nota": "archivos = versión puente fija en descargas/programas/ (la leen las versiones viejas; no se cambia). rel = la última, en el Release «descargas» (la lee la versión puente en adelante).",
  "rel": {
-  "version": "2026-12-26b",
+  "version": "2026-12-26c",
   "base": "https://github.com/fenixrocal/Caballeros-Ignis/releases/download/descargas/",
   "archivos": [
    {
     "n": "IgnisDeck.exe",
     "prog": "Ignis Deck",
-    "sha256": "60674d01196382b6aad19d185de2e31c44f45d42185847fa8af47688d7770f21"
+    "sha256": "8b895553b6e0945093d95e3d9f74248a83dcee07a9df50898657b4007c98cc41"
    },
    {
     "n": "IgnisGlass.exe",
     "prog": "Ignis Glass",
-    "sha256": "12780c9acdfd29480935014481986b400ed02d11f9a20083839f0a132ff55783"
+    "sha256": "f85d45b01a99922dfece4e2eefc69eba82dde144e66f50f36d931de3064035b5"
    },
    {
     "n": "IgnisOverlay.exe",
     "prog": "Ignis Overlay",
-    "sha256": "70f909bcfed647c67f3766b9c865fed4b442c1d0588a45b5844a62b6d17b2ee3"
+    "sha256": "84a1b72f560e94c677aaabaa32cf92e9cf3f34ad2a1631ef45dabae6804ad800"
    },
    {
     "n": "IgnisDeck.zip",
     "prog": "Ignis Deck (ZIP)",
-    "sha256": "18e4c06fe34db504f99bc22312f188b5345e267855fa315759020e85c7d804b0"
+    "sha256": "1b16bd3ec4b78c1fa6ad3cd77f9828c4faf1c9d147ee273445ce79badc6b9808"
    },
    {
     "n": "IgnisGlass.zip",
     "prog": "Ignis Glass (ZIP)",
-    "sha256": "5994a5f1169bd3fea46e515c7ab9c4014640bcb6cb3a2ec005ce0a31e2a497a6"
+    "sha256": "ca0a23f723049408200f7252bd350ae5bef798d23dfb867ce0e5efa5e6ca0c64"
    },
    {
     "n": "IgnisOverlay.zip",
     "prog": "Ignis Overlay (ZIP)",
-    "sha256": "c5adb399d0fb7746d3737e50862b3025f07fbaa8ff9e87b94e3117f992efe3e5"
+    "sha256": "2d6b07c32f0c1401beb39ce525056839b495af52ee5a2b6979f35b02b54bc24c"
    },
    {
     "n": "Ignis-codigo-fuente.zip",
     "prog": "Código fuente",
-    "sha256": "84c03692b627255da7634bfbd650ed64122d2d4f2dbad6ecbe62e1324e78861c"
+    "sha256": "aca96e2b640fb4a77f5b83153cf4cc111cfd7b36328cb53121c1a1ba510a852e"
    }
   ]
  }
