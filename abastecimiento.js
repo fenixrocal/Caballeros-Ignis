@@ -99,6 +99,7 @@
     const cobro = est.cobro ?? Math.round(ref * 1.25); // de fábrica, un 25 % más que la estación: llevas el combustible hasta donde está el otro
     const costo = compra ? compra[2] : null;
     const gana = costo != null ? (cobro - costo) * est.scu : null;
+    const neto = gana != null ? gana - (est.gastoAb || 0) : null, horas = (est.minAb || 60) / 60;
     return `<div class="tarjeta"><h2>🚚 Vender combustible <small>· abastecedor</small></h2>
       <p>Si te dedicas a abastecer a otros jugadores (la profesión <b>⛽ Abastecedor</b> de la Orden), aquí ves dónde comprar el combustible y cuánto ganas.</p>
       <label class="in-campo">Tu nave <select id="in-ab">${abs.map((n) => `<option value="${esc(n.id)}" ${n.id === est.ab ? 'selected' : ''}>${esc(n.n)}</option>`).join('')}</select></label>
@@ -108,7 +109,13 @@
       <div class="in-cifras">
         <div class="in-cifra"><small>Comprar todo cuesta</small><b>${costo != null ? `${num(costo * est.scu)} aUEC` : '—'}</b></div>
         <div class="in-cifra"><small>Cobrando ${num(cobro)} por SCU</small><b>${num(cobro * est.scu)} aUEC</b></div>
-        <div class="in-cifra ${gana != null && gana < 0 ? 'mal' : 'bien'}"><small>Ganas</small><b>${gana != null ? `${num(gana)} aUEC` : '—'}</b></div>
+        <div class="in-cifra"><small>Ganancia bruta</small><b>${gana != null ? `${num(gana)} aUEC` : '—'}</b></div>
+      </div>
+      <label class="in-campo">Gastos del viaje (aUEC) <small>tu propio combustible, reparaciones, alquiler…</small><input type="number" id="in-gasto-ab" min="0" step="100" value="${est.gastoAb || 0}"></label>
+      <label class="in-campo">Minutos por vuelta <small>comprar, volar hasta el cliente y repostarlo</small><input type="number" id="in-min-ab" min="1" max="1440" value="${est.minAb || 60}"></label>
+      <div class="in-cifras">
+        <div class="in-cifra ${neto != null && neto < 0 ? 'mal' : 'bien'}"><small>Ganancia neta por vuelta</small><b>${neto != null ? `${num(neto)} aUEC` : '—'}</b></div>
+        <div class="in-cifra"><small>Por hora</small><b>${neto != null ? `${num(neto / horas)} aUEC/h` : '—'}</b></div>
       </div>
       <h3>🛒 Dónde comprarlo más barato</h3>
       ${compras(c).length ? `<div class="ord-tabla"><table><thead><tr><th>Terminal</th><th>Dónde</th><th>Compra</th></tr></thead><tbody>${compras(c).slice(0, 5).map((f, i) => `<tr><td>${i === 0 ? '⭐ ' : ''}${esc(f[1])}</td><td>${esc(lugar(f[0]))}</td><td><b>${num(f[2])} aUEC</b> <span class="viejo">${hace(f[5])}</span></td></tr>`).join('')}</tbody></table></div>` : '<p class="nota">UEX no tiene dónde comprarlo ahora.</p>'}
@@ -133,6 +140,7 @@
     const rango = (p) => (p.length ? (Math.min(...p) === Math.max(...p) ? `${num(p[0])}` : `${num(Math.min(...p))}–${num(Math.max(...p))}`) + ' aUEC' : '—');
     return `<div class="tarjeta"><h2>📋 Misiones de abastecimiento <small>· ${num(l.length)} en el juego</small></h2>
       <p>Llamadas de auxilio: aceptas una, vuelas hasta la nave varada y le pasas combustible de nave a nave. Necesitas una nave de abastecimiento como la Starfarer.</p>
+      <p class="nota">Son las misiones que trae esta versión del juego, no contratos disponibles ahora mismo: aparecen en el juego cuando toca.</p>
       <div class="ord-tabla"><table><thead><tr><th>Misión</th><th>Quién la da</th><th>Sistemas</th><th>Paga</th><th>Reputación</th></tr></thead><tbody>
       ${filas.map((x) => `<tr><td><b>${esc(x.t)}</b> <span class="viejo">${x.n > 1 ? `${x.n} versiones` : ''}${x.comp ? ' · se comparte' : ''}</span></td><td>${esc([...x.f].join(', ') || '—')}</td><td>${esc([...x.sis].join(', '))}</td><td><b>${rango(x.pagas)}</b></td><td>${x.rep ? `+${num(x.rep)}` : '—'}</td></tr>`).join('')}
       </tbody></table></div>
@@ -148,6 +156,8 @@
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (t.id === 'in-h' || t.id === 'in-q') { est[t.id.slice(3)] = Number(t.value); guardar(); pintar(); $(t.id)?.focus(); }
+    if (t.id === 'in-gasto-ab' && t.value !== '') { est.gastoAb = Math.max(0, Number(t.value) || 0); guardar(); pintar(); }
+    if (t.id === 'in-min-ab' && t.value !== '') { est.minAb = Math.max(1, Number(t.value) || 1); guardar(); pintar(); }
     if (t.id === 'in-scu' && t.value !== '') { est.scu = Math.max(1, Number(t.value) || 1); guardar(); pintar(); }
     if (t.id === 'in-cobro' && t.value !== '') { est.cobro = Math.max(0, Number(t.value) || 0); guardar(); pintar(); }
   });

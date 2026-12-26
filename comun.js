@@ -44,7 +44,7 @@
       ['programas.html#glass', '📱', 'Ignis Glass', 'Los paneles de tu nave en el celular'],
       ['programas.html#overlay', '🪟', 'Ignis Overlay', 'Datos, avisos de voz y herramientas sobre el juego'],
       ['mandos.html', '🕹️', 'Configurador de mandos', 'Tus palancas en español y su perfil para el juego'],
-      ['programas.html', '⬇️', 'Descargas', 'Todos los programas, verificador y reglas de CIG'],
+      ['programas.html', '⬇️', 'Descargas', 'Todos los programas, verificador y cómo respetan las reglas de CIG'],
     ]],
     ['🎓', 'Academia', [
       ['academia.html', '🎓', 'Todas las guías', 'Por tema y por nivel'],

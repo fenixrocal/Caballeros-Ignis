@@ -14,3 +14,7 @@
 .in .in-barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--principal), var(--secundario, #f1c40f)); }
 .in .ord-tabla table { min-width: 420px; }
 .in .viejo { color: var(--suave); font-size: .8rem; }
+
+.in-sis { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.in-sis button { min-height: 44px; padding: .4rem .95rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); font-weight: 700; cursor: pointer; }
+.in-sis button.on { border-color: var(--principal); background: color-mix(in srgb, var(--principal) 22%, transparent); }

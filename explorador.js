@@ -62,7 +62,8 @@
       return `<div class="tarjeta"><h2>👆 Toca un lugar</h2><p>Verás todo lo que se mina ahí: con nave 🚀, con ROC 🚙 o a mano ⛏️, qué parte de las rocas lo traen y su rareza.</p><p class="nota">O escribe un mineral arriba y te digo dónde hay más.</p></div>`;
     }
     const v = visibles(l), todos = l.recursos;
-    return `<div class="tarjeta"><h2>${esc(l.lugar)}</h2><p class="nota">${esc(TIPO[l.tipo] || l.tipo)} · ${esc(l.sistema)}${padreDe(l) ? ` · alrededor de ${esc(padreDe(l))}` : ''} · ${todos.length} recursos</p>
+    return `<div class="tarjeta"><h2>${esc(l.lugar)}</h2><p class="nota">${esc(TIPO[l.tipo] || l.tipo)} · ${esc(l.sistema)}${padreDe(l) ? ` · alrededor de ${esc(padreDe(l))}` : ''} · ${(est.act || est.min) ? `${v.length} de ${todos.length} recursos con ese filtro` : `${todos.length} recursos`}</p>
+      ${(est.act || est.min) && !v.length ? '<p class="nota">Sin registros para este filtro aquí (no quiere decir que sea imposible: abajo van todos los recursos del lugar).</p>' : ''}
       <table class="ex-tabla"><thead><tr><th>Mineral</th><th></th><th>Rocas que lo traen</th><th>En la roca</th><th>Calidad</th></tr></thead><tbody>
       ${(v.length ? v : todos).map((r) => `<tr class="${r.clave === est.min ? 'marcado' : ''}"><td><span class="ex-r ${esc(r.rareza)}" title="${esc(RAREZA[r.rareza] || '')}"></span><a href="mineria.html?mineral=${esc(r.clave)}">${esc(r.nombre)}</a></td><td title="${esc(METODO[r.met]?.[1] || '')}">${METODO[r.met]?.[0] || ''}</td><td><div class="ex-dep"><span>${num(r.rocas * 100, 1)} %</span><i style="width:${Math.max(4, r.rocas * 100)}%"></i></div></td><td>~${num(r.pct)} %</td><td><small>${rango(r, r.met)}</small></td></tr>`).join('')}
       </tbody></table>
@@ -74,8 +75,9 @@
   function mejores() {
     const m = D.minerales.find((x) => x.clave === est.min);
     const l = [...LUG.values()].map((x) => ({ x, r: x.recursos.filter((r) => r.clave === est.min && (!est.act || r.met === est.act)).sort((a, b) => b.rocas - a.rocas)[0] })).filter((y) => y.r).sort((a, b) => b.r.rocas - a.r.rocas);
-    return `<div class="tarjeta ex-mejor"><h2>⛏️ ¿Dónde mino ${esc(m?.nombre || '')}?</h2><p class="nota">${esc(RAREZA[m?.rareza] || '')} · los lugares con más rocas que lo traen${est.act ? ` (${METODO[est.act][1].toLowerCase()})` : ''}</p>
-      <ol>${l.slice(0, 12).map(({ x, r }) => `<li><a href="#" data-ir="${esc(x.k)}"><b>${esc(x.lugar)}</b></a> · ${esc(x.sistema)} · ${METODO[r.met][0]} ${num(r.rocas * 100, 1)} % de las rocas</li>`).join('')}</ol>
+    return `<div class="tarjeta ex-mejor"><h2>⛏️ ¿Dónde mino ${esc(m?.nombre || '')}?</h2><p class="nota">${esc(RAREZA[m?.rareza] || '')} · los lugares con más rocas que lo traen${est.act ? ` (${METODO[est.act][1].toLowerCase()})` : ''}, en Stanton, Pyro y Nyx · ${l.length} lugar${l.length === 1 ? '' : 'es'} con registros${l.length > 1 && Math.round(l[0].r.rocas * 1000) === Math.round(l[Math.min(l.length, 12) - 1].r.rocas * 1000) ? ' · <b>todos empatan</b>: el orden no indica que uno sea mejor' : ''}</p>
+      ${l.length ? '' : '<p>Sin registros para este filtro. Prueba con otro método.</p>'}
+      <ol>${l.slice(0, 12).map(({ x, r }, i) => `<li>${i && Math.round(l[i - 1].r.rocas * 1000) === Math.round(r.rocas * 1000) ? '<span class="viejo" title="Igual que el de arriba">= </span>' : ''}<a href="#" data-ir="${esc(x.k)}"><b>${esc(x.lugar)}</b></a> · ${esc(x.sistema)} · ${METODO[r.met][0]} ${num(r.rocas * 100, 1)} % de las rocas</li>`).join('')}</ol>
       ${m?.refinerias?.some((r) => r.bonus > 0) ? `<p class="nota">🏭 Refínalo con ventaja en ${m.refinerias.filter((r) => r.bonus > 0).slice(0, 3).map((r) => `<b>${esc(r.nombre)}</b> (+${r.bonus} %)`).join(', ')}.</p>` : ''}
       <p><a class="boton secundario" href="mineria.html?mineral=${esc(est.min)}">Ver ${esc(m?.nombre || 'el mineral')} en Minería →</a></p></div>`;
   }
@@ -86,7 +88,7 @@
       <div class="ex-cab"><div class="ex-sis">${sistemas.map((s) => `<button type="button" data-sis="${esc(s)}" class="${s === est.sis ? 'on' : ''}">${esc(s)} <small>${[...LUG.values()].filter((x) => x.sistema === s).length}</small></button>`).join('')}</div>
       <div class="ex-act"><button type="button" data-act="" class="${!est.act ? 'on' : ''}">Todo</button>${Object.entries(METODO).map(([k, [e, n]]) => `<button type="button" data-act="${k}" class="${est.act === k ? 'on' : ''}">${e} ${n}</button>`).join('')}</div>
       <input class="ex-busca" id="ex-q" list="ex-minerales" placeholder="🔎 ¿Qué quieres minar? Quantainium, Hadanite…" value="${esc(D.minerales.find((m) => m.clave === est.min)?.nombre || '')}" autocomplete="off"></div>
-      <div class="ex-cuerpo"><div class="ex-mapa">${mapa()}</div><aside class="ex-det">${est.min && est.lugar ? mejores() : ''}${detalle()}</aside></div>
+      ${est.act || est.min ? '<p class="nota ex-ley"><span class="ex-ley-ap">▢</span> Los lugares atenuados no tienen registros con este filtro (sin dato no es cero).</p>' : ''}<div class="ex-cuerpo"><div class="ex-mapa">${mapa()}</div><aside class="ex-det">${est.min && est.lugar ? mejores() : ''}${detalle()}</aside></div>
       <p class="nota ord-centro">Datos de minería del juego por <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> (${esc(D.version || '')}). Los planetas están dibujados por la Orden, no son imágenes del juego.</p>`;
   }
 
