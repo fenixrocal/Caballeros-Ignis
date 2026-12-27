@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-26T06:45:57.713Z",
+ "actualizado": "2026-12-27T00:50:30.073Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -174,7 +174,8 @@
     "duelo": {
      "v": 0,
      "campeon": 0
-    }
+    },
+    "num": []
    },
    "desde": "2026-08"
   },
@@ -281,7 +282,8 @@
     "duelo": {
      "v": 0,
      "campeon": 0
-    }
+    },
+    "num": []
    },
    "desde": "2026-08"
   }
