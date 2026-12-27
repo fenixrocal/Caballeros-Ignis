@@ -46,3 +46,4 @@
 .gr-grupo + .gr-pasos { border-radius: 0 0 12px 12px; }
 .gr-grupo.azul { border-color: #3d7fb8; background: #101b26; } .gr-grupo.azul b { color: #7cc4ff; }
 .gr-pasos.azul { border-color: #3d7fb8; } .gr-pasos.azul li { background: #0f1720; } .gr-pasos.azul .gr-x { color: #7cc4ff; }
+.gr-en { display: block; color: #a8998c; font-size: .75rem; font-weight: 400; margin-top: .1rem; }
