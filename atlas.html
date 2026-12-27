@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atlas 3D · Caballeros Ignis</title>
+  <title>Atlas 3D y explorador · Caballeros Ignis</title>
   <meta name="description" content="Stanton, Pyro y Nyx en 3D: planetas, lunas, puntos Lagrange, estaciones con sus servicios y los saltos entre sistemas. Esquema de la Orden con datos de UEX.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Caballeros Ignis">
@@ -12,16 +12,18 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/atlas.html">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202701011300">
-  <link rel="stylesheet" href="atlas.css?v=202701011300">
-  <script src="ajustes.js?v=202701011300"></script>
-  <script src="comun.js?v=202701011300"></script>
-  <script src="aplicar.js?v=202701011300"></script>
+  <link rel="stylesheet" href="estilos.css?v=202701011400">
+  <link rel="stylesheet" href="orden.css?v=202701011400">
+  <link rel="stylesheet" href="atlas.css?v=202701011400">
+  <link rel="stylesheet" href="explorador.css?v=202701011400">
+  <script src="ajustes.js?v=202701011400"></script>
+  <script src="comun.js?v=202701011400"></script>
+  <script src="aplicar.js?v=202701011400"></script>
 </head>
 <body>
   <div class="cabecera-pagina">
     <div class="contenido">
-      <h1>🪐 Atlas 3D</h1>
+      <h1>🪐 Atlas 3D y explorador</h1>
       <p>Stanton, Pyro y Nyx en 3D. Toca un planeta, una luna o una estación y mira qué hay: servicios, ciudades, puestos y por dónde se salta a otro sistema.</p>
     </div>
   </div>
@@ -48,6 +50,16 @@
       <p class="nota">Datos de lugares y servicios: <a href="https://uexcorp.space/" target="_blank" rel="noopener">UEX</a> (<span id="at-fecha">…</span>). Dibujo propio de la Orden: no usa imágenes ni modelos del juego.</p>
     </div>
   </main>
-  <script src="atlas.js?v=202701011300"></script>
+  <!-- ⛏️ El antiguo Explorador de sistemas (27 de diciembre de 2026, pedido del dueño: «son los mismos, así no repetimos») -->
+  <main class="herramienta ord in at-recursos" id="recursos">
+    <div class="contenido">
+      <h2>⛏️ Qué se mina y dónde</h2>
+      <p>Toca un planeta, una luna o un cinturón y mira qué se mina ahí, con qué y cuánto sale. O escribe un mineral y te decimos dónde hay más.</p>
+      <div id="in-app"><p class="nota">Cargando los recursos…</p></div>
+    </div>
+  </main>
+  <script src="atlas-ignis.js?v=202701011400"></script>
+  <script src="explorador.js?v=202701011400"></script>
+  <script src="atlas.js?v=202701011400"></script>
 </body>
 </html>

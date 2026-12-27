@@ -235,7 +235,7 @@ function verMaterial(nombre) {
   document.getElementById('cf-lista-mat').classList.add('oculto');
   history.replaceState(null, '', `?material=${encodeURIComponent(nombre)}#materiales`);
   salida.innerHTML = `<button type="button" class="boton secundario cf-volver" data-volver="mat">⬅️ Volver a todos los materiales</button>
-    <a href="explorador.html${clavesMat.has(q)?'?mineral='+encodeURIComponent(clavesMat.get(q)):''}">Explorador${clavesMat.has(q)?' · Ver ubicaciones':''} ↗</a><h2>🧪 Se craftea con ${esc(nombre)} (${usan.length})</h2>
+    <a href="atlas.html${clavesMat.has(q)?'?mineral='+encodeURIComponent(clavesMat.get(q)):''}">Atlas y explorador${clavesMat.has(q)?' · Ver ubicaciones':''} ↗</a><h2>🧪 Se craftea con ${esc(nombre)} (${usan.length})</h2>
     <div class="cf-rejilla">${usan.map(tarjetaBp).join('') || '<p class="nota">Nada usa este material.</p>'}</div>`;
   salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

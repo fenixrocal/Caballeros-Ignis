@@ -226,7 +226,7 @@
       f.innerHTML = `<h2>${vista === 'Pyro' ? '🔥' : vista === 'Nyx' ? '❄️' : '☀️'} ${esc(vista)}</h2><p class="at-tipo">${esc([s.faccion || s.planetas.find((p) => p.faccion)?.faccion, s.jurisdiccion].filter(Boolean).join(' · ') || 'Facción: sin dato en UEX')}</p>
         <ul><li>${s.planetas.length} ${s.planetas.length === 1 ? 'planeta' : 'planetas'} y ${s.planetas.reduce((a, p) => a + p.lunas.length, 0)} lunas</li><li>${est} estaciones</li><li>Saltos a ${s.saltos.map((j) => esc(j.a)).join(' y ')}</li></ul>
         <p class="at-leyenda">Toca un planeta, una luna o un punto para ver qué hay. Servicios: ${Object.values(SERV).map(([i, t]) => `${i} ${t}`).join(' · ')}.</p>
-        <div class="at-enlaces"><a href="explorador.html?sistema=${encodeURIComponent(vista)}">⛏️ Qué se mina aquí</a><a href="abastecimiento.html">⛽ Abastecimiento</a></div>`;
+        <div class="at-enlaces"><button type="button" class="at-minar" data-minar="${esc(vista)}|">⛏️ Qué se mina aquí</button><a href="abastecimiento.html">⛽ Abastecimiento</a></div>`;
       return;
     }
     let h = '';
@@ -239,13 +239,13 @@
         ${lista('🛰️ En órbita', est.map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`))}
         ${lista('📍 Puntos Lagrange', lag.map((x) => `<li>${boton(x)}${x.d.est.length ? ' · ' + x.d.est.map((e) => esc(e.nombre)).join(', ') : ' · sin estación'}</li>`))}
         <p class="at-leyenda">${p.puestos} puestos y ${p.poi} lugares de interés en el planeta (según UEX).</p>
-        <div class="at-enlaces"><a href="explorador.html?sistema=${encodeURIComponent(vista)}&lugar=${encodeURIComponent(nombreMin(p.nombre))}">⛏️ Qué se mina</a></div>`;
+        <div class="at-enlaces"><button type="button" class="at-minar" data-minar="${esc(vista)}|${esc(nombreMin(p.nombre))}">⛏️ Qué se mina</button></div>`;
     } else if (n.tipo === 'luna') {
       const m = n.d;
       h = `<h2>🌑 ${esc(m.nombre)}</h2><p class="at-tipo">Luna de ${boton(n.padre)}</p>
         ${lista('🛰️ En órbita', hijos(n).map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`))}
         <p class="at-leyenda">${m.puestos} puestos y ${m.poi} lugares de interés (según UEX).</p>
-        <div class="at-enlaces"><a href="explorador.html?sistema=${encodeURIComponent(vista)}&lugar=${encodeURIComponent(m.nombre)}">⛏️ Qué se mina</a></div>`;
+        <div class="at-enlaces"><button type="button" class="at-minar" data-minar="${esc(vista)}|${esc(m.nombre)}">⛏️ Qué se mina</button></div>`;
     } else if (n.tipo === 'lagrange') {
       h = `<h2>📍 ${esc(n.nombre)}</h2><p class="at-tipo">Punto Lagrange ${n.d.n} de ${boton(n.padre)}: ${['', 'entre el planeta y la estrella', 'por fuera del planeta', 'al otro lado de la estrella', '60° por delante en la órbita', '60° por detrás en la órbita'][n.d.n]}.</p>
         ${n.d.est.length ? lista('🛰️ Estaciones', hijos(n).map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`)) : '<p>Sin estación (puede haber asteroides o eventos).</p>'}`;
@@ -310,7 +310,8 @@
   cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
   cv.addEventListener('dblclick', () => abrirSistema(vista));
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || !b.isConnected || b.closest('#in-app')) return; // lo del explorador (ya redibujado) no es del Atlas
+    if (b.dataset.minar != null) { const [si, lu] = b.dataset.minar.split('|'); window.IgnisExplorador?.ir(si, lu); return; }
     if (b.dataset.sis) abrirSistema(b.dataset.sis);
     else if (b.dataset.sisIr) abrirSistema(b.dataset.sisIr);
     else if (b.dataset.ir) { const n = N.find((x) => x.nombre === b.dataset.ir); if (n) { elegir(n); $('at-escena').scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' }); } }

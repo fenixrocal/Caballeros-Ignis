@@ -139,13 +139,13 @@
   document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-l]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sis],[data-act],[data-l],[data-ir],[data-vista]');
-    if (!b) return;
+    if (!b || !b.closest('#in-app')) return; // dentro del Atlas: solo lo suyo
     if (b.dataset.vista) { VISTA = b.dataset.vista; try { localStorage.setItem('explorador-vista', VISTA); } catch {} return pintar(); }
     if (b.dataset.ir) { e.preventDefault(); const l = LUG.get(b.dataset.ir); est.sis = l.sistema; est.lugar = l.k; }
     else if (b.dataset.sis) { est.sis = b.dataset.sis; est.lugar = null; }
     else if (b.dataset.act != null && b.hasAttribute('data-act')) est.act = b.dataset.act;
     else if (b.dataset.l) est.lugar = est.lugar === b.dataset.l ? null : b.dataset.l;
-    history.replaceState(null, '', `?${new URLSearchParams(Object.entries({ sistema: est.sis, mineral: est.min, metodo: est.act, lugar: est.lugar ? est.lugar.split('|')[1] : '' }).filter(([, v]) => v))}`);
+    history.replaceState(null, '', `?${new URLSearchParams(Object.entries({ sistema: est.sis, mineral: est.min, metodo: est.act, lugar: est.lugar ? est.lugar.split('|')[1] : '' }).filter(([, v]) => v))}${location.hash}`);
     pintar();
   });
   document.addEventListener('change', (e) => {
@@ -166,5 +166,17 @@
     if (p.get('metodo') && METODO[p.get('metodo')]) est.act = p.get('metodo');
     if (p.get('lugar')) { const l = [...LUG.values()].find((x) => x.lugar === p.get('lugar') && (!p.get("sistema") || x.sistema === est.sis)); if (l) { est.lugar = l.k; est.sis = l.sistema; } }
     pintar();
+    // venía del enlace viejo del Explorador o de otra página: bajar a esta sección cuando el Atlas termine de acomodarse
+    if (['sistema', 'mineral', 'metodo', 'lugar', 'recursos'].some((k) => p.has(k))) { let n = 0; const bajar = () => { $('recursos')?.scrollIntoView({ block: 'start', behavior: 'instant' }); if (++n < 6) setTimeout(bajar, 400); }; setTimeout(bajar, 200); }
   }).catch((e) => Ignis.error($('in-app'), e));
+  // El Atlas lo llama desde la ficha de un planeta o luna («⛏️ Qué se mina»)
+  window.IgnisExplorador = {
+    ir(sistema, lugar) {
+      if (!D) return;
+      est.sis = sistema; est.lugar = null; est.min = ''; est.act = '';
+      if (lugar) { const n = Ignis.normalizar(lugar), l = [...LUG.values()].find((x) => x.sistema === sistema && Ignis.normalizar(x.lugar) === n); if (l) est.lugar = l.k; }
+      pintar();
+      $('recursos')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    },
+  };
 })();

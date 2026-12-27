@@ -27,7 +27,7 @@
 .at-ficha button.at-ir { background: none; border: 0; padding: 0; color: #9fe3ff; font: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted; }
 .at-serv { display: inline-flex; flex-wrap: wrap; gap: .15rem; margin-left: .3rem; font-size: .85rem; }
 .at-enlaces { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
-.at-enlaces a { display: inline-block; padding: .4rem .7rem; border-radius: 10px; border: 1px solid #3a4656; text-decoration: none; font-size: .88rem; }
+.at-enlaces a, .at-enlaces .at-minar { display: inline-block; background: transparent; color: inherit; padding: .4rem .7rem; border-radius: 10px; border: 1px solid #3a4656; text-decoration: none; font-size: .88rem; }
 .at-leyenda { color: var(--suave); font-size: .82rem; margin-top: .9rem; }
 .at-lista { margin-top: 1rem; }
 .at-lista summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
@@ -56,3 +56,7 @@
 .at-escena.holo .at-et.sel { color: #fff; }
 @keyframes at-barrido { to { background-position: 0 120px; } }
 @media (prefers-reduced-motion: reduce) { .at-escena.holo::after { animation: none; } }
+
+/* ⛏️ el Explorador vive dentro del Atlas */
+.at-enlaces .at-minar { font: inherit; cursor: pointer; }
+.at-recursos { padding-top: 1rem; border-top: 1px solid var(--borde-campo, #6b5242); scroll-margin-top: calc(var(--alto-barra, 80px) + 10px); }
