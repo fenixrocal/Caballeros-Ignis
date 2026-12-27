@@ -176,8 +176,8 @@
   }
 
   // 🖼️ Banners del caballero de la Orden: cada sección tiene varias imágenes y cambian en cada visita.
-  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'codigo.html': 'historia', 'camino.html': 'historia', 'estudio.html': 'historia', 'misiones-orden.html': 'tablon', 'arena-reglas.html': 'tablon', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'mandos.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'abastecimiento.html': 'comercio', 'explorador.html': 'mineria', 'mercado.html': 'comercio', 'chatarreria.html': 'comercio', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'astillero.html': 'astillero', 'mi-flota.html': 'astillero', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'operaciones.html': 'hangar', 'simulador.html': 'naves', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'armeria', 'album.html': 'armeria', 'guia-capturas.html': 'armeria' };
-  const CUANTOS = { taller: 2, armeria: 1, astillero: 1 };
+  const BANNERS = { 'miembros.html': 'inicio', 'historia.html': 'historia', 'codigo.html': 'historia', 'camino.html': 'historia', 'estudio.html': 'historia', 'misiones-orden.html': 'tablon', 'arena-reglas.html': 'arena', 'tablon.html': 'tablon', 'noticias.html': 'tablon', 'programas.html': 'tablon', 'mandos.html': 'tablon', 'comercio.html': 'comercio', 'equipo.html': 'equipo', 'crafteo.html': 'crafteo', 'wikelo.html': 'wikelo', 'mineria.html': 'mineria', 'minero.html': 'mineria', 'abastecimiento.html': 'comercio', 'explorador.html': 'mineria', 'mercado.html': 'comercio', 'chatarreria.html': 'comercio', 'hangar.html': 'hangar', 'naves.html': 'naves', 'dps.html': 'taller', 'astillero.html': 'astillero', 'mi-flota.html': 'astillero', 'fondos.html': 'inicio', 'traduccion.html': 'traduccion', 'academia.html': 'historia', 'operaciones.html': 'hangar', 'simulador.html': 'naves', 'armeria.html': 'armeria', 'trajes.html': 'armeria', 'ruta-capturas.html': 'armeria', 'cartas.html': 'arena', 'album.html': 'arena', 'guia-capturas.html': 'armeria' };
+  const CUANTOS = { taller: 2, armeria: 1, astillero: 1, arena: 1 };
   function banner(el, seccion) {
     if (!el) return;
     const n = CUANTOS[seccion] || 3;
@@ -189,7 +189,7 @@
       localStorage.setItem(clave, i);
     } catch { i = 1 + Math.floor(Math.random() * n); }
     el.style.setProperty('--banner', `url("img/banners/${seccion}-${i}.webp")`);
-    el.classList.add('con-banner');
+    el.classList.add('con-banner', 'b-' + seccion);
   }
   window.IgnisBanner = banner;
   // Páginas de herramientas: banner más bajo para llegar rápido a los controles (la portada no cambia)

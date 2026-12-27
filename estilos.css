@@ -404,6 +404,9 @@ a.tarea.con-img h3 { text-shadow: 0 2px 8px #000; }
   background: var(--banner) center / cover no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%); mask-image: linear-gradient(90deg, transparent 0%, #000 40%); }
 .cabecera-pagina.con-banner { padding-top: 3rem; padding-bottom: 2.4rem; }
+/* ⚔️ Arena del Fénix: el coliseo es panorámico (4:1), ocupa todo el ancho; en celular, su versión alta */
+.con-banner.b-arena::after, .con-banner.b-arena.compacto::after { left: 0; top: 0; bottom: 0; height: auto; aspect-ratio: auto; background-position: center 40%; -webkit-mask-image: none; mask-image: none; }
+@media (max-width: 760px) { .con-banner.b-arena::after, .con-banner.b-arena.compacto::after { background-image: url("img/banners/arena-movil.webp"); background-position: center; } }
 .cabecera-pagina.con-banner p { color: var(--texto); text-shadow: 0 1px 8px rgba(0,0,0,.8); max-width: 560px; }
 .cabecera-pagina.con-banner h1 { text-shadow: 0 2px 16px rgba(0,0,0,.85); }
 .historia-portada.con-banner { text-align: left; }
