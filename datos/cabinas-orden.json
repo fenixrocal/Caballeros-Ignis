@@ -1,0 +1,308 @@
+{
+ "formato": "ignis-cabinas-orden",
+ "version": 1,
+ "nota": "Cabinas revisadas por la Orden para Ignis Glass. Solo se agregan las que revisa el staff.",
+ "cabinas": [
+  {
+   "codigo": "IGN-CABINA",
+   "autor": "Caballeros Ignis",
+   "descripcion": "Aterrizaje y sistemas con interruptores, botones de seguridad y medidores grandes.",
+   "cabina": {
+    "id": "orden-cabina",
+    "nombre": "Cabina Ignis",
+    "formato": "tableta",
+    "cols": 12,
+    "filas": 8,
+    "fondo": "grad:#0b1a24,#2a0f0f",
+    "piezas": [
+     {
+      "tipo": "seccion",
+      "titulo": "Aterrizaje",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 1
+     },
+     {
+      "tipo": "seccion",
+      "titulo": "Sistemas",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 1
+     },
+     {
+      "tipo": "interruptor",
+      "accion": "v_toggle_landing_system",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 2
+     },
+     {
+      "tipo": "boton",
+      "accion": "v_vtol_toggle",
+      "titulo": "VTOL",
+      "estilo": "luminoso",
+      "x": 3,
+      "y": 1,
+      "w": 3,
+      "h": 2
+     },
+     {
+      "tipo": "boton",
+      "accion": "v_power_toggle_shields",
+      "titulo": "ESCUDOS",
+      "estilo": "contorno",
+      "tono": "ok",
+      "x": 6,
+      "y": 1,
+      "w": 3,
+      "h": 2
+     },
+     {
+      "tipo": "boton",
+      "accion": "v_power_toggle_weapons",
+      "titulo": "ARMAS",
+      "estilo": "peligro",
+      "seguro": true,
+      "x": 9,
+      "y": 1,
+      "w": 3,
+      "h": 2
+     },
+     {
+      "tipo": "seccion",
+      "titulo": "Vuelo",
+      "x": 0,
+      "y": 3,
+      "w": 12,
+      "h": 1
+     },
+     {
+      "tipo": "medidor",
+      "dato": "velocidad",
+      "letra": 2,
+      "x": 0,
+      "y": 4,
+      "w": 4,
+      "h": 4
+     },
+     {
+      "tipo": "medidor",
+      "dato": "escudos",
+      "tono": "aviso",
+      "x": 4,
+      "y": 4,
+      "w": 4,
+      "h": 4
+     },
+     {
+      "tipo": "boton",
+      "accion": "v_toggle_landing_system",
+      "titulo": "TREN",
+      "estilo": "redondo",
+      "tono": "peligro",
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 4
+     }
+    ]
+   }
+  },
+  {
+   "codigo": "IGN-VYC",
+   "autor": "Caballeros Ignis",
+   "descripcion": "Dos páginas: vuelo y combate. Desliza el dedo para cambiar.",
+   "cabina": {
+    "id": "orden-dos-paginas",
+    "nombre": "Vuelo y combate",
+    "formato": "tableta",
+    "cols": 12,
+    "filas": 8,
+    "paginas": [
+     "Vuelo",
+     "Combate"
+    ],
+    "piezas": [
+     {
+      "tipo": "medidor",
+      "dato": "velocidad",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 6
+     },
+     {
+      "tipo": "irpagina",
+      "titulo": "A combate",
+      "ir": 1,
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 2
+     },
+     {
+      "tipo": "medidor",
+      "dato": "escudos",
+      "pagina": 1,
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 6
+     },
+     {
+      "tipo": "irpagina",
+      "titulo": "A vuelo",
+      "ir": 0,
+      "pagina": 1,
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 2
+     }
+    ]
+   }
+  },
+  {
+   "codigo": "IGN-CARGA",
+   "autor": "Caballeros Ignis",
+   "descripcion": "Para transportistas: viaje, contrato y puerto, con soltar carga protegido.",
+   "cabina": {
+    "id": "orden-carga",
+    "nombre": "Carguero de la Orden",
+    "formato": "tableta",
+    "cols": 12,
+    "filas": 10,
+    "piezas": [
+     {
+      "tipo": "seccion",
+      "titulo": "Viaje",
+      "w": 12,
+      "h": 1,
+      "x": 0,
+      "y": 0
+     },
+     {
+      "tipo": "tarjeta",
+      "dato": "nave",
+      "w": 4,
+      "h": 2,
+      "x": 0,
+      "y": 1
+     },
+     {
+      "tipo": "tarjeta",
+      "dato": "estadoSalto",
+      "w": 4,
+      "h": 2,
+      "x": 4,
+      "y": 1
+     },
+     {
+      "tipo": "numero",
+      "dato": "quedan",
+      "w": 4,
+      "h": 2,
+      "x": 8,
+      "y": 1
+     },
+     {
+      "tipo": "barra",
+      "dato": "hidrogeno",
+      "w": 6,
+      "h": 1,
+      "x": 0,
+      "y": 3
+     },
+     {
+      "tipo": "barra",
+      "dato": "cuantico",
+      "w": 6,
+      "h": 1,
+      "x": 6,
+      "y": 3
+     },
+     {
+      "tipo": "seccion",
+      "titulo": "Contrato",
+      "w": 12,
+      "h": 1,
+      "x": 0,
+      "y": 4
+     },
+     {
+      "tipo": "tarjeta",
+      "dato": "contrato",
+      "w": 4,
+      "h": 2,
+      "x": 0,
+      "y": 5
+     },
+     {
+      "tipo": "numero",
+      "dato": "contratoMin",
+      "w": 4,
+      "h": 2,
+      "x": 4,
+      "y": 5
+     },
+     {
+      "tipo": "tarjeta",
+      "dato": "mision",
+      "w": 4,
+      "h": 2,
+      "x": 8,
+      "y": 5
+     },
+     {
+      "tipo": "seccion",
+      "titulo": "Puerto",
+      "w": 12,
+      "h": 1,
+      "x": 0,
+      "y": 7
+     },
+     {
+      "tipo": "boton",
+      "accion": "v_flightready",
+      "titulo": "LISTO PARA VOLAR",
+      "w": 3,
+      "h": 2,
+      "x": 0,
+      "y": 8
+     },
+     {
+      "tipo": "interruptor",
+      "accion": "v_toggle_landing_system",
+      "w": 3,
+      "h": 2,
+      "x": 3,
+      "y": 8
+     },
+     {
+      "tipo": "boton",
+      "accion": "v_atc_request",
+      "titulo": "PEDIR PISTA",
+      "w": 3,
+      "h": 2,
+      "x": 6,
+      "y": 8
+     },
+     {
+      "tipo": "boton",
+      "accion": "v_jettison_volatile_cargo",
+      "titulo": "SOLTAR CARGA",
+      "estilo": "peligro",
+      "seguro": true,
+      "w": 3,
+      "h": 2,
+      "x": 9,
+      "y": 8
+     }
+    ]
+   }
+  }
+ ]
+}
