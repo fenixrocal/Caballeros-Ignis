@@ -41,13 +41,13 @@
   // Armaduras: la familia ("Antium") cuenta como lista si alguna de sus piezas ya tiene foto (antium-helmet, antium-core…)
   const familiaConFoto = (n) => [...conFoto].some((k) => k.startsWith(slug(n) + '-'));
   const conFotoYa = (c) => (c.k === 'arma' && conFoto.has(slug(c.n))) || (c.k === 'armadura' && familiaConFoto(c.n));
-  const listo = (c) => c.k === 'nave' || hecho.has(clave(c)) || conFotoYa(c);
+  const listo = (c) => hecho.has(clave(c)) || conFotoYa(c); // naves otra vez en la ruta (27 de diciembre de 2026): para la brújula de la cabina, desde arriba
 
   function pintar() {
     const q = norm($('rc-q').value), k = $('rc-k').value, s = $('rc-s').value, ocultar = $('rc-ocultar').checked;
     const todas = D.paradas.flatMap((p) => p.cosas);
     const total = todas.filter((c) => !k || c.k === k), hechas = total.filter(listo).length;
-    $('rc-resumen').innerHTML = '<div title="Usan la imagen oficial de RSI"><small>🚀 Naves</small><b>✅ Listas</b></div>' + ['arma', 'armadura', 'componente'].map((x) => { const l = todas.filter((c) => c.k === x); return `<div><small>${ICONO[x]} ${NOMBRE[x]}</small><b>${num(l.filter(listo).length)}</b> / ${num(l.length)}</div>`; }).join('') +
+    $('rc-resumen').innerHTML = ['nave', 'arma', 'armadura', 'componente'].map((x) => { const l = todas.filter((c) => c.k === x); return `<div><small>${ICONO[x]} ${NOMBRE[x]}</small><b>${num(l.filter(listo).length)}</b> / ${num(l.length)}</div>`; }).join('') +
       `<div><small>🏪 Paradas</small><b>${D.paradas.length}</b></div>`;
     $('rc-progreso').style.width = `${total.length ? (hechas / total.length) * 100 : 0}%`;
     let n = 0, sistema = '';
