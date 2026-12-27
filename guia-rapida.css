@@ -1,0 +1,41 @@
+/* 🗒️ Guías rápidas de la Orden (28 de diciembre de 2026): una ficha que se lee de un vistazo y se puede bajar como
+   imagen para Discord. Diseño propio: colores de la Orden, tarjetas numeradas y pasos. */
+.gr-acciones { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 0 0 1rem; color: var(--suave); }
+.gr { max-width: 820px; margin: 0 auto 1.5rem; padding: 26px 28px 20px; border-radius: 18px; border: 1px solid #6b4426;
+  background: radial-gradient(120% 60% at 100% 0, #3a1f0e 0, transparent 60%), linear-gradient(180deg, #17110d, #0f0b09); color: #f1e6dc;
+  box-shadow: 0 0 0 1px #000 inset, 0 18px 50px #0008; }
+.gr-cab { position: relative; padding-bottom: 6px; }
+.gr-marca { display: flex; align-items: center; gap: .6rem; font: 700 .8rem/1.1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: .12em; color: #ffb35c; }
+.gr-marca img { width: 40px; height: 40px; object-fit: contain; }
+.gr-marca small { display: block; letter-spacing: .05em; color: #cdbfb2; font-weight: 400; }
+.gr-sobre { margin: 1.1rem 0 0; font: 700 1rem "Barlow Condensed", system-ui, sans-serif; letter-spacing: .25em; text-transform: uppercase; color: #ff8a3d; }
+.gr-titulo { margin: .1rem 0 .4rem; font: 800 clamp(2.6rem, 9vw, 4.4rem)/.95 "Barlow Condensed", system-ui, sans-serif; letter-spacing: .02em; color: #fff;
+  text-shadow: 0 0 28px #ff7a1a66; border: 0; padding: 0; }
+.gr-lema { max-width: 560px; color: #e6d8cb; font-size: 1.02rem; }
+.gr-banda { display: flex; gap: .9rem; align-items: center; margin: 1rem 0 .4rem; padding: .9rem 1.1rem; border-radius: 14px;
+  background: linear-gradient(90deg, #ff8a3d, #f2a13a); color: #1b0f06; }
+.gr-banda > div > b { font: 800 1.25rem "Barlow Condensed", system-ui, sans-serif; } .gr-banda p { margin: .15rem 0 0; color: #2a1608; }
+.gr-ico { font-size: 1.9rem; }
+.gr-sec { display: flex; align-items: center; gap: .6rem; margin: 1.4rem 0 .7rem; font: 800 1.35rem "Barlow Condensed", system-ui, sans-serif;
+  letter-spacing: .06em; text-transform: uppercase; color: #fff; border: 0; }
+.gr-sec span { color: #ff8a3d; font-size: 1rem; } .gr-sec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #6b4426, transparent); }
+.gr-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .7rem; }
+.gr-tarjetas.dos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.gr-t { position: relative; padding: .85rem 1rem; border-radius: 12px; border: 1px solid #5a3a22; background: #1d1510; }
+.gr-t small { display: block; color: #cdbfb2; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; }
+.gr-t > b { display: block; font-size: 1.05rem; color: #fff; } .gr-t p { margin: .3rem 0 0; color: #d9c9bb; font-size: .92rem; }
+.gr-num { font: 800 2.2rem/1.1 ui-monospace, "Barlow Condensed", monospace !important; color: #ffb35c !important; }
+.gr-oro { border-color: #b8742f; box-shadow: 0 0 0 1px #b8742f33 inset; } .gr-rojo { border-color: #a8443a; } .gr-verde { border-color: #3f9a5c; background: #12201a; }
+.gr-n { position: absolute; top: .8rem; right: .9rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid !important; place-items: center;
+  background: #ff8a3d; color: #1b0f06 !important; font-weight: 800; }
+.gr-verde .gr-n { background: #56d68b; }
+.gr-nota { color: #cdbfb2; margin: -.2rem 0 .6rem; font-size: .92rem; }
+.gr-pasos { list-style: none; margin: 0; padding: 0; border: 1px solid #6b4426; border-radius: 12px; overflow: hidden; }
+.gr-pasos li { display: flex; gap: 1rem; align-items: flex-start; padding: .85rem 1rem; background: #1a130e; }
+.gr-pasos li + li { border-top: 1px solid #3a2719; }
+.gr-pasos p { margin: .2rem 0 0; color: #d9c9bb; font-size: .93rem; }
+.gr-x { min-width: 3.2rem; font: 800 1.7rem/1 "Barlow Condensed", system-ui, sans-serif; color: #ffb35c; }
+.gr-extra { margin: .7rem 0 0; padding: .7rem 1rem; border-radius: 12px; background: #1a1410; border: 1px dashed #5a3a22; color: #e6d8cb; font-size: .93rem; }
+.gr-aviso { margin: 1.2rem 0 0; padding: .8rem 1rem; border-radius: 12px; border: 1px solid #ffd27a; background: #2a2210; color: #f6e7c1; font-size: .93rem; }
+.gr-pie { display: grid; gap: .2rem; margin-top: 1.2rem; padding-top: .8rem; border-top: 1px solid #3a2719; color: #a8998c; font-size: .75rem; }
+@media (max-width: 560px) { .gr { padding: 20px 16px 16px; } .gr-pasos li { gap: .6rem; } .gr-x { min-width: 2.6rem; font-size: 1.4rem; } }
