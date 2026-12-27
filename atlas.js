@@ -301,7 +301,7 @@
         <div class="at-enlaces">${PELIGRO[e.nombre] ? `<a href="${PELIGRO[e.nombre]}">⚔️ Zona disputada: rutas y mapas</a>` : ''}${/Wikelo/.test(e.nombre) ? '<a href="wikelo.html">🦎 Tratos de Wikelo</a>' : ''}${/R/.test(e.serv) ? '<a href="mineria.html">🏭 Refinar</a>' : ''}</div>`;
     } else if (n.tipo === 'salto') {
       h = `<h2>🌀 ${esc(n.d.nombre)}</h2><p class="at-tipo">Puerta de salto hacia <b>${esc(n.d.a)}</b>.</p>${n.d.serv ? lista('Servicios en la estación de la puerta', [...n.d.serv].filter((l) => SERV[l]).map((l) => `<li>${SERV[l][0]} ${SERV[l][1]}</li>`)) : ''}
-        <div class="at-enlaces"><button type="button" class="at-ir" data-sis-ir="${esc(n.d.a)}">➡️ Ir a ${esc(n.d.a)}</button></div>`;
+        <div class="at-enlaces"><button type="button" class="at-ir at-saltar" data-saltar="${esc(n.d.a)}">🌀 Atravesar el salto a ${esc(n.d.a)}</button></div><p class="nota">También puedes tocar otra vez la puerta en el mapa.</p>`;
     }
     f.innerHTML = (minSel ? `<p class="at-minchip">⛏️ Buscando <b>${esc(MINS.find((x) => x.clave === minSel)?.nombre || '')}</b> · <button type="button" class="at-ir" data-min-lista="1">ver la lista</button></p>` : '') + h;
   }
@@ -322,6 +322,52 @@
     const n = lugar && N.find((x) => x.nombre === lugar);
     if (n) elegir(n); else { sel = null; ficha(); history.replaceState(null, '', '#' + encodeURIComponent(nombre)); }
     pedir();
+  }
+  // 🌀 Atravesar una puerta de salto: el agujero te traga, cruzas el túnel y sales por la puerta del otro lado.
+  // Dibujo propio en un canvas encima de la escena (anillos que giran, estrellas que se estiran y un destello). Con
+  // «reducir movimiento» solo se funde a negro y vuelve.
+  let saltando = false;
+  function saltar(destino) {
+    if (saltando || !D.sistemas.some((x) => x.nombre === destino)) return;
+    const origen = vista, esc2 = $('at-escena'), c = document.createElement('canvas'); saltando = true;
+    c.className = 'at-tunel'; c.setAttribute('aria-hidden', 'true'); esc2.appendChild(c);
+    const aviso = document.createElement('p'); aviso.className = 'at-tunel-txt'; aviso.textContent = `🌀 Cruzando a ${destino}…`; esc2.appendChild(aviso);
+    const R = esc2.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); c.width = R.width * dpr; c.height = R.height * dpr;
+    const g = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H / 2, M = Math.hypot(W, H) / 2;
+    const ET = quieto ? .7 : 2.8, CAMBIO = quieto ? .35 : 1.35, est = Array.from({ length: 220 }, () => ({ a: Math.random() * 6.283, z: Math.random(), v: .4 + Math.random() * .8 }));
+    const col = (a) => `rgba(255,${150 + Math.round(60 * Math.sin(a))},${60 + Math.round(120 * (1 - Math.cos(a)) / 2)},`;
+    let t0 = 0, cambiado = false;
+    const paso = (ms) => {
+      if (!t0) t0 = ms; const t = (ms - t0) / 1000;
+      if (!cambiado && t >= CAMBIO) { cambiado = true; abrirSistema(destino, `Salto a ${origen}`); }
+      g.clearRect(0, 0, W, H);
+      if (quieto) { g.fillStyle = `rgba(0,0,0,${Math.sin(Math.min(1, t / ET) * Math.PI)})`; g.fillRect(0, 0, W, H); }
+      else {
+        const entra = Math.min(1, t / 1.1), sale = Math.max(0, (t - 1.9) / .9);
+        // oscuridad que te rodea (te traga) y se abre al salir
+        g.fillStyle = `rgba(2,3,8,${Math.min(.97, entra * 1.2) * (1 - sale)})`; g.fillRect(0, 0, W, H);
+        // anillos del agujero en espiral
+        const gir = t * (2 + 6 * entra);
+        for (let i = 0; i < 26; i++) {
+          const k = ((i / 26 + t * (.35 + entra * .9)) % 1), r = M * Math.pow(k, 1.8) * (1.2 - .2 * entra);
+          g.beginPath(); g.ellipse(cx, cy, r, r * (.82 + .18 * entra), gir + i * .5, 0, Math.PI * 1.6);
+          g.strokeStyle = col(i * .7 + t * 2) + (.15 + .55 * k) * (1 - sale) + ')'; g.lineWidth = (1 + 6 * k) * dpr; g.stroke();
+        }
+        // estrellas que se estiran hacia ti en el túnel
+        if (t > .5) for (const s of est) {
+          s.z += s.v * .018 * (1 + 4 * entra); if (s.z > 1) s.z -= 1;
+          const r1 = M * Math.pow(s.z, 2.2), r2 = M * Math.pow(Math.min(1, s.z + .05 + .1 * entra), 2.2), a = s.a + gir * .15;
+          g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          g.strokeStyle = `rgba(200,235,255,${.75 * (1 - sale)})`; g.lineWidth = 1.4 * dpr; g.stroke();
+        }
+        // el corazón brillante y el destello al salir por la otra puerta
+        const gr = g.createRadialGradient(cx, cy, 0, cx, cy, M * (.18 + .25 * entra));
+        gr.addColorStop(0, `rgba(255,240,210,${.9 * (1 - sale)})`); gr.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+        const fl = Math.max(0, 1 - Math.abs(t - 1.95) / .28); if (fl) { g.fillStyle = `rgba(255,250,240,${fl})`; g.fillRect(0, 0, W, H); }
+      }
+      if (t < ET) requestAnimationFrame(paso); else { c.remove(); aviso.remove(); saltando = false; }
+    };
+    requestAnimationFrame(paso);
   }
   function arbol() {
     const a = $('at-arbol');
@@ -364,7 +410,7 @@
     if (era && movido < 6 && e.type === 'pointerup') { // tocar = elegir lo más cercano en pantalla
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let mej = null, md = 1e9;
       for (const n of N) { const s = enPantalla(n.pos); if (!s) continue; const rad = Math.max(14, n.r / s[2] * cv.clientHeight * 1.25), d = Math.hypot(s[0] - x, s[1] - y); if (d < rad && d + s[2] * .02 < md) { md = d + s[2] * .02; mej = n; } }
-      if (mej) { if (mej.tipo === 'estrella' && mej.galaxia) abrirSistema(mej.nombre); else elegir(mej); }
+      if (mej) { if (mej.tipo === 'estrella' && mej.galaxia) abrirSistema(mej.nombre); else if (mej.tipo === 'salto' && sel === mej) saltar(mej.d.a); else elegir(mej); }
     }
   };
   cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
@@ -377,6 +423,7 @@
     if (b.dataset.minLista) { sel = null; ficha(); return; }
     if (b.id === 'at-min-x') { minSel = ''; const i = $('at-buscar'); if (i) i.value = ''; ficha(); return; }
     if (b.dataset.sis) abrirSistema(b.dataset.sis);
+    else if (b.dataset.saltar) saltar(b.dataset.saltar);
     else if (b.dataset.sisIr) abrirSistema(b.dataset.sisIr);
     else if (b.dataset.ir) { const n = N.find((x) => x.nombre === b.dataset.ir); if (n) { elegir(n); $('at-escena').scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' }); } }
     else if (b.dataset.zoom) zoom(Number(b.dataset.zoom));
