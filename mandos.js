@@ -830,7 +830,7 @@
     const svg = $(`mn-${lado}-dib`).querySelector('.mn-dibujo');
     if (!svg) return;
     svg.classList.toggle('vivo', !!m);
-    if (svg.dataset.tres3d) { lienzos[lado]?.mover({ x, y, z: v('z'), rotx: mini[0], roty: mini[1], rotz: v('rotz'), motor: arteDe(lado) === 'acelerador' || figuraDe(lado) === 't16' ? v(motorDe(lado).replace('-', '')) * (motorDe(lado)[0] === '-' ? -1 : 1) : 0 }); return; }
+    if (svg.dataset.tres3d) { lienzos[lado]?.mover({ x, y, z: figuraDe(lado) === 't16' ? v(motorDe(lado).replace('-', '')) * (motorDe(lado)[0] === '-' ? -1 : 1) : v('z'), rotx: mini[0], roty: mini[1], rotz: v('rotz'), motor: arteDe(lado) === 'acelerador' ? v(motorDe(lado).replace('-', '')) * (motorDe(lado)[0] === '-' ? -1 : 1) : 0 }); return; }
     svg.querySelector('.mn-bola')?.setAttribute('transform', `translate(${(mini[0] * 9).toFixed(1)} ${(mini[1] * 9).toFixed(1)})`);
     if (svg.dataset.arte === 'acelerador' || svg.dataset.arte === 'pedales') {
       const e = motorDe(lado), d = v(e.replace('-', '')) * (e[0] === '-' ? -1 : 1), pedal = svg.dataset.arte === 'pedales';

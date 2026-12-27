@@ -139,7 +139,7 @@
     for (let i = 0; i < 5; i++) pieza('j' + (i + 1), 'base', m0(13.7, 20.6 + i * 3.9), [0, 0, 1]).mas(cuadro(4, 2.9, .9, GRIS)).mueve = hunde(.4);
   }
   // ---------- 🕹️ Palanca de 16 botones para las dos manos (como la T.16000M: misma distribución, forma propia) ----------
-  // Gatillo, seta y tres botones en la cabeza, seis botones en cada ala de la base y el acelerador al costado izquierdo.
+  // Gatillo, seta y tres botones en la cabeza, seis botones en cada ala de la base y el acelerador deslizable al frente.
   function t16(pieza) {
     const b = pieza('', 'base');
     // base hexagonal en capas, con patas de goma
@@ -158,12 +158,13 @@
         pieza('k' + n, 'base', arriba(x, -8.1, z), [0, 0, .9]).mas(boton(1, .75, n % 2 ? GRIS : CLARO)).mueve = hunde(.3);
       }
     }
-    // torre del acelerador, al costado izquierdo: la palanquita gira sobre el eje del mango (y = 0, z = 0)
-    b.mas(perfil([[-4.4, -12.6], [4.4, -12.6], [3.4, -2.4], [1.8, -.6], [-1.8, -.6], [-3.4, -2.4]], 2.4, .6, .3, NEGRO), T(-18.6, 0, 0));
-    b.mas(torno([[2.1, -1.3], [2.1, 1.3]], METAL, 40), M(T(-18.6, 0, 0), RY(90 * rad)));
-    const ac = pieza('', 'acel');
-    ac.mas(perfil([[-.8, 0], [.8, 0], [.6, 7.6], [-.6, 7.6]], 1.2, .3, .2, CUERPO), T(-20.4, 0, 0));
-    ac.mas(torno([[1.25, -1], [1.35, .2], [1.1, 1.2], [.4, 1.5]], GOMA, 32), M(T(-20.4, 7.8, 0), ARRIBA));
+    // acelerador deslizable al frente de la base (hacia ti), en su riel: la pieza «z» corre adelante y atrás
+    b.mas(bloque(suave(plano([[-3.8, 6.4], [3.8, 6.4], [4.4, 15.4], [0, 17.6], [-4.4, 15.4]]), 3), -12.6, -10.2, .5, NEGRO), arriba());
+    b.mas(bloque(caja(1, 8.6, .4), -10.3, -10.05, .05, HONDO), arriba(0, 0, 10.6));
+    for (let i = 0; i < 5; i++) b.mas(bloque(caja(.9, .16, .05), -10.25, -10.08, .02, CIAN), arriba(-2.8, 0, 7 + i * 1.7));
+    pieza('z', 'base', M(ARRIBA, T(0, -10.4, -10.2)), [0, -1.4, 3.2]).mas(bloque(caja(1.2, 1.2, .3), 0, 1.6, .1, NEGRO))
+      .mas(pila([aZ(caja(5.6, 3, .7), 1.2), aZ(caja(6, 3.4, .8), 1.6), aZ(caja(6, 3.4, .8), 2.5), aZ(caja(5.6, 3, .75), 2.9), aZ(caja(4.6, 2, .6), 3)], GOMA))
+      .mas(bloque(caja(4.4, .3, .1), 2.9, 3.08, .05, CIAN));
     // collar del centro con el aro de la Orden
     b.mas(pila([aZ(suave(hexa(7.4), 2), -4.7), aZ(suave(hexa(7.4), 2), -1.4), aZ(suave(hexa(6.4), 2), -.2), aZ(suave(hexa(5.2), 2), .2)], NEGRO), arriba());
     b.mas(aro(5.6, .14, -1, CIAN, 64, 8), arriba());
@@ -205,7 +206,7 @@
   const anclas2 = (y, z, ...l) => Object.fromEntries(l.flatMap((r) => [[r + 'a', [0, y, z]], [r + 'b', [0, -y, z]]]));
   Object.assign(Ignis3D.modelos, {
     t16: { armar: (p) => t16(p), centro: [0, 12, 0], lejos: 150, vistas: { frente: [0, 24], atras: [180, 12], lado: [62, 14] },
-      fichas: { rotz: ['mango', [0, 8, 6.4]], motor: ['acel', [-20.4, 9.6, 0]] } },
+      fichas: { rotz: ['mango', [0, 8, 6.4]] } },
     gladiator: { armar: (p) => gladiator(p), centro: [0, 13, -1], lejos: 146, espejo: true, vistas: { frente: [0, 22], atras: [180, 10], lado: [62, 14] },
       alias: { gt2: 'gt', ...dos('w1', 'w2', 'w3') }, ancla2: { gt2: [.9, -5.4, -3], ...anclas2(1.7, 2.6, 'w1', 'w2', 'w3') }, fichas: { rotz: ['mango', [0, 6.4, 7.4]] } },
     stecs: { armar: (p) => stecs(p, false), centro: [0, 7, 0], lejos: 128, vistas: { frente: [24, 24], atras: [180, 16], lado: [84, 14] },
