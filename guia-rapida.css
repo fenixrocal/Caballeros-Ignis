@@ -39,3 +39,10 @@
 .gr-aviso { margin: 1.2rem 0 0; padding: .8rem 1rem; border-radius: 12px; border: 1px solid #ffd27a; background: #2a2210; color: #f6e7c1; font-size: .93rem; }
 .gr-pie { display: grid; gap: .2rem; margin-top: 1.2rem; padding-top: .8rem; border-top: 1px solid #3a2719; color: #a8998c; font-size: .75rem; }
 @media (max-width: 560px) { .gr { padding: 20px 16px 16px; } .gr-pasos li { gap: .6rem; } .gr-x { min-width: 2.6rem; font-size: 1.4rem; } }
+.gr-azul { border-color: #3d7fb8; box-shadow: 0 0 0 1px #3d7fb833 inset; } .gr-azul .gr-num { color: #7cc4ff !important; }
+.gr-grupo { display: flex; justify-content: space-between; align-items: center; margin: .9rem 0 0; padding: .6rem 1rem; border: 1px solid #6b4426; border-bottom: 0;
+  border-radius: 12px 12px 0 0; background: #24170f; font-weight: 700; }
+.gr-grupo b { font: 800 1.3rem "Barlow Condensed", system-ui, sans-serif; color: #ffb35c; }
+.gr-grupo + .gr-pasos { border-radius: 0 0 12px 12px; }
+.gr-grupo.azul { border-color: #3d7fb8; background: #101b26; } .gr-grupo.azul b { color: #7cc4ff; }
+.gr-pasos.azul { border-color: #3d7fb8; } .gr-pasos.azul li { background: #0f1720; } .gr-pasos.azul .gr-x { color: #7cc4ff; }
