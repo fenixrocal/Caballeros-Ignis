@@ -138,6 +138,60 @@
     pieza('i5', 'base', m0(6, 32.6), [0, 0, 1.3]).mas(boton(1.5, 1.2, ROJO));
     for (let i = 0; i < 5; i++) pieza('j' + (i + 1), 'base', m0(13.7, 20.6 + i * 3.9), [0, 0, 1]).mas(cuadro(4, 2.9, .9, GRIS)).mueve = hunde(.4);
   }
+  // ---------- 🕹️ Palanca de 16 botones para las dos manos (como la T.16000M: misma distribución, forma propia) ----------
+  // Gatillo, seta y tres botones en la cabeza, seis botones en cada ala de la base y el acelerador al costado izquierdo.
+  function t16(pieza) {
+    const b = pieza('', 'base');
+    // base hexagonal en capas, con patas de goma
+    const hexa = (r, k = 1) => Array.from({ length: 6 }, (_, i) => { const a = (i * 60 + 30) * rad; return [Math.cos(a) * r * 1.18 * k, Math.sin(a) * r * k]; });
+    b.mas(pila([aZ(suave(hexa(15.6), 3), -14.2), aZ(suave(hexa(15.6), 3), -12.6), aZ(suave(hexa(14.6), 3), -10.4), aZ(suave(hexa(12.2), 3), -7.6), aZ(suave(hexa(9.6), 3), -5.4), aZ(suave(hexa(8.4), 3), -4.6)], CUERPO), arriba());
+    b.mas(aro(14.9 * 1.18, .16, -12.5, CIAN, 6 * 12, 8, 14.9), arriba()); // filo cian alrededor
+    for (let i = 0; i < 6; i++) { const a = (i * 60 + 30) * rad; b.mas(torno([[1.7, -15], [1.7, -14.2]], GOMA, 24), arriba(Math.cos(a) * 15.5, 0, Math.sin(a) * 13)); }
+    // alas con seis botones cada una (k1-k6 a la izquierda, k7-k12 a la derecha)
+    for (const s of [-1, 1]) {
+      const ala = suave(plano([[s * 7.6, -7.4], [s * 16.6, -6.2], [s * 17.4, 6.6], [s * 8.2, 7.8]]), 4);
+      b.mas(bloque(ala, -12.6, -8.6, .8, NEGRO), arriba());
+      b.mas(bloque(meter(ala, .6), -8.7, -8.4, .1, PANEL), arriba());
+      for (let f = 0; f < 3; f++) for (let c = 0; c < 2; c++) {
+        const n = (s < 0 ? 1 : 7) + f * 2 + c, x = s * (10.4 + c * 3.8), z = -4.2 + f * 4.2;
+        b.mas(torno([[1.35, -8.5], [1.35, -8.2], [1.15, -8.05]], HONDO, 28), arriba(x, 0, z));
+        pieza('k' + n, 'base', arriba(x, -8.1, z), [0, 0, .9]).mas(boton(1, .75, n % 2 ? GRIS : CLARO)).mueve = hunde(.3);
+      }
+    }
+    // torre del acelerador, al costado izquierdo: la palanquita gira sobre el eje del mango (y = 0, z = 0)
+    b.mas(perfil([[-4.4, -12.6], [4.4, -12.6], [3.4, -2.4], [1.8, -.6], [-1.8, -.6], [-3.4, -2.4]], 2.4, .6, .3, NEGRO), T(-18.6, 0, 0));
+    b.mas(torno([[2.1, -1.3], [2.1, 1.3]], METAL, 40), M(T(-18.6, 0, 0), RY(90 * rad)));
+    const ac = pieza('', 'acel');
+    ac.mas(perfil([[-.8, 0], [.8, 0], [.6, 7.6], [-.6, 7.6]], 1.2, .3, .2, CUERPO), T(-20.4, 0, 0));
+    ac.mas(torno([[1.25, -1], [1.35, .2], [1.1, 1.2], [.4, 1.5]], GOMA, 32), M(T(-20.4, 7.8, 0), ARRIBA));
+    // collar del centro con el aro de la Orden
+    b.mas(pila([aZ(suave(hexa(7.4), 2), -4.7), aZ(suave(hexa(7.4), 2), -1.4), aZ(suave(hexa(6.4), 2), -.2), aZ(suave(hexa(5.2), 2), .2)], NEGRO), arriba());
+    b.mas(aro(5.6, .14, -1, CIAN, 64, 8), arriba());
+    // mango simétrico, un poco inclinado hacia ti, con huecos para los dedos al frente
+    const g = pieza('', 'mango');
+    g.mas(torno([[2.4, -1], [2.4, 3], [3.2, 3.4], [3.4, 4.6]], METAL, 48), arriba());
+    const ov = (rx, ry, cy, h, surco = 0, n = 64) => aZ(Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI, c = Math.cos(a), si = Math.sin(a); return [Math.sign(c) * Math.abs(c) ** .78 * rx, Math.sign(si) * Math.abs(si) ** .78 * ry + cy + (si > 0 ? surco * si * si : 0)]; }), h);
+    const capas = Array.from({ length: 26 }, (_, i) => { const h = 4.4 + i * 1.15, t = i / 25; return ov(3.7 + .5 * Math.sin(t * Math.PI), 4.6 + .4 * Math.sin(t * Math.PI), 1.1 * t, h, h > 9 && h < 27 ? .38 * Math.cos((h - 9) / 6 * 2 * Math.PI) : 0); });
+    g.mas(pila(capas, (i, k) => { const a = (i + .5) / 64 * 360; return a > 200 && a < 340 && k > 2 && k < 22 ? GOMA : CUERPO; }), arriba());
+    // cabeza: plana arriba, con la seta al centro y un botón a cada lado
+    const CAB = M(T(0, 36.6, 2.2), RX(-12 * rad)), h = pieza('', 'mango', CAB);
+    const per = suave([[0, 4.8], [4.4, 4.4], [5.8, 1.6], [5.6, -2.2], [3.6, -5.2], [0, -6], [-3.6, -5.2], [-5.6, -2.2], [-5.8, 1.6], [-4.4, 4.4]], 6), esc = (k, dy = 0) => per.map(([x, y]) => [x * k * 1.12, (y * k + dy) * 1.12]);
+    h.mas(pila([aZ(esc(.62, -1), -6.4), aZ(esc(.86, -.4), -4), aZ(esc(1), -1.6), aZ(esc(1.03), .8), aZ(esc(.98), 1.6), aZ(esc(.9), 1.9)], CUERPO, true, false));
+    h.mas(pila([aZ(esc(.86), 1.8), aZ(esc(.82), 1.9)], PANEL, false, true));
+    h.mas(bloque(caja(3.4, .45, .2), 1.8, 2.1, .05, CIAN), T(0, 3.7, 0));
+    const cara = (x, y, z = 2) => M(CAB, T(x, y, z));
+    h.mas(torno([[2.5, 1.6], [2.5, 2.1], [2.2, 2.3], [1.9, 2]], NEGRO, 44), T(0, .4, 0));
+    pieza('s2', 'mango', cara(0, .4, 1.9), [0, 0, 2.1]).mas(cruceta(1.85, GOMA));
+    for (const [id, x] of [['c1', -4], ['c2', 4]]) { h.mas(torno([[1.45, 1.4], [1.45, 1.95], [1.25, 2.1], [1.05, 1.8]], NEGRO, 36), T(x, -.6, 0)); pieza(id, 'mango', cara(x, -.6, 1.95), [0, 0, 1.1]).mas(boton(1.05, .9, CLARO)); }
+    // botón grande del pulgar, en la pendiente de adelante
+    const bp = M(CAB, T(0, -4.3, 1.7), RX(-8 * rad));
+    h.mas(bloque(caja(4.6, 2.4, 1.1, 6), -.4, .3, .1, NEGRO), M(T(0, -4.3, 1.7), RX(-8 * rad)));
+    pieza('c4', 'mango', M(bp, T(0, 0, .3)), [0, 0, 1]).mas(bloque(caja(3.8, 1.7, .8, 6), -.3, .75, .3, ROJO)).mueve = hunde(.35);
+    // gatillo
+    const gat = pieza('gt', 'mango', T(0, 30.2, -5.4), [0, -2.4, -2.8]).mas(perfil([[1.4, 1.4], [-2.2, 1.4], [-2.8, -1], [-2, -3.4], [-2.9, -5.6], [-1.6, -5.8], [-.1, -3.8], [1.2, -2.8]], 2.8, .8, .4, ROJO));
+    gat.mira = [0, 0, -1]; gat.mueve = (l) => RX(-14 * l * rad);
+  }
+
   // cinta curva de lado a lado (el contorno es hueco, así que las tapas van por tramos)
   function bandaExtruida(p, w, m) {
     const n = p.length / 2, o = [], q = (i, s) => [s * w / 2, p[i][1], p[i][0]]; // contorno [z, y]
@@ -150,6 +204,8 @@
   const dos = (...l) => Object.fromEntries(l.flatMap((r) => [[r + 'a', r], [r + 'b', r]])); // ruedas: dos puntos (arriba y abajo) en la misma pieza
   const anclas2 = (y, z, ...l) => Object.fromEntries(l.flatMap((r) => [[r + 'a', [0, y, z]], [r + 'b', [0, -y, z]]]));
   Object.assign(Ignis3D.modelos, {
+    t16: { armar: (p) => t16(p), centro: [0, 12, 0], lejos: 150, vistas: { frente: [0, 24], atras: [180, 12], lado: [62, 14] },
+      fichas: { rotz: ['mango', [0, 8, 6.4]], motor: ['acel', [-20.4, 9.6, 0]] } },
     gladiator: { armar: (p) => gladiator(p), centro: [0, 13, -1], lejos: 146, espejo: true, vistas: { frente: [0, 22], atras: [180, 10], lado: [62, 14] },
       alias: { gt2: 'gt', ...dos('w1', 'w2', 'w3') }, ancla2: { gt2: [.9, -5.4, -3], ...anclas2(1.7, 2.6, 'w1', 'w2', 'w3') }, fichas: { rotz: ['mango', [0, 6.4, 7.4]] } },
     stecs: { armar: (p) => stecs(p, false), centro: [0, 7, 0], lejos: 128, vistas: { frente: [24, 24], atras: [180, 16], lado: [84, 14] },
@@ -161,6 +217,8 @@
   // Puntos para el configurador: id, forma, nombre y 1 si está atrás. Los que se llaman igual que en el dibujo plano comparten su número.
   const ruedas = (id, n) => [[id + 'a', 'p', `${n}: hacia arriba`], [id + 'b', 'p', `${n}: hacia abajo`]];
   Ignis3D.puntos = {
+    t16: [['s2', 'h', 'Seta de arriba'], ['c1', 'b', 'Botón izquierdo de la cabeza'], ['c2', 'b', 'Botón derecho de la cabeza'], ['c4', 'b', 'Botón grande del pulgar'],
+      ...Array.from({ length: 12 }, (_, i) => ['k' + (i + 1), 'b', `Base: botón ${i + 1} (${i < 6 ? 'ala izquierda' : 'ala derecha'})`]), ['gt', 'p', 'Gatillo', 1]],
     gladiator: [['sa', 'h', 'Seta de arriba, lado de afuera'], ['s2', 'h', 'Seta del centro'], ['sd', 'h', 'Seta de arriba, lado de adentro'], ['cr', 'b', 'Botón rojo'], ['c4', 'b', 'Botón claro del pulgar'],
       ['k2', 'b', 'Base: tecla izquierda'], ['k1', 'b', 'Base: tecla del centro'], ['k3', 'b', 'Base: tecla derecha'], ...ruedas('w1', 'Base, rueda izquierda'), ...ruedas('w2', 'Base, rueda del centro'), ...ruedas('w3', 'Base, rueda derecha'),
       ['gt', 'p', 'Gatillo rojo: primera etapa', 1], ['gt2', 'p', 'Gatillo rojo: hasta el fondo', 1], ['gn', 'p', 'Gatillo negro', 1], ['cl', 'b', 'Botón claro de la cabeza', 1], ['me', 'b', 'Botón del meñique', 1]],

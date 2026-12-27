@@ -94,11 +94,11 @@
   const LADO = { izq: 'izquierda', der: 'derecha' };
   const tipo = () => TIPOS[est.tipo] ? est.tipo : 'hosas';
   // ---------- 🖼️ Qué dibujo le toca a cada mando: el que eligió el jugador, si no el de su nombre, si no el tipo de arriba ----------
-  const ARTES = { solr: 'SOL-R 2', palanca: 'Palanca', inclinada: 'Palanca inclinada', acelerador: 'Acelerador', pedales: 'Pedales', gladiator: 'Gladiator', stecs: 'STECS', stem: 'STECS + STEM' };
+  const ARTES = { solr: 'SOL-R 2', palanca: 'Palanca', inclinada: 'Palanca inclinada', acelerador: 'Acelerador', pedales: 'Pedales', gladiator: 'Gladiator', t16: 'T.16000M', stecs: 'STECS', stem: 'STECS + STEM' };
   // ✨ Mandos con 3D propio (mandos3d.js). En plano usan el dibujo de su tipo, y los puntos que se llaman igual comparten número.
-  const EN3D = { gladiator: 'palanca', stecs: 'acelerador', stem: 'acelerador' };
-  const POR_CODIGO = { '044F0422': 'solr', '044F042A': 'solr', '044FB687': 'acelerador', '044F0404': 'acelerador', '0738A215': 'acelerador', '0738A221': 'acelerador', '33440197': 'acelerador' };
-  const adivinar = (m) => POR_CODIGO[m.disp] || (/sol-?r/i.test(m.nombre) ? 'solr' : /gladiator/i.test(m.nombre) ? 'gladiator' : /s-?tecs/i.test(m.nombre) ? (/stem/i.test(m.nombre) ? 'stem' : 'stecs') : /omni|\bota?\b/i.test(m.nombre) ? 'inclinada' : /pedal|rudder|tfrp|\btpr\b/i.test(m.nombre) ? 'pedales' : /throttle|twcs|stecs|\btqs?\b|quadrant|acelerador/i.test(m.nombre) ? 'acelerador' : /stick|gladiator|gunfighter|t\.?16000|palanca/i.test(m.nombre) ? 'palanca' : '');
+  const EN3D = { gladiator: 'palanca', t16: 'palanca', stecs: 'acelerador', stem: 'acelerador' };
+  const POR_CODIGO = { '044FB10A': 't16', '044F0422': 'solr', '044F042A': 'solr', '044FB687': 'acelerador', '044F0404': 'acelerador', '0738A215': 'acelerador', '0738A221': 'acelerador', '33440197': 'acelerador' };
+  const adivinar = (m) => POR_CODIGO[m.disp] || (/sol-?r/i.test(m.nombre) ? 'solr' : /gladiator/i.test(m.nombre) ? 'gladiator' : /t\.?16000/i.test(m.nombre) && !/throttle|twcs/i.test(m.nombre) ? 't16' : /s-?tecs/i.test(m.nombre) ? (/stem/i.test(m.nombre) ? 'stem' : 'stecs') : /omni|\bota?\b/i.test(m.nombre) ? 'inclinada' : /pedal|rudder|tfrp|\btpr\b/i.test(m.nombre) ? 'pedales' : /throttle|twcs|stecs|\btqs?\b|quadrant|acelerador/i.test(m.nombre) ? 'acelerador' : /stick|gladiator|gunfighter|t\.?16000|palanca/i.test(m.nombre) ? 'palanca' : '');
   const modeloDe = (m) => m.disp || m.nombre;
   const mandoDe = (lado) => mandos.find((m) => lados[m.id] === lado);
   const arteDe = (lado) => EN3D[figuraDe(lado)] || figuraDe(lado); // el dibujo plano
@@ -830,7 +830,7 @@
     const svg = $(`mn-${lado}-dib`).querySelector('.mn-dibujo');
     if (!svg) return;
     svg.classList.toggle('vivo', !!m);
-    if (svg.dataset.tres3d) { lienzos[lado]?.mover({ x, y, z: v('z'), rotx: mini[0], roty: mini[1], rotz: v('rotz'), motor: arteDe(lado) === 'acelerador' ? v(motorDe(lado).replace('-', '')) * (motorDe(lado)[0] === '-' ? -1 : 1) : 0 }); return; }
+    if (svg.dataset.tres3d) { lienzos[lado]?.mover({ x, y, z: v('z'), rotx: mini[0], roty: mini[1], rotz: v('rotz'), motor: arteDe(lado) === 'acelerador' || figuraDe(lado) === 't16' ? v(motorDe(lado).replace('-', '')) * (motorDe(lado)[0] === '-' ? -1 : 1) : 0 }); return; }
     svg.querySelector('.mn-bola')?.setAttribute('transform', `translate(${(mini[0] * 9).toFixed(1)} ${(mini[1] * 9).toFixed(1)})`);
     if (svg.dataset.arte === 'acelerador' || svg.dataset.arte === 'pedales') {
       const e = motorDe(lado), d = v(e.replace('-', '')) * (e[0] === '-' ? -1 : 1), pedal = svg.dataset.arte === 'pedales';
