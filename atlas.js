@@ -90,6 +90,47 @@
 
   // ---------- escena ----------
   let D = null, vista = 'Stanton', N = [], L = [], sel = null; // N = cuerpos, L = líneas (órbitas, saltos)
+  // ⛏️ Minería dentro del 3D (28 de diciembre de 2026, pedido del dueño: «dejar el 3D para todo»): datos/mineria.json
+  // (SCMDB) dado vuelta: cada lugar con lo que se saca ahí. Los planetas y lunas lo muestran en su ficha; cinturones,
+  // puntos Lagrange genéricos, cuevas y eventos van en la ficha del sistema. «¿Dónde mino…?» busca un mineral en todo.
+  let MIN = null, MINS = [], minSel = '';
+  const METODO = { nave: ['🚀', 'Con nave'], roc: ['🚙', 'Con ROC'], mano: ['⛏️', 'A mano'] };
+  const RAREZA = { common: 'Común', uncommon: 'Poco común', rare: 'Raro', epic: 'Épico', legendary: 'Legendario' };
+  const ORDEN_R = ['legendary', 'epic', 'rare', 'uncommon', 'common'];
+  const TIPO_MIN = { moon: 'Luna', planet: 'Planeta', belt: 'Cinturón', lagrange: 'Punto Lagrange', cluster: 'Asteroides', cave: 'Cueva', event: 'Evento', special: 'Especial' };
+  const PADRE_MIN = { 'Yela Asteroid Belt': 'Crusader' }; // cinturones que van con su planeta
+  const nmin = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const claveLugar = (l) => nmin((String(l).match(/\(([^)]+)\)$/) || [])[1] || l); // «Pyro V-a (Ignis)» → ignis
+  const pctTxt = (x) => (x * 100 >= 10 ? Math.round(x * 100) : (x * 100).toFixed(1).replace('.0', '')) + ' %';
+  function armarMin(m) {
+    MIN = new Map(); MINS = (m.minerales || []).map((x) => ({ clave: x.clave, nombre: x.nombre, rareza: x.rareza })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    for (const x of m.minerales || []) for (const [met, l] of Object.entries(x.lugares || {})) for (const y of l) {
+      const k = y.sistema + '|' + claveLugar(y.lugar);
+      if (!MIN.has(k)) MIN.set(k, { sistema: y.sistema, lugar: y.lugar, tipo: y.tipo, rec: [] });
+      MIN.get(k).rec.push({ clave: x.clave, nombre: x.nombre, rareza: x.rareza, met, rocas: y.rocas, pct: y.pct });
+    }
+    for (const l of MIN.values()) l.rec.sort((a, b) => b.rocas - a.rocas || ORDEN_R.indexOf(a.rareza) - ORDEN_R.indexOf(b.rareza));
+  }
+  const minDe = (sis, nombre) => MIN?.get(sis + '|' + claveLugar(nombre)) || null;
+  function tablaMin(l, titulo) {
+    if (!l || !l.rec.length) return '';
+    const marcar = (x) => x.clave === minSel ? ' class="at-min-sel"' : '';
+    return `<h3>${titulo}</h3><table class="at-min"><tbody>${l.rec.map((x) => `<tr${marcar(x)}><td title="${METODO[x.met]?.[1] || ''}">${METODO[x.met]?.[0] || ''}</td><td><span class="at-rz ${esc(x.rareza)}" title="${esc(RAREZA[x.rareza] || '')}"></span><a href="mineria.html?mineral=${encodeURIComponent(x.clave)}">${esc(x.nombre)}</a></td><td class="n" title="De las rocas de aquí, cuántas lo traen">${pctTxt(x.rocas)}</td><td class="n" title="Cuánto de la roca es este mineral">${x.pct ? '~' + Math.round(x.pct) + ' %' : '—'}</td></tr>`).join('')}</tbody></table>`;
+  }
+  const leyendaMin = '<p class="at-leyenda">🚀 nave · 🚙 ROC · ⛏️ a mano. 1.ª cifra: de las rocas de aquí, cuántas lo traen. 2.ª: más o menos cuánto de la roca es ese mineral.</p>';
+  // lugares de minería del sistema que no son un planeta ni una luna del 3D (cinturones, Lagrange, cuevas, eventos)
+  function sueltosMin(sis) {
+    if (!MIN) return [];
+    const cuerpos = new Set(N.filter((n) => n.tipo === 'planeta' || n.tipo === 'luna').map((n) => claveLugar(n.nombre)));
+    return [...MIN.values()].filter((l) => l.sistema === sis && !cuerpos.has(claveLugar(l.lugar)) && !PADRE_MIN[l.lugar]);
+  }
+  function dondeMino(clave) {
+    const m = MINS.find((x) => x.clave === clave); if (!m || !MIN) return '';
+    const l = [...MIN.values()].map((x) => ({ x, r: x.rec.filter((y) => y.clave === clave).sort((a, b) => b.rocas - a.rocas)[0] })).filter((y) => y.r).sort((a, b) => b.r.rocas - a.r.rocas);
+    return `<h2>⛏️ ¿Dónde mino ${esc(m.nombre)}?</h2><p class="at-tipo">${esc(RAREZA[m.rareza] || '')} · ${l.length} ${l.length === 1 ? 'lugar' : 'lugares'}, de donde más sale a donde menos. Toca uno para ir.</p>
+      <ol class="at-donde">${l.map(({ x, r: y }) => `<li><button type="button" class="at-ir" data-min-ir="${esc(x.sistema)}|${esc(x.lugar)}">${esc(x.lugar)}</button> <small>${esc(x.sistema)} · ${esc(TIPO_MIN[x.tipo] || x.tipo)}</small><span class="at-num">${METODO[y.met]?.[0] || ''} ${pctTxt(y.rocas)}</span></li>`).join('')}</ol>
+      <div class="at-enlaces"><a href="mineria.html?mineral=${encodeURIComponent(clave)}">📊 Precios y refinerías de ${esc(m.nombre)}</a><button type="button" id="at-min-x">✕ Quitar el mineral</button></div>`;
+  }
   const cam = { t: [0, 0, 0], d: 80, gir: .6, alt: .55, meta: null };
   function armar(nombre) {
     N = []; L = []; sel = null;
@@ -226,7 +267,9 @@
       f.innerHTML = `<h2>${vista === 'Pyro' ? '🔥' : vista === 'Nyx' ? '❄️' : '☀️'} ${esc(vista)}</h2><p class="at-tipo">${esc([s.faccion || s.planetas.find((p) => p.faccion)?.faccion, s.jurisdiccion].filter(Boolean).join(' · ') || 'Facción: sin dato en UEX')}</p>
         <ul><li>${s.planetas.length} ${s.planetas.length === 1 ? 'planeta' : 'planetas'} y ${s.planetas.reduce((a, p) => a + p.lunas.length, 0)} lunas</li><li>${est} estaciones</li><li>Saltos a ${s.saltos.map((j) => esc(j.a)).join(' y ')}</li></ul>
         <p class="at-leyenda">Toca un planeta, una luna o un punto para ver qué hay. Servicios: ${Object.values(SERV).map(([i, t]) => `${i} ${t}`).join(' · ')}.</p>
-        <div class="at-enlaces"><button type="button" class="at-minar" data-minar="${esc(vista)}|">⛏️ Qué se mina aquí</button><a href="abastecimiento.html">⛽ Abastecimiento</a></div>`;
+        ${(() => { const l = sueltosMin(vista); return l.length ? `<h3>⛏️ Minería fuera de los planetas</h3>${l.map((x) => `<details class="at-sueltos"><summary>${esc(x.lugar)} <small>${esc(TIPO_MIN[x.tipo] || x.tipo)} · ${x.rec.length}</small></summary>${tablaMin(x, '')}</details>`).join('')}${leyendaMin}` : ''; })()}
+        <div class="at-enlaces"><a href="abastecimiento.html">⛽ Abastecimiento</a><a href="mineria.html">⛏️ Minería y refinerías</a></div>`;
+      if (minSel) f.innerHTML = dondeMino(minSel) + '<hr class="at-sep">' + f.innerHTML;
       return;
     }
     let h = '';
@@ -239,13 +282,15 @@
         ${lista('🛰️ En órbita', est.map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`))}
         ${lista('📍 Puntos Lagrange', lag.map((x) => `<li>${boton(x)}${x.d.est.length ? ' · ' + x.d.est.map((e) => esc(e.nombre)).join(', ') : ' · sin estación'}</li>`))}
         <p class="at-leyenda">${p.puestos} puestos y ${p.poi} lugares de interés en el planeta (según UEX).</p>
-        <div class="at-enlaces"><button type="button" class="at-minar" data-minar="${esc(vista)}|${esc(nombreMin(p.nombre))}">⛏️ Qué se mina</button></div>`;
+        ${tablaMin(minDe(vista, p.nombre), '⛏️ Qué se mina aquí')}
+        ${Object.entries(PADRE_MIN).filter(([, pl]) => nmin(pl) === nmin(p.nombre)).map(([c]) => tablaMin(minDe(vista, c), '☄️ ' + esc(c))).join('')}
+        ${minDe(vista, p.nombre) ? leyendaMin : MIN ? '<p class="at-leyenda">⛏️ Sin registros de minería en el planeta.</p>' : ''}`;
     } else if (n.tipo === 'luna') {
       const m = n.d;
       h = `<h2>🌑 ${esc(m.nombre)}</h2><p class="at-tipo">Luna de ${boton(n.padre)}</p>
         ${lista('🛰️ En órbita', hijos(n).map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`))}
         <p class="at-leyenda">${m.puestos} puestos y ${m.poi} lugares de interés (según UEX).</p>
-        <div class="at-enlaces"><button type="button" class="at-minar" data-minar="${esc(vista)}|${esc(m.nombre)}">⛏️ Qué se mina</button></div>`;
+        ${tablaMin(minDe(vista, m.nombre), '⛏️ Qué se mina aquí')}${minDe(vista, m.nombre) ? leyendaMin : MIN ? '<p class="at-leyenda">⛏️ Sin registros de minería en esta luna.</p>' : ''}`;
     } else if (n.tipo === 'lagrange') {
       h = `<h2>📍 ${esc(n.nombre)}</h2><p class="at-tipo">Punto Lagrange ${n.d.n} de ${boton(n.padre)}: ${['', 'entre el planeta y la estrella', 'por fuera del planeta', 'al otro lado de la estrella', '60° por delante en la órbita', '60° por detrás en la órbita'][n.d.n]}.</p>
         ${n.d.est.length ? lista('🛰️ Estaciones', hijos(n).map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`)) : '<p>Sin estación (puede haber asteroides o eventos).</p>'}`;
@@ -258,7 +303,7 @@
       h = `<h2>🌀 ${esc(n.d.nombre)}</h2><p class="at-tipo">Puerta de salto hacia <b>${esc(n.d.a)}</b>.</p>${n.d.serv ? lista('Servicios en la estación de la puerta', [...n.d.serv].filter((l) => SERV[l]).map((l) => `<li>${SERV[l][0]} ${SERV[l][1]}</li>`)) : ''}
         <div class="at-enlaces"><button type="button" class="at-ir" data-sis-ir="${esc(n.d.a)}">➡️ Ir a ${esc(n.d.a)}</button></div>`;
     }
-    f.innerHTML = h;
+    f.innerHTML = (minSel ? `<p class="at-minchip">⛏️ Buscando <b>${esc(MINS.find((x) => x.clave === minSel)?.nombre || '')}</b> · <button type="button" class="at-ir" data-min-lista="1">ver la lista</button></p>` : '') + h;
   }
   function elegir(n, mover = true) {
     sel = n; ficha();
@@ -288,6 +333,23 @@
       + `<section><h4>Saltos</h4><ul>${N.filter((n) => n.tipo === 'salto').map((j) => `<li>🌀 ${boton(j)}</li>`).join('')}</ul></section>`;
   }
 
+  // ---------- minería: buscador e ir a un lugar ----------
+  const buscarNodo = (lugar) => { const k = claveLugar(lugar); return N.find((x) => (x.tipo === 'planeta' || x.tipo === 'luna') && claveLugar(x.nombre) === k) || N.find((x) => x.tipo === 'planeta' && nmin(PADRE_MIN[lugar]) === nmin(x.nombre)); };
+  function irMin(sis, lugar) {
+    if (sis !== vista) abrirSistema(sis);
+    const n = buscarNodo(lugar);
+    if (n) { elegir(n); return; }
+    sel = null; ficha(); // cinturón, Lagrange, cueva o evento: se abre su detalle en la ficha del sistema
+    const d = [...document.querySelectorAll('#at-ficha .at-sueltos')].find((x) => x.querySelector('summary')?.textContent.startsWith(lugar));
+    if (d) { d.open = true; d.scrollIntoView({ block: 'nearest' }); }
+  }
+  function listaMin() {
+    const dl = $('at-mins'); if (dl) dl.innerHTML = MINS.map((m) => `<option value="${esc(m.nombre)}">`).join('');
+    const i = $('at-buscar'); if (!i) return;
+    const ver = () => { const m = MINS.find((x) => nmin(x.nombre) === nmin(i.value)); if (!m || m.clave === minSel) return; minSel = m.clave; sel = null; ficha(); $('at-ficha').scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' }); };
+    i.addEventListener('change', ver); i.addEventListener('input', () => { if (MINS.some((x) => nmin(x.nombre) === nmin(i.value))) ver(); });
+  }
+
   // ---------- controles ----------
   const toques = new Map(); let pell = 0, movido = 0;
   cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); toques.set(e.pointerId, [e.clientX, e.clientY]); movido = 0; });
@@ -310,8 +372,10 @@
   cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false });
   cv.addEventListener('dblclick', () => abrirSistema(vista));
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || !b.isConnected || b.closest('#in-app')) return; // lo del explorador (ya redibujado) no es del Atlas
-    if (b.dataset.minar != null) { const [si, lu] = b.dataset.minar.split('|'); window.IgnisExplorador?.ir(si, lu); return; }
+    const b = e.target.closest('button'); if (!b || !b.isConnected) return;
+    if (b.dataset.minIr) { const [si, lu] = b.dataset.minIr.split('|'); irMin(si, lu); return; }
+    if (b.dataset.minLista) { sel = null; ficha(); return; }
+    if (b.id === 'at-min-x') { minSel = ''; const i = $('at-buscar'); if (i) i.value = ''; ficha(); return; }
     if (b.dataset.sis) abrirSistema(b.dataset.sis);
     else if (b.dataset.sisIr) abrirSistema(b.dataset.sisIr);
     else if (b.dataset.ir) { const n = N.find((x) => x.nombre === b.dataset.ir); if (n) { elegir(n); $('at-escena').scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' }); } }
@@ -325,13 +389,21 @@
   // ---------- inicio ----------
   (async () => {
     if (!gl) { $('at-ficha').innerHTML = '<p>⚠️ Tu navegador no tiene WebGL2: abajo está la lista de todo.</p>'; }
+    const minP = (window.Ignis?.datos ? Ignis.datos('mineria') : fetch('datos/mineria.json').then((r) => r.json())).then(armarMin).catch(() => { MIN = null; });
     try { D = await (window.Ignis?.datos ? Ignis.datos('atlas') : fetch('datos/atlas.json').then((r) => r.json())); }
     catch (e) { $('at-ficha').innerHTML = `<p>❌ No pude cargar el atlas (${esc(e.message)}).</p>`; return; }
     $('at-fecha').textContent = 'actualizado ' + D.fecha;
     if (gl) preparar();
     ponerHolo(holo);
-    const [s, lugar] = decodeURIComponent(location.hash.slice(1)).split('/');
+    await minP; listaMin();
+    let [s, lugar] = decodeURIComponent(location.hash.slice(1)).split('/');
+    const q = new URLSearchParams(location.search); // enlaces viejos del explorador: ?sistema=&lugar=&mineral=
+    if (q.get('mineral') && MINS.some((x) => x.clave === q.get('mineral'))) minSel = q.get('mineral');
+    if (!s && q.get('sistema')) { s = q.get('sistema'); const n = q.get('lugar'); if (n) lugar = n; }
     const guardado = (() => { try { return localStorage.getItem('atlas-sis'); } catch { return null; } })();
-    abrirSistema(['galaxia', ...D.sistemas.map((x) => x.nombre)].includes(s) ? s : guardado || 'Stanton', lugar);
+    const sis0 = ['galaxia', ...D.sistemas.map((x) => x.nombre)].includes(s) ? s : guardado || 'Stanton';
+    if (lugar && !N.length) armar(sis0);
+    abrirSistema(sis0, lugar && (N.find((x) => x.nombre === lugar) ? lugar : buscarNodo(lugar)?.nombre));
+    if (minSel) { const i = $('at-buscar'); if (i) i.value = MINS.find((x) => x.clave === minSel)?.nombre || ''; }
   })();
 })();

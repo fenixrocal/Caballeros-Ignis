@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atlas 3D y explorador · Caballeros Ignis</title>
+  <title>Atlas 3D · Caballeros Ignis</title>
   <meta name="description" content="Stanton, Pyro y Nyx en 3D: planetas, lunas, puntos Lagrange, estaciones con sus servicios y los saltos entre sistemas. Esquema de la Orden con datos de UEX.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Caballeros Ignis">
@@ -12,19 +12,18 @@
   <meta property="og:url" content="https://fenixrocal.github.io/Caballeros-Ignis/atlas.html">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/favicon-orden.png">
-  <link rel="stylesheet" href="estilos.css?v=202701011400">
-  <link rel="stylesheet" href="orden.css?v=202701011400">
-  <link rel="stylesheet" href="atlas.css?v=202701011400">
-  <link rel="stylesheet" href="explorador.css?v=202701011400">
-  <script src="ajustes.js?v=202701011400"></script>
-  <script src="comun.js?v=202701011400"></script>
-  <script src="aplicar.js?v=202701011400"></script>
+  <link rel="stylesheet" href="estilos.css?v=202701011500">
+  <link rel="stylesheet" href="orden.css?v=202701011500">
+  <link rel="stylesheet" href="atlas.css?v=202701011500">
+  <script src="ajustes.js?v=202701011500"></script>
+  <script src="comun.js?v=202701011500"></script>
+  <script src="aplicar.js?v=202701011500"></script>
 </head>
 <body>
   <div class="cabecera-pagina">
     <div class="contenido">
-      <h1>🪐 Atlas 3D y explorador</h1>
-      <p>Stanton, Pyro y Nyx en 3D. Toca un planeta, una luna o una estación y mira qué hay: servicios, ciudades, puestos y por dónde se salta a otro sistema.</p>
+      <h1>🪐 Atlas 3D</h1>
+      <p>Stanton, Pyro y Nyx en 3D. Toca un planeta, una luna o una estación y mira qué hay: servicios, ciudades, <b>qué se mina</b> y por dónde se salta a otro sistema. O busca un mineral y te decimos dónde sale más.</p>
     </div>
   </div>
   <main class="herramienta at">
@@ -34,6 +33,7 @@
         <button type="button" data-sis="Stanton" role="tab">☀️ Stanton</button>
         <button type="button" data-sis="Pyro" role="tab">🔥 Pyro</button>
         <button type="button" data-sis="Nyx" role="tab">❄️ Nyx</button>
+        <input id="at-buscar" list="at-mins" placeholder="⛏️ ¿Dónde mino…? Escribe un mineral" aria-label="Buscar dónde se mina un mineral" autocomplete="off"><datalist id="at-mins"></datalist>
         <button type="button" id="at-holo" class="at-modo" aria-pressed="true" title="Cambiar entre holograma y vista realista">🔷 Holograma</button>
       </div>
       <p class="at-aviso">🗺️ <b>Esquema, no a escala.</b> El juego no publica distancias ni posiciones: el orden de los planetas y de las lunas es el real (sale de sus nombres de origen), pero el tamaño y la separación están hechos para que se lea fácil. Los puntos Lagrange van donde están de verdad respecto a su planeta (L1 hacia la estrella, L2 por fuera, L3 al otro lado, L4 y L5 a 60°).</p>
@@ -47,19 +47,9 @@
         <aside class="at-ficha" id="at-ficha" aria-live="polite"></aside>
       </div>
       <details class="at-lista" open><summary>📋 Todo el sistema en lista</summary><div id="at-arbol"></div></details>
-      <p class="nota">Datos de lugares y servicios: <a href="https://uexcorp.space/" target="_blank" rel="noopener">UEX</a> (<span id="at-fecha">…</span>). Dibujo propio de la Orden: no usa imágenes ni modelos del juego.</p>
+      <p class="nota">Datos de lugares y servicios: <a href="https://uexcorp.space/" target="_blank" rel="noopener">UEX</a> (<span id="at-fecha">…</span>). Minería: SCMDB (versión del juego de la web). Dibujo propio de la Orden: no usa imágenes ni modelos del juego.</p>
     </div>
   </main>
-  <!-- ⛏️ El antiguo Explorador de sistemas (27 de diciembre de 2026, pedido del dueño: «son los mismos, así no repetimos») -->
-  <main class="herramienta ord in at-recursos" id="recursos">
-    <div class="contenido">
-      <h2>⛏️ Qué se mina y dónde</h2>
-      <p>Toca un planeta, una luna o un cinturón y mira qué se mina ahí, con qué y cuánto sale. O escribe un mineral y te decimos dónde hay más.</p>
-      <div id="in-app"><p class="nota">Cargando los recursos…</p></div>
-    </div>
-  </main>
-  <script src="atlas-ignis.js?v=202701011400"></script>
-  <script src="explorador.js?v=202701011400"></script>
-  <script src="atlas.js?v=202701011400"></script>
+  <script src="atlas.js?v=202701011500"></script>
 </body>
 </html>

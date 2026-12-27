@@ -27,7 +27,7 @@
 .at-ficha button.at-ir { background: none; border: 0; padding: 0; color: #9fe3ff; font: inherit; cursor: pointer; text-align: left; text-decoration: underline dotted; }
 .at-serv { display: inline-flex; flex-wrap: wrap; gap: .15rem; margin-left: .3rem; font-size: .85rem; }
 .at-enlaces { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
-.at-enlaces a, .at-enlaces .at-minar { display: inline-block; background: transparent; color: inherit; padding: .4rem .7rem; border-radius: 10px; border: 1px solid #3a4656; text-decoration: none; font-size: .88rem; }
+.at-enlaces a, .at-enlaces .at-minar, .at-enlaces button { display: inline-block; background: transparent; color: inherit; padding: .4rem .7rem; border-radius: 10px; border: 1px solid #3a4656; text-decoration: none; font-size: .88rem; }
 .at-leyenda { color: var(--suave); font-size: .82rem; margin-top: .9rem; }
 .at-lista { margin-top: 1rem; }
 .at-lista summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
@@ -60,3 +60,19 @@
 /* ⛏️ el Explorador vive dentro del Atlas */
 .at-enlaces .at-minar { font: inherit; cursor: pointer; }
 .at-recursos { padding-top: 1rem; border-top: 1px solid var(--borde-campo, #6b5242); scroll-margin-top: calc(var(--alto-barra, 80px) + 10px); }
+
+/* ⛏️ minería dentro de la ficha del 3D */
+#at-buscar { flex: 1 1 240px; min-height: 44px; padding: .45rem .8rem; border-radius: 12px; border: 1px solid #2f6f8a; background: #0b111a; color: inherit; font: inherit; font-size: 16px; }
+.at-min { width: 100%; border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .4rem; }
+.at-min td { padding: .28rem .35rem; border-top: 1px solid #1c2633; } .at-min td.n { text-align: right; white-space: nowrap; color: #b9d7e6; }
+.at-min td:first-child { width: 1.6rem; text-align: center; } .at-min a { color: inherit; }
+.at-min tr.at-min-sel td { background: color-mix(in srgb, #5fe1ff 14%, transparent); font-weight: 700; }
+.at-rz { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .4rem; background: #8a8f98; vertical-align: middle; }
+.at-rz.uncommon { background: #56d68b; } .at-rz.rare { background: #4ea8ff; } .at-rz.epic { background: #b57bff; } .at-rz.legendary { background: #ffb35c; }
+.at-sueltos { border: 1px solid #1c2633; border-radius: 10px; padding: .3rem .6rem; margin: .35rem 0; }
+.at-sueltos summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: .4rem; } .at-sueltos summary small { margin-left: auto; color: #8aa3b5; }
+.at-donde { padding-left: 1.3rem; margin: .4rem 0; } .at-donde li { margin: .3rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.at-donde small { color: #8aa3b5; } .at-num { margin-left: auto; font-weight: 700; color: #b9f0ff; }
+.at-minchip { margin: 0 0 .5rem; padding: .35rem .6rem; border-radius: 10px; background: #0f1c26; border: 1px solid #2f6f8a; font-size: .9rem; }
+.at-sep { border: 0; border-top: 1px solid #1c2633; margin: .9rem 0; }
+.at-enlaces button { font: inherit; font-size: .88rem; cursor: pointer; }

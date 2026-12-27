@@ -116,7 +116,7 @@
           p.id='timer-'+p.dataset.id;p.style.scrollMarginTop='120px';
           return `<a class="boton secundario chico" href="#${p.id}">${esc(nombres[i])}</a>`;
         }).join('')}</div></div>`;
-    }).join('')}<a href="atlas.html?sistema=Pyro#Pyro">← Atlas y explorador de Pyro</a>`;
+    }).join('')}<a href="atlas.html?sistema=Pyro#Pyro">← Atlas 3D de Pyro</a>`;
   caja.before(indice);
   if(/^#(zona|timer)-/.test(location.hash))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
   const cbCaja = document.getElementById('compboards');
