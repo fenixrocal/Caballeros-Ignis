@@ -147,15 +147,15 @@
     b.mas(pila([aZ(suave(hexa(15.6), 3), -14.2), aZ(suave(hexa(15.6), 3), -12.6), aZ(suave(hexa(14.6), 3), -10.4), aZ(suave(hexa(12.2), 3), -7.6), aZ(suave(hexa(9.6), 3), -5.4), aZ(suave(hexa(8.4), 3), -4.6)], CUERPO), arriba());
     b.mas(aro(14.9 * 1.18, .16, -12.5, CIAN, 6 * 12, 8, 14.9), arriba()); // filo cian alrededor
     for (let i = 0; i < 6; i++) { const a = (i * 60 + 30) * rad; b.mas(torno([[1.7, -15], [1.7, -14.2]], GOMA, 24), arriba(Math.cos(a) * 15.5, 0, Math.sin(a) * 13)); }
-    // alas con seis botones cada una (k1-k6 a la izquierda, k7-k12 a la derecha)
-    for (const s of [-1, 1]) {
-      const ala = suave(plano([[s * 7.6, -7.4], [s * 16.6, -6.2], [s * 17.4, 6.6], [s * 8.2, 7.8]]), 4);
+    // alas con seis botones cada una, en 3 columnas × 2 filas del lado de adelante (k1-k6 a la izquierda, k7-k12 a la derecha)
+    for (const sl of [-1, 1]) {
+      const ala = suave(plano([[sl * 7.4, -1.6], [sl * 17.4, -.4], [sl * 18, 9.8], [sl * 7.8, 11]]), 4);
       b.mas(bloque(ala, -12.6, -8.6, .8, NEGRO), arriba());
       b.mas(bloque(meter(ala, .6), -8.7, -8.4, .1, PANEL), arriba());
-      for (let f = 0; f < 3; f++) for (let c = 0; c < 2; c++) {
-        const n = (s < 0 ? 1 : 7) + f * 2 + c, x = s * (10.4 + c * 3.8), z = -4.2 + f * 4.2;
+      for (let f = 0; f < 2; f++) for (let c = 0; c < 3; c++) {
+        const n = (sl < 0 ? 1 : 7) + f * 3 + c, x = sl * (9.9 + c * 3.4), z = 2.2 + f * 4.6;
         b.mas(torno([[1.35, -8.5], [1.35, -8.2], [1.15, -8.05]], HONDO, 28), arriba(x, 0, z));
-        pieza('k' + n, 'base', arriba(x, -8.1, z), [0, 0, .9]).mas(boton(1, .75, n % 2 ? GRIS : CLARO)).mueve = hunde(.3);
+        pieza('k' + n, 'base', arriba(x, -8.1, z), [0, 0, .9]).mas(boton(1.05, .75, (f + c) % 2 ? GRIS : CLARO)).mueve = hunde(.3);
       }
     }
     // acelerador deslizable al frente de la base (hacia ti), en su riel: la pieza «z» corre adelante y atrás
@@ -174,6 +174,10 @@
     const ov = (rx, ry, cy, h, surco = 0, n = 64) => aZ(Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI, c = Math.cos(a), si = Math.sin(a); return [Math.sign(c) * Math.abs(c) ** .78 * rx, Math.sign(si) * Math.abs(si) ** .78 * ry + cy + (si > 0 ? surco * si * si : 0)]; }), h);
     const capas = Array.from({ length: 26 }, (_, i) => { const h = 4.4 + i * 1.15, t = i / 25; return ov(3.7 + .5 * Math.sin(t * Math.PI), 4.6 + .4 * Math.sin(t * Math.PI), 1.1 * t, h, h > 9 && h < 27 ? .38 * Math.cos((h - 9) / 6 * 2 * Math.PI) : 0); });
     g.mas(pila(capas, (i, k) => { const a = (i + .5) / 64 * 360; return a > 200 && a < 340 && k > 2 && k < 22 ? GOMA : CUERPO; }), arriba());
+    // apoyo de la palma: un plato ancho abajo del mango (se mueve con él)
+    const palma = suave(Array.from({ length: 10 }, (_, i) => { const t = i / 10 * 2 * Math.PI; return [Math.cos(t) * 9.6, Math.sin(t) * 8.2 - 2]; }), 6);
+    g.mas(pila([aZ(meter(palma, 1.2), 4.2), aZ(palma, 4.9), aZ(palma, 5.5), aZ(meter(palma, .6), 5.9), aZ(meter(palma, 2.6), 6.2)], NEGRO), arriba());
+    g.mas(aro(8.9, .1, 5.2, CIAN, 64, 6, 7.5), M(arriba(), T(0, -2, 0)));
     // cabeza: plana arriba, con la seta al centro y un botón a cada lado
     const CAB = M(T(0, 36.6, 2.2), RX(-12 * rad)), h = pieza('', 'mango', CAB);
     const per = suave([[0, 4.8], [4.4, 4.4], [5.8, 1.6], [5.6, -2.2], [3.6, -5.2], [0, -6], [-3.6, -5.2], [-5.6, -2.2], [-5.8, 1.6], [-4.4, 4.4]], 6), esc = (k, dy = 0) => per.map(([x, y]) => [x * k * 1.12, (y * k + dy) * 1.12]);
