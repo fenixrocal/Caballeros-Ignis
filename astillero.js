@@ -344,7 +344,7 @@
           <label class="as-top-elige"><small>Nave seleccionada</small><input id="as-otra-nave" list="as-top-lista" value="${esc(n.n)}" aria-label="Cambiar de nave"></label>
           <datalist id="as-top-lista">${D.naves.map((x) => `<option value="${esc(x.n)}">`).join('')}</datalist>
           <p class="nota" style="margin:.2rem 0 0">${esc(n.fab)}${n.tam ? ` · Tamaño ${n.tam}` : ''}${n.rol ? ` · ${esc(n.rol)}` : ''}${n.crew?.[0] ? ` · 👥 ${n.crew[0]}${n.crew[1] > n.crew[0] ? `–${n.crew[1]}` : ''}` : ''}</p>
-          <span class="as-version" title="${D.juego ? `Armas, escudos, misiles, blindaje, deflexión y vuelo de la ${esc(D.juego)}. La vida del casco y el peso siguen de la ${esc(D.version.split('-')[0])}.` : ''}">${D.juego ? `Datos ${esc(D.juego)} · casco y peso ${esc(D.version.split('-')[0])}` : `Datos ${esc(D.version.split('-')[0])}`}</span>
+          <span class="as-version" title="${D.juego && !D.version.startsWith(D.juego) ? `Armas, escudos, misiles, blindaje, deflexión y vuelo de la ${esc(D.juego)}. La vida del casco y el peso siguen de la ${esc(D.version.split('-')[0])}.` : `Todo de la ${esc(D.version.split('-')[0])} (Star Citizen Wiki y datos del juego).`}">${D.juego && !D.version.startsWith(D.juego) ? `Datos ${esc(D.juego)} · casco y peso ${esc(D.version.split('-')[0])}` : `Datos ${esc(D.version.split('-')[0])}`}</span>
         </div>
         <div class="as-controles">
           ${barraHangar(n.id)}
@@ -897,7 +897,7 @@
   /** Frenado de la Wiki que no es creíble: sale de propulsores de frenado de menos de 1 G (p. ej. Avenger 0.08 G → 304 s).
    *  Se muestra «por medir» con el dato original en la ayuda, hasta probarlo en el juego. */
   const frenoMalo = (n) => n.acel?.[1] != null && n.acel[1] < 1;
-  const frenoMedir = (x, n) => `<span class="as-medir" title="La Wiki (4.10.3) da ${num(x, 1)} s porque cuenta solo los propulsores de frenado (${num(n.acel[1], 2)} G) y deja fuera los de maniobra, que también frenan. El juego no trae un dato de frenado: falta medirlo.">por medir</span>`;
+  const frenoMedir = (x, n) => `<span class="as-medir" title="La Wiki (${esc(D.version.split('-')[0])}) da ${num(x, 1)} s porque cuenta solo los propulsores de frenado (${num(n.acel[1], 2)} G) y deja fuera los de maniobra, que también frenan. El juego no trae un dato de frenado: falta medirlo.">por medir</span>`;
   function vuelo(n, cfg) {
     const g = n.giro || {}, c = n.comb || {}, b = n.blindaje || {}, v = n.vuelo || {}, q = n.qt || {};
     const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)} %`), al = alcanceQ(n, cfg), dur = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${num(s, 1)} s`);
@@ -905,7 +905,7 @@
       n.vel?.scm && ['🚀 Velocidad SCM (combate)', `${num(n.vel.scm)} m/s`],
       n.vel?.max && ['🛰️ Velocidad NAV (máxima)', `${num(n.vel.max)} m/s`],
       (v.turbo || n.vel?.boost) && ['🔥 Con turbo hacia delante / atrás', `${num(v.turbo || n.vel.boost)}${v.turboAtras ? ` / ${num(v.turboAtras)}` : ''} m/s`],
-      v.a0scm && [`⏱️ De 0 a SCM · de SCM a 0${MEDIDAS[n.id]?.acel && MEDIDAS[n.id].acel.t95 > v.a0scm * 1.05 ? ' <span class="as-medir" title="Dato de la Wiki (4.10.3). En el juego la Orden midió más tiempo: mira la fila «Medido por la Orden»">dato viejo</span>' : ''}`, `${num(v.a0scm, 2)} s · ${frenoMalo(n) ? frenoMedir(v.scm0, n) : `${num(v.scm0, 2)} s`}`],
+      v.a0scm && [`⏱️ De 0 a SCM · de SCM a 0${MEDIDAS[n.id]?.acel && MEDIDAS[n.id].acel.t95 > v.a0scm * 1.05 ? ' <span class="as-medir" title="Dato de la Wiki (${esc(D.version.split('-')[0])}). En el juego la Orden midió más tiempo: mira la fila «Medido por la Orden»">dato viejo</span>' : ''}`, `${num(v.a0scm, 2)} s · ${frenoMalo(n) ? frenoMedir(v.scm0, n) : `${num(v.scm0, 2)} s`}`],
       v.a0max && ['⏱️ De 0 a NAV · de NAV a 0', `${num(v.a0max, 1)} s · ${frenoMalo(n) ? frenoMedir(v.max0, n) : `${num(v.max0, 1)} s`}`],
       v.cap && ['🔋 Turbo: capacitor', `${num(v.cap)} · se llena en ${num(v.lleno, 1)} s${v.espera ? ` (empieza a los ${num(v.espera, 1)} s)` : ''}`],
       g.p && ['🔄 Giro (cabeceo · guiñada · alabeo)', `${num(g.p)} · ${num(g.y)} · ${num(g.r)} °/s`],
