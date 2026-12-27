@@ -33,7 +33,7 @@
   layout(location=0) in vec3 p; uniform mat4 uVP, uM; out vec3 vW, vL;
   void main(){ vL = p; vec4 w = uM * vec4(p, 1.); vW = w.xyz; gl_Position = uVP * w; }`;
   const FS = `#version 300 es
-  precision highp float; in vec3 vW, vL; uniform vec3 uC1, uC2, uLuz, uOjo; uniform float uTipo, uSem, uT, uBrillo; out vec4 o;
+  precision highp float; in vec3 vW, vL; uniform vec3 uC1, uC2, uLuz, uOjo; uniform float uTipo, uSem, uT, uBrillo, uHolo; out vec4 o;
   float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
   float ruido(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
     return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -42,6 +42,15 @@
     vec3 N = normalize(vL), q = N * 2.6 + uSem * 9.;
     if (uTipo > 1.5 && uTipo < 2.5) { float g = fbm(N * 4. + uT * .05); o = vec4(mix(uC1, vec3(1.), .25 + g * .5) * 1.4, 1.); return; } // estrella
     if (uTipo > 4.5) { o = vec4(uC1 * uBrillo, 1.); return; } // marcador plano (estaciones, Lagrange, saltos)
+    if (uHolo > .5) { // 🔷 holograma: rejilla de 15°, borde brillante, relieve del ruido y líneas de barrido
+      vec3 Vh = normalize(uOjo - vW), hc = vec3(.28, .86, 1.);
+      float f = pow(1. - max(dot(N, Vh), 0.), 2.2), r = smoothstep(.3, .75, fbm(q));
+      float la = abs(fract(asin(clamp(N.y, -1., 1.)) * 3.8197) - .5), lo = abs(fract(atan(N.z, N.x) * 3.8197) - .5);
+      float rej = smoothstep(.46, .5, max(la, lo)), sc = .72 + .28 * sin(gl_FragCoord.y * 1.7 - uT * 5.);
+      float bandas = uTipo > .5 && uTipo < 1.5 ? .5 + .5 * sin(N.y * 16. + fbm(q * .7) * 4.) : r;
+      vec3 c = mix(hc, uC1 * 1.6 + .1, .22) * (.10 + .55 * bandas) + hc * (rej * .55 + f * 1.25);
+      o = vec4(c * uBrillo * sc, clamp(.28 + f * .9 + rej * .45 + bandas * .15, 0., 1.) * sc); return;
+    }
     float n = fbm(q), m = 0.;
     vec3 base;
     if (uTipo > .5 && uTipo < 1.5) { m = sin(N.y * 16. + fbm(q * .7) * 4.); base = mix(uC1, uC2, .5 + .5 * m); } // gaseoso: bandas
@@ -137,6 +146,15 @@
   // ---------- dibujo ----------
   let VP = null, OJO = [0, 0, 0], pedido = 0, t0 = performance.now();
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(dibujar); };
+  // 🔷 modo holograma (de fábrica): se recuerda en el navegador
+  let holo = (() => { try { return localStorage.getItem('atlas-holo') !== '0'; } catch { return true; } })();
+  const cian = (c) => holo ? [c[0] * .25 + .2, c[1] * .25 + .66, c[2] * .25 + .78, Math.min(1, c[3] * 1.25)] : c;
+  function ponerHolo(si) {
+    holo = si; try { localStorage.setItem('atlas-holo', si ? '1' : '0'); } catch { /* sin guardar */ }
+    $('at-escena').classList.toggle('holo', si);
+    const b = $('at-holo'); if (b) { b.setAttribute('aria-pressed', String(si)); b.textContent = si ? '🔷 Holograma' : '🪐 Realista'; }
+    pedir();
+  }
   function dibujar(ts) {
     pedido = 0; if (!gl || !PS) return;
     const e = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
@@ -147,9 +165,9 @@
     const V = mirar(ojo, cam.t); VP = por(persp(45 * Math.PI / 180, cv.width / cv.height, .1, 2000), V);
     const der = [V[0], V[4], V[8]], arr = [V[1], V[5], V[9]], T = (ts - t0) / 1000;
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST); if (holo) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); } else gl.disable(gl.BLEND);
     // cuerpos
-    gl.useProgram(PS.p); gl.uniformMatrix4fv(PS.u('uVP'), false, VP); gl.uniform3fv(PS.u('uOjo'), ojo); gl.uniform1f(PS.u('uT'), quieto ? 0 : T); gl.bindVertexArray(esfera.vao);
+    gl.useProgram(PS.p); gl.uniformMatrix4fv(PS.u('uVP'), false, VP); gl.uniform3fv(PS.u('uOjo'), ojo); gl.uniform1f(PS.u('uHolo'), holo ? 1 : 0); gl.uniform1f(PS.u('uT'), quieto ? 0 : T); gl.bindVertexArray(esfera.vao);
     const foco = sel && (sel.tipo === 'planeta' ? sel : sel.padre?.tipo === 'planeta' ? sel.padre : sel.planeta || sel.padre?.padre);
     for (const n of N) {
       const atenuado = foco && n.tipo !== 'estrella' && n.tipo !== 'planeta' && n.tipo !== 'salto' && n.padre !== foco && n.planeta !== foco && n.padre?.padre !== foco && n !== sel;
@@ -164,8 +182,8 @@
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.u('uVP'), false, VP);
     for (const l of L) {
-      if (l.tipo === 'orbita') { gl.bindVertexArray(circulo.vao); gl.uniformMatrix4fv(PL.u('uM'), false, modelo(l.c, l.r)); gl.uniform4fv(PL.u('uC'), l.de && foco && l.de !== foco ? [l.col[0], l.col[1], l.col[2], l.col[3] * .4] : l.col); gl.drawArrays(l.punteado ? gl.POINTS : gl.LINE_LOOP, 0, circulo.n); }
-      else { const b = gl.createBuffer(), va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...l.a, ...l.b]), gl.STREAM_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.uniformMatrix4fv(PL.u('uM'), false, modelo([0, 0, 0], 1)); gl.uniform4fv(PL.u('uC'), l.col); gl.drawArrays(gl.LINES, 0, 2); gl.deleteBuffer(b); gl.deleteVertexArray(va); }
+      if (l.tipo === 'orbita') { gl.bindVertexArray(circulo.vao); gl.uniformMatrix4fv(PL.u('uM'), false, modelo(l.c, l.r)); gl.uniform4fv(PL.u('uC'), cian(l.de && foco && l.de !== foco ? [l.col[0], l.col[1], l.col[2], l.col[3] * .4] : l.col)); gl.drawArrays(l.punteado ? gl.POINTS : gl.LINE_LOOP, 0, circulo.n); }
+      else { const b = gl.createBuffer(), va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...l.a, ...l.b]), gl.STREAM_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.uniformMatrix4fv(PL.u('uM'), false, modelo([0, 0, 0], 1)); gl.uniform4fv(PL.u('uC'), cian(l.col)); gl.drawArrays(gl.LINES, 0, 2); gl.deleteBuffer(b); gl.deleteVertexArray(va); }
     }
     // brillo de las estrellas y los saltos
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.useProgram(PG.p); gl.uniformMatrix4fv(PG.u('uVP'), false, VP); gl.uniform3fv(PG.u('uDer'), der); gl.uniform3fv(PG.u('uArr'), arr); gl.bindVertexArray(cuadro);
@@ -298,6 +316,7 @@
     else if (b.dataset.ir) { const n = N.find((x) => x.nombre === b.dataset.ir); if (n) { elegir(n); $('at-escena').scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' }); } }
     else if (b.dataset.zoom) zoom(Number(b.dataset.zoom));
     else if (b.id === 'at-volver') abrirSistema(vista);
+    else if (b.id === 'at-holo') ponerHolo(!holo);
   });
   new ResizeObserver(pedir).observe(cv);
   addEventListener('hashchange', () => { if (!D) return; const [s, lugar] = decodeURIComponent(location.hash.slice(1)).split('/'); if (s && s !== vista) abrirSistema(s, lugar); else if (lugar && lugar !== sel?.nombre) { const n = N.find((x) => x.nombre === lugar); if (n) elegir(n); } });
@@ -309,6 +328,7 @@
     catch (e) { $('at-ficha').innerHTML = `<p>❌ No pude cargar el atlas (${esc(e.message)}).</p>`; return; }
     $('at-fecha').textContent = 'actualizado ' + D.fecha;
     if (gl) preparar();
+    ponerHolo(holo);
     const [s, lugar] = decodeURIComponent(location.hash.slice(1)).split('/');
     const guardado = (() => { try { return localStorage.getItem('atlas-sis'); } catch { return null; } })();
     abrirSistema(['galaxia', ...D.sistemas.map((x) => x.nombre)].includes(s) ? s : guardado || 'Stanton', lugar);

@@ -41,3 +41,18 @@
   .at-zona { grid-template-columns: 1fr; }
   .at-escena { height: 62vh; min-height: 340px; }
 }
+
+/* 🔷 modo holograma */
+.at-barra .at-modo { margin-left: auto; }
+.at-barra .at-modo[aria-pressed="true"] { border-color: #4fd9ff; color: #9be9ff; background: rgba(79, 217, 255, .1); box-shadow: 0 0 12px rgba(79, 217, 255, .25); }
+.at-escena.holo { border-color: #1f6f8a; box-shadow: 0 0 0 1px rgba(79, 217, 255, .18), 0 0 28px rgba(79, 217, 255, .12) inset;
+  background: radial-gradient(ellipse at 50% 55%, #062234 0%, #03111c 55%, #01060b 100%); }
+.at-escena.holo::before, .at-escena.holo::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.at-escena.holo::before { background-image: linear-gradient(rgba(79, 217, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(79, 217, 255, .07) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 60%, #000 30%, transparent 80%); }
+.at-escena.holo::after { background: repeating-linear-gradient(0deg, rgba(150, 235, 255, .035) 0 1px, transparent 1px 4px); animation: at-barrido 7s linear infinite; }
+.at-escena.holo canvas { position: relative; z-index: 1; }
+.at-escena.holo .at-etiquetas, .at-escena.holo .at-zoom, .at-escena.holo .at-ayuda { z-index: 2; }
+.at-escena.holo .at-et { color: #aef0ff; text-shadow: 0 0 6px rgba(79, 217, 255, .8), 0 1px 3px #000; letter-spacing: .03em; }
+.at-escena.holo .at-et.sel { color: #fff; }
+@keyframes at-barrido { to { background-position: 0 120px; } }
+@media (prefers-reduced-motion: reduce) { .at-escena.holo::after { animation: none; } }
