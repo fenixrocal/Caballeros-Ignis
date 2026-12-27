@@ -44,38 +44,38 @@
  },
  "nota": "archivos = versión puente fija en descargas/programas/ (la leen las versiones viejas; no se cambia). rel = la última, en el Release «descargas» (la lee la versión puente en adelante).",
  "rel": {
-  "version": "2026-12-27a",
+  "version": "2026-12-28a",
   "base": "https://github.com/fenixrocal/Caballeros-Ignis/releases/download/descargas/",
   "archivos": [
    {
     "n": "IgnisDeck.exe",
     "prog": "Ignis Deck",
-    "sha256": "2a090fd1fb993ab81dd0291a799b217952d549d44d67765506e96b462c5bf5fe"
+    "sha256": "e0cb4262b6653ab21d236f2a4a9bf42178875f301d65f03ad8ae377b62a7a280"
    },
    {
     "n": "IgnisGlass.exe",
     "prog": "Ignis Glass",
-    "sha256": "fb41dc1f76ec46747806df579e4898093a6278fa88e1733cb70e44b8a9a4d6dd"
+    "sha256": "07be12270434566afd241adbdc999aa76cf88254ea3d6feff71f8b4f6b652253"
    },
    {
     "n": "IgnisOverlay.exe",
     "prog": "Ignis Overlay",
-    "sha256": "1509b941fc34a1a28e5cd16960005017d59fc0842eaa5a587660c479d664e323"
+    "sha256": "3465c5f549dd94c3ee76518683aaa11686ae196ea67005a579655024a0f52fbe"
    },
    {
     "n": "IgnisDeck.zip",
     "prog": "Ignis Deck (ZIP)",
-    "sha256": "edf056d51d8b29d159c03fcba77ee36e6521355b629bf9b47171aa2bca014229"
+    "sha256": "90816d3fe75e0c34d1fcdaa941cc0a5622530d2ea5b67617580f8347cdc6a143"
    },
    {
     "n": "IgnisGlass.zip",
     "prog": "Ignis Glass (ZIP)",
-    "sha256": "bbfb9a20492d0a10b821a3a71bade1b6107f87c56b0181766f2ec6ccb02c2a42"
+    "sha256": "1511aafc957d938f65c3e75865f20b2d77f037daf1f69d7a907ebd3718908689"
    },
    {
     "n": "IgnisOverlay.zip",
     "prog": "Ignis Overlay (ZIP)",
-    "sha256": "f7d37a8e78654d5aedf34039bdd19b1f3b9a04e3a956a87a3edff597f5fa4889"
+    "sha256": "31f4b0634a934676abdd86f59e63871deced1e8059f3e484eb77bc145bbb3180"
    }
   ]
  }
