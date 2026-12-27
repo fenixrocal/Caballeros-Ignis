@@ -47,3 +47,6 @@
 .gr-grupo.azul { border-color: #3d7fb8; background: #101b26; } .gr-grupo.azul b { color: #7cc4ff; }
 .gr-pasos.azul { border-color: #3d7fb8; } .gr-pasos.azul li { background: #0f1720; } .gr-pasos.azul .gr-x { color: #7cc4ff; }
 .gr-en { display: block; color: #a8998c; font-size: .75rem; font-weight: 400; margin-top: .1rem; }
+.gr-foto { position: relative; margin: .9rem 0 .2rem; border-radius: 14px; overflow: hidden; border: 1px solid #5a3a22; }
+.gr-foto img { display: block; width: 100%; height: auto; max-height: 380px; object-fit: cover; object-position: 60% 50%; }
+.gr-foto figcaption { position: absolute; right: 0; bottom: 0; padding: .25rem .6rem; border-top-left-radius: 10px; background: #000b; color: #d9c9bb; font-size: .68rem; }
