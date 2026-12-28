@@ -171,7 +171,7 @@ const claves = (efectos) => [...new Set(efectos.map((e) => e.clave))];
 const nombreRanura = (i) => i.opciones.map((o) => o.nombre).join(' o ');
 
 // ---------- Vistas ----------
-const material = (o) => `${o.recurso ? `<b>${num(o.cantidad, 2)} SCU</b> de ⛏️ <a href="#materiales" data-material="${esc(o.nombre)}">${esc(o.nombre)}</a>` : `<b>${num(o.cantidad)} ×</b> 📦 ${esc(o.nombre)}`}${o.calidad > 1 ? ` <small>(calidad ≥ ${num(o.calidad)})</small>` : ''}`;
+const material = (o) => `${o.recurso ? `<b>${num(o.cantidad, 2)} SCU</b> de ⛏️ <a href="#materiales" data-material="${esc(o.nombre)}">${esc(o.nombre)}</a> <a class="cf-donde" data-donde="${esc(o.nombre)}" hidden title="Dónde se mina ${esc(o.nombre)} (Atlas 3D)">📍 dónde minarlo</a>` : `<b>${num(o.cantidad)} ×</b> 📦 ${esc(o.nombre)}`}${o.calidad > 1 ? ` <small>(calidad ≥ ${num(o.calidad)})</small>` : ''}`;
 function bloqueMision(m, p) {
   const tipo = TIPO_MISION[m.tipo] ?? m.tipo;
   return `<li>
@@ -371,7 +371,7 @@ Ignis.datos('crafteo').then(async (d) => {
     }
     for(const x of f?.minerales||[])rarezasMat.set(normalizar(x.nombre),x.categoria);
     for(const r of new Set(rarezasMat.values()))document.getElementById('rar-mat').add(new Option(r,r));
-    pintarMateriales();
+    pintarMateriales(); marcarDonde();
   });
   // Enlaces entre pestañas
   document.addEventListener('click', (e) => {
@@ -419,3 +419,12 @@ Ignis.datos('crafteo').then(async (d) => {
   if (p.get('material')) { ir('materiales'); verMaterial(Ignis.buscar(D.listaMateriales, p.get('material'))[0]?.nombre ?? p.get('material')); }
   if (p.get('bp')) { const b = Ignis.buscar(D.blueprints, p.get('bp'))[0]; if (b) { ir('blueprints'); verBlueprint(b); } }
 }).catch((e) => Ignis.error(portada, e));
+
+// 📍 «dónde minarlo» en cada material de las recetas (Tanda 0 punto 8): se completa cuando llegan los datos de minería
+function marcarDonde() {
+  for (const a of document.querySelectorAll('a.cf-donde[hidden]')) {
+    const k = clavesMat.get(normalizar(a.dataset.donde));
+    if (k) { a.href = 'atlas.html?mineral=' + encodeURIComponent(k); a.hidden = false; }
+  }
+}
+new MutationObserver(() => { if (clavesMat.size) marcarDonde(); }).observe(document.body, { childList: true, subtree: true });
