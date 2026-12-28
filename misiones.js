@@ -30,7 +30,8 @@ const TMIS={Mercenary:'Mercenario','Bounty Hunter':'Cazarrecompensas','Ship Mini
   const legalChip = (f) => (f.legal === true ? '<span class="chip bien">⚖️ Legal</span>' : f.legal === false ? '<span class="chip mal">⚖️ Ilegal</span>' : '');
   const repTotal = (m) => m.rep.reduce((s, r) => s + r[2], 0);
 
-  function tarjeta(m) {
+  function tarjeta(m, completa) {
+    const todo = completa === true; // .map(tarjeta) manda el índice como segundo dato
     const f = fac(m.f);
     const chips = [
       ...m.sis.map((s) => `<span class="chip">🌌 ${esc(s)}</span>`),
@@ -57,10 +58,27 @@ const TMIS={Mercenary:'Mercenario','Bounty Hunter':'Cazarrecompensas','Ship Mini
       <p class="ms-quien">🏢 <button type="button" data-faccion="${m.f}">${esc(f.n)}</button> ${legalChip(f)}</p>
       <div class="chips">${chips}</div>
       <ul class="ms-datos">${filas}</ul>
+      ${todo ? '<div class="ms-desc" data-desc></div>' : `<button type="button" class="boton secundario chico ms-ver" data-ver-mision="${D.misiones.indexOf(m)}">📖 Ver la misión completa</button>`}
       ${riv.length ? `<p class="ms-aviso">⚔️ Rivales de ${esc(f.n)}: ${riv.map((r) => esc(r.con)).join(', ')}</p>` : ''}
-      ${m.bps.length ? `<h4>📐 Puede darte <small title="El % es la probabilidad de cada plano dentro de los premios de la misión, según los datos de SCMDB. Terminar la misión no garantiza un plano." style="font-weight:400;color:var(--suave)">· posible, no garantizado</small></h4><ul class="ms-bps">${m.bps.slice(0, 6).map(([n, p]) => `<li><a href="crafteo.html?bp=${encodeURIComponent(n)}">${esc(n)}</a><span>🎲 ${Math.round(p * 1000) / 10} %</span></li>`).join('')}${m.bps.length > 6 ? `<li><span>…y ${m.bps.length - 6} más</span></li>` : ''}</ul>` : ''}
+      ${m.bps.length ? `<h4>📐 Puede darte <small title="El % es la probabilidad de cada plano dentro de los premios de la misión, según los datos de SCMDB. Terminar la misión no garantiza un plano." style="font-weight:400;color:var(--suave)">· posible, no garantizado</small></h4><ul class="ms-bps">${m.bps.slice(0, todo ? 99 : 6).map(([n, p]) => `<li><a href="crafteo.html?bp=${encodeURIComponent(n)}">${esc(n)}</a><span>🎲 ${Math.round(p * 1000) / 10} %</span></li>`).join('')}${!todo && m.bps.length > 6 ? `<li><span>…y ${m.bps.length - 6} más</span></li>` : ''}</ul>` : ''}
     </article>`;
   }
+
+  // 📖 La misión completa en una ventana: todo lo de la tarjeta, todos los planos y la descripción de nuestra traducción
+  let DESC = null;
+  async function verMision(i) {
+    const m = D.misiones[i]; if (!m) return;
+    let dlg = document.getElementById('ms-dialogo');
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ms-dialogo'; dlg.className = 'ms-dialogo'; document.body.append(dlg); dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-cerrar]')) dlg.close(); }); }
+    dlg.innerHTML = `<button type="button" class="ms-cerrar" data-cerrar aria-label="Cerrar">✕</button>${tarjeta(m, true)}`;
+    dlg.showModal();
+    const caja = dlg.querySelector('[data-desc]');
+    caja.innerHTML = '<p class="nota">Cargando la descripción…</p>';
+    DESC ??= await Ignis.datos('misiones-desc').catch(() => ({ d: {} }));
+    const t = DESC.d?.[i];
+    caja.innerHTML = t ? `<h4>📖 Lo que dice el contrato</h4><p class="ms-desc-t">${esc(t).replace(/\n/g, '<br>')}</p><p class="nota">Texto de nuestra traducción de fans (no oficial). «(lugar)» y «(destino)» los pone el juego según tu contrato.</p>` : '<p class="nota">Esta misión no trae descripción en nuestros datos (el juego la arma al ofrecerla).</p>';
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-ver-mision]'); if (b) verMision(Number(b.dataset.verMision)); });
 
   function valores() {
     const v = {};
