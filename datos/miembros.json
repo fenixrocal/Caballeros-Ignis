@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-28T05:31:34.571Z",
+ "actualizado": "2026-12-28T14:45:32.611Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -278,9 +278,12 @@
      },
      "arma-fresnel-energy-lmg": {
       "holo": 1
+     },
+     "torso-wrecker-core": {
+      "normal": 1
      }
     },
-    "fichas": 464,
+    "fichas": 469,
     "ins": [
      "primera-carta",
      "alquimista-holo",
