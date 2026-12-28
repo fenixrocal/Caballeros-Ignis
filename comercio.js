@@ -168,6 +168,8 @@ function verPrecio(nombre) {
 // Rutas: las mejores con un ejemplo fijo (1 millón y 96 SCU), con datos de hoy, de 3 días o de la semana
 const EJEMPLO = { presupuesto: 1_000_000, scu: 96 };
 let periodo = 1;
+// 🕰️ Copia guardada de más de 2 días: no se recomiendan rutas (Tanda 0 punto 6)
+const copiaVieja = () => { const t = Ignis.uexCopia?.(); return t != null && Date.now() - t > 2 * 86400e3; };
 function portadaRutas() {
   const caja = document.getElementById('rutas-portada');
   const filas = datos.filas.filter((f) => !f.ilegal);
@@ -176,7 +178,7 @@ function portadaRutas() {
   caja.innerHTML = `<h2 style="margin-bottom:.3rem">🔥 Las mejores rutas ahora</h2>
     <p class="nota" style="margin-top:0">Ejemplo con <b>${dinero(EJEMPLO.presupuesto)}</b> y una bodega de <b>${num(EJEMPLO.scu)} SCU</b>, sin contrabando. Pon arriba tu dinero y tu nave para calcular la tuya.</p>
     <div class="cm-periodos">${boton(1, '📅 Precios de hoy')}${boton(3, '🗓️ Últimos 3 días')}${boton(7, '📆 Esta semana')}</div>
-    ${rutas.length ? rutas.map(tarjetaRuta).join('') : '<div class="tarjeta">😕 Nadie reportó precios suficientes en este tiempo. Prueba con más días.</div>'}`;
+    ${copiaVieja() ? `<div class="tarjeta aviso-mal">🕰️ UEX no responde y los precios guardados en este dispositivo son de ${hace(Ignis.uexCopia() / 1000)}. Con precios tan viejos <b>no te recomendamos una ruta</b>: podrías perder dinero. Prueba de nuevo en unos minutos.</div>` : rutas.length ? rutas.map(tarjetaRuta).join('') : '<div class="tarjeta">😕 Nadie reportó precios suficientes en este tiempo. Prueba con más días.</div>'}`;
   caja.querySelectorAll('[data-periodo]').forEach((b) => (b.onclick = () => { periodo = Number(b.dataset.periodo); portadaRutas(); }));
 }
 // Precios: las que mejor se venden, las que más margen dejan y todas las mercancías

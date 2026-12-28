@@ -279,6 +279,8 @@
     const caja = cajaUex();
     caja.textContent = `⚠️ UEX no responde. Mostramos precios guardados en este dispositivo (${W.hace(masViejo / 1000)}); pueden haber cambiado.`;
   };
+  /** Si alguna lista vino de la copia guardada (UEX no respondió), cuándo se guardó la más vieja (ms); si no, null. */
+  W.uexCopia = () => (masViejo === Infinity ? null : masViejo);
   /** Pide algo a UEX (sin clave) y lo guarda en el navegador un rato para no pedirlo a cada rato.
       Si UEX falla, usa lo último que se guardó. */
   W.uex = async (ruta, minutos = 15, transformar = (d) => d) => {
