@@ -366,6 +366,7 @@
       <div class="as-ficha3" id="as-ficha" data-tab="${FICHA.tab}" data-eq="${FICHA.eq}" data-av="${FICHA.av}">
         <aside class="as-col-izq" data-g="resumen">
           <div class="as-ficha-foto">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}"><span class="credito">Imagen oficial de RSI</span>` : (n.tierra ? '🚙' : '🚀')}</div>
+          <div class="as-vistas" data-vistas="${esc(n.id)}"></div>
           <h2 class="as-ficha-nom">${esc(n.n)}</h2>
           <div class="as-cifras">
             ${cambios ? cifra('⚔️ DPS contra la de fábrica', tuya.dps, serie.dps, 1) : ''}
@@ -1855,4 +1856,28 @@
       if (!location.hash.includes('nave=')) return; tab = 'naves'; desdeEnlace();
     });
   }).catch((e) => Ignis.error($('as-contenido'), e));
+})();
+
+// 📸 Vistas de la nave capturadas en el juego por la Orden (datos/naves-capturas.json): miniaturas bajo la foto;
+// tocar una la pone grande con su crédito, y «Oficial» vuelve a la imagen de RSI.
+(() => {
+  let C = null;
+  const pinta = async () => {
+    const caja = document.querySelector('.as-vistas[data-vistas]:not([data-listo])'); if (!caja) return;
+    caja.dataset.listo = '1';
+    C ??= await Ignis.datos('naves-capturas').catch(() => ({ naves: {} }));
+    const l = C.naves?.[caja.dataset.vistas] || []; if (!l.length) return;
+    const foto = caja.previousElementSibling, img0 = foto.querySelector('img'), ofi = img0?.getAttribute('src'), cred0 = foto.querySelector('.credito')?.textContent;
+    caja.innerHTML = `<small>📸 Vistas en el juego (${l.length})</small><div>${ofi ? '<button type="button" data-vista="" class="on">Oficial</button>' : ''}${l.map((f, i) => `<button type="button" data-vista="${Ignis.esc(f)}" aria-label="Vista ${i + 1}"><img src="${Ignis.esc(f)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+    caja.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-vista]'); if (!b) return;
+      caja.querySelectorAll('[data-vista]').forEach((x) => x.classList.toggle('on', x === b));
+      const src = b.dataset.vista || ofi; if (!src) return;
+      let im = foto.querySelector('img'); if (!im) { foto.textContent = ''; im = document.createElement('img'); foto.append(im); }
+      im.src = src;
+      let cr = foto.querySelector('.credito'); if (!cr) { cr = document.createElement('span'); cr.className = 'credito'; foto.append(cr); }
+      cr.textContent = b.dataset.vista ? `Captura de ${C.credito?.autor || 'la Orden'} en el juego · Star Citizen® · Made By The Community` : (cred0 || '');
+    });
+  };
+  new MutationObserver(pinta).observe(document.body, { childList: true, subtree: true });
 })();
