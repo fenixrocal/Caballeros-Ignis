@@ -3,143 +3,143 @@
  "credito": {
   "autor": "FenixRocal",
   "licencia": "captura cedida a la Orden",
-  "nota": "Capturas del juego en la terminal de compra de naves de Lorville (Alpha 5.0). Star Citizen® is a trademark of Cloud Imperium · Made By The Community"
+  "nota": "Capturas del juego en la terminal de compra de naves de Lorville (Alpha 5.0), recortadas y centradas por la Orden (brillo, contraste y fondo; sin IA). Star Citizen® is a trademark of Cloud Imperium · Made By The Community"
  },
  "naves": {
   "aegs-avenger-stalker": [
-   "img/naves-orden/aegs-avenger-stalker/1.webp",
-   "img/naves-orden/aegs-avenger-stalker/2.webp",
-   "img/naves-orden/aegs-avenger-stalker/3.webp",
-   "img/naves-orden/aegs-avenger-stalker/4.webp",
-   "img/naves-orden/aegs-avenger-stalker/5.webp",
-   "img/naves-orden/aegs-avenger-stalker/6.webp"
+   "img/naves-orden/aegs-avenger-stalker/1.webp?v=2",
+   "img/naves-orden/aegs-avenger-stalker/2.webp?v=2",
+   "img/naves-orden/aegs-avenger-stalker/3.webp?v=2",
+   "img/naves-orden/aegs-avenger-stalker/4.webp?v=2",
+   "img/naves-orden/aegs-avenger-stalker/5.webp?v=2",
+   "img/naves-orden/aegs-avenger-stalker/6.webp?v=2"
   ],
   "aegs-avenger-titan-renegade": [
-   "img/naves-orden/aegs-avenger-titan-renegade/1.webp",
-   "img/naves-orden/aegs-avenger-titan-renegade/2.webp",
-   "img/naves-orden/aegs-avenger-titan-renegade/3.webp",
-   "img/naves-orden/aegs-avenger-titan-renegade/4.webp",
-   "img/naves-orden/aegs-avenger-titan-renegade/5.webp",
-   "img/naves-orden/aegs-avenger-titan-renegade/6.webp"
+   "img/naves-orden/aegs-avenger-titan-renegade/1.webp?v=2",
+   "img/naves-orden/aegs-avenger-titan-renegade/2.webp?v=2",
+   "img/naves-orden/aegs-avenger-titan-renegade/3.webp?v=2",
+   "img/naves-orden/aegs-avenger-titan-renegade/4.webp?v=2",
+   "img/naves-orden/aegs-avenger-titan-renegade/5.webp?v=2",
+   "img/naves-orden/aegs-avenger-titan-renegade/6.webp?v=2"
   ],
   "aegs-eclipse": [
-   "img/naves-orden/aegs-eclipse/1.webp",
-   "img/naves-orden/aegs-eclipse/2.webp",
-   "img/naves-orden/aegs-eclipse/3.webp",
-   "img/naves-orden/aegs-eclipse/4.webp",
-   "img/naves-orden/aegs-eclipse/5.webp"
+   "img/naves-orden/aegs-eclipse/1.webp?v=2",
+   "img/naves-orden/aegs-eclipse/2.webp?v=2",
+   "img/naves-orden/aegs-eclipse/3.webp?v=2",
+   "img/naves-orden/aegs-eclipse/4.webp?v=2",
+   "img/naves-orden/aegs-eclipse/5.webp?v=2"
   ],
   "aegs-gladius": [
-   "img/naves-orden/aegs-gladius/1.webp",
-   "img/naves-orden/aegs-gladius/2.webp",
-   "img/naves-orden/aegs-gladius/3.webp",
-   "img/naves-orden/aegs-gladius/4.webp",
-   "img/naves-orden/aegs-gladius/5.webp",
-   "img/naves-orden/aegs-gladius/6.webp"
+   "img/naves-orden/aegs-gladius/1.webp?v=2",
+   "img/naves-orden/aegs-gladius/2.webp?v=2",
+   "img/naves-orden/aegs-gladius/3.webp?v=2",
+   "img/naves-orden/aegs-gladius/4.webp?v=2",
+   "img/naves-orden/aegs-gladius/5.webp?v=2",
+   "img/naves-orden/aegs-gladius/6.webp?v=2"
   ],
   "aegs-gladius-valiant": [
-   "img/naves-orden/aegs-gladius-valiant/1.webp",
-   "img/naves-orden/aegs-gladius-valiant/2.webp",
-   "img/naves-orden/aegs-gladius-valiant/3.webp",
-   "img/naves-orden/aegs-gladius-valiant/4.webp",
-   "img/naves-orden/aegs-gladius-valiant/5.webp",
-   "img/naves-orden/aegs-gladius-valiant/6.webp"
+   "img/naves-orden/aegs-gladius-valiant/1.webp?v=2",
+   "img/naves-orden/aegs-gladius-valiant/2.webp?v=2",
+   "img/naves-orden/aegs-gladius-valiant/3.webp?v=2",
+   "img/naves-orden/aegs-gladius-valiant/4.webp?v=2",
+   "img/naves-orden/aegs-gladius-valiant/5.webp?v=2",
+   "img/naves-orden/aegs-gladius-valiant/6.webp?v=2"
   ],
   "aegs-hammerhead-gs": [
-   "img/naves-orden/aegs-hammerhead-gs/1.webp",
-   "img/naves-orden/aegs-hammerhead-gs/2.webp",
-   "img/naves-orden/aegs-hammerhead-gs/3.webp",
-   "img/naves-orden/aegs-hammerhead-gs/4.webp",
-   "img/naves-orden/aegs-hammerhead-gs/5.webp"
+   "img/naves-orden/aegs-hammerhead-gs/1.webp?v=2",
+   "img/naves-orden/aegs-hammerhead-gs/2.webp?v=2",
+   "img/naves-orden/aegs-hammerhead-gs/3.webp?v=2",
+   "img/naves-orden/aegs-hammerhead-gs/4.webp?v=2",
+   "img/naves-orden/aegs-hammerhead-gs/5.webp?v=2"
   ],
   "aegs-reclaimer": [
-   "img/naves-orden/aegs-reclaimer/1.webp",
-   "img/naves-orden/aegs-reclaimer/2.webp",
-   "img/naves-orden/aegs-reclaimer/3.webp",
-   "img/naves-orden/aegs-reclaimer/4.webp",
-   "img/naves-orden/aegs-reclaimer/5.webp",
-   "img/naves-orden/aegs-reclaimer/6.webp"
+   "img/naves-orden/aegs-reclaimer/1.webp?v=2",
+   "img/naves-orden/aegs-reclaimer/2.webp?v=2",
+   "img/naves-orden/aegs-reclaimer/3.webp?v=2",
+   "img/naves-orden/aegs-reclaimer/4.webp?v=2",
+   "img/naves-orden/aegs-reclaimer/5.webp?v=2",
+   "img/naves-orden/aegs-reclaimer/6.webp?v=2"
   ],
   "aegs-redeemer": [
-   "img/naves-orden/aegs-redeemer/1.webp",
-   "img/naves-orden/aegs-redeemer/2.webp",
-   "img/naves-orden/aegs-redeemer/3.webp",
-   "img/naves-orden/aegs-redeemer/4.webp",
-   "img/naves-orden/aegs-redeemer/5.webp",
-   "img/naves-orden/aegs-redeemer/6.webp"
+   "img/naves-orden/aegs-redeemer/1.webp?v=2",
+   "img/naves-orden/aegs-redeemer/2.webp?v=2",
+   "img/naves-orden/aegs-redeemer/3.webp?v=2",
+   "img/naves-orden/aegs-redeemer/4.webp?v=2",
+   "img/naves-orden/aegs-redeemer/5.webp?v=2",
+   "img/naves-orden/aegs-redeemer/6.webp?v=2"
   ],
   "aegs-retaliator": [
-   "img/naves-orden/aegs-retaliator/1.webp",
-   "img/naves-orden/aegs-retaliator/2.webp",
-   "img/naves-orden/aegs-retaliator/3.webp",
-   "img/naves-orden/aegs-retaliator/4.webp",
-   "img/naves-orden/aegs-retaliator/5.webp"
+   "img/naves-orden/aegs-retaliator/1.webp?v=2",
+   "img/naves-orden/aegs-retaliator/2.webp?v=2",
+   "img/naves-orden/aegs-retaliator/3.webp?v=2",
+   "img/naves-orden/aegs-retaliator/4.webp?v=2",
+   "img/naves-orden/aegs-retaliator/5.webp?v=2"
   ],
   "aegs-sabre": [
-   "img/naves-orden/aegs-sabre/1.webp",
-   "img/naves-orden/aegs-sabre/2.webp",
-   "img/naves-orden/aegs-sabre/3.webp",
-   "img/naves-orden/aegs-sabre/4.webp",
-   "img/naves-orden/aegs-sabre/5.webp"
+   "img/naves-orden/aegs-sabre/1.webp?v=2",
+   "img/naves-orden/aegs-sabre/2.webp?v=2",
+   "img/naves-orden/aegs-sabre/3.webp?v=2",
+   "img/naves-orden/aegs-sabre/4.webp?v=2",
+   "img/naves-orden/aegs-sabre/5.webp?v=2"
   ],
   "aegs-sabre-comet": [
-   "img/naves-orden/aegs-sabre-comet/1.webp",
-   "img/naves-orden/aegs-sabre-comet/2.webp",
-   "img/naves-orden/aegs-sabre-comet/3.webp",
-   "img/naves-orden/aegs-sabre-comet/4.webp",
-   "img/naves-orden/aegs-sabre-comet/5.webp",
-   "img/naves-orden/aegs-sabre-comet/6.webp"
+   "img/naves-orden/aegs-sabre-comet/1.webp?v=2",
+   "img/naves-orden/aegs-sabre-comet/2.webp?v=2",
+   "img/naves-orden/aegs-sabre-comet/3.webp?v=2",
+   "img/naves-orden/aegs-sabre-comet/4.webp?v=2",
+   "img/naves-orden/aegs-sabre-comet/5.webp?v=2",
+   "img/naves-orden/aegs-sabre-comet/6.webp?v=2"
   ],
   "aegs-sabre-firebird": [
-   "img/naves-orden/aegs-sabre-firebird/1.webp",
-   "img/naves-orden/aegs-sabre-firebird/2.webp",
-   "img/naves-orden/aegs-sabre-firebird/3.webp",
-   "img/naves-orden/aegs-sabre-firebird/4.webp",
-   "img/naves-orden/aegs-sabre-firebird/5.webp"
+   "img/naves-orden/aegs-sabre-firebird/1.webp?v=2",
+   "img/naves-orden/aegs-sabre-firebird/2.webp?v=2",
+   "img/naves-orden/aegs-sabre-firebird/3.webp?v=2",
+   "img/naves-orden/aegs-sabre-firebird/4.webp?v=2",
+   "img/naves-orden/aegs-sabre-firebird/5.webp?v=2"
   ],
   "aegs-sabre-peregrine": [
-   "img/naves-orden/aegs-sabre-peregrine/1.webp",
-   "img/naves-orden/aegs-sabre-peregrine/2.webp",
-   "img/naves-orden/aegs-sabre-peregrine/3.webp",
-   "img/naves-orden/aegs-sabre-peregrine/4.webp",
-   "img/naves-orden/aegs-sabre-peregrine/5.webp",
-   "img/naves-orden/aegs-sabre-peregrine/6.webp"
+   "img/naves-orden/aegs-sabre-peregrine/1.webp?v=2",
+   "img/naves-orden/aegs-sabre-peregrine/2.webp?v=2",
+   "img/naves-orden/aegs-sabre-peregrine/3.webp?v=2",
+   "img/naves-orden/aegs-sabre-peregrine/4.webp?v=2",
+   "img/naves-orden/aegs-sabre-peregrine/5.webp?v=2",
+   "img/naves-orden/aegs-sabre-peregrine/6.webp?v=2"
   ],
   "aegs-tiburon": [
-   "img/naves-orden/aegs-tiburon/1.webp",
-   "img/naves-orden/aegs-tiburon/2.webp",
-   "img/naves-orden/aegs-tiburon/3.webp",
-   "img/naves-orden/aegs-tiburon/4.webp",
-   "img/naves-orden/aegs-tiburon/5.webp",
-   "img/naves-orden/aegs-tiburon/6.webp",
-   "img/naves-orden/aegs-tiburon/7.webp"
+   "img/naves-orden/aegs-tiburon/1.webp?v=2",
+   "img/naves-orden/aegs-tiburon/2.webp?v=2",
+   "img/naves-orden/aegs-tiburon/3.webp?v=2",
+   "img/naves-orden/aegs-tiburon/4.webp?v=2",
+   "img/naves-orden/aegs-tiburon/5.webp?v=2",
+   "img/naves-orden/aegs-tiburon/6.webp?v=2",
+   "img/naves-orden/aegs-tiburon/7.webp?v=2"
   ],
   "aegs-vanguard-harbinger": [
-   "img/naves-orden/aegs-vanguard-harbinger/1.webp",
-   "img/naves-orden/aegs-vanguard-harbinger/2.webp",
-   "img/naves-orden/aegs-vanguard-harbinger/3.webp",
-   "img/naves-orden/aegs-vanguard-harbinger/4.webp",
-   "img/naves-orden/aegs-vanguard-harbinger/5.webp"
+   "img/naves-orden/aegs-vanguard-harbinger/1.webp?v=2",
+   "img/naves-orden/aegs-vanguard-harbinger/2.webp?v=2",
+   "img/naves-orden/aegs-vanguard-harbinger/3.webp?v=2",
+   "img/naves-orden/aegs-vanguard-harbinger/4.webp?v=2",
+   "img/naves-orden/aegs-vanguard-harbinger/5.webp?v=2"
   ],
   "aegs-vanguard-hoplite": [
-   "img/naves-orden/aegs-vanguard-hoplite/1.webp",
-   "img/naves-orden/aegs-vanguard-hoplite/2.webp",
-   "img/naves-orden/aegs-vanguard-hoplite/3.webp",
-   "img/naves-orden/aegs-vanguard-hoplite/4.webp",
-   "img/naves-orden/aegs-vanguard-hoplite/5.webp",
-   "img/naves-orden/aegs-vanguard-hoplite/6.webp"
+   "img/naves-orden/aegs-vanguard-hoplite/1.webp?v=2",
+   "img/naves-orden/aegs-vanguard-hoplite/2.webp?v=2",
+   "img/naves-orden/aegs-vanguard-hoplite/3.webp?v=2",
+   "img/naves-orden/aegs-vanguard-hoplite/4.webp?v=2",
+   "img/naves-orden/aegs-vanguard-hoplite/5.webp?v=2",
+   "img/naves-orden/aegs-vanguard-hoplite/6.webp?v=2"
   ],
   "aegs-vanguard-sentinel": [
-   "img/naves-orden/aegs-vanguard-sentinel/1.webp",
-   "img/naves-orden/aegs-vanguard-sentinel/2.webp",
-   "img/naves-orden/aegs-vanguard-sentinel/3.webp",
-   "img/naves-orden/aegs-vanguard-sentinel/4.webp",
-   "img/naves-orden/aegs-vanguard-sentinel/5.webp"
+   "img/naves-orden/aegs-vanguard-sentinel/1.webp?v=2",
+   "img/naves-orden/aegs-vanguard-sentinel/2.webp?v=2",
+   "img/naves-orden/aegs-vanguard-sentinel/3.webp?v=2",
+   "img/naves-orden/aegs-vanguard-sentinel/4.webp?v=2",
+   "img/naves-orden/aegs-vanguard-sentinel/5.webp?v=2"
   ],
   "aegs-vanguard": [
-   "img/naves-orden/aegs-vanguard/1.webp",
-   "img/naves-orden/aegs-vanguard/2.webp",
-   "img/naves-orden/aegs-vanguard/3.webp"
+   "img/naves-orden/aegs-vanguard/1.webp?v=2",
+   "img/naves-orden/aegs-vanguard/2.webp?v=2",
+   "img/naves-orden/aegs-vanguard/3.webp?v=2"
   ]
  }
 }
