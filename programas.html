@@ -29,11 +29,19 @@
     .pg-pasos li { counter-increment: p; display: grid; grid-template-columns: 2.2rem 1fr; gap: .6rem; align-items: start; }
     .pg-pasos li::before { content: counter(p); width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: #2a1c12; color: #ffb37a; font-weight: 800; }
     code.sha { font-size: .72rem; word-break: break-all; }
-    .pg-fotos { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .3rem; scroll-snap-type: x mandatory; }
-    .pg-fotos button { all: unset; cursor: zoom-in; flex: 0 0 auto; scroll-snap-align: start; border-radius: 10px; overflow: hidden; border: 1px solid #3a2a20; }
-    .pg-fotos button:focus-visible { outline: 2px solid var(--principal); }
-    .pg-fotos img { display: block; height: 150px; width: auto; }
-    .pg-fotos.alto img { height: 150px; }
+    /* 🖼️ Capturas: una grande y flechas para pasar las demás (sin barras de desplazamiento) */
+    .pg-fotos { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; border: 1px solid #3a2a20; background: #0b0d11; touch-action: pan-y; }
+    .pg-fotos button[data-zoom] { all: unset; position: absolute; inset: 0; display: none; cursor: zoom-in; }
+    .pg-fotos button[data-zoom].activa { display: block; }
+    .pg-fotos button[data-zoom]:focus-visible { outline: 2px solid var(--principal); outline-offset: -2px; }
+    .pg-fotos img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .pg-flecha { all: unset; position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 1.6rem; line-height: 1; color: #ffd7a8; background: rgba(18, 12, 8, .78); border: 1px solid #7a4b22; transition: background .15s, border-color .15s; }
+    .pg-flecha:hover, .pg-flecha:focus-visible { background: rgba(60, 30, 10, .92); border-color: var(--principal); }
+    .pg-flecha.izq { left: .45rem; } .pg-flecha.der { right: .45rem; }
+    .pg-puntos { position: absolute; left: 0; right: 0; bottom: .45rem; z-index: 2; display: flex; justify-content: center; gap: .35rem; pointer-events: none; }
+    .pg-puntos i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 215, 168, .35); border: 1px solid rgba(0, 0, 0, .4); }
+    .pg-puntos i.si { background: var(--principal); }
+    .pg-cuenta { position: absolute; top: .45rem; right: .55rem; z-index: 2; font-size: .78rem; padding: .1rem .45rem; border-radius: 99px; background: rgba(18, 12, 8, .78); color: var(--suave); pointer-events: none; }
     .pg-zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; }
     .pg-zoom::backdrop { background: rgba(5,3,3,.92); }
     .pg-zoom img { max-width: 96vw; max-height: 86vh; display: block; border-radius: 10px; }
@@ -86,10 +94,10 @@
 
       <p class="nota">🔒 <a href="privacidad.html">Política de privacidad de los programas</a>: no recogemos tus datos; todo se queda en tu PC.</p>
 
-      <h2 id="iconos-premium" style="margin-top:2rem">✨ Paquetes de íconos premium</h2>
-      <p>Ignis Deck e Ignis Glass ya traen <b>gratis</b> los íconos de la Orden en <b>Blanco</b> y <b>Forja</b>. Si quieres darle otra cara a tu botonera, cada pack premium trae <b>142 íconos</b>, uno por cada acción de Star Citizen del programa, dibujados para Caballeros Ignis.</p>
-      <div class="pp-grid"><div class="pp-pack"><img src="img/programas/premium/eclipse.webp" alt="Muestra de íconos Eclipse" loading="lazy" width="576" height="96"><b>Eclipse</b><span>Neón cian, como tubos de luz</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/forge.webp" alt="Muestra de íconos Forge" loading="lazy" width="576" height="96"><b>Forge</b><span>Metal forjado en dorado</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/imperium.webp" alt="Muestra de íconos Imperium" loading="lazy" width="576" height="96"><b>Imperium</b><span>Oro antiguo grabado</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/nebula.webp" alt="Muestra de íconos Nebula" loading="lazy" width="576" height="96"><b>Nebula</b><span>Violeta de nebulosa</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/overdrive.webp" alt="Muestra de íconos Overdrive" loading="lazy" width="576" height="96"><b>Overdrive</b><span>Rojo de combate</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/quantum.webp" alt="Muestra de íconos Quantum" loading="lazy" width="576" height="96"><b>Quantum</b><span>Azul de salto cuántico</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/solaris.webp" alt="Muestra de íconos Solaris" loading="lazy" width="576" height="96"><b>Solaris</b><span>Fuego y lava</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/vanguardia.webp" alt="Muestra de íconos Vanguardia" loading="lazy" width="576" height="96"><b>Vanguardia</b><span>Verde militar</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/phoenix.webp" alt="Muestra de íconos Phoenix" loading="lazy" width="576" height="96"><b>Phoenix</b><span>Dorado del fénix · con animación al pulsar*</span><em>Próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/phoenix-color.webp" alt="Muestra de íconos Phoenix Color" loading="lazy" width="576" height="96"><b>Phoenix Color</b><span>Un color por categoría · con animación al pulsar*</span><em>Próximamente</em></div></div>
-      <p class="nota"><b>Cómo se instalan:</b> bajas el archivo <code>.zip</code> del pack → en el editor del programa, pestaña «Mis paquetes» → «📦 Importar paquete…» → aparece en la pestaña «Ignis» junto a Blanco y Forja, con «Usar en este perfil». Sin descomprimir nada. *La animación al pulsar llega en una próxima versión de los programas. Los packs son arte propio de la Orden: no traen naves, logos ni nada de CIG.</p>
+      <h2 id="iconos-premium" style="margin-top:2rem"><span id="colecciones"></span>🎨 Colecciones de personalización gratuitas</h2>
+      <p>Ignis Deck e Ignis Glass ya traen los íconos de la Orden en <b>Blanco</b> y <b>Forja</b>. Si quieres darle otra cara a tu botonera, vienen más colecciones, <b>todas gratis para todos</b>: cada una trae <b>142 íconos</b>, uno por cada acción del programa, dibujados para Caballeros Ignis. Nada de lo que usa el juego se cobra.</p>
+      <div class="pp-grid"><div class="pp-pack"><img src="img/programas/premium/eclipse.webp" alt="Muestra de íconos Eclipse" loading="lazy" width="576" height="96"><b>Eclipse</b><span>Neón cian, como tubos de luz</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/forge.webp" alt="Muestra de íconos Forge" loading="lazy" width="576" height="96"><b>Forge</b><span>Metal forjado en dorado</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/imperium.webp" alt="Muestra de íconos Imperium" loading="lazy" width="576" height="96"><b>Imperium</b><span>Oro antiguo grabado</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/nebula.webp" alt="Muestra de íconos Nebula" loading="lazy" width="576" height="96"><b>Nebula</b><span>Violeta de nebulosa</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/overdrive.webp" alt="Muestra de íconos Overdrive" loading="lazy" width="576" height="96"><b>Overdrive</b><span>Rojo de combate</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/quantum.webp" alt="Muestra de íconos Quantum" loading="lazy" width="576" height="96"><b>Quantum</b><span>Azul de salto cuántico</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/solaris.webp" alt="Muestra de íconos Solaris" loading="lazy" width="576" height="96"><b>Solaris</b><span>Fuego y lava</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/vanguardia.webp" alt="Muestra de íconos Vanguardia" loading="lazy" width="576" height="96"><b>Vanguardia</b><span>Verde militar</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/phoenix.webp" alt="Muestra de íconos Phoenix" loading="lazy" width="576" height="96"><b>Phoenix</b><span>Dorado del fénix · con animación al pulsar*</span><em>Gratis · próximamente</em></div><div class="pp-pack"><img src="img/programas/premium/phoenix-color.webp" alt="Muestra de íconos Phoenix Color" loading="lazy" width="576" height="96"><b>Phoenix Color</b><span>Un color por categoría · con animación al pulsar*</span><em>Gratis · próximamente</em></div></div>
+      <p class="nota"><b>Cómo se instalan:</b> bajas el archivo <code>.zip</code> de la colección → en el editor del programa, pestaña «Mis paquetes» → «📦 Importar paquete…» → aparece en la pestaña «Ignis» junto a Blanco y Forja, con «Usar en este perfil». Sin descomprimir nada. *La animación al pulsar llega en una próxima versión de los programas. Las colecciones son arte propio de la Orden: no traen naves, logos ni nada de CIG, y son gratis para todos (si algún día alguien quiere apoyar a la Orden, es voluntario y no da nada a cambio).</p>
       <style>.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:.8rem;margin:.8rem 0}.pp-pack{display:flex;flex-direction:column;gap:.25rem;padding:.8rem;border:1px solid var(--borde-campo,#6b5242);border-radius:14px;background:#120e0b}.pp-pack img{width:100%;height:auto;background:#0b0d11;border-radius:10px;padding:4px}.pp-pack b{font-size:1.05rem}.pp-pack span{color:var(--suave)}.pp-pack em{font-style:normal;align-self:flex-start;font-size:.8rem;padding:.15rem .55rem;border-radius:99px;border:1px solid var(--principal,#f28c28);color:var(--principal,#f28c28)}</style>
       <div class="pg-ok" style="margin-top:1.5rem;border-color:#5865f2;background:#151833"><h3 style="margin-top:0">💬 ¿Te gustan? Únete a Caballeros Ignis</h3><p style="margin:0">Los programas son para todos, pero en la Orden hay más: tus blueprints en la web de los miembros, Cartas de la Orden, la Arena del Fénix, misiones y eventos en español. <a class="boton" style="margin-top:.6rem" href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Entrar al Discord</a></p></div>
 
@@ -159,6 +167,29 @@
       d.innerHTML = `<img src="${b.dataset.zoom}" alt=""><p>${Ignis.esc(b.dataset.pie)}</p>`;
       d.querySelector('img').alt = b.dataset.pie;
       document.body.append(d); d.onclick = () => d.close(); d.onclose = () => d.remove(); d.showModal();
+    });
+    // 🖼️ Capturas: una grande con ‹ › (y deslizar el dedo); tocarla la abre en grande
+    document.querySelectorAll('.pg-fotos').forEach((g) => {
+      const fotos = [...g.querySelectorAll('button[data-zoom]')]; if (!fotos.length) return;
+      let i = 0;
+      const puntos = document.createElement('div'); puntos.className = 'pg-puntos'; puntos.innerHTML = fotos.map(() => '<i></i>').join('');
+      const cuenta = document.createElement('span'); cuenta.className = 'pg-cuenta';
+      const ver = (n) => {
+        i = (n + fotos.length) % fotos.length;
+        fotos.forEach((f, k) => { f.classList.toggle('activa', k === i); f.querySelector('img').loading = 'eager'; });
+        puntos.querySelectorAll('i').forEach((p, k) => p.classList.toggle('si', k === i));
+        cuenta.textContent = `${i + 1} / ${fotos.length}`;
+      };
+      if (fotos.length > 1) {
+        const fl = (cls, txt, d, nom) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pg-flecha ' + cls; b.textContent = txt; b.setAttribute('aria-label', nom); b.onclick = (e) => { e.stopPropagation(); ver(i + d); }; return b; };
+        g.append(fl('izq', '‹', -1, 'Captura anterior'), fl('der', '›', 1, 'Captura siguiente'), puntos, cuenta);
+        let x0 = null;
+        g.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+        g.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) { ver(i + (e.clientX < x0 ? 1 : -1)); g.dataset.deslizo = '1'; } x0 = null; });
+        g.addEventListener('click', (e) => { if (g.dataset.deslizo) { e.stopPropagation(); e.preventDefault(); delete g.dataset.deslizo; } }, true);
+        g.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') ver(i + 1); if (e.key === 'ArrowLeft') ver(i - 1); });
+      }
+      ver(0);
     });
     // 🛡️ Verificador: SHA-256 en el navegador contra datos/programas.json
     let OFI = [];
