@@ -157,3 +157,15 @@ pintar();
 proximas();
 setInterval(pintar, 1000);
 setInterval(proximas, 60e3);
+
+// 🧮 De dónde sale la hora (Tanda 0 punto 7): estimada, comparada, observada en el juego y última calibración
+(() => {
+  const caja = document.getElementById('hn-origen'); if (!caja) return;
+  const f = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : null);
+  const ref = new Date(inicio).toLocaleString('es-MX', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  caja.innerHTML = `<h3 style="margin-top:0">🧮 ¿Qué tan segura es esta hora?</h3><ul class="lista-limpia">
+    <li>🧮 <b>Estimada:</b> se calcula con el ciclo de ${H.abiertoMin} min abierto y ${H.cerradoMin} cerrado, desde una apertura conocida (${ref}).</li>
+    <li>🔧 <b>Última calibración:</b> ${f(H.calibrado) || 'sin fecha'}.</li>
+    <li>⚖️ <b>Comparada:</b> ${H.comparado ? `el ${f(H.comparado)} coincidía minuto a minuto con otra herramienta de la comunidad.` : 'todavía no.'}</li>
+    <li>👀 <b>Vista en el juego por la Orden:</b> ${H.observado ? `sí, el ${f(H.observado)}.` : 'todavía no. Si ves cambiar las luces, avísanos en el Discord con la hora exacta y la marcamos como comprobada.'}</li></ul>`;
+})();

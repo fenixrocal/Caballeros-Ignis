@@ -86,7 +86,10 @@ window.AJUSTES = {
     "referencia": "2026-12-24T09:04:18.000Z",
     "abiertoMin": 65,
     "cerradoMin": 120,
-    "desfaseMs": 295
+    "desfaseMs": 295,
+    "calibrado": "2026-12-24",
+    "comparado": "2026-12-27",
+    "observado": null
   },
   "misiones": [],
   "parches": [
