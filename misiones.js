@@ -1,4 +1,5 @@
 // Misiones (pestaña de crafteo.html): todas las del juego con filtros (sistema, facción, tipo, legalidad, blueprint, rango, enemigos)
+const TMIS={Mercenary:'Mercenario','Bounty Hunter':'Cazarrecompensas','Ship Mining':'Minería con nave','Hand Mining':'Minería a mano','Ground Vehicle Mining':'Minería con ROC',Refueling:'Reabastecimiento',Salvage:'Recuperación',Delivery:'Reparto',Courier:'Mensajería',Hauling:'Transporte de carga','Hauling - Interstellar':'Transporte interestelar','Hauling - Planetary':'Transporte planetario','Hauling - Local':'Transporte local','Hauling - Stellar':'Transporte estelar',Collection:'Recolección',Investigation:'Investigación',Priority:'Prioritaria',Maintenance:'Mantenimiento','PvP Missions':'Contra jugadores',local:'Local'}; // 🇲🇽 tipos de misión (igual que el Overlay)
 // y orden por paga, reputación o rango. Las rivalidades entre facciones las anota la Orden en el panel
 // (ajustes.js → rivalidades), porque el juego no las publica.
 (function () {
@@ -33,7 +34,7 @@
     const f = fac(m.f);
     const chips = [
       ...m.sis.map((s) => `<span class="chip">🌌 ${esc(s)}</span>`),
-      `<span class="chip">🧭 ${esc(m.tipo)}</span>`,
+      `<span class="chip">🧭 ${esc(TMIS[m.tipo] || m.tipo)}</span>`,
       m.il ? '<span class="chip mal">🚨 ILEGAL</span>' : '',
       CAT[m.cat] ? `<span class="chip">${CAT[m.cat]}</span>` : '',
       m.una ? '<span class="chip">1️⃣ Solo una vez</span>' : '',
@@ -52,7 +53,7 @@
     ].join('');
     const riv = rivales(f.n);
     return `<article class="tarjeta ms-mision">
-      <h3>${esc(m.t)}</h3>
+      <h3>${esc(m.t)}${m.en ? ` <small class="ms-en">${esc(m.en)}</small>` : ''}</h3>
       <p class="ms-quien">🏢 <button type="button" data-faccion="${m.f}">${esc(f.n)}</button> ${legalChip(f)}</p>
       <div class="chips">${chips}</div>
       <ul class="ms-datos">${filas}</ul>
@@ -193,12 +194,17 @@
   return (listo = Ignis.datos('misiones').then((d) => {
     D = d;
     $('version').textContent = `Parche ${String(d.version).split('-')[0]}`;
-    for (const m of D.misiones) m._q = norm([m.t, fac(m.f).n, m.tipo, ...m.bps.map((b) => b[0]), ...m.rep.map((r) => fac(r[0]).n)].join(' '));
+    for (const m of D.misiones) { // 🇲🇽 título y rango con NUESTRA traducción; el inglés queda en chiquito para quien juega sin ella
+      if (m.te && !m.en) { m.en = m.t; m.t = m.te; }
+      if (m.req?.re && !m.req.en) { m.req.en = m.req.r; m.req.r = m.req.re; }
+      if (m.topeEs && !m.topeEn) { m.topeEn = m.tope; m.tope = m.topeEs; }
+    }
+    for (const m of D.misiones) m._q = norm([m.t, m.en || '', m.req?.en || '', fac(m.f).n, m.tipo, ...m.bps.map((b) => b[0]), ...m.rep.map((r) => fac(r[0]).n)].join(' '));
     opciones('ms-sistema', [...new Set(D.misiones.flatMap((m) => m.sis))].sort().map((s) => [s, s]));
     const cuenta = new Map();
     for (const m of D.misiones) cuenta.set(m.f, (cuenta.get(m.f) || 0) + 1);
     opciones('ms-faccion', D.facciones.map((f, i) => [i, `${f.n} (${cuenta.get(i) || 0})`]).filter(([i]) => cuenta.get(i)).sort((a, b) => a[1].localeCompare(b[1])));
-    opciones('ms-tipo', [...new Set(D.misiones.map((m) => m.tipo))].sort().map((t) => [t, t]));
+    opciones('ms-tipo', [...new Set(D.misiones.map((m) => m.tipo))].map((t) => [t, TMIS[t] || t]).sort((a, b) => a[1].localeCompare(b[1])));
     opciones('ms-contra', Object.keys(CONTRA).filter((c) => D.misiones.some((m) => m.contra.includes(c))).map((c) => [c, CONTRA[c]]));
 
     // Filtros que vienen en el enlace
