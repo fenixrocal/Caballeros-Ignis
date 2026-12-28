@@ -55,7 +55,7 @@
     .pg-res h3 { margin: 0 0 .4rem; } .pg-res code { word-break: break-all; font-size: .75rem; }
     .pg-version { display: inline-block; margin: .1rem 0 .6rem; padding: .3rem .7rem; border-radius: 10px; border: 1px solid #7a4b22; background: #2a1d13; color: var(--suave); font-size: .9rem; } .pg-version b { color: #ffd27a; }
   </style>
-<style>.pg details{margin-top:1rem}.pg summary{color:#ffbb79;cursor:pointer}.pg .para{min-height:3.5em}.pg .pg-fotos{flex:1}@supports(grid-template-rows:subgrid){.pg-tres .pg{grid-row:span 7;grid-template-rows:subgrid}}.pg>a[download]{margin-top:1rem}</style></head>
+<style>.pg-compat-envoltura{overflow-x:auto}.pg-compat{width:100%;border-collapse:collapse;margin:.6rem 0}.pg-compat th,.pg-compat td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--borde-campo,#6b5242);vertical-align:top}.pg-compat th{color:var(--suave)}.pg-compat td:nth-child(2){white-space:nowrap}.cp-ok{color:#7ddc8a}.cp-prueba{color:#ffbb79}.cp-no{color:#ff8f8f}.pg details{margin-top:1rem}.pg summary{color:#ffbb79;cursor:pointer}.pg .para{min-height:3.5em}.pg .pg-fotos{flex:1}@supports(grid-template-rows:subgrid){.pg-tres .pg{grid-row:span 7;grid-template-rows:subgrid}}.pg>a[download]{margin-top:1rem}</style></head>
 <body>
   <div class="cabecera-pagina">
     <div class="contenido">
@@ -91,6 +91,22 @@
 <details><summary>Ver detalles</summary><p class="pg-version">📅 <b>Versión del 28 de diciembre de 2026</b> · ✨ Nuevo: 🗣️ <b>avisos de voz nuevos</b> («¡Sube!», tren abajo, llegada del salto, hangar…) con ▶ Probar · 🔎 Buscar (con anuncios de jugadores de UEX) · ⏱️ Relojes · 📍 Marcas · 🧪 Fabricar · ♻️ Refinar · ✈️ <b>diario de vuelo</b> y contratos por hora · 🎥 fuente y <b>botones de OBS</b> · 🌙 rojo nocturno · 🖱️ atajos para que los clics pasen al juego u ocultar todo · 🧭 guía de inicio</p><p class="pg-version">📅 <b>Versión del 27 de diciembre de 2026</b> · ✨ Nuevo: 🔥 animación del fénix al abrir · 🎮 al abrirlo <b>se queda junto al reloj esperando Star Citizen</b> (los ajustes solo la primera vez o con doble clic)</p>          <p class="pg-version">📅 <b>Versión del 26 de diciembre de 2026</b> (mejoras del Glass; esta queda igual) · ✨ Antes: ✨ <b>se actualizan solos e instalan la traducción al español</b> (botón «Actualizar ahora», con comprobación de huellas) · 🔬 Laboratorio (mide en el juego la regeneración de tu escudo, tu aceleración, el giro, el gasto de hidrógeno y el disparo de tus armas) y ⚙️ Configurador minero dentro de Minería.</p>          <ul><li>Datos de tu nave encima del juego (los clics lo atraviesan).</li><li>Avisos en voz alta en español: misil, impacto, criminalidad.</li><li>Con una tecla abre sus propios paneles: Ping, Minería, Comercio, Equipo, Blueprints, Misiones, Wikelo, Naves, Hangar, Bitácora y Sesión, con los datos de la Orden (guarda los últimos para cuando no hay internet).</li><li>📐 <b>Lee tus blueprints</b> del <code>Game.log</code> y te deja la lista lista para <code>/misbp importar</code> (así salen en la web de los miembros) o marcarlos en la web.</li><li>⌨️ Abre las herramientas con <b>la tecla que tú quieras</b>: en una <b>barra con ventanitas</b> que mueves a tu gusto, o en un panel al lado, y <b>transparentes</b> para ver el juego detrás.</li><li>📒 <b>Bitácora</b> (tus notas y metas) y 💰 <b>Mi sesión</b>: compras, ventas, envíos, multas, contratos y muertes que el juego anota en tu <code>Game.log</code>; todo queda en tu PC.</li><li>🗣️ <b>Elige la voz</b> de los avisos entre las que tengas en Windows.</li><li>⚡ <b>Asistente de rendimiento:</b> revisa RAM, memoria virtual, disco, plan de energía, modo juego y caché de shaders, y te propone arreglos (solo los hace si pulsas el botón).</li><li>¿Qué mineral es? Lee el número del ping en la zona de la pantalla que tú eliges, o lo escribes.</li></ul></details>
         </section>
       </div>
+
+      <h2 id="compatibles" style="margin-top:2rem">🎛️ ¿Funciona con mi botonera?</h2>
+      <p>Te decimos la verdad: qué está <b>probado de verdad</b>, qué funciona <b>en prueba</b> (reconocido por el programa, pero nadie de la Orden lo ha usado todavía) y qué <b>no es compatible</b>.</p>
+      <div class="pg-compat-envoltura"><table class="pg-compat">
+        <thead><tr><th>Botonera</th><th>Estado</th><th>Qué funciona</th></tr></thead>
+        <tbody>
+          <tr><td><b>ActionRing / Stream Dock N1</b></td><td><span class="cp-ok">✅ Probada de verdad</span></td><td>Las 15 teclas con pantalla, los 2 botones redondos y la perilla; íconos y datos en vivo.</td></tr>
+          <tr><td><b>Elgato Stream Deck MK.2</b> (y Original V2)</td><td><span class="cp-prueba">🧪 En prueba</span></td><td>Las 15 teclas con su ícono.</td></tr>
+          <tr><td><b>Elgato Stream Deck XL</b></td><td><span class="cp-prueba">🧪 En prueba</span></td><td>Las 32 teclas con su ícono.</td></tr>
+          <tr><td><b>Elgato Stream Deck Neo</b></td><td><span class="cp-prueba">🧪 En prueba</span></td><td>Las 8 teclas con su ícono (la tira de abajo todavía no se usa).</td></tr>
+          <tr><td><b>Elgato Stream Deck +</b></td><td><span class="cp-prueba">🧪 En prueba</span></td><td>Las 8 teclas y la primera perilla (la pantallita táctil todavía no se usa).</td></tr>
+          <tr><td>Stream Deck Mini, Studio, Pedal, Loupedeck, Razer y otras</td><td><span class="cp-no">❌ No compatible</span></td><td>Todavía no. Si tienes una y quieres ayudar a probarla, avísanos en el Discord.</td></tr>
+          <tr><td>Teclados de macros que solo «escriben teclas»</td><td><span class="cp-no">➖ No hace falta</span></td><td>Windows ya los ve como un teclado: asígnales las teclas en el juego.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="nota">🔁 <b>¿Quieres volver al programa de tu marca?</b> Solo un programa puede usar la botonera a la vez: cierra Ignis Deck (clic derecho en su ícono junto al reloj › Salir) y abre el programa de la marca (Stream Dock o Elgato Stream Deck). Tus perfiles de los dos programas se quedan como estaban. ¿Probaste una botonera «en prueba»? Cuéntanos en el Discord si funcionó y la pasamos a «probada».</p>
 
       <p class="nota">🔒 <a href="privacidad.html">Política de privacidad de los programas</a>: no recogemos tus datos; todo se queda en tu PC.</p>
 
