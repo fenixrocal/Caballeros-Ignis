@@ -112,6 +112,8 @@
     for (const l of MIN.values()) l.rec.sort((a, b) => b.rocas - a.rocas || ORDEN_R.indexOf(a.rareza) - ORDEN_R.indexOf(b.rareza));
   }
   const minDe = (sis, nombre) => MIN?.get(sis + '|' + claveLugar(nombre)) || null;
+  // 🌍 la superficie del planeta o la luna en 3D (planeta3d.html: dibujo propio, lugares con su latitud y longitud del juego)
+  const ver3D = (nombre) => `<p><a class="boton secundario chico" href="planeta3d.html?n=${encodeURIComponent(nombre)}">🌍 Ver la superficie en 3D</a></p>`;
   function tablaMin(l, titulo) {
     if (!l || !l.rec.length) return '';
     const marcar = (x) => x.clave === minSel ? ' class="at-min-sel"' : '';
@@ -276,7 +278,7 @@
     if (n.tipo === 'estrella') { sel = null; return ficha(); }
     if (n.tipo === 'planeta') {
       const p = n.d, est = hijos(n).filter((x) => x.tipo === 'estacion'), lag = hijos(n).filter((x) => x.tipo === 'lagrange');
-      h = `<h2>🪐 ${esc(p.nombre)}</h2><p class="at-tipo">${esc(p.origen || '')}${p.faccion ? ' · ' + esc(p.faccion) : ''}</p>
+      h = `<h2>🪐 ${esc(p.nombre)}</h2><p class="at-tipo">${esc(p.origen || '')}${p.faccion ? ' · ' + esc(p.faccion) : ''}</p>${ver3D(p.nombre)}
         ${p.ciudades.length ? lista('🏙️ Ciudad', p.ciudades.map((c) => `<li>${esc(c.nombre)}${servHtml(c.serv)}</li>`)) : ''}
         ${lista(`🌑 Lunas (${p.lunas.length})`, hijos(n).filter((x) => x.tipo === 'luna').map((m) => `<li>${boton(m)}${m.d.puestos ? ` · ${m.d.puestos} puestos` : ''}</li>`))}
         ${lista('🛰️ En órbita', est.map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`))}
@@ -287,7 +289,7 @@
         ${minDe(vista, p.nombre) ? leyendaMin : MIN ? '<p class="at-leyenda">⛏️ Sin registros de minería en el planeta.</p>' : ''}`;
     } else if (n.tipo === 'luna') {
       const m = n.d;
-      h = `<h2>🌑 ${esc(m.nombre)}</h2><p class="at-tipo">Luna de ${boton(n.padre)}</p>
+      h = `<h2>🌑 ${esc(m.nombre)}</h2><p class="at-tipo">Luna de ${boton(n.padre)}</p>${ver3D(m.nombre)}
         ${lista('🛰️ En órbita', hijos(n).map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`))}
         <p class="at-leyenda">${m.puestos} puestos y ${m.poi} lugares de interés (según UEX).</p>
         ${tablaMin(minDe(vista, m.nombre), '⛏️ Qué se mina aquí')}${minDe(vista, m.nombre) ? leyendaMin : MIN ? '<p class="at-leyenda">⛏️ Sin registros de minería en esta luna.</p>' : ''}`;
