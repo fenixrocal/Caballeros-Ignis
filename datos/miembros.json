@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-27T02:49:30.118Z",
+ "actualizado": "2026-12-28T05:31:34.571Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -165,9 +165,15 @@
      },
      "arma-s-38-pistol": {
       "normal": 1
+     },
+     "nave-cutlass-red": {
+      "normal": 1
+     },
+     "nave-intrepid": {
+      "normal": 1
      }
     },
-    "fichas": 20,
+    "fichas": 5,
     "ins": [
      "primera-carta",
      "trato-cumplido"
