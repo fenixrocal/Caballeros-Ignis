@@ -43,6 +43,7 @@ img { max-width: 100%; }
 .menu a:hover { color: var(--texto); background: var(--tarjeta); }
 .menu a.activo { color: var(--texto); background: color-mix(in srgb, var(--principal) 22%, transparent); }
 .menu a.menu-discord { background: var(--discord); color: #fff; font-weight: 700; margin-left: .3rem; }
+.menu a.menu-kofi { background: #ff5e5b; color: #fff; font-weight: 700; margin-left: .3rem; }
 /* Menú agrupado */
 .menu-grupo { position: relative; }
 .menu-boton { font: inherit; color: var(--suave); background: none; border: 0; font-size: .92rem; padding: .4rem .7rem; border-radius: 999px; white-space: nowrap; cursor: pointer; }
@@ -146,6 +147,7 @@ footer p { margin: .3rem 0; }
   .barra.abierto .menu { display: flex; }
   .menu a { font-size: 1.05rem; padding: .75rem 1rem; border-radius: 12px; }
   .menu a.menu-discord { margin: .4rem 0 0; text-align: center; }
+  .menu a.menu-kofi { margin: .4rem 0 0; text-align: center; }
   .menu a.menu-regalos { margin: .4rem 0 0; text-align: center; }
   .menu-boton { width: 100%; text-align: left; font-size: 1.05rem; padding: .75rem 1rem; border-radius: 12px; }
   .menu-boton i { float: right; }

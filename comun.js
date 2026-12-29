@@ -112,6 +112,7 @@
       <nav class="menu">
         ${MENU.map(item).join('')}
         <a class="menu-discord" data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">💬 Discord</a>
+        <a class="menu-kofi" href="https://ko-fi.com/fenixrocal" target="_blank" rel="noopener" title="Apoyo voluntario: no da nada a cambio, todo sigue gratis para todos">☕ Ko-fi</a>
       </nav>`;
     const b = h.querySelector('.hamburguesa');
     // Alto del menú abierto: lo que queda de pantalla debajo de él (también con el teclado abierto o en horizontal)
