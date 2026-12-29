@@ -35,7 +35,7 @@
 
   const foto = (c) => {
     // Naves: imagen oficial de RSI enlazada desde sus servidores (no se copia a esta web)
-    if (c.captura && /^img\/naves-orden\/[a-z0-9-]+\/\d\.webp(\?v=\d+)?$/.test(c.captura)) return c.captura; // captura del dueño en el juego (sin IA)
+    if (c.captura && /^img\/naves-orden\/[a-z0-9-]+\/(\d|carta)\.webp(\?v=\d+)?$/.test(c.captura)) return c.captura; // captura del dueño en el juego (sin IA)
     if (c.img && /^https:\/\/media\.robertsspaceindustries\.com\//.test(c.img)) return c.img;
     if (c.arte && /^img\/[a-z0-9/_-]+\.webp$/.test(c.arte)) return c.arte; // ilustración propia de la Orden (Crónicas)
     const f = c.foto && FOTOS[c.foto];
