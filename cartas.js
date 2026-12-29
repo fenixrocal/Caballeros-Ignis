@@ -35,6 +35,7 @@
 
   const foto = (c) => {
     // Naves: imagen oficial de RSI enlazada desde sus servidores (no se copia a esta web)
+    if (c.captura && /^img\/naves-orden\/[a-z0-9-]+\/\d\.webp(\?v=\d+)?$/.test(c.captura)) return c.captura; // captura del dueño en el juego (sin IA)
     if (c.img && /^https:\/\/media\.robertsspaceindustries\.com\//.test(c.img)) return c.img;
     if (c.arte && /^img\/[a-z0-9/_-]+\.webp$/.test(c.arte)) return c.arte; // ilustración propia de la Orden (Crónicas)
     const f = c.foto && FOTOS[c.foto];
@@ -69,7 +70,7 @@
       <img class="simbolo" src="img/cartas/${SIMBOLO[c.col] || 'arsenal'}.webp" alt="">
       <p class="coleccion">${esc(D.colecciones[c.col] || c.col)}</p>
       <p class="numero">${String(c.num).padStart(3, '0')} / ${c.de}</p>
-      <p class="credito">${c.arte ? 'Ilustración de las Crónicas de Fénix · Caballeros Ignis' : c.img ? 'Imagen oficial de RSI · Made By The Community · © Cloud Imperium / RSI' : c.foto && FOTOS[c.foto]?.credito ? `${/conjunto/.test(FOTOS[c.foto].credito.nota || '') ? 'Conjunto · ' : FOTOS[c.foto].credito.nota ? 'Variante · ' : ''}Foto: ${esc(FOTOS[c.foto].credito.autor)} (${esc(FOTOS[c.foto].credito.licencia)}) · © CIG / RSI` : 'Made By The Community · © Cloud Imperium / RSI'}</p>
+      <p class="credito">${c.arte ? 'Ilustración de las Crónicas de Fénix · Caballeros Ignis' : c.captura ? 'Captura: FenixRocal · Caballeros Ignis · Star Citizen® · Made By The Community' : c.img ? 'Imagen oficial de RSI · Made By The Community · © Cloud Imperium / RSI' : c.foto && FOTOS[c.foto]?.credito ? `${/conjunto/.test(FOTOS[c.foto].credito.nota || '') ? 'Conjunto · ' : FOTOS[c.foto].credito.nota ? 'Variante · ' : ''}Foto: ${esc(FOTOS[c.foto].credito.autor)} (${esc(FOTOS[c.foto].credito.licencia)}) · © CIG / RSI` : 'Made By The Community · © Cloud Imperium / RSI'}</p>
       ${variante === 'ignis' ? '<img class="escudo" src="img/escudo-orden.webp" alt="">' : '<img class="fenix" src="img/cartas/fenix-naranja.webp" alt="">'}
     </div></div>`;
   }

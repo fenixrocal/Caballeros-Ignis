@@ -161,5 +161,25 @@
   "aegs-vanguard-hoplite": "img/naves-orden/aegs-vanguard-hoplite/arriba.webp?v=2",
   "aegs-vanguard-sentinel": "img/naves-orden/aegs-vanguard-sentinel/arriba.webp?v=2",
   "aegs-vanguard": "img/naves-orden/aegs-vanguard/arriba.webp?v=2"
+ },
+ "carta": {
+  "aegs-avenger-stalker": "nave-avenger-stalker",
+  "aegs-avenger-titan-renegade": "nave-avenger-titan-renegade",
+  "aegs-eclipse": "nave-eclipse",
+  "aegs-gladius": "nave-gladius",
+  "aegs-gladius-valiant": "nave-gladius-valiant",
+  "aegs-hammerhead-gs": "nave-hammerhead",
+  "aegs-reclaimer": "nave-reclaimer",
+  "aegs-redeemer": "nave-redeemer",
+  "aegs-retaliator": "nave-retaliator",
+  "aegs-sabre": "nave-sabre",
+  "aegs-sabre-comet": "nave-sabre-comet",
+  "aegs-sabre-firebird": "nave-sabre-firebird",
+  "aegs-sabre-peregrine": "nave-sabre-peregrine",
+  "aegs-tiburon": "nave-tiburon",
+  "aegs-vanguard": "nave-vanguard-warden",
+  "aegs-vanguard-harbinger": "nave-vanguard-harbinger",
+  "aegs-vanguard-hoplite": "nave-vanguard-hoplite",
+  "aegs-vanguard-sentinel": "nave-vanguard-sentinel"
  }
 }
