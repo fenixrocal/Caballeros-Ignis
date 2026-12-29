@@ -18,8 +18,9 @@
     const q = n.comb?.q; if (!q) return null;
     const buscar = (x) => { if (!x || typeof x !== 'object') return null; if (x.t === 'quantum' && x.s) return x; for (const v of Array.isArray(x) ? x : Object.values(x)) { const r = buscar(v); if (r) return r; } return null; };
     const p = PIEZAS[buscar(n.r)?.s];
-    const a = p?.comb ? q / p.comb : n.comb.rango || null, b = p?.combGm && p?.comb ? q / p.combGm : null; // quantumFuelRequirement manda (dato del juego 5.0)
-    return a ? { a, b: b && Math.abs(b - a) / a > 0.05 ? b : null, motor: p?.n } : null;
+    // 🌀 medido el 29 de diciembre de 2026 (Sabre Peregrine, 91,3 Gm = 40,4 % del tanque): manda el gasto por Gm (combGm)
+    const med = MED[n.id]?.qt, a = med ? med.tanqueGm : p?.combGm ? q / p.combGm : p?.comb ? q / p.comb : n.comb.rango || null;
+    return a ? { a, motor: p?.n, medido: !!med, dudoso: !med && !p?.combGm } : null;
   }
   const dias = (t) => (t ? (Date.now() / 1000 - t) / 86400 : Infinity);
 
@@ -79,9 +80,9 @@
       ${d ? `<h3>⏱️ Cuánto te dura el tanque lleno</h3><div class="in-cifras">
         <div class="in-cifra"><small>Solo acelerando hacia delante</small><b>${num(d.fondo)} min</b></div>
         ${d.atm ? `<div class="in-cifra"><small>Volando en atmósfera ${d.medido ? '✔ medido' : '(calculado)'}</small><b>${num(d.atm)} min</b></div>` : ''}
-        ${al ? `<div class="in-cifra"><small>Alcance cuántico, tanque lleno${al.motor ? ` (${esc(al.motor)})` : ''} · por confirmar</small><b>≈ ${num(al.a, 1)} Gm</b></div>
+        ${al ? `<div class="in-cifra"><small>Alcance cuántico, tanque lleno${al.motor ? ` (${esc(al.motor)})` : ''} · ${al.medido ? '✔ medido' : al.dudoso ? 'por confirmar' : 'calculado'}</small><b>≈ ${num(al.a, 1)} Gm</b></div>
         <div class="in-cifra"><small>Con lo que te queda (${num(est.q)} %)</small><b>≈ ${num((al.a * est.q) / 100, 1)} Gm</b></div>` : ''}
-      </div>${al?.b ? `<p class="nota">📏 El alcance sale del requisito de combustible del motor en los datos del juego (5.0). Antes mostrábamos ${num(al.b, 1)} Gm, que salía de otro número que el juego no usa al viajar. Para confirmarlo: con el tanque lleno, un salto de 20 Gm debería gastar cerca de ${num(2000 / al.a)} %.</p>` : ''}<p class="nota">${d.medido ? 'La Orden lo midió en el juego con el Laboratorio del Overlay.' : 'Calculado con lo que gastan los motores según el juego; frenar y maniobrar también gasta.'}</p>` : ''}
+      </div>${al ? `<p class="nota">📏 ${al.medido ? 'La Orden lo midió con saltos de verdad.' : 'Sale del gasto por Gm del motor (datos del juego 5.0), comprobado por la Orden con la Sabre Peregrine (91 Gm, 40 % del tanque).'} Un salto de 20 Gm con el tanque lleno gasta ≈ ${num(2000 / al.a, 1)} %.</p>` : ''}<p class="nota">${d.medido ? 'La Orden lo midió en el juego con el Laboratorio del Overlay.' : 'Calculado con lo que gastan los motores según el juego; frenar y maniobrar también gasta.'}</p>` : ''}
       <h3>💧 Hidrógeno más barato</h3>${tablaEst(HID)}
       <h3>🌀 Cuántico más barato</h3>${tablaEst(QT)}
     </div>`;

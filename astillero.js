@@ -889,10 +889,13 @@
       <p><button type="button" class="boton chico" data-carga3d="${esc(n.id)}">📦 Acomodar cajas en 3D</button></p></section>`;
   }
   // ✈️ Vuelo, combustible y blindaje
-  /** Alcance cuántico (Gm) con el motor de tu versión: a = lo que gasta el motor viajando (red de recursos del juego); b = el dato antiguo, que da más. */
+  /** Alcance cuántico (Gm) con el motor de tu versión. 🌀 Medido por la Orden el 29 de diciembre de 2026 (Sabre Peregrine,
+   *  91,3 Gm gastaron el 40,4 %): cuadra con combustible ÷ combGm (gasto por Gm del motor), NO con ÷ quantumFuelRequirement
+   *  (que daba 4 veces menos). a = el que vale; b = el que mostrábamos antes (solo para la nota); medido = la Orden lo probó. */
   function alcanceQ(n, cfg = cfgDe(n.id)) {
     const q = n.comb?.q || n.qt?.comb; if (!q) return null;
-    for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'quantum') { const p = pz(s, k, cfg); if (!p) return null; return { motor: p.n, propio: p !== D.piezas[s.s], a: p.comb ? q / p.comb : p === D.piezas[s.s] && n.comb?.rango ? n.comb.rango : null, b: p.combGm && p.comb ? q / p.combGm : null }; }
+    for (const [k, s] of todas(n.r, '', cfg)) if (s.t === 'quantum') { const p = pz(s, k, cfg); if (!p) return null; const fab = p === D.piezas[s.s], med = fab ? MEDIDAS[n.id]?.qt : null;
+      return { motor: p.n, propio: !fab, a: med ? med.tanqueGm : p.combGm ? q / p.combGm : p.comb ? q / p.comb : fab && n.comb?.rango ? n.comb.rango : null, b: p.combGm && p.comb ? q / p.comb : null, medido: med || null, dudoso: !p.combGm }; }
     return n.comb?.rango ? { a: n.comb.rango, b: null } : null;
   }
   /** Frenado de la Wiki que no es creíble: sale de propulsores de frenado de menos de 1 G (p. ej. Avenger 0.08 G → 304 s).
@@ -918,7 +921,7 @@
       c.h && n.hidGasto?.principal && ['⛽ Solo acelerando hacia delante, dura ≈', `${num(c.h / n.hidGasto.principal / 60)} min`],
       c.h && n.hidGasto?.maniobra && [`⛽ ${MEDIDAS[n.id]?.hid ? `Volando en atmósfera (${esc(MEDIDAS[n.id].hid.modo.replace(/^volando en la atmósfera de /, '').replace(/ \(.*\)$/, ''))})` : 'En atmósfera o maniobrando sin parar'}, dura ≈ ${MEDIDAS[n.id]?.hid ? `<span class="as-medido" title="Medido por la Orden en el juego (${esc(MEDIDAS[n.id].hid.modo)}, ${num(MEDIDAS[n.id].hid.segundos)} s, ${esc(MEDIDAS[n.id].hid.fecha)}). El aire frena y la gravedad jala: trabajan el principal y los de maniobra.">✔ medido</span>` : '<small title="Cálculo con lo que gastan el principal y los de maniobra (la mitad del tiempo cada uno), comprobado por la Orden con la Gladius en microTech (−9 %)">≈ calculado</small>'}`, `${num(MEDIDAS[n.id]?.hid ? c.h / MEDIDAS[n.id].hid.scuMin : c.h / ((n.hidGasto.principal + n.hidGasto.maniobra) / 2) / 60)} min`],
       c.q && ['🌀 Combustible cuántico', `${num(c.q, 2)} SCU`],
-      al?.a && [`📏 Alcance cuántico${al.motor ? ` con ${esc(al.motor)}` : ''}${al.b ? ` <small title="Combustible ÷ quantumFuelRequirement del motor (dato del juego 5.0). Antes mostrábamos ${num(al.b, 1)} Gm, que salía de un valor por segundo que el juego reemplaza al volar. Prueba para confirmarlo: con el tanque lleno, un salto de 20 Gm gasta ≈ ${num(2000 / al.a)} %.">≈ por confirmar</small>` : ''}`, `${num(al.a, 1)} Gm`],
+      al?.a && [`📏 Alcance cuántico${al.motor ? ` con ${esc(al.motor)}` : ''}${al.medido ? ` <span class="as-medido" title="Medido por la Orden en el juego (${esc(al.medido.fecha)}): ${esc(al.medido.saltos.join(' · '))}; gastó el ${num(al.medido.gastado * 100, 1)} % del tanque (${num(al.medido.pctGm, 2)} % por Gm).">✔ medido</span>` : al.dudoso ? ' <small title="Este motor no trae el gasto por Gm: sale de otro dato del juego que puede dar menos de lo real. Falta medirlo con un salto.">≈ por confirmar</small>' : ` <small title="Combustible ÷ gasto por Gm del motor (dato del juego 5.0), comprobado con la Sabre Peregrine en un viaje de 91 Gm. Un salto de 20 Gm con el tanque lleno gasta ≈ ${num(2000 / al.a, 1)} %.">≈ calculado</small>`}`, `${num(al.a, 1)} Gm`],
       q.vel && ['🌀 Salto cuántico', `${num(q.vel)} km/s · carga en ${num(q.carga, 1)} s`],
       q.viaje && ['🌀 Ejemplo: Port Olisar → ArcCorp', dur(q.viaje)],
       v.vtol && ['🛬 Aceleración VTOL', `${num(v.vtol, 1)} m/s²`],
