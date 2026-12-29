@@ -163,7 +163,8 @@
   function pie() {
     const f = document.createElement('footer');
     f.innerHTML = `
-      <p>🔥 <span data-nombre>Caballeros Ignis</span> · La Orden · <a data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord</a> · <a href="fondos.html">🖼️ Fondos de la Orden</a></p>
+      <p>🔥 <span data-nombre>Caballeros Ignis</span> · La Orden · <a data-discord href="https://discord.gg/hcDkEtE42a" target="_blank" rel="noopener">Discord</a> · <a href="fondos.html">🖼️ Fondos de la Orden</a> · <a href="https://ko-fi.com/fenixrocal" target="_blank" rel="noopener">☕ Apoyar en Ko-fi</a></p>
+      <p class="nota" style="margin:.2rem 0">☕ El apoyo en Ko-fi es voluntario y va a FenixRocal, creador de los programas y la web. No da nada a cambio: todo sigue gratis y lo mismo para todos. RSI no cobra ni respalda estas donaciones.</p>
       <p>Datos: <a href="https://uexcorp.space" target="_blank" rel="noopener">UEX</a> (precios y naves) · <a href="https://scmdb.net" target="_blank" rel="noopener">SCMDB</a> (crafteo, misiones y minería) · <a href="https://braisswc-stack.github.io/ProteoDPS-/" target="_blank" rel="noopener">ProteoDPS de Braisro28</a> (taller)</p>
       <p>© 2026 <span data-nombre>Caballeros Ignis</span> · Código, diseño, textos, arte y modelos 3D de la Orden: todos los derechos reservados. Lo que es de otros conserva su licencia y su crédito. <a href="https://github.com/fenixrocal/Caballeros-Ignis/blob/main/LICENSE" target="_blank" rel="noopener">Ver la licencia</a></p>
       <div class="aviso-fans">
