@@ -630,3 +630,6 @@ a.tarea.con-img p, a.tarea.con-img small { text-shadow: 0 1px 6px #000, 0 0 2px 
 .ms-dialogo .ms-mision{margin:0;border:0}
 .ms-dialogo .ms-cerrar{position:absolute;right:.6rem;top:.6rem;z-index:1;width:40px;height:40px;border-radius:50%;border:1px solid var(--borde-campo,#6b5242);background:#211a16;color:inherit;cursor:pointer}
 .ms-desc-t{white-space:normal;line-height:1.55;color:var(--suave)}
+/* 🛍️ Microsoft Store */
+.pg-store{grid-column:1/-1;border:1px solid color-mix(in srgb,var(--principal) 55%,transparent);background:color-mix(in srgb,var(--principal) 10%,transparent);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.boton.pg-tienda{font-size:1.05rem}
