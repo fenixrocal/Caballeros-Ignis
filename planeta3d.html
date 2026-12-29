@@ -224,7 +224,7 @@ const pide=()=>{if(!pedido)pedido=requestAnimationFrame(cuadro)};
 function cuadro(t){pedido=0;const dt=Math.min(60,t-antes||16);antes=t;let mueve=false;const k=quieto.matches?1:1-Math.exp(-dt/90);
  for(const e of['lat','lon','d']){const f=e==='lon'?vuelta(meta.lon-cam.lon):meta[e]-cam[e];if(Math.abs(f)<(e==='d'?.0006:.01))cam[e]=meta[e];else{cam[e]+=f*k;mueve=true}}
  dibuja(mueve);if(mueve)pide();else antes=0}
-function dibuja(mueve){const w=vista.clientWidth,h=vista.clientHeight;if(!w||!h||!act)return;cuadros++;const dp=Math.min(2,devicePixelRatio||1),e=dp*(mueve?.7:1),W=Math.round(w*e),H=Math.round(h*e);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+function dibuja(mueve){const w=vista.clientWidth,h=vista.clientHeight;if(!w||!h||!act)return;cuadros++;const dp=Math.min(EN?1.25:2,devicePixelRatio||1),e=dp*(mueve?.6:1),W=Math.round(w*e),H=Math.round(h*e);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const E=ejes(),s=(+$('sol').value)*R,a=aspecto(act.id),sol=[Math.cos(.22)*Math.cos(s),Math.sin(.22),-Math.cos(.22)*Math.sin(s)];
  if(gl&&cubo?.id===act.id){gl.viewport(0,0,W,H);gl.useProgram(P2.p);const u=P2.u;for(const[n,v]of Object.entries({ojo:E.ojo,der:E.der,arr:E.arr,ade:E.ade,sol,aire:rgb(a.aire)}))gl.uniform3fv(u(n),v);
   gl.uniform2f(u('tam'),W,H);gl.uniform2f(u('cen'),0,0);gl.uniform1f(u('foc'),FOC);gl.uniform1f(u('holo'),holo);gl.uniform1f(u('gas'),a.t===1?1:0);gl.uniform1f(u('dens'),a.t===1?1:act.t==='P'?.8:.2);gl.uniform1f(u('sem'),a.sem);
