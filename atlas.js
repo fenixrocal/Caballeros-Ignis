@@ -298,7 +298,7 @@
         ${n.d.est.length ? lista('🛰️ Estaciones', hijos(n).map((e) => `<li>${boton(e)}${servHtml(e.d.serv)}</li>`)) : '<p>Sin estación (puede haber asteroides o eventos).</p>'}`;
     } else if (n.tipo === 'estacion') {
       const e = n.d, donde = n.padre ? (n.padre.tipo === 'lagrange' ? `en ${boton(n.padre)}` : `en órbita de ${boton(n.padre)}`) : n.cinturon ? 'en el cinturón de asteroides' : 'lugar sin órbita conocida en los datos';
-      h = `<h2>🛰️ ${esc(e.nombre)}</h2><p class="at-tipo">${donde}</p>
+      h = `<h2>🛰️ ${esc(e.nombre)}</h2><p class="at-tipo">${donde}</p><p><a class="boton secundario chico" href="planeta3d.html?n=${encodeURIComponent(e.nombre)}">🏗️ Ver la estación en 3D</a></p>
         ${e.serv ? lista('Servicios', [...e.serv].filter((l) => SERV[l]).map((l) => `<li>${SERV[l][0]} ${SERV[l][1]}</li>`)) : '<p>UEX no registra servicios aquí.</p>'}
         <div class="at-enlaces">${PELIGRO[e.nombre] ? `<a href="${PELIGRO[e.nombre]}">⚔️ Zona disputada: rutas y mapas</a>` : ''}${/Wikelo/.test(e.nombre) ? '<a href="wikelo.html">🦎 Tratos de Wikelo</a>' : ''}${/R/.test(e.serv) ? '<a href="mineria.html">🏭 Refinar</a>' : ''}</div>`;
     } else if (n.tipo === 'salto') {
