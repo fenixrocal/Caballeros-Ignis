@@ -1,11 +1,11 @@
 {
  "formato": 1,
- "actualizado": "2026-12-30T03:02:07.117Z",
+ "actualizado": "2026-12-30T04:02:07.077Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
    "avatar": "img/miembros/eba39e51344c57898af4.webp",
-   "nivel": 6,
+   "nivel": 7,
    "rango": "Escudero",
    "rangoN": 2,
    "sendas": [
@@ -176,7 +176,7 @@
       "normal": 1
      }
     },
-    "fichas": 10,
+    "fichas": 20,
     "ins": [
      "primera-carta",
      "trato-cumplido"
