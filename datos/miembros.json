@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-29T12:02:07.134Z",
+ "actualizado": "2026-12-30T00:32:07.112Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -281,9 +281,12 @@
      },
      "torso-wrecker-core": {
       "normal": 1
+     },
+     "acc-gallant-rifle-battery-45-cap": {
+      "normal": 1
      }
     },
-    "fichas": 469,
+    "fichas": 474,
     "ins": [
      "primera-carta",
      "alquimista-holo",
