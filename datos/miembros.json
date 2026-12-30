@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-30T00:32:07.112Z",
+ "actualizado": "2026-12-30T03:02:07.117Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -171,9 +171,12 @@
      },
      "nave-intrepid": {
       "normal": 1
+     },
+     "undersuit-venture-undersuit": {
+      "normal": 1
      }
     },
-    "fichas": 5,
+    "fichas": 10,
     "ins": [
      "primera-carta",
      "trato-cumplido"
