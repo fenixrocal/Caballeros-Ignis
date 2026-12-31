@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-30T04:02:07.077Z",
+ "actualizado": "2026-12-31T05:02:07.091Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -174,9 +174,12 @@
      },
      "undersuit-venture-undersuit": {
       "normal": 1
+     },
+     "torso-strata-core": {
+      "normal": 1
      }
     },
-    "fichas": 20,
+    "fichas": 25,
     "ins": [
      "primera-carta",
      "trato-cumplido"
@@ -287,9 +290,12 @@
      },
      "acc-gallant-rifle-battery-45-cap": {
       "normal": 1
+     },
+     "acc-quartz-energy-smg-battery-45-cap": {
+      "normal": 1
      }
     },
-    "fichas": 474,
+    "fichas": 479,
     "ins": [
      "primera-carta",
      "alquimista-holo",
