@@ -38,9 +38,9 @@
   }
  ],
  "traduccion": {
-  "version": "3.0.1",
+  "version": "3.0.3",
   "zip": "descargas/StarCitizen_ES_LATAM.zip",
-  "sha256": "e39c7b6c135fa3eb51b0aed336995f21a8a05cac982ef69723f87cd13bdec99e"
+  "sha256": "e84941549cd22d25bceb6ce88d5fd3a725f35e37f5f8cbaa5345607c2bf5294d"
  },
  "nota": "archivos = versión puente fija en descargas/programas/ (la leen las versiones viejas; no se cambia). rel = la última, en el Release «descargas» (la lee la versión puente en adelante).",
  "rel": {
