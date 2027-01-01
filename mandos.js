@@ -94,11 +94,11 @@
   const LADO = { izq: 'izquierda', der: 'derecha' };
   const tipo = () => TIPOS[est.tipo] ? est.tipo : 'hosas';
   // ---------- 🖼️ Qué dibujo le toca a cada mando: el que eligió el jugador, si no el de su nombre, si no el tipo de arriba ----------
-  const ARTES = { solr: 'SOL-R 2', palanca: 'Palanca', inclinada: 'Palanca inclinada', acelerador: 'Acelerador', pedales: 'Pedales', gladiator: 'Gladiator', t16: 'T.16000M', stecs: 'STECS', stem: 'STECS + STEM' };
+  const ARTES = { solr: 'SOL-R 2', palanca: 'Palanca', inclinada: 'Palanca inclinada', acelerador: 'Acelerador', pedales: 'Pedales', gladiator: 'Gladiator (Kosmosima / EVO)', gladiator_ac: 'Gladiator Kosmosima en ángulo (como acelerador)', scg: 'Gladiator SCG', t16: 'T.16000M', stecs: 'STECS', stem: 'STECS + STEM' };
   // ✨ Mandos con 3D propio (mandos3d.js). En plano usan el dibujo de su tipo, y los puntos que se llaman igual comparten número.
-  const EN3D = { gladiator: 'palanca', t16: 'palanca', stecs: 'acelerador', stem: 'acelerador' };
+  const EN3D = { gladiator: 'palanca', gladiator_ac: 'inclinada', scg: 'palanca', t16: 'palanca', stecs: 'acelerador', stem: 'acelerador' };
   const POR_CODIGO = { '044FB10A': 't16', '044F0422': 'solr', '044F042A': 'solr', '044FB687': 'acelerador', '044F0404': 'acelerador', '0738A215': 'acelerador', '0738A221': 'acelerador', '33440197': 'acelerador' };
-  const adivinar = (m) => POR_CODIGO[m.disp] || (/sol-?r/i.test(m.nombre) ? 'solr' : /gladiator/i.test(m.nombre) ? 'gladiator' : /t\.?16000/i.test(m.nombre) && !/throttle|twcs/i.test(m.nombre) ? 't16' : /s-?tecs/i.test(m.nombre) ? (/stem/i.test(m.nombre) ? 'stem' : 'stecs') : /omni|\bota?\b/i.test(m.nombre) ? 'inclinada' : /pedal|rudder|tfrp|\btpr\b/i.test(m.nombre) ? 'pedales' : /throttle|twcs|stecs|\btqs?\b|quadrant|acelerador/i.test(m.nombre) ? 'acelerador' : /stick|gladiator|gunfighter|t\.?16000|palanca/i.test(m.nombre) ? 'palanca' : '');
+  const adivinar = (m) => POR_CODIGO[m.disp] || (/sol-?r/i.test(m.nombre) ? 'solr' : /gladiator/i.test(m.nombre) ? (/\bscg\b|space combat/i.test(m.nombre) ? 'scg' : 'gladiator') : /t\.?16000/i.test(m.nombre) && !/throttle|twcs/i.test(m.nombre) ? 't16' : /s-?tecs/i.test(m.nombre) ? (/stem/i.test(m.nombre) ? 'stem' : 'stecs') : /omni|\bota?\b/i.test(m.nombre) ? 'inclinada' : /pedal|rudder|tfrp|\btpr\b/i.test(m.nombre) ? 'pedales' : /throttle|twcs|stecs|\btqs?\b|quadrant|acelerador/i.test(m.nombre) ? 'acelerador' : /stick|gladiator|gunfighter|t\.?16000|palanca/i.test(m.nombre) ? 'palanca' : '');
   const modeloDe = (m) => m.disp || m.nombre;
   const mandoDe = (lado) => mandos.find((m) => lados[m.id] === lado);
   const arteDe = (lado) => EN3D[figuraDe(lado)] || figuraDe(lado); // el dibujo plano
@@ -249,6 +249,16 @@
     return `${lado === 'izq' ? '🕹️ Izquierda' : lado === 'der' ? '🕹️ Derecha' : k.split('_')[0]} · ${e ? e.n : k}`;
   }
   const accionDe = (k) => Object.entries(est.asig).find(([, v]) => v === k)?.[0];
+  // 🔴 Teclas que chocan (31 de diciembre de 2026, lista del Claude de escritorio): una entrada con dos acciones o más en el MISMO modo
+  // (a pie y en nave pueden repetirse). Sale en rojo en el dibujo, en el panel del botón y en «Revisar y guardar».
+  // Ojo: el juego deja una al tocar y otra al mantener en el mismo botón; aquí no se sabe, por eso es un aviso y no se borra nada.
+  const chocanCon = (k, id) => Object.entries(est.asig).filter(([x, v]) => v === k && x !== id && grupoDe(x) === grupoDe(id)).map(([x]) => x);
+  function choques() {
+    const por = {};
+    for (const [id, k] of Object.entries(est.asig)) (por[`${grupoDe(id)}|${k}`] ??= []).push(id);
+    return Object.entries(por).filter(([, l]) => l.length > 1).map(([gk, l]) => ({ k: gk.slice(gk.indexOf('|') + 1), grupo: gk.slice(0, gk.indexOf('|')), ids: l }));
+  }
+  const chocaEn = (k) => !!k && Object.values(choques()).some((c) => c.k === k);
   const accionesDe = (k) => Object.entries(est.asig).filter(([, v]) => v === k).map(([id]) => id);
   const grupoDe = (id) => aprendido[id] || porId.get(id)?.map || '';
   const nombresDe = (k) => accionesDe(k).map((id) => porId.get(id)?.n || id).join(' · ');
@@ -267,7 +277,7 @@
     $(`mn-${lado}-copia`).innerHTML = botonCopiar(lado);
     $(`mn-${lado}`).innerHTML = entradas(lado).map((x) => {
       const n = nombresDe(x.k);
-      return `<button type="button" class="mn-in${n ? ' puesto' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}" title="${esc(n)}"><small>${esc(x.n)}</small><b>${n ? esc(n) : '—'}</b></button>`;
+      return `<button type="button" class="mn-in${n ? ' puesto' : ''}${chocaEn(x.k) ? ' choca' : ''}${sel === x.k ? ' elegido' : ''}${x.tipo === 'eje' ? ' eje' : ''}" data-in="${x.k}" title="${esc(n)}"><small>${esc(x.n)}</small><b>${n ? esc(n) : '—'}</b></button>`;
     }).join('');
     marcados[lado] = null; // el dibujo es nuevo: vuelve a encender lo apretado
     $(`mn-${lado}-dib`).querySelector('.mn-dibujo')?.addEventListener('keydown', (ev) => { const g = ev.target.closest('[data-punto]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); enPunto(g.dataset.lado, g.dataset.punto); } });
@@ -352,7 +362,7 @@
       const k = e ? `${js}_${e.startsWith('hat') ? e + '_up' : e}` : '';
       const a = k && porId.get(accionDe(k));
       const esp = ensenar && ensenar.lado === lado && ensenar.id === id;
-      const cls = `z${esp ? ' esperando' : ''}${k && sel && sel.startsWith(`${js}_${e}`) ? ' elegido' : ''}${a ? ' puesto' : ''}`;
+      const cls = `z${esp ? ' esperando' : ''}${k && sel && sel.startsWith(`${js}_${e}`) ? ' elegido' : ''}${a ? ' puesto' : ''}${chocaEn(k) ? ' choca' : ''}`;
       const r = f === 'h' ? 22 : f === 'r' || f === 'l' ? 20 : f === 'p' ? 9 : 13;
       const num = e ? e.replace('button', '').replace('hat', 'S') : '?';
       return `<g class="${cls}" data-punto="${id}" data-lado="${lado}" tabindex="0" role="button" aria-label="${esc(pista)}${a ? ': ' + esc(a.n) : ''}"><title>${esc(pista)}${a ? ' → ' + esc(a.n) : e ? '' : ' (sin enseñar)'}</title><circle cx="${x}" cy="${y}" r="${r}"/>${e ? `<text x="${x}" y="${y + 6}" text-anchor="middle">${esc(num)}</text>` : ''}</g>`;
@@ -473,9 +483,11 @@
     const cab = $('mn-panel').dataset.sel === sel && $('mn-q');
     if (!cab) {
       $('mn-panel').innerHTML = `<div class="mn-pcab"><h3>${esc(nombreEntrada(sel))}</h3>${actual ? '<button type="button" class="boton secundario chico" data-quitar>Quitar</button>' : ''}</div>
-        <input type="search" id="mn-q" placeholder="Busca: tren, quantum, minería, misil…" aria-label="Buscar acción"><div id="mn-acc"></div>`;
+        <div id="mn-choca"></div><input type="search" id="mn-q" placeholder="Busca: tren, quantum, minería, misil…" aria-label="Buscar acción"><div id="mn-acc"></div>`;
       $('mn-panel').dataset.sel = sel;
     }
+    { const l = actual ? chocanCon(sel, actual) : [], b = $('mn-choca');
+      if (b) b.innerHTML = l.length ? `<p class="mn-choca">🔴 Este botón hace ${l.length + 1} cosas en el mismo modo: <b>${esc(porId.get(actual)?.n || actual)}</b> y también ${l.map((x) => `<b>${esc(porId.get(x)?.n || x)}</b>`).join(', ')}. Si una es al tocar y la otra al mantener, el juego las distingue; si no, quita una.</p>` : ''; }
     $('mn-acc').innerHTML = Object.entries(grupos).map(([c, l]) => `<h4>${CAT[c] || c}</h4>${l.map((a) => {
       const en = est.asig[a.id];
       return `<button type="button" class="mn-acc${est.asig[a.id] === sel ? ' elegida' : ''}" data-acc="${esc(a.id)}"><b>${esc(a.n)}</b>${en && en !== sel ? `<small>ya en ${esc(nombreEntrada(en))}</small>` : ''}</button>`;
@@ -551,7 +563,6 @@
     const d = new DOMParser().parseFromString(texto, 'application/xml');
     if (d.querySelector('parsererror') || !d.querySelector('ActionMaps, ActionProfiles, actionmap')) throw new Error('Ese archivo no parece un actionmaps.xml de Star Citizen.');
     doc = d; productos = {}; original = null;
-    document.dispatchEvent(new CustomEvent('mandos:xml', { detail: d })); // ⌨️ teclado.js dibuja el teclado y el ratón con este mismo archivo
     for (const o of d.querySelectorAll('options[type="joystick"]')) productos[o.getAttribute('instance')] = (o.getAttribute('Product') || '').replace(/\s*\{[^}]*\}\s*$/, '').trim();
     let n = 0, maxB = {}, maxH = {};
     est.asig = {}; extra = []; aprendido = {}; // manda lo que ya tienes en el juego; «Rellenar lo que falta» completa el resto
@@ -602,6 +613,7 @@
       for (const [id, k] of Object.entries(original)) if (!est.asig[id]) quitadas.push(`${esc(nom(id))} (estaba en ${esc(nombreEntrada(k))})`);
       h += `<h3>✏️ Cambiaste ${cambios.length}</h3>${li(cambios)}<h3>➕ Agregaste ${nuevas.length}</h3>${li(nuevas)}<h3>➖ Quitaste ${quitadas.length}</h3>${li(quitadas)}`;
     } else if (juego() === 'sc') h += '<p>No subiste tu <code>actionmaps.xml</code>: el perfil solo lleva lo de las palancas (teclado y ratón quedan como los tenga el juego).</p>';
+    { const c = choques(); h += `<h3>🔴 Botones que chocan ${c.length}</h3>${c.length ? li(c.map((x) => `${esc(nombreEntrada(x.k))}: ${x.ids.map((id) => esc(nom(id))).join(' · ')}`)) + '<p class="nota">El mismo botón con dos cosas en el mismo modo. Si una es al tocar y otra al mantener, está bien.</p>' : '<p class="nota">✅ Ningún botón hace dos cosas en el mismo modo.</p>'}`; }
     const faltan = (juego() === 'elite' ? IMPORTANTES_E : IMPORTANTES).filter((id) => !est.asig[id]).map((id) => esc(nom(id)));
     h += `<h3>⚠️ Sin botón en las palancas</h3>${faltan.length ? li(faltan) + '<p class="nota">Puede que las tengas en el teclado; si no, asígnalas.</p>' : '<p class="nota">✅ Lo básico está asignado.</p>'}`;
     { const sin = ['izq', 'der'].reduce((n, l) => n + todosDe(l).filter((x) => !mapaDe(l)[x[0]]).length, 0); if (sin) h += `<p class="nota">📍 Quedan ${sin} puntos del dibujo sin reconocer (no afecta al perfil; solo al dibujo).</p>`; }
@@ -919,6 +931,8 @@
     const m = /^button(\d+)$/.exec(e);
     if (m && Number(m[1]) > est.palancas[lado].botones) { est.palancas[lado].botones = Number(m[1]); pintarOpciones(); }
     sel = k; $('mn-panel').dataset.sel = ''; pintar();
+    { const que = nombresDe(k), txt = e.replace('button', 'el botón ').replace(/^hat(\d+)_/, 'la seta $1 hacia '); // 🔎 «pulsa un botón y te digo qué hace» (lista del Claude de escritorio, punto 11)
+      $('mn-ultimo').textContent = que ? `🔎 Pulsaste ${txt} (${LADO[lado] || lado}): ${que}.` : `🔎 Pulsaste ${txt} (${LADO[lado] || lado}): no hace nada todavía. Elige una acción para ponérsela.`; }
     const b = document.querySelector(`.mn-in[data-in="${k}"]`);
     const base = e.startsWith('hat') ? e.replace(/_(up|down|left|right)$/, '') : e;
     const pid = Object.entries(mapaDe(lado)).find(([, v]) => v === base)?.[0];

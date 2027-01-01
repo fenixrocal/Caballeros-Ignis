@@ -18,7 +18,10 @@
   const hunde = (h) => (l) => T(0, 0, -h * l);
 
   // ---------- 🕹️ Gladiator (mano izquierda; la derecha es su espejo) ----------
-  function gladiator(pieza) {
+  function gladiator(pieza0, agarre = '', angulo = false) {
+    // 🎚️ «en ángulo como acelerador» (pedido del dueño, 2 ene 2027): el mango entero se inclina hacia afuera y un poco hacia adelante
+    const INCL = angulo ? M(RZ(30 * rad), RX(-14 * rad)) : null;
+    const pieza = (id, g, m, ...r) => pieza0(id, g, INCL && g === 'mango' ? (m ? M(INCL, m) : INCL) : m, ...r);
     const b = pieza('', 'base'), fijas = [];
     // placa del piso con orejas y cuerpo de la base
     const placa = redondear(plano([[-16.8, 18.4], [16.8, 18.4], [18.8, 15], [17.4, 9], [17.4, -6], [23, -11.5], [23, -19], [9.4, -19], [7.4, -16.2], [-7.4, -16.2], [-9.4, -19], [-23, -19], [-23, -11.5], [-17.4, -6], [-17.4, 9], [-18.8, 15]]), 1.2);
@@ -67,13 +70,25 @@
     h.mas(pila([aZ(esc(.93), 1.9), aZ(esc(.9), 2)], PANEL, false, true)); h.mas(perfil([[-.6, 6.2], [-9, 4.4], [-12, 1.6], [-12, .8], [-.6, 4.6]], 1.3, .5, .3, NEGRO));
     h.mas(bloque(caja(2.2, .5, .2), 1.9, 2.3, .06, CIAN), T(0, 4.7, 0));
     const cara = (x, y, z = 2) => M(CAB, T(x, y, z));
+    if (agarre !== 'scg') { // setas y botón rojo de la Kosmosima / EVO
     for (const [id, x, y, r] of [['sa', -3.7, 2, 1.75], ['sd', 3.7, 2, 1.75], ['s2', -.5, -2.3, 1.95]]) { h.mas(torno([[r + .7, 1.8], [r + .7, 2.3], [r + .4, 2.5], [r + .1, 2.1]], NEGRO, 44), T(x, y, 0)); const p = pieza(id, 'mango', cara(x, y, 2.1), [0, 0, 2.1]).mas(cruceta(r, id === 's2' ? ACANALADO : GOMA)); if (id === 's2') p.mini = true; }
     h.mas(torno([[1.75, 1.8], [1.75, 2.4], [1.5, 2.6], [1.35, 2.2]], NEGRO, 36), T(4.6, -2.6, 0)); pieza('cr', 'mango', cara(4.6, -2.6, 2.2), [0, 0, 1.2]).mas(boton(1.3, 1.2, ROJO));
+    }
+    if (agarre === 'scg') { // 🎯 Space Combat Grip (fotos de la palanca de un amigo del dueño, 2 ene 2027; modelo propio, no de VKB)
+      // (se modela para la mano izquierda como el resto: en la derecha se ve en espejo, A1 queda del lado de adentro)
+      for (const [id, x, y, r] of [['a1', 3.6, 2.1, 1.7], ['a4', -3.6, 2.1, 1.7]]) { h.mas(cuadro(r * 2 + 1.2, r * 2 + 1.2, .5, NEGRO), T(x, y, 1.6)); const p = pieza(id, 'mango', cara(x, y, 2.2), [0, 0, 2]); p.mas(cuadro(r * 2, r * 2, 1, GOMA)); for (let i = 0; i < 4; i++) p.mas(bloque(caja(r * 1.6, .18, .05), .95, 1.08, .03, HONDO), T(0, -r * .6 + i * r * .4, 0)); }
+      h.mas(torno([[2.6, 1.8], [2.6, 2.3], [2.3, 2.5], [2.1, 2.1]], NEGRO, 48), T(-.5, -2.8, 0));
+      pieza('a3', 'mango', cara(-.5, -2.8, 2.2), [0, 0, 2.2]).mas(cruceta(2, CLARO));
+      h.mas(torno([[1.6, 1.8], [1.6, 2.4], [1.4, 2.6], [1.25, 2.2]], NEGRO, 36), T(4.4, -3.6, 0)); pieza('r2', 'mango', cara(4.4, -3.6, 2.2), [0, 0, 1.2]).mas(boton(1.2, 1.2, ROJO));
+      const gat = pieza('gt', 'mango', T(0, 33.2, -9.4), [0, -3.2, -3.4]).mas(perfil([[1.6, 1.6], [-2.6, 1.6], [-3.2, -1.2], [-2.4, -3.8], [-3.3, -6.2], [-1.9, -6.5], [-.2, -4.2], [1.4, -3.2]], 3, .9, .45, ROJO)); gat.mira = [0, 0, -1]; gat.mueve = (l) => RX(-14 * l * rad);
+      const dd = pieza('d1', 'mango', mirando([-1.2, 11, -5.7], [-.35, 0, -1]), [0, 0, 1.2]).mas(perfil([[1.4, 1], [-1.4, 1], [-1.4, -1.2], [1.4, -1.2]], 1.8, .6, .3, GRIS)); dd.mira = [0, 0, -1]; dd.mueve = (l) => RX(-12 * l * rad); // palanca del meñique
+      return;
+    }
     // botón claro del costado de la cabeza, gatillos y botón del meñique
     pieza('cl', 'mango', M(CAB, mirando([-5.2, -2.6, -7.6], [-1, -.25, -.35])), [0, 0, 1.2]).mas(boton(1.25, 1.1, CLARO));
     const gat = pieza('gt', 'mango', T(0, 33.2, -9.4), [0, -3.2, -3.4]).mas(perfil([[1.6, 1.6], [-2.6, 1.6], [-3.2, -1.2], [-2.4, -3.8], [-3.3, -6.2], [-1.9, -6.5], [-.2, -4.2], [1.4, -3.2]], 3, .9, .45, ROJO)); gat.mira = [0, 0, -1]; gat.mueve = (l, m) => RX(-(m.hondo ? 20 : 11) * l * rad);
     const neg = pieza('gn', 'mango', T(0, 33.4, -13.6), [0, -2.6, -2]).mas(perfil([[1.2, 1.8], [-1.2, 1.8], [-1.6, -1], [-2.6, -3.6], [-1.2, -4], [.4, -1.8]], 2.4, .6, .35, NEGRO)); neg.mira = [0, 0, -1]; neg.mueve = (l) => RX(-13 * l * rad);
-    const men = pieza('me', 'mango', mirando([-1.2, 11, -5.7], [-.35, 0, -1]), [0, 0, 1.2]).mas(boton(1.15, 1.1, CLARO)); g.mas(torno([[1.9, -1.4], [1.7, .3], [1.4, .4]], NEGRO, 32), men.marco);
+    const mMe = mirando([-1.2, 11, -5.7], [-.35, 0, -1]); pieza('me', 'mango', mMe, [0, 0, 1.2]).mas(boton(1.15, 1.1, CLARO)); g.mas(torno([[1.9, -1.4], [1.7, .3], [1.4, .4]], NEGRO, 32), mMe); // (sin el marco de la pieza: en ángulo se inclinaría dos veces)
   }
 
   // ---------- 🎚️ STECS: acelerador doble, solo o con el módulo de adelante ----------
@@ -213,6 +228,10 @@
       fichas: { rotz: ['mango', [0, 8, 6.4]] } },
     gladiator: { armar: (p) => gladiator(p), centro: [0, 13, -1], lejos: 146, espejo: true, vistas: { frente: [0, 22], atras: [180, 10], lado: [62, 14] },
       alias: { gt2: 'gt', ...dos('w1', 'w2', 'w3') }, ancla2: { gt2: [.9, -5.4, -3], ...anclas2(1.7, 2.6, 'w1', 'w2', 'w3') }, fichas: { rotz: ['mango', [0, 6.4, 7.4]] } },
+    gladiator_ac: { armar: (p) => gladiator(p, '', true), centro: [-4, 13, -1], lejos: 150, espejo: true, vistas: { frente: [0, 22], atras: [180, 10], lado: [62, 14] },
+      alias: { gt2: 'gt', ...dos('w1', 'w2', 'w3') }, ancla2: { gt2: [.9, -5.4, -3], ...anclas2(1.7, 2.6, 'w1', 'w2', 'w3') }, fichas: { rotz: ['mango', [0, 6.4, 7.4]] } },
+    scg: { armar: (p) => gladiator(p, 'scg'), centro: [0, 13, -1], lejos: 146, espejo: true, vistas: { frente: [0, 22], atras: [180, 10], lado: [62, 14] },
+      alias: { gt2: 'gt', ...dos('w1', 'w2', 'w3') }, ancla2: { gt2: [.9, -5.4, -3], ...anclas2(1.7, 2.6, 'w1', 'w2', 'w3') }, fichas: { rotz: ['mango', [0, 6.4, 7.4]] } },
     stecs: { armar: (p) => stecs(p, false), centro: [0, 7, 0], lejos: 128, vistas: { frente: [24, 24], atras: [180, 16], lado: [84, 14] },
       alias: dos('r1', 'r2'), ancla2: { r1a: [0, 1.6, 3.6], r1b: [0, -1.6, 3.6], r2a: [0, 1.9, 1.8], r2b: [0, -1.9, 1.8] }, fichas: { motor: ['acel', [-3.2, 15, 4]] } },
     stem: { armar: (p) => stecs(p, true), centro: [0, 5, 9], lejos: 170, sombra: 52, vistas: { frente: [28, 30], atras: [180, 16], lado: [84, 18] },
@@ -231,5 +250,8 @@
       ['p1', 'b', 'Base: tecla 1'], ['p1d', 'b', 'Base: tecla 2'], ['p2', 'b', 'Base: tecla 3'], ['p2d', 'b', 'Base: tecla 4'], ['p3', 'b', 'Base: botón redondo'], ['p4', 'b', 'Base: perilla clara'], ['p5', 'b', 'Base: botón rojo'], ['p6', 'b', 'Base: botón chico del fondo'],
       ['en', 'b', 'Botón de los dedos, mango derecho', 1], ['rt', 'b', 'Botón de los dedos, mango izquierdo', 1], ['m1', 'h', 'Seta de los dedos', 1], ['q1', 'p', 'Pestaña derecha de los dedos', 1], ['q2', 'p', 'Pestaña izquierda de los dedos', 1], ['ro', 'b', 'Botón rojo del mango izquierdo', 1], ...ruedas('r2', 'Rueda del extremo izquierdo').map((x) => [...x, 1])],
   };
+  Ignis3D.puntos.gladiator_ac = Ignis3D.puntos.gladiator;
+  Ignis3D.puntos.scg = [['a1', 'h', 'Seta A1 (arriba, lado de adentro)'], ['a4', 'h', 'Seta A4 (arriba, lado de afuera)'], ['a3', 'h', 'Minipalanca A3 (centro)'], ['r2', 'b', 'Botón rojo'],
+    ...Ignis3D.puntos.gladiator.filter(([id]) => /^(k\d|w\d)/.test(id)), ['gt', 'p', 'Gatillo rojo: primera etapa', 1], ['gt2', 'p', 'Gatillo rojo: hasta el fondo', 1], ['c4', 'b', 'Botón blanco del pulgar'], ['d1', 'p', 'Palanca del meñique', 1]];
   Ignis3D.puntos.stem = [...Ignis3D.puntos.stecs.slice(0, 18), ['t1', 'b', 'Módulo: palanquita'], ['t2', 'b', 'Módulo: selector claro'], ...ruedas('v1', 'Módulo, perilla de arriba'), ...ruedas('v2', 'Módulo, perilla de abajo'), ['i1', 'b', 'Módulo: interruptor 1'], ['i2', 'b', 'Módulo: interruptor 2'], ['i3', 'b', 'Módulo: interruptor 3'], ['i4', 'b', 'Módulo: interruptor 4'], ['i5', 'b', 'Módulo: botón rojo'], ...[1, 2, 3, 4, 5].map((n) => ['j' + n, 'b', `Módulo: tecla ${n}`]), ...Ignis3D.puntos.stecs.slice(18)];
 })();
