@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2026-12-31T05:02:07.091Z",
+ "actualizado": "2027-01-02T03:32:07.173Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -177,9 +177,12 @@
      },
      "torso-strata-core": {
       "normal": 1
+     },
+     "arma-scourge-railgun": {
+      "normal": 1
      }
     },
-    "fichas": 25,
+    "fichas": 30,
     "ins": [
      "primera-carta",
      "trato-cumplido"
