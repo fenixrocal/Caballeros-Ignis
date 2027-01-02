@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "actualizado": "2027-01-02T03:32:07.173Z",
+ "actualizado": "2027-01-02T04:02:07.152Z",
  "miembros": [
   {
    "nombre": "FenixRocal",
@@ -296,9 +296,12 @@
      },
      "acc-quartz-energy-smg-battery-45-cap": {
       "normal": 1
+     },
+     "undersuit-stoneskin-undersuit": {
+      "normal": 1
      }
     },
-    "fichas": 479,
+    "fichas": 484,
     "ins": [
      "primera-carta",
      "alquimista-holo",
