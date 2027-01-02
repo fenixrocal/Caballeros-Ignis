@@ -95,9 +95,27 @@ function tarjetaRuta(r, i) {
       <span>➡️</span>
       <div>📤 Vende a <span class="precio">${num(r.venta.venta)}</span>/SCU<br>${lugarHtml(r.venta)}</div>
     </div>
-    <div class="chips"><span class="chip">📦 Carga <b>${num(r.carga)} SCU</b></span><span class="chip">💸 Inviertes <b>${dinero(r.carga * r.compra.compra)}</b></span><span class="chip">${MOTIVO[r.limite]}</span></div>
+    <div class="chips"><button type="button" class="chip" style="cursor:pointer" data-guardar-ruta="${esc(r.nombre)}|${r.compra.idTerminal}|${r.venta.idTerminal}">${guardadas().some((g) => g.join('|') === `${r.nombre}|${r.compra.idTerminal}|${r.venta.idTerminal}`) ? '⭐ Guardada' : '☆ Guardar'}</button><span class="chip">📦 Carga <b>${num(r.carga)} SCU</b></span><span class="chip">💸 Inviertes <b>${dinero(r.carga * r.compra.compra)}</b></span><span class="chip">${MOTIVO[r.limite]}</span></div>
   </div>`;
 }
+
+// ⭐ Rutas guardadas en este dispositivo: [mercancía, terminal de compra, terminal de venta]; se ven con los precios de hoy
+const guardadas = () => { try { return JSON.parse(localStorage.getItem('rutas-guardadas')) || []; } catch { return []; } };
+function pintarGuardadas() {
+  const caja = document.getElementById('mis-rutas'), l = guardadas(); if (!caja) return;
+  if (!l.length || !datos) { caja.innerHTML = ''; return; }
+  caja.innerHTML = `<div class="tarjeta"><h3 style="margin-top:0">⭐ Mis rutas guardadas</h3><ul class="lista-limpia">${l.map(([m, c, v]) => {
+    const fc = datos.filas.find((f) => f.nombre === m && f.idTerminal === +c && f.compra > 0), fv = datos.filas.find((f) => f.nombre === m && f.idTerminal === +v && f.venta > 0);
+    const margen = fc && fv ? fv.venta - fc.compra : null;
+    return `<li><b>${esc(m)}</b> · ${esc(fc?.terminal || 'ya no se vende ahí')} ➡️ ${esc(fv?.terminal || 'ya no se compra ahí')}<br><small>${fc && fv ? `Compra ${num(fc.compra)} · vende ${num(fv.venta)} · <b style="color:${margen > 0 ? 'var(--bien, #6fe0a3)' : '#ff7d6b'}">${margen > 0 ? '+' : ''}${num(margen)} por SCU</b> · precios de ${hace(Math.min(fc.fecha, fv.fecha))}` : 'Sin precio de hoy en UEX'}</small> <button type="button" class="chip" style="cursor:pointer" data-quitar-ruta="${esc([m, c, v].join('|'))}" aria-label="Quitar ruta">✕</button></li>`;
+  }).join('')}</ul></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-guardar-ruta],[data-quitar-ruta]'); if (!b) return;
+  const k = b.dataset.guardarRuta || b.dataset.quitarRuta, l = guardadas().filter((g) => g.join('|') !== k);
+  if (b.dataset.guardarRuta && l.length === guardadas().length) { l.unshift(k.split('|')); b.textContent = '⭐ Guardada'; } else if (b.dataset.guardarRuta) b.textContent = '☆ Guardar';
+  localStorage.setItem('rutas-guardadas', JSON.stringify(l.slice(0, 20))); pintarGuardadas();
+});
 
 async function calcular(e) {
   e?.preventDefault();
@@ -215,6 +233,7 @@ Ignis.pestanas();
 document.getElementById('f-rutas').addEventListener('submit', calcular);
 Ignis.cargando(document.getElementById('rutas-portada'), 'Leyendo precios de UEX…');
 cargar().then((d) => {
+  pintarGuardadas();
   portadaRutas();
   portadaPrecios();
   Ignis.sugerir(document.getElementById('mercancia'), d.nombres, (x) => verPrecio(x.nombre), { extra: (x) => (x.ilegal ? '🚨' : '') });
