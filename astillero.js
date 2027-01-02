@@ -351,7 +351,7 @@
           ${barraVersiones(n)}
           ${AVISO ? `<p class="nota as-aviso-v">💾 ${esc(AVISO)}</p>` : ''}
           <p class="nota">${cambios ? `✎ <b>${esc(nombreV(vx, vx.act))}</b>: ${cambios} pieza${cambios > 1 ? 's' : ''} cambiada${cambios > 1 ? 's' : ''}. Las flechas comparan con la de fábrica.` : vx.act ? `✎ <b>${esc(nombreV(vx, vx.act))}</b>: todavía igual a la de fábrica. Toca «Cambiar» en una pieza.` : '🏭 <b>De fábrica</b>: solo para mirar. Para cambiar piezas elige una versión (V1, V2 o V3).'}</p>
-          ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button></p>' : ''}
+          ${cambios ? '<p><button type="button" class="boton chico" id="as-copiar">🔗 Copiar enlace de mi versión</button> <button type="button" class="boton secundario chico" id="as-qr">📱 QR</button> <button type="button" class="boton secundario chico" id="as-png">🖼️ Imagen</button></p>' : ''}
         </div>
       </div>
       <div class="as-resumen" aria-label="Resumen de ${cambios ? 'tu versión' : 'la nave de fábrica'}" data-version="${cambios ? esc(nombreV(vx, vx.act)) : 'De fábrica'} · máximos nominales">
@@ -958,6 +958,41 @@
     }
     return tot ? { pasa, pct: pasa / tot } : null;
   }
+  // 📱 Compartir la versión con un QR o como imagen (QR: qrcode-generator de Kazuhiko Arase, MIT, se baja solo al usarlo)
+  const urlVersion = (id) => `${location.origin}${location.pathname}#nave=${encodeURIComponent(id)}&c=${encodeURIComponent(Object.entries(cfgDe(id)).map(([k, v]) => `${k}~${v}`).join(','))}`;
+  let qrLib = null;
+  const cargarQR = () => qrLib ||= new Promise((ok, mal) => { if (window.qrcode) return ok(window.qrcode); const s = document.createElement('script'); s.src = 'qrcode.js?v=1'; s.onload = () => ok(window.qrcode); s.onerror = () => mal(new Error('No pude cargar el QR')); document.head.append(s); });
+  async function hacerQR(url) { const q = (await cargarQR())(0, 'L'); q.addData(url); q.make(); return q; }
+  function pintarQR(c, q, x, y, tam) { const n = q.getModuleCount(), m = tam / (n + 8); c.fillStyle = '#fff'; c.fillRect(x, y, tam, tam); c.fillStyle = '#000'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) c.fillRect(x + (j + 4) * m, y + (i + 4) * m, Math.ceil(m), Math.ceil(m)); }
+  async function compartirVersion(modo, b) {
+    const n = abierta, url = urlVersion(n.id); let q;
+    try { q = await hacerQR(url); } catch (e) { b.textContent = '⚠️ Tu versión tiene demasiados cambios para un QR: usa el enlace'; return; }
+    const x = datosCmp(n.id), nom = nombreV(x.v, x.v.act);
+    if (modo === 'qr') {
+      const d = document.createElement('dialog'); d.className = 'as-qr-dlg';
+      const cv = document.createElement('canvas'); cv.width = cv.height = 360; pintarQR(cv.getContext('2d'), q, 0, 0, 360);
+      d.innerHTML = `<h3>📱 ${esc(n.n)} · ${esc(nom)}</h3><p class="nota">Escanéalo con el celular para abrir esta versión en el Astillero.</p><div class="as-qr-caja"></div><p><button type="button" class="boton chico" data-cerrar>Cerrar</button></p>`;
+      d.querySelector('.as-qr-caja').append(cv); d.onclick = (e) => { if (e.target === d || e.target.dataset.cerrar != null) { d.close(); d.remove(); } };
+      document.body.append(d); d.showModal(); return;
+    }
+    // 🖼️ tarjeta 1200×630 sin fotos (así el canvas se puede guardar)
+    const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#1d120b'); g.addColorStop(1, '#0b0d12'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#f08a3c'; c.fillRect(0, 0, W, 8);
+    c.fillStyle = '#f7efe6'; c.font = '800 54px system-ui, sans-serif'; c.fillText(n.n, 60, 100);
+    c.fillStyle = '#cdbfb2'; c.font = '500 26px system-ui, sans-serif'; c.fillText(`${nom} · Astillero de los Caballeros Ignis`, 60, 145);
+    const cf = [['⚔️ DPS', x.t.dps], ['🛡️ Escudo activo', x.t.escudo], ['🔋 Puntos de energía', x.t.gen], ['📦 Carga', x.n.scu, ' SCU']].filter((v) => v[1]);
+    cf.forEach(([e, v, u = ''], i) => { const cx = 60 + (i % 2) * 330, cy = 200 + Math.floor(i / 2) * 120; c.fillStyle = '#ffffff10'; c.fillRect(cx, cy, 310, 100); c.fillStyle = '#cdbfb2'; c.font = '500 22px system-ui, sans-serif'; c.fillText(e, cx + 18, cy + 36); c.fillStyle = '#ffb36b'; c.font = '800 38px system-ui, sans-serif'; c.fillText(num(v) + u, cx + 18, cy + 80); });
+    const cambios = []; for (const [k, s] of todas(n.r, '', x.cfg)) { if (!(k in x.cfg)) continue; const p = pz(s, k, x.cfg); cambios.push(p ? p.n : '(vacía)'); }
+    const cuenta = new Map(); for (const v of cambios) cuenta.set(v, (cuenta.get(v) || 0) + 1);
+    c.fillStyle = '#f7efe6'; c.font = '700 24px system-ui, sans-serif'; c.fillText('Cambios', 60, 470);
+    c.fillStyle = '#cdbfb2'; c.font = '500 21px system-ui, sans-serif';
+    [...cuenta].slice(0, 4).forEach(([v, k], i) => c.fillText(`${k > 1 ? k + '× ' : ''}${v}`.slice(0, 48), 60 + (i % 2) * 330, 505 + Math.floor(i / 2) * 32));
+    if (cuenta.size > 4) c.fillText(`y ${cuenta.size - 4} más`, 60, 571 + 20);
+    pintarQR(c, q, 800, 150, 340); c.fillStyle = '#cdbfb2'; c.font = '500 20px system-ui, sans-serif'; c.fillText('Escanéalo para abrir esta versión', 812, 520);
+    c.fillStyle = '#8f8276'; c.font = '500 16px system-ui, sans-serif'; c.fillText('Star Citizen® is a trademark of Cloud Imperium · Made By The Community · Proyecto de fans no oficial', 60, H - 24);
+    const a = document.createElement('a'); a.download = `astillero-${n.id}.png`; a.href = cv.toDataURL('image/png'); a.click(); b.textContent = '✅ Imagen guardada';
+  }
   function datosCmp(id) {
     const n = D.naves.find((x) => x.id === id), cfg = cfgDe(id), t = totales(n, cfg), ea = escudosActivos(n, cfg), A = absDe(n, cfg); const pzs = {};
     for (const [k, s] of todas(n.r, '', cfg)) { const p = pz(s, k, cfg); if (!p) continue; if (['escudo', 'planta', 'enfriador', 'quantum', 'radar'].includes(s.t)) { const g = (pzs[s.t] ||= new Map()); g.set(p.n, (g.get(p.n) || 0) + 1); } }
@@ -996,13 +1031,16 @@
     const normal = v=>JSON.stringify(v instanceof Map ? [...v].sort(([a],[b])=>String(a).localeCompare(String(b))) : v);
     if (o.filtrar && vals.every(v=>normal(v)===normal(vals[0]))) return '';
     const nums = o.sin ? [] : vals.filter((v) => typeof v === 'number'), mejor = nums.length > 1 && Math.min(...nums) !== Math.max(...nums) ? (o.menos ? Math.min(...nums) : Math.max(...nums)) : null;
-    return '<tr><th scope="row"' + (o.ayuda ? ' title="' + esc(o.ayuda) + '"' : '') + '>' + nombre + (o.ayuda ? ' <small>ℹ️</small>' : '') + '</th>' + vals.map((v) => {
+    return '<tr><th scope="row"' + (o.ayuda ? ' title="' + esc(o.ayuda) + '"' : '') + '>' + nombre + (o.ayuda ? ' <small>ℹ️</small>' : '') + '</th>' + vals.map((v, i) => {
       if (v instanceof Map) return '<td class="num">' + [...v].map(([n, c]) => (c > 1 ? '<b>' + c + '×</b> ' : '') + esc(n)).join('<br>') + '</td>';
       if (v == null) return '<td class="num nota">—</td>';
-      const g = mejor != null && v === mejor; return '<td class="num ' + (g ? 'gana' : '') + '">' + (g ? '<small>Mejor</small> ' : '') + num(v, o.d || 0) + (o.u || '') + '</td>';
+      const g = mejor != null && v === mejor; if (g) MARCADOR[i] = (MARCADOR[i] || 0) + 1;
+      // con dos naves, cuánto mejor es la que gana (en %)
+      const otro = nums.length === 2 ? nums.find((x, j) => j !== nums.indexOf(v)) : null, pc = g && otro ? Math.round(Math.abs(v - otro) / Math.abs(otro) * 100) : 0;
+      return '<td class="num ' + (g ? 'gana' : '') + '">' + (g ? '<small>Mejor' + (pc > 0 && pc < 10000 ? ' +' + pc + ' %' : '') + '</small> ' : '') + num(v, o.d || 0) + (o.u || '') + '</td>';
     }).join('') + '</tr>';
   }
-  let soloDiferencias=false;
+  let soloDiferencias=false, MARCADOR = [];
   const plegadas = new Set();
   document.addEventListener('toggle', e=>{
     const d=e.target;
@@ -1014,17 +1052,20 @@
     enlaceCmp(); guardaCmp();
     const X = CMP.ids.map(datosCmp), N = X.length;
     const cab = X.map((x) => '<th class="num">' + (x.n.img ? '<img src="' + esc(x.n.img) + '" alt="" loading="lazy">' : '') + '<b>' + esc(x.n.n) + '</b><small>' + esc(nombreV(x.v, x.v.act)) + '</small><span class="as-cmp-b"><button type="button" class="boton secundario chico" data-cmp-abrir="' + esc(x.n.id) + '">✎ Armar</button><button type="button" class="boton secundario chico" data-cmp-quitar="' + esc(x.n.id) + '" aria-label="Quitar ' + esc(x.n.n) + '">✕</button></span></th>').join('');
+    MARCADOR = [];
     const cuerpo = FILAS_CMP.map(([g,fs],i)=>{
       const filas=fs.map(([e,f,o])=>filaCmp(e,X.map(x=>f(x)??null),{...o,filtrar:soloDiferencias&&N>1})).join('');
       return filas ? `<tbody class="${plegadas.has(String(i))?'as-plegada':''}"><tr class="as-cmp-g"><th colspan="${N+1}"><button type="button" data-plegar-cmp="${i}" aria-expanded="${!plegadas.has(String(i))}">${g}</button></th></tr>${filas}</tbody>` : '';
     }).join('');
+    // 🏆 marcador: en cuántas cifras gana cada nave
+    const marcador = N > 1 ? `<tbody><tr class="as-cmp-marcador"><th scope="row">🏆 Cifras en las que gana</th>${X.map((x, i) => { const m = MARCADOR[i] || 0, top = Math.max(...X.map((_, j) => MARCADOR[j] || 0)); return `<td class="num ${m && m === top ? 'gana' : ''}"><b style="font-size:1.6em">${m}</b></td>`; }).join('')}</tr></tbody>` : '';
     const cruce = N > 1 ? '<section class="as-grupo"><h3>🎯 ¿Mis armas atraviesan su blindaje?</h3><div class="as-tabla-caja"><table class="as-tabla as-cmp"><thead><tr><th>Dispara ↓ · Recibe →</th>' + X.map((x) => '<th class="num">' + esc(x.n.n) + '</th>').join('') + '</tr></thead><tbody>'
       + X.map((a) => '<tr><th scope="row">' + esc(a.n.n) + '</th>' + X.map((b) => { if (a === b) return '<td class="num nota">·</td>'; if (!b.n.defl) return '<td class="num nota">Sin datos</td>'; const r = pasaBlindaje(a, b); return !r ? '<td class="num nota">Sin armas</td>' : '<td class="num ' + (r.pct > 0.99 ? 'gana' : r.pct < 0.01 ? 'pierde' : '') + '">' + Math.round(r.pct * 100) + ' % <small>' + num(r.pasa) + ' DPS</small></td>'; }).join('') + '</tr>').join('')
       + '</tbody></table></div><p class="nota">Parte del DPS que no rebota, ya sin escudo y con el blindaje entero. Compara el daño de cada bala con la deflexión. Los misiles y la distorsión no cuentan aquí.</p></section>' : '';
     const suma = (f) => X.reduce((a, x) => a + (f(x) || 0), 0), crew = suma((x) => x.n.crew?.[0]), faltaP = X.filter((x) => !x.n.precio);
     const flota = N > 1 ? '<section class="as-grupo"><h3>🛩️ Las ' + N + ' juntas, como flota</h3><div class="as-cifras">' + cifra('⚔️ DPS', suma((x) => x.t.dps)) + cifra('🛡️ Escudo activo', suma((x) => x.t.escudo)) + cifra('📦 Carga', suma((x) => x.n.scu), null, 0, ' SCU') + cifra('👥 Tripulación mínima', crew) + cifra('💰 Comprarlas', suma((x) => x.n.precio), null, 0, ' aUEC') + '</div>' + (faltaP.length ? '<p class="nota">Sin precio en tiendas del juego: ' + esc(faltaP.map((x) => x.n.n).join(', ')) + '.</p>' : '') + '</section>' : '';
     $('as-contenido').innerHTML = '<div class="as-filtros">' + (N < MAX_CMP ? '<input id="cmp-nueva" list="cmp-lista" placeholder="➕ Agrega una nave: Arrow, Sabre, Carrack…" aria-label="Agregar una nave"><datalist id="cmp-lista">' + D.naves.filter((x) => !CMP.ids.includes(x.id)).map((x) => '<option value="' + esc(x.n) + '">').join('') + '</datalist>' : '<span class="nota">Ya hay ' + MAX_CMP + ' naves: quita una para poner otra.</span>') + '<button type="button" class="boton secundario chico" data-cmp-copiar="1">🔗 Copiar enlace</button></div>'
-      + (N ? `<div class="as-compara" style="--columnas:${N}"><button class="boton secundario chico" id="cmp-dif" aria-pressed="${soloDiferencias&&N>1}" ${N<2?'disabled':''}>Solo diferencias</button> <small>Casco y masa · ${esc(D.version)}　Otros datos · ${esc(D.juego || D.version)}</small><div class="as-tabla-caja" tabindex="0"><table class="as-tabla as-cmp"><thead><tr><th>Métrica</th>` + cab + '</tr></thead>' + (cuerpo||'<tbody><tr><td>Sin diferencias</td></tr></tbody>') + '</table></div></div><p class="nota">En verde, la mejor de cada fila (en firmas, peso y precio gana la más baja). Cada nave sale con la versión que tienes puesta en el Astillero; el enlace que copias lleva las naves, no tus versiones. Vida del casco y peso: ' + esc(D.version.split('-')[0]) + '; lo demás, ' + esc(D.juego || D.version.split('-')[0]) + '.</p>' : '<p>Agrega una nave para empezar.</p>') + cruce + flota;
+      + (N ? `<div class="as-compara" style="--columnas:${N}"><button class="boton secundario chico" id="cmp-dif" aria-pressed="${soloDiferencias&&N>1}" ${N<2?'disabled':''}>Solo diferencias</button> <small>Casco y masa · ${esc(D.version)}　Otros datos · ${esc(D.juego || D.version)}</small><div class="as-tabla-caja" tabindex="0"><table class="as-tabla as-cmp"><thead><tr><th>Métrica</th>` + cab + '</tr></thead>' + marcador + (cuerpo||'<tbody><tr><td>Sin diferencias</td></tr></tbody>') + '</table></div></div><p class="nota">En verde, la mejor de cada fila (en firmas, peso y precio gana la más baja). Cada nave sale con la versión que tienes puesta en el Astillero; el enlace que copias lleva las naves, no tus versiones. Vida del casco y peso: ' + esc(D.version.split('-')[0]) + '; lo demás, ' + esc(D.juego || D.version.split('-')[0]) + '.</p>' : '<p>Agrega una nave para empezar.</p>') + cruce + flota;
   }
   // ⚖️ Comparar piezas del mismo tipo (en el Buscador)
   const CP = { t: null, ids: [] };
@@ -1756,6 +1797,7 @@
       navigator.clipboard?.writeText(`🛒 ${abierta.n} — lista de compras (Astillero Ignis)\n${txt}`).then(() => { b.textContent = '✅ Copiada'; });
       return;
     }
+    if (b.id === 'as-qr' || b.id === 'as-png') { compartirVersion(b.id === 'as-qr' ? 'qr' : 'png', b); return; }
     if (b.id === 'as-copiar') {
       const cfg = cfgDe(abierta.id);
       const url = `${location.origin}${location.pathname}#nave=${encodeURIComponent(abierta.id)}&c=${encodeURIComponent(Object.entries(cfg).map(([k, v]) => `${k}~${v}`).join(','))}`;
