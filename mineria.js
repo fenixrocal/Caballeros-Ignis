@@ -36,6 +36,26 @@ function rangoCalidad(f, met) {
   return q ? `${num(q.min)}–${num(q.max)}` : null;
 }
 
+// 🧮 Calculadora de refinado: SCU en bruto × rendimiento del método (el que dice la terminal) × bonus de la refinería
+function calcRefinado(f) {
+  const refs = (f.refinerias ?? []).filter((r) => r.bonus);
+  return `<form id="refi-calc" class="refi-calc" data-mineral="${esc(f.clave)}" onsubmit="return false">
+    <h4>🧮 ¿Cuánto me queda al refinar?</h4>
+    <div class="refi-campos"><label>SCU en bruto <input type="number" name="scu" min="0" step="1" value="${esc(localStorage.getItem('refi-scu') || '32')}" inputmode="decimal"></label>
+    <label>Rendimiento del método (%) <input type="number" name="rend" min="1" max="100" step="1" value="${esc(localStorage.getItem('refi-rend') || '80')}" inputmode="decimal"></label>
+    <label>Refinería <select name="ref"><option value="0">Otra (sin bonus)</option>${refs.map((r) => `<option value="${r.bonus}">${esc(r.nombre)} (${r.bonus > 0 ? '+' : ''}${num(r.bonus)} %)</option>`).join('')}</select></label></div>
+    <output class="refi-res" aria-live="polite"></output>
+    <p class="nota">El rendimiento cambia según el método que elijas: pon el que te muestra la terminal de refinería. El resultado es aproximado.</p></form>`;
+}
+document.addEventListener('input', (e) => {
+  const fm = e.target.closest?.('#refi-calc'); if (!fm) return;
+  const f = D.minerales.find((x) => x.clave === fm.dataset.mineral), v = (n) => Number(fm.elements[n].value) || 0;
+  localStorage.setItem('refi-scu', fm.elements.scu.value); localStorage.setItem('refi-rend', fm.elements.rend.value);
+  const ref = v('scu') * Math.min(100, v('rend')) / 100 * (1 + v('ref') / 100), pr = PRECIOS[f?.clave];
+  fm.querySelector('.refi-res').innerHTML = `<span><small>Material refinado</small><b>${num(ref, 1)} SCU</b></span>${pr ? `<span><small>Valor al precio medio de venta</small><b>${num(Math.round(ref * pr))} aUEC</b><small>${num(pr)} aUEC/SCU · UEX</small></span>` : '<span><small>Precio</small><b>—</b><small>Sin precio de UEX todavía</small></span>'}`;
+});
+document.addEventListener('change', (e) => { if (e.target.closest?.('#refi-calc')) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+
 function verMineral(f) {
   const salida = document.getElementById('r-mineral');
   const metodos = Object.entries(METODOS).filter(([m]) => f.lugares[m]?.length).map(([met, m]) => {
@@ -51,9 +71,10 @@ function verMineral(f) {
     <h2>⛏️ ${esc(f.nombre)}</h2>
     <div class="chips">${f.rareza ? `<span class="chip"><b>${RAREZA[f.rareza] ?? esc(f.rareza)}</b></span>` : ''}${f.firma ? `<span class="chip">📡 Firma (nave): <b>${num(f.firma)}</b></span>` : ''}${f.firmaSuelo && (f.lugares.roc || f.lugares.mano) ? `<span class="chip">📡 Firma (ROC/suelo): <b>${num(f.firmaSuelo)}</b></span>` : ''}
       <a class="chip" href="crafteo.html?material=${encodeURIComponent(f.material ?? f.nombre)}#materiales">📐 Qué puedo craftear</a></div>
-    <div class="dos-columnas">${metodos}<div class="tarjeta"><h3>🏭 Dónde refinar</h3>${refinar}</div></div>
+    <div class="dos-columnas">${metodos}<div class="tarjeta"><h3>🏭 Dónde refinar</h3>${refinar}${f.refinerias?.length || f.lugares.nave ? calcRefinado(f) : ''}</div></div>
     <div class="tarjeta" id="config"></div>`;
   configuracion(f);
+  document.querySelector('#refi-calc')?.dispatchEvent(new Event('input', { bubbles: true }));
   salida.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -281,7 +302,7 @@ async function preciosUex(minerales) {
   } catch { return {}; }
 }
 
-let mostrarPestana = null;
+let mostrarPestana = null, PRECIOS = {};
 function tablaMinerales(precios = {}) {
   const caja = document.getElementById('tabla-minerales');
   const filtro = { metodo: 'todos', texto: '' };
@@ -378,7 +399,7 @@ Promise.all([Ignis.datos('mineria'), Ignis.datos('firmas')]).then(([d, firmas]) 
   if (elegido) { document.getElementById('q-mineral').value = elegido.nombre; verMineral(elegido); }
   tablaFirmas();
   tablaMinerales();
-  preciosUex(D.minerales).then((p) => { if (Object.keys(p).length) tablaMinerales(p); });
+  preciosUex(D.minerales).then((p) => { PRECIOS = p; if (Object.keys(p).length) tablaMinerales(p); document.querySelector('#refi-calc')?.dispatchEvent(new Event('input')); });
   document.getElementById('b-firma').onclick = verFirma;
   document.getElementById('firma').addEventListener('keydown', (e) => e.key === 'Enter' && verFirma());
   document.getElementById('firma').addEventListener('input', verFirma);
