@@ -661,7 +661,7 @@
       <div class="as-cols">${cols}</div>
       <details class="as-e-notas"><summary>ℹ️ Cómo funciona</summary>
       <p class="nota" style="margin:.4rem 0">Toca un cuadrito para darle o quitarle puntos a ese grupo. Las columnas en naranja tienen menos puntos de los que piden: funcionan más lento o más débiles.</p>
-      <p class="nota" style="margin:.2rem 0">${pasa ? `⚠️ Con todo encendido pide <b>${num(t.pideTotal, 1)}</b> y la planta da <b>${num(t.gen, 1)}</b>: en el juego hay que repartir según lo que hagas.` : '✅ La planta alcanza para tener todo encendido.'}${n.pe?.cuantico ? ` En cuántico la nave pide ${num(n.pe.cuantico, 1)} (escudos y armas se apagan).` : ''}</p>
+      <p class="nota" style="margin:.2rem 0">${pasa ? `⚠️ Con todo encendido pide <b>${num(t.pideTotal, 1)}</b> y la planta da <b>${num(t.gen, 1)}</b>: en el juego hay que repartir según lo que hagas.` : '✅ La planta alcanza para tener todo encendido.'}${n.pe?.gen ? ' En cuántico, escudos y armas quedan en pausa y entra el motor cuántico.' : ''}</p>
       <p class="nota" style="margin:.2rem 0">Aproximado con los números del juego (versión ${esc(D.version.split('-')[0])}): el juego reparte por pieza.</p>
       </details>
     </section>`;
